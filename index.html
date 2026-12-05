@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F8F8FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pokédex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<title>Pokédex</title>
+<style>
+/* VOICE: a pocket reference you thumb through mid-battle: quick, calm, iPhone-native, no ads.
+   IDEA: the in-game Pokédex rebuilt as an iOS app: red lid, white screen, type colours as the only loud ink.
+   PICTURE: every entry opens on a full-bleed panel in the Pokémon's own type colour, artwork over a Poké Ball watermark.
+   COLOUR and TYPE: Pokédex red, iOS grouped greys, the 18 type colours; SF Pro Rounded for names, SF Pro for text.
+   LAYOUT: tab bar + navigation stack, large titles, grouped lists; one column, capped at 760px on big screens. */
+:root{--red:#E3350D;--accent:#C92C0A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#7D7D86;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;
+--round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--gx:calc(16px + var(--sl));--gy:calc(16px + var(--sr));color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}}
+:root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:fixed;inset:0;max-width:760px;margin:0 auto;overflow:hidden;background:var(--bg)}
+@media (min-width:780px){#app{box-shadow:0 0 0 .5px var(--line)}}
+
+/* splash */
+#splash{position:absolute;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:14px;background:var(--red);color:#fff;text-align:center;transition:opacity .35s}
+#splash.done{opacity:0;pointer-events:none}
+#splash svg{width:88px;height:88px}
+#splash h1{margin:0;font:800 34px/1 var(--round)}
+#splash p{margin:0;font:600 15px/1.3 var(--sans);opacity:.9;min-height:20px}
+#splash .meter{width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+#splash .meter i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+#splash button{margin-top:8px;min-height:44px;padding:0 22px;border-radius:22px;background:#fff;color:var(--red);font:700 16px var(--round)}
+
+/* views */
+.tab{position:absolute;inset:0 0 calc(50px + var(--sb)) 0}
+.tab[hidden]{display:none}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .34s cubic-bezier(.22,.8,.24,1);will-change:transform}
+.view.enter{transform:translateX(102%)}
+.view.behind{transform:translateX(-26%)}
+.view.gone{visibility:hidden}
+.view.drag{transition:none}
+.scroller{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:32px}
+.nav{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;min-height:calc(44px + var(--st));padding:var(--st) calc(8px + var(--sr)) 0 calc(6px + var(--sl));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid transparent;transition:border-color .2s}
+.nav.show-t{border-bottom-color:var(--line)}
+.nav-t{margin:0;font:600 17px/1.2 var(--sans);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw;opacity:0;transition:opacity .2s}
+.nav.show-t .nav-t{opacity:1}
+.nav-back{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 8px 0 4px;color:var(--accent);font-size:17px;white-space:nowrap}
+.nav-back svg{width:12px;height:20px;flex:none}
+.nav-r{justify-self:end;display:flex;align-items:center;gap:6px}
+.lt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:2px var(--gy) 10px var(--gx)}
+.lt h2{margin:0;font:800 34px/1.1 var(--round);letter-spacing:-.01em}
+.lt p{margin:2px 0 0;color:var(--ink2);font-size:15px}
+.gp{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;border-radius:18px;background:var(--fill);font:700 14px/1 var(--round);white-space:nowrap;flex:none}
+.gp:active{opacity:.7}
+.dots{display:inline-flex}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--vc);box-shadow:0 0 0 2px var(--cell);margin-left:-4px}
+.dots i:first-child{margin-left:0}
+.gp svg{width:10px;height:10px;opacity:.6}
+
+/* controls */
+.pad{padding:0 var(--gy) 0 var(--gx)}
+.search{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;border-radius:11px;background:var(--fill);color:var(--ink3)}
+.search svg{width:17px;height:17px;flex:none}
+.search input{flex:1;height:100%;border:0;background:none;font:16px var(--sans);color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.seg{display:flex;margin-top:10px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg button{flex:1;min-height:32px;padding:0 6px;border-radius:7px;font:600 13px/1.15 var(--sans);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button small{font-weight:500;color:var(--ink3);margin-left:3px}
+.seg.mini{margin:0;flex:none}
+.seg.mini button{flex:none;min-height:30px;padding:0 11px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px var(--gy) 2px var(--gx);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:32px;padding:0 13px;border-radius:16px;background:var(--fill);font:600 13px/32px var(--sans);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+.chip.t.on{background:var(--tb);color:var(--tx)}
+.count{padding:12px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
+
+/* lists */
+.sh{margin:22px var(--gy) 7px var(--gx);font:600 13px/1.25 var(--sans);color:var(--ink2);display:flex;justify-content:space-between;gap:10px}
+.sh b{font-weight:600;color:var(--ink3)}
+.list,.card{margin:0 var(--gy) 0 var(--gx);border-radius:12px;background:var(--cell);overflow:hidden}
+.list{margin-top:10px}
+.sh+.list{margin-top:0}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:4px 12px 4px 10px;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 62px}
+.row:last-child{border-bottom:0}
+.row:active,.mrow:active,.lrow:active{background:var(--fill)}
+.row .num{width:46px;flex:none;font:700 13px/1 var(--round);color:var(--ink3);font-variant-numeric:tabular-nums}
+.row .nm{flex:1;font:650 17px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.out{opacity:.42}
+.row .tps{flex:none;flex-direction:column;align-items:flex-end}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border-bottom:.5px solid var(--line);font-size:17px}
+.lrow:last-child{border-bottom:0}
+.lrow .grow{flex:1}
+.lrow small{display:block;color:var(--ink2);font-size:13px;line-height:1.3}
+.lrow .ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.lrow .ic svg{width:18px;height:18px}
+div.lrow:active{background:none}
+.chev{width:8px;height:13px;color:var(--ink3);flex:none}
+.empty{margin:28px var(--gy) 0 var(--gx);padding:22px 18px;border-radius:12px;background:var(--cell);color:var(--ink2);text-align:center;font-size:15px}
+.empty b{display:block;color:var(--ink);font:700 17px/1.3 var(--round);margin-bottom:4px}
+.note{margin:8px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2);line-height:1.4}
+
+/* sprites, pills */
+.spr,.art{display:inline-block;flex:none;background-repeat:no-repeat;vertical-align:middle;-webkit-touch-callout:none}
+.spr.px{image-rendering:pixelated}
+.art{position:relative;width:100%;height:100%}
+.tps{display:flex;gap:4px;flex-wrap:wrap}
+.tp{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:22px;padding:0 8px;border-radius:6px;background:var(--tb);color:var(--tx);font:700 12px/1 var(--round);white-space:nowrap}
+.tp.sm{min-width:54px;height:19px;font-size:11px;border-radius:5px;padding:0 6px}
+.tp.xs{min-width:0;height:17px;font-size:10.5px;padding:0 5px;border-radius:4px}
+.cat{width:20px;height:20px;flex:none}
+.vb{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;background:color-mix(in srgb,var(--vc) 16%,transparent);color:var(--ink);font:600 11px/1 var(--sans);white-space:nowrap;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 55%,transparent)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;background:var(--fill);color:var(--ink2);font:600 11px/1 var(--sans);white-space:nowrap}
+
+/* pokémon detail */
+.monv .nav{background:var(--hc);color:var(--hx);border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.monv .nav-back{color:var(--hx)}
+.hero{position:relative;background:var(--hc);color:var(--hx);padding:0 16px 18px;text-align:center;overflow:hidden}
+.hero .wm{position:absolute;width:290px;height:290px;left:50%;top:-4px;margin-left:-145px;opacity:.16;color:var(--hx)}
+.hero-art{position:relative;width:196px;height:196px;margin:0 auto}
+.hnum{position:relative;font:700 15px/1 var(--round);opacity:.8;display:flex;justify-content:center;gap:10px}
+.hero h2{position:relative;margin:4px 0 0;font:800 32px/1.08 var(--round);text-wrap:balance}
+.hgenus{position:relative;font-size:15px;opacity:.85;margin:3px 0 10px}
+.hero .tps{position:relative;justify-content:center}
+.hero .tp{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.hstep{position:absolute;top:84px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--hx);background:rgba(255,255,255,.18)}
+.hstep:active{background:rgba(255,255,255,.32)}
+.hstep svg{width:10px;height:17px}
+.hstep.prev{left:12px}.hstep.next{right:12px}.hstep.next svg{transform:scaleX(-1)}
+.forms{position:relative;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px}
+.forms button{min-height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.22);font:600 13px/1 var(--sans);color:var(--hx)}
+.forms button.on{background:var(--hx);color:var(--hc)}
+.dtabs{position:sticky;top:0;z-index:3;display:flex;overflow-x:auto;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);scrollbar-width:none;padding:0 calc(4px + var(--sr)) 0 calc(4px + var(--sl))}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:1 0 auto;min-height:46px;padding:0 8px;font:600 14.5px/1 var(--sans);color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
+.dtabs button.on{color:var(--ink);border-bottom-color:var(--hc)}
+.entry{margin:0;padding:14px 16px;font-size:16px;line-height:1.5}
+.entry+.entry{border-top:.5px solid var(--line)}
+.entry .vb{margin-right:6px;vertical-align:1px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv>div{padding:11px 14px;border-bottom:.5px solid var(--line)}
+.kv>div:nth-child(odd){border-right:.5px solid var(--line)}
+.kv>div.w{grid-column:1/-1;border-right:0}
+.kv span{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:2px}
+.kv b{font:600 16px/1.3 var(--round)}
+.kv b small{font:500 13px var(--sans);color:var(--ink2)}
+.gbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--fill)}
+.gbar i{display:block;height:100%}
+.mult{padding:6px 14px 12px}
+.mult>div{display:flex;align-items:center;gap:10px;padding:7px 0}
+.mult>div+div{border-top:.5px solid var(--line)}
+.mult .x{width:38px;flex:none;font:800 15px/1 var(--round);font-variant-numeric:tabular-nums}
+.mult .tps{flex:1}
+.ab{display:block;width:100%;padding:12px 16px;border-bottom:.5px solid var(--line)}
+.ab:last-child{border-bottom:0}
+.ab b{font:650 16px/1.3 var(--round)}
+.ab .tag{margin-left:6px;vertical-align:2px}
+.ab p{margin:3px 0 0;font-size:14.5px;color:var(--ink2);line-height:1.4}
+.stat{display:grid;grid-template-columns:76px 38px minmax(0,1fr);align-items:center;gap:10px;padding:9px 16px;border-bottom:.5px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.stat span{font-size:14px;color:var(--ink2)}
+.stat b{font:700 16px/1 var(--round);text-align:right;font-variant-numeric:tabular-nums}
+.stat .bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:4px}
+.stat.tot b{font-size:17px}
+table.rng{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.rng th,table.rng td{padding:9px 14px;text-align:right;border-bottom:.5px solid var(--line);font-size:15px;white-space:nowrap}
+table.rng th{font-size:12.5px;font-weight:600;color:var(--ink2)}
+table.rng th:first-child,table.rng td:first-child{text-align:left;color:var(--ink2)}
+table.rng tr:last-child td{border-bottom:0}
+.evo{padding:14px 12px 16px}
+.enode{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:12px;background:var(--cell2);text-align:left}
+.enode.cur{box-shadow:inset 0 0 0 2px var(--hc)}
+.enode.dim{opacity:.5}
+.enode .nm{flex:1;font:650 16px/1.2 var(--round)}
+.ekids{margin-left:26px;padding-left:16px;border-left:2px solid var(--line)}
+.estep{padding-top:6px}
+.ehow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:4px 0 8px;font-size:13.5px;color:var(--ink2);line-height:1.35}
+.ehow::before{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg) translateY(-3px);margin:0 4px 0 2px}
+.ehow em{font-style:normal;color:var(--ink3)}
+.ehow .meth{color:var(--ink);font-weight:550}
+.ehow .no{flex-basis:100%;font-size:12px;color:var(--ink3)}
+.subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
+.mhead,.mrow{display:grid;grid-template-columns:40px minmax(0,1fr) 34px 34px 28px;align-items:center;gap:6px;padding:8px 12px 8px 10px}
+.mhead{padding-top:9px;padding-bottom:7px;font-size:11.5px;font-weight:600;color:var(--ink3);border-bottom:.5px solid var(--line)}
+.mhead .n,.mrow .n{text-align:right}
+.mrow{width:100%;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 58px}
+.mrow:last-child{border-bottom:0}
+.mrow .lv{font:700 14px/1 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
+.mrow .lv small{display:block;font:600 10px/1.2 var(--sans);color:var(--ink3)}
+.mrow .mn{font:650 16px/1.25 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .ml{display:flex;align-items:center;gap:5px;margin-top:4px}
+.mrow .ml .cat{width:17px;height:17px}
+.mrow .n{font:600 14px/1 var(--round);font-variant-numeric:tabular-nums}
+.mrow .n.d{color:var(--ink3)}
+.mrow.nolv,.mhead.nolv{grid-template-columns:minmax(0,1fr) 34px 34px 28px}
+.erow{display:flex;gap:12px;padding:11px 14px;border-bottom:.5px solid var(--line)}
+.erow:last-child{border-bottom:0}
+.erow .grow{flex:1}
+.erow b{display:block;font:650 16px/1.3 var(--round)}
+.erow .meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px;font-size:13.5px;color:var(--ink2)}
+.erow .meta .pct{margin-left:auto;font:700 15px/1.2 var(--round);color:var(--ink);font-variant-numeric:tabular-nums}
+.erow .rate{flex:none;text-align:right;font:700 16px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.alsoin{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
+.alsoin button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans)}
+
+/* trainers */
+.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 12px;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 70px}
+.trow:last-child{border-bottom:0}
+.trow:active{background:var(--fill)}
+.av{width:42px;height:42px;border-radius:21px;flex:none;display:grid;place-items:center;background:var(--tb);color:var(--tx);font:800 17px/1 var(--round)}
+.trow .grow{flex:1;min-width:0}
+.trow b{display:block;font:650 16px/1.25 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minis{display:flex;margin-top:3px;margin-left:-4px}
+.ace{flex:none;text-align:right;font:700 15px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.ace small{display:block;font:500 11.5px var(--sans);color:var(--ink2)}
+.bhero{padding:6px var(--gy) 16px var(--gx);background:var(--tb);color:var(--tx)}
+.bhero h2{margin:0;font:800 30px/1.1 var(--round)}
+.bhero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bhero .tags span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:rgba(255,255,255,.22);font:600 12.5px/1 var(--sans)}
+.mem{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;padding:12px 14px;border-bottom:.5px solid var(--line)}
+.mem:last-child{border-bottom:0}
+.mem>button:first-child{grid-row:span 3;align-self:start}
+.mem .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mem .top b{font:700 17px/1.2 var(--round)}
+.mem .top .lv{font:700 15px var(--round);color:var(--ink2)}
+.mem .info{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--ink2)}
+.mem .info strong{font-weight:600;color:var(--ink)}
+.mvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+.mvs button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--tc) 14%,var(--cell));box-shadow:inset 3px 0 0 var(--tc);font:600 13px/1.15 var(--sans);text-align:left;overflow:hidden}
+.mvs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picks{padding:10px 14px 12px;font-size:14px;color:var(--ink2)}
+.pk{display:flex;align-items:center;gap:10px;padding:5px 0}
+
+/* move / ability detail, grids */
+.mhero{padding:6px var(--gy) 18px var(--gx);background:var(--tb);color:var(--tx)}
+.mhero h2{margin:0;font:800 30px/1.1 var(--round)}
+.mhero .row2{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 14px var(--sans)}
+.mhero .tp{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.stats3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.stats3>div{padding:12px 4px;border-right:.5px solid var(--line)}
+.stats3>div:last-child{border-right:0}
+.stats3 span{display:block;font-size:12px;color:var(--ink2)}
+.stats3 b{font:700 20px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.txt{margin:0;padding:14px 16px;font-size:16px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:2px;padding:6px}
+.gcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 9px;border-radius:10px;text-align:center}
+.gcell:active{background:var(--fill)}
+.gcell span{font:600 12.5px/1.2 var(--round);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcell small{font:600 11px/1 var(--sans);color:var(--ink2)}
+.tchart{overflow-x:auto;margin:0 var(--gy) 0 var(--gx);border-radius:12px;background:var(--cell)}
+.tchart table{border-collapse:collapse;font:700 11px/1 var(--round)}
+.tchart th,.tchart td{width:30px;min-width:30px;height:30px;text-align:center;padding:0}
+.tchart th.r{position:sticky;left:0;z-index:1;min-width:64px;padding:0 4px;background:var(--cell)}
+.tchart thead th{height:64px;vertical-align:bottom;padding-bottom:6px}
+.tchart td{border:1px solid var(--cell)}
+.tchart tbody .tp{min-width:58px}
+.tchart thead .tp{min-width:0;width:22px}
+.e0{background:#2b2b2e;color:#fff}.e5{background:#E8726A;color:#26070a}.e2{background:#4FBF66;color:#05210c}
+table.nat{width:100%;border-collapse:collapse;font-size:14.5px}
+table.nat th,table.nat td{padding:10px 12px;border-bottom:.5px solid var(--line);text-align:left;white-space:nowrap}
+table.nat th{font-size:12.5px;color:var(--ink2);font-weight:600}
+table.nat tr:last-child td{border-bottom:0}
+.up{color:#1f9d55;font-weight:650}.dn{color:#d1373a;font-weight:650}
+:root[data-theme=dark] .up{color:#4ade80}:root[data-theme=dark] .dn{color:#f87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .up{color:#4ade80}:root:not([data-theme=light]) .dn{color:#f87171}}
+.about p{margin:0;padding:12px 16px;font-size:15px;line-height:1.5;border-bottom:.5px solid var(--line)}
+.about p:last-child{border-bottom:0}
+.about a{color:var(--accent)}
+
+/* tab bar, sheet, toast */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:calc(50px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink3);font:600 10.5px/1 var(--sans)}
+.tabbar button svg{width:25px;height:25px}
+.tabbar button.on{color:var(--red)}
+:root[data-theme=dark] .tabbar button.on{color:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar button.on{color:var(--accent)}}
+.sheet{position:absolute;inset:0;z-index:40}
+.sheet[hidden]{display:none}
+.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.38);animation:fade .25s}
+.sheet .card2{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;border-radius:14px 14px 0 0;background:var(--bg);animation:rise .32s cubic-bezier(.22,.8,.24,1);padding-bottom:var(--sb)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:16px var(--gy) 10px var(--gx)}
+.sheet header h2{margin:0;font:800 22px/1.2 var(--round)}
+.sheet header button{min-height:44px;padding:0 4px;color:var(--accent);font:600 17px var(--sans)}
+.sheet .body{overflow-y:auto;padding-bottom:20px;overscroll-behavior:contain}
+.check{width:20px;height:20px;color:var(--accent);flex:none}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(100%)}}
+#toast{position:absolute;left:50%;bottom:calc(66px + var(--sb));z-index:45;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:rgba(30,30,32,.92);color:#fff;font:600 14px/1.3 var(--sans);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="splash" role="status" aria-live="polite">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="8"/><path d="M6 50h28M66 50h28" stroke="#fff" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width="8"/></svg>
+    <h1>Pokédex</h1>
+    <div class="meter"><i></i></div>
+    <p id="splashMsg">Loading the Pokédex…</p>
+  </div>
+  <div class="tab" id="tab-dex"></div>
+  <div class="tab" id="tab-moves" hidden></div>
+  <div class="tab" id="tab-boss" hidden></div>
+  <div class="tab" id="tab-more" hidden></div>
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="dex" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg><span>Pokédex</span></button>
+    <button data-tab="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.3"/><path d="M12 6a6 6 0 0 1 6 6"/></svg><span>Moves</span></button>
+    <button data-tab="boss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.8l6.8 3.4v5.9c0 4.2-2.9 7.5-6.8 9.1-3.9-1.6-6.8-4.9-6.8-9.1V6.2z"/><path d="M12 7.6l1.4 2.9 3.2.4-2.3 2.2.6 3.1L12 14.7l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/></svg><span>Trainers</span></button>
+    <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>More</span></button>
+  </nav>
+  <div class="sheet" id="sheet" hidden><div class="bg"></div><div class="card2" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle">Your game</h2><button id="sheetDone">Done</button></header><div class="body" id="sheetBody"></div></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+{
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = (n, w) => String(n).padStart(w, '0');
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- saved settings ---------------- */
+// localStorage keeps settings on the phone; on the Claude page they are also kept in its per-person storage,
+// because that page's own browser storage can be cleared when the app closes.
+const remote = {
+  ref: null, timer: 0, due: 0, busy: false, dirty: false, last: '',
+  save(k) {
+    if (!this.ref) return;
+    const due = Date.now() + (k === 'nav' ? 5000 : 1200); // screen changes are written less often
+    if (this.timer && this.due <= due) return;
+    clearTimeout(this.timer);
+    this.due = due;
+    this.timer = setTimeout(() => { this.timer = 0; this.flush(); }, due - Date.now());
+  },
+  async flush() {
+    if (!this.ref) return;
+    if (this.busy) { this.dirty = true; return; }
+    const body = JSON.stringify(store.mem);
+    if (body === this.last) return;
+    this.busy = true;
+    try { await this.ref.set({ s: body }); this.last = body; } catch (e) { if (e && ['invalid_argument', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e.code)) this.ref = null; }
+    this.busy = false;
+    if (this.dirty) { this.dirty = false; this.save(); }
+  },
+};
+const store = {
+  mem: {},
+  init() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('pdx.')) { try { this.mem[k.slice(4)] = JSON.parse(localStorage.getItem(k)); } catch (e) { /* skip */ } }
+      }
+    } catch (e) { /* storage unavailable */ }
+  },
+  get(k, d) { return k in this.mem ? this.mem[k] : d; },
+  set(k, v) {
+    this.mem[k] = v;
+    try { localStorage.setItem('pdx.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ }
+    remote.save(k);
+  },
+  merge(saved) {
+    for (const k in saved) {
+      this.mem[k] = saved[k];
+      try { localStorage.setItem('pdx.' + k, JSON.stringify(saved[k])); } catch (e) { /* storage unavailable */ }
+    }
+  },
+};
+store.init();
+
+/* ---------------- language ---------------- */
+let LANG = store.get('lang', 'en') === 'de' ? 'de' : 'en';
+const T = {
+  en: {
+    tab_dex: 'Pokédex', tab_moves: 'Moves', tab_boss: 'Trainers', tab_more: 'More', back: 'Back',
+    loading: 'Loading the Pokédex…', loadFail: "Couldn't load the Pokédex data.", retry: 'Try again',
+    yourGame: 'Your game', done: 'Done', gen: (n) => `Generation ${n}`, noLoc: 'no location data', noGyms: 'no gym battles',
+    changeGame: (g) => `Change game, current: ${g}`, loadingGame: (g) => `Loading ${g}…`, showing: (g) => `Showing ${g}`, loadGameFail: (g) => `Couldn't load ${g}. Check your connection and try again.`,
+    searchDex: 'Search name or number', searchDexAria: 'Search Pokémon', national: 'National', allTypes: 'All types', outside: 'Outside this regional Pokédex',
+    countNat: (n, g) => `${n} Pokémon · dimmed ones aren't in ${g}`, noMon: 'No Pokémon found', noMonTip: 'Try another name, number or type.',
+    t_about: 'About', t_stats: 'Stats', t_evo: 'Evolution', t_moves: 'Moves', t_where: 'Locations',
+    entry: 'Pokédex entry', noEntry: (n, g) => `${n} has no Pokédex entry in ${g}.`, matchups: 'Type matchups', genChart: (n) => `Gen ${n} chart`, noMatch: 'No special matchups.',
+    abilities: 'Abilities', hidden: 'Hidden', profile: 'Profile', height: 'Height', weight: 'Weight', gender: 'Gender ratio', genderless: 'Genderless', catchRate: 'Catch rate', friend: 'Base friendship', eggGroups: 'Egg groups', eggCycles: 'Egg cycles', growth: 'Growth rate', baseExp: 'Base exp.', evYield: 'EV yield', held: 'Held items in the wild',
+    baseStats: 'Base stats', stats: ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], special: 'Special', total: 'Total', ranges: 'Stat ranges', stat: 'Stat',
+    noteOld: 'Minimum: 0 DVs and no stat experience. Maximum: 15 DVs and full stat experience.', noteNew: 'Minimum: 0 IVs, 0 EVs, hindering nature. Maximum: 31 IVs, 252 EVs, helpful nature.', noteLg: " Let's Go uses Awakening Values instead of EVs, so real numbers run a little higher.",
+    evolution: 'Evolution', methodsFor: (g) => `Methods for ${g}`, noEvo: (n) => `${n} doesn't evolve.`, or: 'or', notPossible: (g) => `Not possible in ${g}`, otherForm: 'Other form', otherLine: 'Other line',
+    baseMoves: 'Uses the base form’s moves · ', movesIn: 'Moves in', level: 'Level', tm: 'TM', tmtr: 'TM/TR', egg: 'Egg', tutor: 'Tutor', other: 'Other', lv: 'Lv', move: 'Move', pow: 'Pow', acc: 'Acc', pp: 'PP', evoLv: 'Evo',
+    mastery: 'M = level at which you can master the move.', plus: '+ = level at which it becomes a Plus Move.', none: 'None.', notIn: (g) => `Not in ${g}`, notInTip: (n) => `${n} can't be obtained or used in this game. Pick a game it appears in:`,
+    whereIn: 'Where to find it in', noLocTitle: 'No location data yet', noLocTip: (g) => `Locations for ${g} aren't in the open data this app uses.`, notWild: 'Not found in the wild',
+    notWildEvo: (n, g, p) => `${n} isn't caught in ${g}. Evolve ${p} or trade for it.`, notWildOther: (n, g) => `${n} isn't caught in ${g}. It may come from a trade, transfer or event.`,
+    otherGames: 'Found in other games', areas: (n) => (n === 1 ? '1 area' : `${n} areas`), routeNote: (g) => `${g} area lists come from nuzlocke.data and have no levels or rates.`, alsoIn: 'Also found in', anyTime: 'Any time',
+    moves: 'Moves', searchMoves: 'Search moves', all: 'All', cat: { 1: 'Status', 2: 'Physical', 3: 'Special' }, movesCount: (n, g) => `${n} ${n === 1 ? 'move' : 'moves'} in ${g}`, noMoves: 'No moves found', noMovesTip: 'Try another name or filter.',
+    inGame: (g) => `In ${g}`, power: 'Power', accuracy: 'Accuracy', ppLong: 'PP', priority: 'Priority', effect: 'Effect', noDesc: 'No description.', noLearn: (m, g) => `No Pokémon learns ${m} in ${g}.`,
+    byLevel: 'Learned by level up', byMachine: (k) => `Learned by ${k}`, eggFor: 'Egg move for', byTutor: 'Move tutor', unknownMove: 'Unknown move',
+    trainers: 'Trainers', trainersSub: 'Gym Leaders, Elite Four, Champions and more', noGymTitle: 'No gym battles', noGymTip: (g) => `${g} has no Gym Leaders or Elite Four. Pick another game to see its trainers.`,
+    bcat: { gym: 'Gym Leaders', trials: 'Trials & Kahunas', e4: 'Elite Four', champ: 'Champion', rival: 'Rivals', evil: 'Villains', rematch: 'Rematches', challenge: 'Challenge Mode', other: 'Other battles' },
+    nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams from nuzlocke.data, checked against a second dataset and PokémonDB. Levels are for a first playthrough.', notInGameTrainer: 'Trainer not in this game',
+    typeTag: (x) => `${x} type`, double: 'Double battle', only: (x) => `${x} only`, eeveeBecomes: "Rival's Eevee becomes", yourStarter: 'Your starter', team: 'Team', ability: 'Ability', item: 'Item', tera: 'Tera',
+    goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
+    more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
+    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings',
+    offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 23 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
+    offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
+    install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
+    areasIn: (n) => `${n} areas in`, searchAreas: 'Search areas', noAreas: 'No areas found', locationsIn: 'Locations in',
+    abilNoGen: (g) => `Abilities arrived in Generation III, so ${g} has none. Showing Generation III abilities.`, searchAbil: 'Search abilities', noAbil: 'No abilities found', introduced: (n) => `Introduced in Generation ${n}`,
+    pkmnIn: (g) => `Pokémon in ${g}`, asHidden: 'As a Hidden Ability', noAbilMon: (g) => `No Pokémon in ${g}`, noAbilMonTip: (a) => `No Pokémon available in this game has ${a}.`,
+    chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. Green 2×, red ½×, black no effect.',
+    natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
+    prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
+    aboutText: [
+      'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, locations, Pokédex entries and boss teams. Your game, language and last screen are remembered.',
+      'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
+      'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
+      'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
+      'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
+    ],
+  },
+  de: {
+    tab_dex: 'Pokédex', tab_moves: 'Attacken', tab_boss: 'Trainer', tab_more: 'Mehr', back: 'Zurück',
+    loading: 'Pokédex wird geladen…', loadFail: 'Die Pokédex-Daten konnten nicht geladen werden.', retry: 'Erneut versuchen',
+    yourGame: 'Dein Spiel', done: 'Fertig', gen: (n) => `Generation ${n}`, noLoc: 'keine Fundorte', noGyms: 'keine Arenakämpfe',
+    changeGame: (g) => `Spiel wechseln, aktuell: ${g}`, loadingGame: (g) => `${g} wird geladen…`, showing: (g) => `Jetzt: ${g}`, loadGameFail: (g) => `${g} konnte nicht geladen werden. Prüfe deine Verbindung.`,
+    searchDex: 'Name oder Nummer suchen', searchDexAria: 'Pokémon suchen', national: 'National', allTypes: 'Alle Typen', outside: 'Nicht im regionalen Pokédex',
+    countNat: (n, g) => `${n} Pokémon · ausgegraute gibt es nicht in ${g}`, noMon: 'Keine Pokémon gefunden', noMonTip: 'Versuch einen anderen Namen, eine Nummer oder einen Typ.',
+    t_about: 'Info', t_stats: 'Werte', t_evo: 'Entwicklung', t_moves: 'Attacken', t_where: 'Fundorte',
+    entry: 'Pokédex-Eintrag', noEntry: (n, g) => `${n} hat keinen Pokédex-Eintrag in ${g}.`, matchups: 'Typ-Effektivität', genChart: (n) => `Gen ${n}`, noMatch: 'Keine besonderen Schwächen oder Resistenzen.',
+    abilities: 'Fähigkeiten', hidden: 'Versteckt', profile: 'Profil', height: 'Größe', weight: 'Gewicht', gender: 'Geschlechterverteilung', genderless: 'Geschlechtslos', catchRate: 'Fangrate', friend: 'Basis-Freundschaft', eggGroups: 'Ei-Gruppen', eggCycles: 'Ei-Zyklen', growth: 'Wachstum', baseExp: 'Basis-EP', evYield: 'FP-Ertrag', held: 'Getragene Items (wild)',
+    baseStats: 'Basiswerte', stats: ['KP', 'Angriff', 'Verteid.', 'Sp.-Angr.', 'Sp.-Vert.', 'Initiative'], special: 'Spezial', total: 'Gesamt', ranges: 'Wertebereiche', stat: 'Wert',
+    noteOld: 'Minimum: 0 DVs, keine Statuswert-Punkte. Maximum: 15 DVs, volle Statuswert-Punkte.', noteNew: 'Minimum: 0 IS, 0 FP, negatives Wesen. Maximum: 31 IS, 252 FP, positives Wesen.', noteLg: ' Let’s Go nutzt Erwachungswerte statt FP, echte Werte liegen etwas höher.',
+    evolution: 'Entwicklung', methodsFor: (g) => `Methoden für ${g}`, noEvo: (n) => `${n} entwickelt sich nicht.`, or: 'oder', notPossible: (g) => `In ${g} nicht möglich`, otherForm: 'Andere Form', otherLine: 'Andere Linie',
+    baseMoves: 'Attacken der Grundform · ', movesIn: 'Attacken in', level: 'Level', tm: 'TM', tmtr: 'TM/TP', egg: 'Ei', tutor: 'Lehrer', other: 'Sonstige', lv: 'Lv', move: 'Attacke', pow: 'Stä', acc: 'Gen', pp: 'AP', evoLv: 'Entw.',
+    mastery: 'M = Level, ab dem du die Attacke meistern kannst.', plus: '+ = Level, ab dem sie zur Plus-Attacke wird.', none: 'Keine.', notIn: (g) => `Nicht in ${g}`, notInTip: (n) => `${n} gibt es in diesem Spiel nicht. Wähle ein Spiel, in dem es vorkommt:`,
+    whereIn: 'Fundorte in', noLocTitle: 'Noch keine Fundorte', noLocTip: (g) => `Für ${g} gibt es in den offenen Daten dieser App noch keine Fundorte.`, notWild: 'Nicht in freier Wildbahn',
+    notWildEvo: (n, g, p) => `${n} kann in ${g} nicht gefangen werden. Entwickle ${p} oder ertausche es.`, notWildOther: (n, g) => `${n} kann in ${g} nicht gefangen werden. Es stammt aus Tausch, Übertragung oder Event.`,
+    otherGames: 'In anderen Spielen', areas: (n) => (n === 1 ? '1 Gebiet' : `${n} Gebiete`), routeNote: (g) => `Die Gebietslisten für ${g} stammen aus nuzlocke.data und haben keine Level oder Raten.`, alsoIn: 'Auch in', anyTime: 'Jederzeit',
+    moves: 'Attacken', searchMoves: 'Attacken suchen', all: 'Alle', cat: { 1: 'Status', 2: 'Physisch', 3: 'Speziell' }, movesCount: (n, g) => `${n} ${n === 1 ? 'Attacke' : 'Attacken'} in ${g}`, noMoves: 'Keine Attacken gefunden', noMovesTip: 'Versuch einen anderen Namen oder Filter.',
+    inGame: (g) => `In ${g}`, power: 'Stärke', accuracy: 'Genauigkeit', ppLong: 'AP', priority: 'Priorität', effect: 'Effekt', noDesc: 'Keine Beschreibung.', noLearn: (m, g) => `Kein Pokémon erlernt ${m} in ${g}.`,
+    byLevel: 'Per Levelaufstieg', byMachine: (k) => `Per ${k}`, eggFor: 'Ei-Attacke für', byTutor: 'Attacken-Lehrer', unknownMove: 'Unbekannte Attacke',
+    trainers: 'Trainer', trainersSub: 'Arenaleiter, Top Vier, Champs und mehr', noGymTitle: 'Keine Arenakämpfe', noGymTip: (g) => `${g} hat keine Arenaleiter oder Top Vier. Wähle ein anderes Spiel.`,
+    bcat: { gym: 'Arenaleiter', trials: 'Prüfungen & Inselkönige', e4: 'Top Vier', champ: 'Champ', rival: 'Rivalen', evil: 'Bösewichte', rematch: 'Revanchen', challenge: 'Profi-Modus', other: 'Weitere Kämpfe' },
+    nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams aus nuzlocke.data, abgeglichen mit einem zweiten Datensatz und PokémonDB. Level gelten für den ersten Durchgang.', notInGameTrainer: 'Trainer nicht in diesem Spiel',
+    typeTag: (x) => `Typ ${x}`, double: 'Doppelkampf', only: (x) => `nur ${x}`, eeveeBecomes: 'Evoli des Rivalen wird zu', yourStarter: 'Dein Starter', team: 'Team', ability: 'Fähigkeit', item: 'Item', tera: 'Tera',
+    goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
+    more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
+    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen',
+    offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 23 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
+    offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
+    install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
+    areasIn: (n) => `${n} Gebiete in`, searchAreas: 'Gebiete suchen', noAreas: 'Keine Gebiete gefunden', locationsIn: 'Fundorte in',
+    abilNoGen: (g) => `Fähigkeiten gibt es erst ab Generation III, ${g} hat keine. Angezeigt werden die Fähigkeiten aus Generation III.`, searchAbil: 'Fähigkeiten suchen', noAbil: 'Keine Fähigkeiten gefunden', introduced: (n) => `Eingeführt in Generation ${n}`,
+    pkmnIn: (g) => `Pokémon in ${g}`, asHidden: 'Als versteckte Fähigkeit', noAbilMon: (g) => `Kein Pokémon in ${g}`, noAbilMonTip: (a) => `Kein Pokémon in diesem Spiel hat ${a}.`,
+    chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. Grün 2×, Rot ½×, Schwarz wirkungslos.',
+    natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
+    prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
+    aboutText: [
+      'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Fundorte, Pokédex-Einträge und Boss-Teams. Spiel, Sprache und letzter Bildschirm werden gespeichert.',
+      'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
+      'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
+      'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
+      'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
+    ],
+  },
+};
+const t = (k, ...a) => { const v = T[LANG][k] ?? T.en[k]; return typeof v === 'function' ? v(...a) : v ?? k; };
+const locale = () => (LANG === 'de' ? 'de-DE' : 'en-US');
+const num1 = (x) => x.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct = (x) => (LANG === 'de' ? `${x.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %` : `${x.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`);
+
+const ICON = {
+  back: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  check: '<svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ball: '<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><path d="M5 50h30M65 50h30" stroke="currentColor" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
+  cat: {
+    2: '<svg class="cat" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#E8592B"/><path d="M10 3.6l1.7 3.7 4-1-2.3 3.4 2.3 3.4-4-1L10 16.4l-1.7-3.7-4 1 2.3-3.4L4.3 6.3l4 1z" fill="#FFE3B8"/></svg>',
+    3: '<svg class="cat" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#3B5FC0"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#D4DEFF" stroke-width="1.7"/><circle cx="10" cy="10" r="2.1" fill="#D4DEFF"/></svg>',
+    1: '<svg class="cat" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#8A868C"/><path d="M10 4a6 6 0 1 0 0 12a3 3 0 0 1 0-6a3 3 0 0 0 0-6z" fill="#F1F1F1"/></svg>',
+  },
+};
+const TCOL = { 1: '#9FA19F', 2: '#FF8000', 3: '#81B9EF', 4: '#9141CB', 5: '#915121', 6: '#AFA981', 7: '#91A119', 8: '#704170', 9: '#60A1B8', 10: '#E62829', 11: '#2980EF', 12: '#3FA129', 13: '#FAC000', 14: '#EF4179', 15: '#3DCEF3', 16: '#5060E1', 17: '#624D4E', 18: '#EF70EF', 19: '#44B8A8', 10001: '#68A090', 0: '#8E8E93' };
+const TX = {}, TB = {};
+{
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255);
+  const lum = (c) => { const f = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); const [r, g, b] = c.map(f); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const W = [1, 1, 1], D = rgb('#16161a');
+  for (const [id, hex] of Object.entries(TCOL)) {
+    const c0 = rgb(hex);
+    if (con(c0, D) > con(c0, W)) { TX[id] = '#16161a'; TB[id] = hex; continue; }
+    TX[id] = '#fff';
+    let c = c0, n = 0;
+    while (con(c, W) < 4.5 && n++ < 24) c = c.map((v) => v * 0.95);
+    TB[id] = '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  }
+}
+// starter species per game: grass, fire, water (Yellow: the rival's Eevee evolutions)
+const STARTERS = {
+  rb: [1, 4, 7], frlg: [1, 4, 7], gs: [152, 155, 158], c: [152, 155, 158], hgss: [152, 155, 158], rs: [252, 255, 258], e: [252, 255, 258], oras: [252, 255, 258],
+  dp: [387, 390, 393], pt: [387, 390, 393], bdsp: [387, 390, 393], bw: [495, 498, 501], b2w2: [495, 498, 501], xy: [650, 653, 656], sm: [722, 725, 728], usum: [722, 725, 728],
+  swsh: [810, 813, 816], sv: [906, 909, 912], y: [135, 136, 134],
+};
+const CATS = ['gym', 'e4', 'champ', 'rival', 'evil', 'rematch', 'challenge', 'other'];
+
+/* ---------------- data ---------------- */
+let C, INF, G, GD, DE = null, FILES = null, AV = new Uint8Array(200), CHART = null, CHART_GEN = 0;
+const MON = new Map(), SP = [], MOVE = new Map(), ABIL = new Map(), TYPE = new Map(), PT = new Map(), PS = new Map(), PA = new Map(), CHG = new Map(), MC = new Map(), GAMES = {}, DEG = {};
+let SPC, SPP, ARC, ARP, NMON;
+let TOP = true;
+try { TOP = window.top === window; } catch (e) { TOP = false; }
+const IN_CLAUDE = !TOP || !!window.claude;
+const SWMODE = 'serviceWorker' in navigator && window.isSecureContext && !IN_CLAUDE;
+const vq = (p) => (SWMODE && FILES && FILES.f && FILES.f[p] ? `${p}?v=${FILES.f[p]}` : p);
+
+async function getJSON(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  if (!r.body || !r.body.getReader) return r.json();
+  const reader = r.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    n += value.length;
+    if (onBytes) onBytes(n);
+  }
+  return JSON.parse(await new Blob(parts).text());
+}
+
+function indexData() {
+  C.types.forEach(([id, name, gen]) => TYPE.set(id, { id, name, gen }));
+  TYPE.set(10001, { id: 10001, name: '???', gen: 2 });
+  NMON = C.mon.length;
+  C.mon.forEach((r, i) => MON.set(r[0], { pid: r[0], sid: r[1], name: r[2], label: r[3], types: r[4], stats: r[5], abil: r[6], h: r[7], w: r[8], exp: r[9], evs: r[10], px: r[11], idx: i }));
+  C.species.forEach((r) => { SP[r[0]] = { sid: r[0], name: r[1], genus: r[2], gen: r[3], capture: r[4], happy: r[5], gender: r[6], hatch: r[7], growth: r[8], egg: r[9], chain: r[10], flags: r[11], forms: r[12] }; });
+  INF.moves.forEach((r) => MOVE.set(r[0], { id: r[0], name: r[1], type: r[2], cat: r[3], power: r[4], acc: r[5], pp: r[6], prio: r[7], gen: r[8], eff: r[9] }));
+  INF.abil.forEach((r) => ABIL.set(r[0], { id: r[0], name: r[1], eff: r[2], gen: r[3] }));
+  const add = (map, k, v) => { let a = map.get(k); if (!a) map.set(k, (a = [])); a.push(v); };
+  C.past.types.forEach(([p, g, ts]) => add(PT, p, [g, ts]));
+  PT.forEach((a) => a.sort((x, y) => x[0] - y[0]));
+  C.past.stats.forEach(([p, g, s, v]) => add(PS, p, [g, s, v]));
+  C.past.abil.forEach(([p, g, slot, a, h]) => add(PA, p, [g, slot, a, h]));
+  INF.moveChg.forEach((r) => add(CHG, r[0], r.slice(1)));
+  [SPC, SPP] = C.atlas.spr;
+  [ARC, ARP] = C.atlas.art;
+  let css = '';
+  for (let s = 0; s * SPP < NMON; s++) css += `.s${s}{background-image:url(${vq(`img/spr-${s}.png`)});background-size:${SPC * 100}% ${Math.ceil(Math.min(SPP, NMON - s * SPP) / SPC) * 100}%}`;
+  for (let s = 0; s * ARP < NMON; s++) css += `.a${s}{background-image:url(${vq(`img/art-${s}.webp`)});background-size:${ARC * 100}% ${Math.ceil(Math.min(ARP, NMON - s * ARP) / ARC) * 100}%}`;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+}
+
+function prepGame(d) {
+  d.byPid = new Map();
+  d.byArea = new Map();
+  for (const e of d.enc) {
+    if (!d.byPid.has(e[0])) d.byPid.set(e[0], []);
+    d.byPid.get(e[0]).push(e);
+    if (!d.byArea.has(e[2])) d.byArea.set(e[2], []);
+    d.byArea.get(e[2]).push(e);
+  }
+  d.moveSet = new Set();
+  for (const pid in d.learn) {
+    const [L, M, E, Tt, O] = d.learn[pid];
+    L.forEach((x) => d.moveSet.add(x[1]));
+    M.forEach((x) => d.moveSet.add(x));
+    E.forEach((x) => d.moveSet.add(x));
+    Tt.forEach((x) => d.moveSet.add(x));
+    O.forEach((x) => d.moveSet.add(x[1]));
+  }
+  for (const k in d.tm) d.moveSet.add(+k);
+}
+
+const gameById = (id) => C.games.find((g) => g.id === id) || C.games.find((g) => g.id === 'sv');
+async function loadGame(id, onBytes) {
+  const g = gameById(id);
+  if (!GAMES[g.id]) {
+    const d = await getJSON(vq(`data/game-${g.id}.json`), onBytes);
+    prepGame(d);
+    GAMES[g.id] = d;
+  }
+  G = g;
+  GD = GAMES[g.id];
+  MC.clear();
+  const s = atob(g.avail);
+  AV = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) AV[i] = s.charCodeAt(i);
+}
+async function ensureDE(onBytes) {
+  if (LANG !== 'de') return;
+  if (!DE) DE = await getJSON(vq('data/de.json'), onBytes);
+  if (G && !DEG[G.id]) DEG[G.id] = await getJSON(vq(`data/de-game-${G.id}.json`), onBytes);
+}
+const inGame = (sid) => !!(AV[sid >> 3] & (1 << (sid & 7)));
+const isDE = () => LANG === 'de' && !!DE;
+
+/* names in the chosen language */
+const spName = (sid) => (isDE() && DE.sp[sid] ? DE.sp[sid][0] : SP[sid].name);
+const genus = (sid) => (isDE() && DE.sp[sid] ? DE.sp[sid][1] : SP[sid].genus);
+function monName(pid) {
+  const m = MON.get(pid);
+  if (!isDE()) return m.name;
+  const f = DE.forms[pid];
+  return f ? f[0] : spName(m.sid);
+}
+const formLabel = (pid) => (isDE() && DE.forms[pid] ? DE.forms[pid][1] : MON.get(pid).label);
+const moveName = (id) => (isDE() && DE.moves[id] ? DE.moves[id][0] : (MOVE.get(id) || { name: '?' }).name);
+const moveDesc = (id) => (isDE() && DE.moves[id] && DE.moves[id][1] ? DE.moves[id][1] : (MOVE.get(id) || { eff: '' }).eff);
+const abilName = (id) => (isDE() && DE.abil[id] ? DE.abil[id][0] : (ABIL.get(id) || { name: '?' }).name);
+const abilDesc = (id) => (isDE() && DE.abil[id] && DE.abil[id][1] ? DE.abil[id][1] : (ABIL.get(id) || { eff: '' }).eff);
+const itemName = (id) => (isDE() && DE.items[id]) || INF.items[id] || '';
+const tname = (tid) => (isDE() && DE.types[tid]) || (TYPE.get(tid) || { name: '???' }).name;
+const eggName = (id) => (isDE() && DE.egg[id]) || C.egg[id] || '';
+const growthName = (id) => (isDE() && DE.growth[id]) || C.growth[id] || '';
+const methodName = (id) => (isDE() && DE.methods[id]) || INF.methods[id] || 'Wild';
+const condName = (id) => (isDE() && DE.conds[id]) || INF.conds[id] || '';
+const gameName = (g) => (isDE() && DE.games[g.id] ? DE.games[g.id][0] : g.name);
+const gameShort = (g) => (isDE() && DE.games[g.id] ? DE.games[g.id][1] : g.short);
+const verName = (v) => (isDE() && DE.vers[v[0]]) || v[1];
+const dexName = (d) => (isDE() && DE.dex[d[0]]) || d[1];
+const shortDex = (n) => n.replace(/^(Original|Updated|Extended|New|Erweitertes|Aktualisiertes|Neue)\s+/, '');
+const areaName = (i) => (isDE() && DEG[G.id] && DEG[G.id].areas[i]) || GD.areas[i];
+const flavorOf = (sid) => (isDE() && DEG[G.id] ? DEG[G.id].flavor[sid] : GD.flavor[sid]) || [];
+const bossName = (n) => (isDE() && DE.boss[n]) || n;
+const bossLoc = (l) => (isDE() && DE.bossLoc[l]) || l;
+const machine = (s) => (LANG === 'de' ? String(s).replace(/^HM/, 'VM').replace(/^TR/, 'TP') : s);
+const evoText = (m) => (LANG === 'de' && m[3] ? m[3] : m[0]);
+
+function typesOf(m) {
+  const p = PT.get(m.pid);
+  if (p) for (const [g, ts] of p) if (g >= G.gen) return ts;
+  return m.types;
+}
+function statsOf(m) {
+  const s = m.stats.slice();
+  let special = null;
+  const p = PS.get(m.pid);
+  if (p) {
+    const best = {};
+    for (const [g, st, v] of p) if (g >= G.gen && (!best[st] || g < best[st][0])) best[st] = [g, v];
+    for (const st in best) { if (+st === 9) special = best[st][1]; else if (st >= 1 && st <= 6) s[st - 1] = best[st][1]; }
+  }
+  return { s, special: special ?? s[3] };
+}
+function abilOf(m) {
+  if (G.gen < 3) return [];
+  const slots = {};
+  let i = 1;
+  for (const [a, h] of m.abil) { if (h) slots[3] = { a, h: 1 }; else slots[i++] = { a, h: 0 }; }
+  const p = PA.get(m.pid);
+  if (p) {
+    const best = {};
+    for (const [g, slot, a, h] of p) if (g >= G.gen && (!best[slot] || g < best[slot][0])) best[slot] = [g, a, h];
+    for (const sl in best) { if (best[sl][1] == null) delete slots[sl]; else slots[sl] = { a: best[sl][1], h: best[sl][2] }; }
+  }
+  return Object.keys(slots).sort().map((k) => slots[k]);
+}
+const PHYS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+function mv(id) {
+  let o = MC.get(id);
+  if (o) return o;
+  const m = MOVE.get(id);
+  if (!m) return null;
+  o = { ...m, name: moveName(id), eff: moveDesc(id) };
+  const rows = CHG.get(id);
+  if (rows) {
+    ['type', 'power', 'pp', 'acc', 'prio'].forEach((f, i) => {
+      let best = null;
+      for (const r of rows) if (r[0] > G.vgo && r[i + 1] != null && (!best || r[0] < best[0])) best = r;
+      if (best) o[f] = best[i + 1];
+    });
+  }
+  if (G.gen <= 3 && o.cat !== 1) o.cat = o.type === 10001 ? 1 : PHYS.has(o.type) ? 2 : 3;
+  MC.set(id, o);
+  return o;
+}
+function typeIds() { return C.types.filter((x) => x[2] <= G.gen && x[0] <= 18).map((x) => x[0]); }
+function chart() {
+  if (CHART && CHART_GEN === G.gen) return CHART;
+  CHART = {};
+  for (let a = 1; a <= 18; a++) {
+    CHART[a] = {};
+    for (let d = 1; d <= 18; d++) {
+      let v = C.chart[a - 1][d - 1], best = null;
+      for (const r of C.chartPast) if (r[0] === a && r[1] === d && r[3] >= G.gen && (!best || r[3] < best[3])) best = r;
+      if (best) v = best[2];
+      CHART[a][d] = v / 2;
+    }
+  }
+  CHART_GEN = G.gen;
+  return CHART;
+}
+function defense(types) {
+  const ch = chart(), out = {};
+  for (const a of typeIds()) {
+    let x = 1;
+    for (const d of types) if (d <= 18) x *= ch[a][d];
+    out[a] = x;
+  }
+  return out;
+}
+
+/* ---------------- small renderers ---------------- */
+function apos(i, per, cols) {
+  const s = Math.floor(i / per), n = i % per;
+  const rows = Math.ceil(Math.min(per, NMON - s * per) / cols);
+  const c = n % cols, r = Math.floor(n / cols);
+  return [s, ((c * 100) / (cols - 1)).toFixed(3), rows > 1 ? ((r * 100) / (rows - 1)).toFixed(3) : '0'];
+}
+function spr(pid, size = 54) {
+  const m = MON.get(pid) || MON.get(1);
+  const [s, x, y] = apos(m.idx, SPP, SPC);
+  return `<i class="spr s${s}${m.px ? ' px' : ''}" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%" aria-hidden="true"></i>`;
+}
+function art(pid) {
+  const m = MON.get(pid);
+  const [s, x, y] = apos(m.idx, ARP, ARC);
+  return `<i class="art a${s}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid))}"></i>`;
+}
+const tvars = (tid) => `--tb:${TB[tid] || TB[0]};--tx:${TX[tid] || '#fff'};--tc:${TCOL[tid] || TCOL[0]}`;
+const pill = (tid, cls = '') => `<span class="tp ${cls}" style="${tvars(tid)}">${esc(tname(tid))}</span>`;
+const pills = (ts, cls = '') => `<span class="tps">${ts.map((x) => pill(x, cls)).join('')}</span>`;
+const cat = (c) => ICON.cat[c] || '';
+const dots = (g) => `<span class="dots">${g.vers.map((v) => `<i style="--vc:${v[2]}"></i>`).join('')}</span>`;
+const gamePill = () => `<button class="gp" data-act="game" aria-label="${esc(t('changeGame', gameName(G)))}">${dots(G)}${esc(gameShort(G))}${ICON.down}</button>`;
+function verBadge(mask) {
+  const vs = G.vers;
+  if (vs.length < 2 || !mask || mask === (1 << vs.length) - 1) return '';
+  return vs.filter((v, i) => mask & (1 << i)).map((v) => `<span class="vb" style="--vc:${v[2]}">${esc(verName(v))}</span>`).join('');
+}
+const multTxt = (x) => (x === 0.25 ? '¼×' : x === 0.5 ? '½×' : x + '×');
+function dexNum(sid) {
+  for (const d of G.dex) {
+    const hit = (C.dex[d[0]] || []).find((r) => r[1] === sid);
+    if (hit) return [dexName(d), hit[0]];
+  }
+  return null;
+}
+let toastT;
+function toast(msg, ms = 1800) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  if (ms) toastT = setTimeout(() => el.classList.remove('on'), ms);
+}
+const kb = (n) => (n > 1048576 ? num1(n / 1048576) + ' MB' : Math.round(n / 1024) + ' KB');
+
+/* ---------------- navigation ---------------- */
+const STACKS = { dex: [], moves: [], boss: [], more: [] };
+let TAB = 'dex';
+function View(o) {
+  const el = document.createElement('section');
+  el.className = 'view ' + (o.cls || '');
+  el.innerHTML = `<header class="nav"><div>${o.back ? `<button class="nav-back">${ICON.back}<span></span></button>` : ''}</div><h1 class="nav-t"></h1><div class="nav-r"></div></header><div class="scroller"></div>`;
+  const v = { el, o, route: o.route || null, sc: el.querySelector('.scroller'), nav: el.querySelector('.nav'), state: o.state || {} };
+  v.title = (s) => { el.querySelector('.nav-t').textContent = s; };
+  v.render = () => { const b = el.querySelector('.nav-back span'); if (b) b.textContent = t('back'); o.render(v); };
+  if (o.large) v.sc.addEventListener('scroll', () => v.nav.classList.toggle('show-t', v.sc.scrollTop > 40), { passive: true });
+  else if (!o.cls) v.nav.classList.add('show-t');
+  const b = el.querySelector('.nav-back');
+  if (b) b.addEventListener('click', () => pop());
+  v.sc.addEventListener('click', (e) => onTap(e, v));
+  return v;
+}
+function push(v, tab = TAB, animate = true) {
+  const st = STACKS[tab], prev = st[st.length - 1];
+  st.push(v);
+  v.render();
+  $('#tab-' + tab).appendChild(v.el);
+  if (prev) {
+    if (!animate || reduced()) prev.el.classList.add('behind', 'gone');
+    else {
+      v.el.classList.add('enter');
+      void v.el.offsetWidth;
+      v.el.classList.remove('enter');
+      prev.el.classList.add('behind');
+      setTimeout(() => { if (prev.el.classList.contains('behind')) prev.el.classList.add('gone'); }, 360);
+    }
+  }
+  saveNav();
+}
+function pop(toRoot) {
+  const st = STACKS[TAB];
+  while (st.length > 1) {
+    const v = st.pop(), prev = st[st.length - 1];
+    if (toRoot && st.length > 1) { v.el.remove(); continue; }
+    prev.el.classList.remove('gone', 'behind', 'drag');
+    prev.el.style.transform = '';
+    if (reduced()) v.el.remove();
+    else { v.el.classList.remove('drag'); v.el.style.transform = ''; v.el.classList.add('enter'); setTimeout(() => v.el.remove(), 360); }
+    if (!toRoot) break;
+  }
+  saveNav();
+}
+function setTab(tb, quiet) {
+  if (tb === TAB && !quiet) {
+    if (STACKS[tb].length > 1) pop(true);
+    else STACKS[tb][0].sc.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    return;
+  }
+  TAB = tb;
+  for (const k in STACKS) $('#tab-' + k).hidden = k !== tb;
+  document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  saveNav();
+}
+function saveNav() {
+  if (!G) return;
+  const st = {};
+  for (const k in STACKS) st[k] = STACKS[k].slice(1).map((v) => v.route).filter(Boolean);
+  store.set('nav', { tab: TAB, st });
+}
+const ROUTES = {
+  mon: (a) => (MON.has(a) ? viewMon(a) : null),
+  move: (a) => (MOVE.has(a) ? viewMove(a) : null),
+  abil: (a) => (ABIL.has(a) ? viewAbility(a) : null),
+  boss: (a) => (GD.boss[a] ? viewBoss(a) : null),
+  area: (a) => (GD.byArea.has(a) ? viewArea(a) : null),
+  page: (a) => (PAGES[a] ? PAGES[a]() : null),
+};
+function restoreNav() {
+  const nav = store.get('nav', null);
+  if (!nav || !nav.st) return;
+  for (const k in STACKS) {
+    for (const r of (nav.st[k] || []).slice(0, 12)) {
+      const v = Array.isArray(r) && ROUTES[r[0]] ? ROUTES[r[0]](r[1]) : null;
+      if (v) push(v, k, false);
+    }
+  }
+  if (STACKS[nav.tab]) setTab(nav.tab, true);
+}
+function resetStacks() {
+  for (const k in STACKS) {
+    while (STACKS[k].length > 1) STACKS[k].pop().el.remove();
+    const root = STACKS[k][0];
+    root.el.classList.remove('behind', 'gone');
+    root.render();
+  }
+}
+function rerenderAll() {
+  for (const k in STACKS) for (const v of STACKS[k]) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+}
+function chrome() {
+  document.documentElement.lang = LANG;
+  const lab = { dex: t('tab_dex'), moves: t('tab_moves'), boss: t('tab_boss'), more: t('tab_more') };
+  document.querySelectorAll('.tabbar button').forEach((b) => { b.querySelector('span').textContent = lab[b.dataset.tab]; });
+  $('#sheetTitle').textContent = t('yourGame');
+  $('#sheetDone').textContent = t('done');
+}
+// swipe from the left edge to go back
+{
+  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null;
+  document.addEventListener('touchstart', (e) => {
+    const st = STACKS[TAB];
+    const tt = e.touches[0];
+    const left = tt.clientX - $('#app').getBoundingClientRect().left;
+    if (st.length < 2 || left > 24 || !$('#sheet').hidden) return;
+    on = true; sx = tt.clientX; sy = tt.clientY; dx = 0; cur = st[st.length - 1]; prev = st[st.length - 2];
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    const tt = e.touches[0];
+    dx = Math.max(0, tt.clientX - sx);
+    if (Math.abs(tt.clientY - sy) > 40 && dx < 30) { on = false; return; }
+    cur.el.classList.add('drag');
+    prev.el.classList.add('drag');
+    prev.el.classList.remove('gone');
+    cur.el.style.transform = `translateX(${dx}px)`;
+    prev.el.style.transform = `translateX(${-26 + (dx / cur.el.offsetWidth) * 26}%)`;
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!on) return;
+    on = false;
+    cur.el.classList.remove('drag');
+    prev.el.classList.remove('drag');
+    cur.el.style.transform = '';
+    prev.el.style.transform = '';
+    if (dx > 90) pop();
+    else prev.el.classList.add('gone');
+  });
+}
+
+/* ---------------- taps ---------------- */
+function onTap(e, v) {
+  const el = e.target.closest('[data-pid],[data-move],[data-abil],[data-boss],[data-area],[data-act],[data-go]');
+  if (!el) return;
+  if (el.dataset.pid) return push(viewMon(+el.dataset.pid));
+  if (el.dataset.move) return push(viewMove(+el.dataset.move));
+  if (el.dataset.abil) return push(viewAbility(+el.dataset.abil));
+  if (el.dataset.boss) return push(viewBoss(+el.dataset.boss));
+  if (el.dataset.area) return push(viewArea(+el.dataset.area));
+  if (el.dataset.go) return push(PAGES[el.dataset.go]());
+  if (el.dataset.act === 'game') return openGames();
+  if (el.dataset.act && v.acts && v.acts[el.dataset.act]) v.acts[el.dataset.act](el);
+}
+
+/* ---------------- game picker, language ---------------- */
+function openGames() {
+  const body = $('#sheetBody');
+  const gens = [...new Set(C.games.map((g) => g.gen))];
+  body.innerHTML = gens.map((gen) => `<h3 class="sh">${t('gen', gen)}</h3><div class="list">${C.games.filter((g) => g.gen === gen).map((g) => `<button class="lrow" data-g="${g.id}">${dots(g)}<span class="grow">${esc(gameName(g))}<small>${esc(g.dex.map((d) => shortDex(dexName(d))).join(', '))}${g.enc ? '' : ' · ' + t('noLoc')}${g.boss ? '' : ' · ' + t('noGyms')}</small></span>${g.id === G.id ? ICON.check : ''}</button>`).join('')}</div>`).join('');
+  $('#sheet').hidden = false;
+  const cur = body.querySelector(`[data-g="${G.id}"]`);
+  if (cur) cur.scrollIntoView({ block: 'center' });
+  body.onclick = async (e) => {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    closeSheet();
+    await setGame(b.dataset.g);
+  };
+}
+function closeSheet() { $('#sheet').hidden = true; }
+$('#sheetDone').addEventListener('click', closeSheet);
+$('#sheet .bg').addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+async function setGame(id) {
+  if (G && id === G.id) return;
+  const g = gameById(id);
+  try {
+    toast(t('loadingGame', gameName(g)), 0);
+    await loadGame(id, (n) => toast(`${t('loadingGame', gameName(g))} ${kb(n)}`, 0));
+    await ensureDE();
+    store.set('game', id);
+    rerenderAll();
+    saveNav();
+    toast(t('showing', gameName(g)));
+  } catch (err) {
+    toast(t('loadGameFail', gameName(g)), 3500);
+  }
+}
+async function setLang(l) {
+  if (l === LANG) return;
+  const old = LANG;
+  LANG = l;
+  try {
+    await ensureDE((n) => toast(`${t('loading')} ${kb(n)}`, 0));
+  } catch (err) {
+    LANG = old;
+    toast(t('loadGameFail', 'Deutsch'), 3500);
+    return;
+  }
+  store.set('lang', l);
+  MC.clear();
+  chrome();
+  rerenderAll();
+  toast(l === 'de' ? 'Deutsch' : 'English', 1200);
+}
+
+/* ---------------- Pokédex list ---------------- */
+function viewDex() { return View({ title: 'Pokédex', large: true, render: renderDex, state: { q: '', type: 0 } }); }
+function renderDex(v) {
+  v.title('Pokédex');
+  const mode = store.get('mode', 'regional');
+  const regionLabel = shortDex(dexName(G.dex[0])) + (G.dex.length > 1 ? ' +' + (G.dex.length - 1) : '');
+  v.sc.innerHTML = `<div class="lt"><h2>Pokédex</h2>${gamePill()}</div>
+  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchDexAria'))}" value="${esc(v.state.q)}"></label>
+  <div class="seg" role="group" aria-label="${esc(t('whichDex'))}"><button data-act="mode" data-m="regional" class="${mode === 'regional' ? 'on' : ''}">${esc(regionLabel)}</button><button data-act="mode" data-m="national" class="${mode === 'national' ? 'on' : ''}">${esc(t('national'))}</button></div></div>
+  <div class="chips" role="group" aria-label="${esc(t('typeFilter'))}"><button class="chip ${v.state.type ? '' : 'on'}" data-act="type" data-t="0">${esc(t('allTypes'))}</button>${typeIds().map((x) => `<button class="chip t ${v.state.type === x ? 'on' : ''}" style="${tvars(x)}" data-act="type" data-t="${x}">${esc(tname(x))}</button>`).join('')}</div>
+  <div class="dexOut"></div>`;
+  const inp = v.sc.querySelector('input');
+  let deb;
+  inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; dexList(v); }, 90); });
+  v.acts = {
+    mode: (b) => { store.set('mode', b.dataset.m); v.render(); },
+    type: (b) => { const x = +b.dataset.t; v.state.type = v.state.type === x ? 0 : x; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', +c.dataset.t === v.state.type)); dexList(v); },
+  };
+  dexList(v);
+}
+function dexList(v) {
+  const mode = store.get('mode', 'regional');
+  const q = norm(v.state.q || ''), qn = (v.state.q || '').replace(/[^0-9]/g, ''), ty = v.state.type;
+  const ok = (sid, n) => {
+    const sp = SP[sid];
+    if (!sp) return false;
+    if (q) {
+      const byNum = qn && (+qn === n || +qn === sid);
+      if (!byNum && !norm(spName(sid)).includes(q) && !norm(sp.name).includes(q)) return false;
+    }
+    if (ty && !typesOf(MON.get(sp.forms[0])).includes(ty)) return false;
+    return true;
+  };
+  const groups = [];
+  if (mode === 'regional') {
+    const seen = new Set();
+    for (const d of G.dex) {
+      const rows = (C.dex[d[0]] || []).filter(([n, s]) => { seen.add(s); return ok(s, n); });
+      if (rows.length) groups.push([G.dex.length > 1 ? dexName(d) : '', rows]);
+    }
+    if (q || qn) {
+      const extra = [];
+      for (let s = 1; s < SP.length; s++) if (!seen.has(s) && ok(s, s)) extra.push([s, s]);
+      if (extra.length) groups.push([t('outside'), extra, 4]);
+    }
+  } else {
+    const rows = [];
+    for (let s = 1; s < SP.length; s++) if (ok(s, s)) rows.push([s, s]);
+    groups.push(['', rows]);
+  }
+  const w = mode === 'regional' ? 3 : 4;
+  let total = 0;
+  const html = groups.map(([name, rows, ww]) => {
+    total += rows.length;
+    return `${name ? `<h3 class="sh">${esc(name)}<b>${rows.length}</b></h3>` : ''}<div class="list">${rows.map(([n, s]) => {
+      const m = MON.get(SP[s].forms[0]);
+      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58)}<span class="nm">${esc(spName(s))}</span>${pills(typesOf(m), 'sm')}</button>`;
+    }).join('')}</div>`;
+  }).join('');
+  v.sc.querySelector('.dexOut').innerHTML = total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
+}
+
+/* ---------------- Pokémon detail ---------------- */
+const MTABS = ['about', 'stats', 'evo', 'moves', 'where'];
+function viewMon(pid) {
+  const v = View({ title: '', back: true, cls: 'monv', render: renderMon, route: ['mon', pid] });
+  v.pid = pid;
+  v.sc.addEventListener('scroll', () => v.nav.classList.toggle('show-t', v.sc.scrollTop > 250), { passive: true });
+  return v;
+}
+function renderMon(v) {
+  const m = MON.get(v.pid), sp = SP[m.sid], types = typesOf(m), t0 = types[0];
+  v.route = ['mon', v.pid];
+  v.title(monName(m.pid));
+  v.el.style.setProperty('--hc', TCOL[t0]);
+  v.el.style.setProperty('--hx', TX[t0]);
+  const tab = store.get('montab', 'about');
+  const rn = dexNum(sp.sid);
+  const forms = sp.forms.length > 1 ? `<div class="forms" role="group" aria-label="${esc(t('forms'))}">${sp.forms.map((f) => `<button data-act="form" data-f="${f}" class="${f === m.pid ? 'on' : ''}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div>` : '';
+  v.sc.innerHTML = `<div class="hero">${ICON.ball}
+    <div class="hnum"><span>#${pad(sp.sid, 4)}</span>${rn ? `<span>${esc(shortDex(rn[0]))} #${pad(rn[1], 3)}</span>` : ''}</div>
+    ${sp.sid > 1 ? `<button class="hstep prev" data-act="step" data-d="-1" aria-label="${esc(t('prev'))}">${ICON.back}</button>` : ''}${sp.sid < SP.length - 1 ? `<button class="hstep next" data-act="step" data-d="1" aria-label="${esc(t('next'))}">${ICON.back}</button>` : ''}
+    <div class="hero-art">${art(m.pid)}</div>
+    <h2>${esc(monName(m.pid))}</h2><div class="hgenus">${esc(genus(sp.sid))}</div>${pills(types)}${forms}</div>
+  <div class="dtabs" role="tablist">${MTABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tab" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('t_' + k))}</button>`).join('')}</div>
+  <div class="tb"></div>`;
+  v.acts = {
+    tab: (b) => { store.set('montab', b.dataset.k); v.sc.querySelectorAll('.dtabs button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); monTab(v); },
+    form: (b) => { v.pid = +b.dataset.f; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; saveNav(); },
+    step: (b) => { const s = sp.sid + +b.dataset.d; if (SP[s]) { v.pid = SP[s].forms[0]; v.render(); v.sc.scrollTop = 0; saveNav(); } },
+    mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
+    gamejump: async (b) => { await setGame(b.dataset.g); },
+  };
+  monTab(v);
+}
+function monTab(v) {
+  const k = store.get('montab', 'about');
+  v.sc.querySelector('.tb').innerHTML = { about: tabAbout, stats: tabStats, evo: tabEvo, moves: tabMoves, where: tabWhere }[k](MON.get(v.pid));
+}
+function tabAbout(m) {
+  const sp = SP[m.sid];
+  let h = '';
+  const fl = flavorOf(sp.sid);
+  h += `<h3 class="sh">${esc(t('entry'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${fl.length ? fl.map(([mask, x]) => `<p class="entry">${verBadge(mask)}${esc(x)}</p>`).join('') : `<p class="entry" style="color:var(--ink2)">${esc(t('noEntry', spName(sp.sid), gameName(G)))}</p>`}</div>`;
+  const def = defense(typesOf(m));
+  const groups = [4, 2, 0.5, 0.25, 0];
+  h += `<h3 class="sh">${esc(t('matchups'))}<b>${esc(t('genChart', G.gen))}</b></h3><div class="card mult">${groups.map((x) => { const ts = Object.keys(def).filter((a) => def[a] === x).map(Number); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('') || `<div>${esc(t('noMatch'))}</div>`}</div>`;
+  if (G.gen >= 3) h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
+  const gr = sp.gender;
+  const male = 100 - gr * 12.5, female = gr * 12.5;
+  const gender = gr < 0 ? `<b>${esc(t('genderless'))}</b>` : `<b>${gr === 0 ? pct(100) + ' ♂' : gr === 8 ? pct(100) + ' ♀' : `${pct(male)} ♂ · ${pct(female)} ♀`}</b><div class="gbar"><i style="width:${male}%;background:#3E8EF7"></i><i style="width:${female}%;background:#F25C9A"></i></div>`;
+  const ft = m.h * 3.937, ftI = Math.floor(ft / 12), inch = Math.round(ft % 12);
+  const evs = m.evs.map((x, i) => (x ? `${x} ${t('stats')[i]}` : '')).filter(Boolean).join(', ') || '—';
+  h += `<h3 class="sh">${esc(t('profile'))}</h3><div class="card kv">
+    <div><span>${esc(t('height'))}</span><b>${num1(m.h / 10)} m${LANG === 'en' ? ` <small>${ftI}′${pad(inch, 2)}″</small>` : ''}</b></div>
+    <div><span>${esc(t('weight'))}</span><b>${num1(m.w / 10)} kg${LANG === 'en' ? ` <small>${num1(m.w / 4.536)} lbs</small>` : ''}</b></div>
+    <div class="w"><span>${esc(t('gender'))}</span>${gender}</div>
+    <div><span>${esc(t('catchRate'))}</span><b>${sp.capture ?? '—'}</b></div>
+    <div><span>${esc(t('friend'))}</span><b>${sp.happy ?? '—'}</b></div>
+    <div><span>${esc(t('eggGroups'))}</span><b>${esc(sp.egg.map(eggName).join(', ') || '—')}</b></div>
+    <div><span>${esc(t('eggCycles'))}</span><b>${sp.hatch ?? '—'}</b></div>
+    <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b></div>
+    <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
+    <div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div></div>`;
+  const held = GD.held[m.pid] || [];
+  if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<div class="lrow"><span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b></div>`).join('')}</div>`;
+  return h;
+}
+function statColor(x) { return x < 50 ? '#F0574D' : x < 70 ? '#F7962B' : x < 90 ? '#F5C531' : x < 110 ? '#A3D13C' : x < 140 ? '#2DBE67' : '#18B5A8'; }
+function tabStats(m) {
+  const { s, special } = statsOf(m);
+  const N = t('stats');
+  const rows = G.gen === 1 ? [[N[0], s[0]], [N[1], s[1]], [N[2], s[2]], [N[5], s[5]], [t('special'), special]] : N.map((n, i) => [n, s[i]]);
+  const tot = rows.reduce((a, r) => a + r[1], 0);
+  let h = `<h3 class="sh">${esc(t('baseStats'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${rows.map(([n, x]) => `<div class="stat"><span>${esc(n)}</span><b>${x}</b><div class="bar"><i style="width:${Math.min(100, (x / 200) * 100)}%;background:${statColor(x)}"></i></div></div>`).join('')}<div class="stat tot"><span>${esc(t('total'))}</span><b>${tot}</b><div></div></div></div>`;
+  const shed = m.sid === 292;
+  const range = (b, isHp, L) => {
+    if (G.gen <= 2) {
+      const lo = Math.floor((b * 2 * L) / 100), hi = Math.floor((((b + 15) * 2 + 63) * L) / 100);
+      return isHp ? [lo + L + 10, hi + L + 10] : [lo + 5, hi + 5];
+    }
+    if (isHp) return shed ? [1, 1] : [Math.floor((2 * b * L) / 100) + L + 10, Math.floor(((2 * b + 31 + 63) * L) / 100) + L + 10];
+    return [Math.floor((Math.floor((2 * b * L) / 100) + 5) * 0.9), Math.floor((Math.floor(((2 * b + 31 + 63) * L) / 100) + 5) * 1.1)];
+  };
+  h += `<h3 class="sh">${esc(t('ranges'))}</h3><div class="card"><table class="rng"><thead><tr><th>${esc(t('stat'))}</th><th>Lv. 50</th><th>Lv. 100</th></tr></thead><tbody>${rows.map(([n, x], i) => { const a = range(x, i === 0, 50), b = range(x, i === 0, 100); return `<tr><td>${esc(n)}</td><td>${a[0]}–${a[1]}</td><td>${b[0]}–${b[1]}</td></tr>`; }).join('')}</tbody></table></div>
+  <p class="note">${esc(G.gen <= 2 ? t('noteOld') : t('noteNew'))}${G.id === 'lgpe' ? esc(t('noteLg')) : ''}</p>`;
+  return h;
+}
+function tabEvo(m) {
+  const sp = SP[m.sid];
+  const edges = INF.evo[sp.chain] || [];
+  const node = (pid) => {
+    const n = MON.get(pid);
+    return `<button class="enode${pid === m.pid ? ' cur' : ''}${inGame(n.sid) ? '' : ' dim'}" data-pid="${pid}">${spr(pid, 52)}<span class="nm">${esc(monName(pid))}</span>${pills(typesOf(n), 'xs')}</button>`;
+  };
+  if (!edges.length) return `<h3 class="sh">${esc(t('evolution'))}</h3><div class="card evo">${node(m.pid)}<p class="note" style="margin:10px 4px 0">${esc(t('noEvo', spName(sp.sid)))}</p></div>`;
+  const kids = new Map(), child = new Set();
+  for (const [f, to, ms] of edges) { if (!kids.has(f)) kids.set(f, []); kids.get(f).push([to, ms]); child.add(to); }
+  const roots = [...new Set(edges.map((e) => e[0]))].filter((f) => !child.has(f));
+  const has = (r, target) => { const st = [r]; while (st.length) { const x = st.pop(); if (x === target) return true; for (const [to] of kids.get(x) || []) st.push(to); } return false; };
+  const focus = roots.some((r) => has(r, m.pid)) ? m.pid : sp.forms[0];
+  roots.sort((a, b) => has(b, focus) - has(a, focus) || a - b);
+  const how = (ms) => {
+    const okm = ms.filter(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && !(G.gen > 7 && x.includes('affection')));
+    const show = okm.length ? okm : ms;
+    return `<div class="ehow">${show.map((x) => `<span class="meth">${esc(evoText(x))}</span>`).join(`<em>${esc(t('or'))}</em>`)}${okm.length ? '' : `<span class="no">${esc(t('notPossible', gameName(G)))}</span>`}</div>`;
+  };
+  const branch = (pid, depth) => `${node(pid)}${(kids.get(pid) || []).length && depth < 6 ? `<div class="ekids">${kids.get(pid).map(([to, ms]) => `<div class="estep">${how(ms)}${branch(to, depth + 1)}</div>`).join('')}</div>` : ''}`;
+  return `<h3 class="sh">${esc(t('evolution'))}<b>${esc(t('methodsFor', gameShort(G)))}</b></h3>${roots.map((r, i) => `${i ? `<h3 class="sh">${esc(MON.get(r).label ? t('otherForm') : t('otherLine'))}</h3>` : ''}<div class="card evo">${branch(r, 0)}</div>`).join('')}`;
+}
+function learnFor(m) {
+  const own = GD.learn[m.pid];
+  if (own) return { L: own, own: true };
+  const base = GD.learn[SP[m.sid].forms[0]];
+  return base ? { L: base, own: false } : null;
+}
+function moveRow(id, lv, sub) {
+  const o = mv(id);
+  if (!o) return '';
+  const tm = GD.tm[id];
+  return `<button class="mrow${lv == null ? ' nolv' : ''}" data-move="${id}">${lv == null ? '' : `<span class="lv">${lv}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`}<span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${tm && lv == null ? `<span class="tag">${esc(machine(tm))}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`;
+}
+const MHEAD = (lv) => `<div class="mhead${lv ? '' : ' nolv'}">${lv ? `<span>${esc(lv)}</span>` : ''}<span>${esc(t('move'))}</span><span class="n">${esc(t('pow'))}</span><span class="n">${esc(t('acc'))}</span><span class="n">${esc(t('pp'))}</span></div>`;
+const gameJump = (list) => (list.length ? `<div class="alsoin">${list.map((g) => `<button data-act="gamejump" data-g="${g.id}">${esc(gameName(g))}</button>`).join('')}</div>` : '');
+function tabMoves(m) {
+  const sp = SP[m.sid];
+  const lf = learnFor(m);
+  if (!lf) {
+    const other = C.games.filter((g) => { const s = atob(g.avail); return s.charCodeAt(sp.sid >> 3) & (1 << (sp.sid & 7)); }).reverse();
+    return `<div class="empty"><b>${esc(t('notIn', gameName(G)))}</b>${esc(t('notInTip', spName(sp.sid)))}</div>${other.length ? `<div class="card" style="margin-top:12px">${gameJump(other)}</div>` : ''}`;
+  }
+  const [L, M, E, Tt, O] = lf.L;
+  const k = store.get('movetab', 'lv');
+  const seg = [['lv', t('level'), L.length], ['tm', G.id === 'swsh' ? t('tmtr') : t('tm'), M.length], ['egg', t('egg'), E.length], ['tutor', t('tutor'), Tt.length]];
+  if (O.length) seg.push(['other', t('other'), O.length]);
+  const cur = seg.find((s) => s[0] === k && s[2]) ? k : (seg.find((s) => s[2]) || seg[0])[0];
+  let body = '';
+  if (cur === 'lv') {
+    const hasEnh = L.some((x) => x.length > 2);
+    body = MHEAD(t('lv')) + L.map((x) => moveRow(x[1], x[0] === 0 ? t('evoLv') : x[0], x.length > 2 && x[2] != null ? (G.id === 'pla' ? `M${x[2]}` : `+${x[2]}`) : '')).join('');
+    if (hasEnh) body += `<p class="note" style="margin:0;padding:10px 14px">${esc(G.id === 'pla' ? t('mastery') : t('plus'))}</p>`;
+  } else if (cur === 'tm') {
+    const tmn = (id) => GD.tm[id] || 'zz';
+    const sorted = M.slice().sort((a, b) => tmn(a).localeCompare(tmn(b), 'en', { numeric: true }));
+    body = MHEAD(t('tm')) + sorted.map((id) => { const mm = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return moveRow(id, mm ? mm[2] : '—', mm ? machine(mm[1]) : ''); }).join('');
+  } else if (cur === 'egg') body = MHEAD('') + E.map((id) => moveRow(id)).join('');
+  else if (cur === 'tutor') body = MHEAD('') + Tt.map((id) => moveRow(id)).join('');
+  else body = MHEAD('') + O.map(([, id]) => moveRow(id)).join('');
+  return `<div class="subbar"><span>${lf.own ? '' : esc(t('baseMoves'))}${esc(t('movesIn'))}</span>${gamePill()}</div>
+  <div class="pad"><div class="seg" role="group" aria-label="${esc(t('howLearned'))}">${seg.map(([kk, l, n]) => `<button data-act="mt" data-k="${kk}" class="${kk === cur ? 'on' : ''}" ${n ? '' : 'disabled style="opacity:.4"'}>${esc(l)}<small>${n}</small></button>`).join('')}</div></div>
+  <div class="card" style="margin-top:10px">${body || `<p class="txt" style="color:var(--ink2)">${esc(t('none'))}</p>`}</div>`;
+}
+function encMeta(e, noMeth) {
+  const [, mask, , meth, lo, hi, , conds] = e;
+  const lvl = lo == null ? '' : lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`;
+  return [noMeth ? '' : `<span>${esc(methodName(meth))}</span>`, lvl ? `<span>${lvl}</span>` : '', ...conds.map((c) => `<span class="tag">${esc(condName(c))}</span>`), verBadge(mask)].filter(Boolean).join('');
+}
+const encLine = (e) => `<div class="meta">${encMeta(e)}${e[6] != null ? `<span class="pct">${pct(e[6])}</span>` : ''}</div>`;
+function encRows(list) {
+  return list.map((e) => `<button data-pid="${e[0]}" class="erow" style="width:100%;align-items:center;text-align:left">${spr(e[0], 46)}<div class="grow"><b>${esc(monName(e[0]))}</b><div class="meta">${encMeta(e, true) || `<span>${esc(t('anyTime'))}</span>`}</div></div>${e[6] != null ? `<div class="rate">${pct(e[6])}</div>` : ''}</button>`).join('');
+}
+function tabWhere(m) {
+  const sp = SP[m.sid];
+  const list = GD.byPid.get(m.pid) || [];
+  const head = `<div class="subbar"><span>${esc(t('whereIn'))}</span>${gamePill()}</div>`;
+  if (!G.enc) return head + `<div class="empty"><b>${esc(t('noLocTitle'))}</b>${esc(t('noLocTip', gameName(G)))}</div>`;
+  const others = (C.encIn[m.pid] || []).map((i) => C.games[i]).filter((g) => g.id !== G.id).reverse();
+  if (!list.length) {
+    const pre = (INF.evo[sp.chain] || []).find((e) => e[1] === m.pid);
+    return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0])) : t('notWildOther', monName(m.pid), gameName(G)))}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
+  }
+  const byArea = new Map();
+  for (const e of list) { if (!byArea.has(e[2])) byArea.set(e[2], []); byArea.get(e[2]).push(e); }
+  let h = head + `<h3 class="sh">${esc(t('areas', byArea.size))}</h3><div class="card">`;
+  for (const [a, es] of byArea) h += `<div class="erow"><div class="grow"><b>${esc(areaName(a))}</b>${es.map(encLine).join('')}</div></div>`;
+  h += '</div>';
+  if (G.enc === 'routes') h += `<p class="note">${esc(t('routeNote', gameName(G)))}</p>`;
+  if (others.length) h += `<h3 class="sh">${esc(t('alsoIn'))}</h3><div class="card">${gameJump(others)}</div>`;
+  return h;
+}
+
+/* ---------------- moves ---------------- */
+function viewMoves() { return View({ title: '', large: true, render: renderMoves, state: { q: '', type: 0, cat: 0 } }); }
+function renderMoves(v) {
+  v.title(t('moves'));
+  v.sc.innerHTML = `<div class="lt"><h2>${esc(t('moves'))}</h2>${gamePill()}</div>
+  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchMoves'))}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${esc(t('searchMoves'))}" value="${esc(v.state.q)}"></label>
+  <div class="seg" role="group" aria-label="${esc(t('category'))}">${[[0, t('all')], [2, t('cat')[2]], [3, t('cat')[3]], [1, t('cat')[1]]].map(([c, l]) => `<button data-act="cat" data-c="${c}" class="${v.state.cat === c ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
+  <div class="chips" role="group" aria-label="${esc(t('typeFilter'))}"><button class="chip ${v.state.type ? '' : 'on'}" data-act="type" data-t="0">${esc(t('allTypes'))}</button>${typeIds().map((x) => `<button class="chip t ${v.state.type === x ? 'on' : ''}" style="${tvars(x)}" data-act="type" data-t="${x}">${esc(tname(x))}</button>`).join('')}</div>
+  <div class="mvOut"></div>`;
+  const inp = v.sc.querySelector('input');
+  let deb;
+  inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; movesList(v); }, 90); });
+  v.acts = {
+    cat: (b) => { v.state.cat = +b.dataset.c; v.sc.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); movesList(v); },
+    type: (b) => { const x = +b.dataset.t; v.state.type = v.state.type === x ? 0 : x; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', +c.dataset.t === v.state.type)); movesList(v); },
+  };
+  movesList(v);
+}
+function movesList(v) {
+  const q = norm(v.state.q || '');
+  const ids = [...GD.moveSet].map(mv).filter((o) => o && (!q || norm(o.name).includes(q) || norm(MOVE.get(o.id).name).includes(q)) && (!v.state.type || o.type === v.state.type) && (!v.state.cat || o.cat === v.state.cat)).sort((a, b) => a.name.localeCompare(b.name, locale()));
+  v.sc.querySelector('.mvOut').innerHTML = ids.length ? `<div class="count">${esc(t('movesCount', ids.length, gameName(G)))}</div><div class="card" style="margin-top:8px">${MHEAD('')}${ids.map((o) => moveRow(o.id)).join('')}</div>` : `<div class="empty"><b>${esc(t('noMoves'))}</b>${esc(t('noMovesTip'))}</div>`;
+}
+function viewMove(id) { const v = View({ title: '', back: true, render: renderMove, route: ['move', id] }); v.id = id; return v; }
+function renderMove(v) {
+  const o = mv(v.id);
+  if (!o) { v.sc.innerHTML = `<div class="empty"><b>${esc(t('unknownMove'))}</b></div>`; return; }
+  v.title(o.name);
+  const tm = GD.tm[v.id];
+  const L = [], TMs = [], Eg = [], Tu = [];
+  for (const pid in GD.learn) {
+    const [l, M, E, Tt] = GD.learn[pid], p = +pid;
+    const hit = l.find((x) => x[1] === v.id);
+    if (hit) L.push([p, hit[0]]);
+    if (M.includes(v.id)) TMs.push(p);
+    if (E.includes(v.id)) Eg.push(p);
+    if (Tt.includes(v.id)) Tu.push(p);
+  }
+  const cell = (p, sub) => `<button class="gcell" data-pid="${p}">${spr(p, 56)}<span>${esc(monName(p))}</span>${sub != null ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  const sec = (title, arr, fn) => (arr.length ? `<h3 class="sh">${esc(title)}<b>${arr.length}</b></h3><div class="card grid">${arr.map(fn).join('')}</div>` : '');
+  const mk = tm ? machine(tm).replace(/\d+$/, '') : 'TM';
+  v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
+  <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
+  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}
+  ${sec(t('byLevel'), L.sort((a, b) => a[1] - b[1] || a[0] - b[0]), ([p, lv]) => cell(p, lv === 0 ? t('evoLv') : 'Lv. ' + lv))}
+  ${sec(t('byMachine', mk), TMs, (p) => cell(p))}${sec(t('eggFor'), Eg, (p) => cell(p))}${sec(t('byTutor'), Tu, (p) => cell(p))}`;
+}
+
+/* ---------------- trainers ---------------- */
+function viewBosses() { return View({ title: '', large: true, render: renderBosses }); }
+function renderBosses(v) {
+  v.title(t('trainers'));
+  const B = GD.boss;
+  let h = `<div class="lt"><div><h2>${esc(t('trainers'))}</h2><p>${esc(t('trainersSub'))}</p></div>${gamePill()}</div>`;
+  if (!B.length) {
+    v.sc.innerHTML = h + `<div class="empty"><b>${esc(t('noGymTitle'))}</b>${esc(t('noGymTip', gameName(G)))}</div>`;
+    return;
+  }
+  for (const c of CATS) {
+    const items = B.map((b, i) => [b, i]).filter(([b]) => b.c === c);
+    if (!items.length) continue;
+    const label = c === 'gym' && (G.id === 'sm' || G.id === 'usum') ? t('bcat').trials : t('bcat')[c];
+    h += `<h3 class="sh">${esc(label)}<b>${items.length}</b></h3><div class="list">${items.map(([b, i]) => {
+      const lv = Math.max(0, ...b.p.map((p) => p[1]));
+      const seen = new Set(), team = b.p.filter((p) => { const k = p[0] + ':' + p[1]; if (seen.has(k)) return false; seen.add(k); return true; });
+      const n = b.p.some((p) => p[5]) ? team.filter((p) => !p[5]).length + 1 : b.p.length;
+      const nm = bossName(b.n);
+      const initial = nm.replace(/^(Champ|Champion|Inselkönigin|Inselkönig|Island Kahuna|Captain|Executive|Vorstand|Elite Four|Pokémon-Trainerin|Pokémon-Trainer|Pokémon Trainer|Prüfung von)\s+/, '')[0] || '?';
+      return `<button class="trow" data-boss="${i}"><span class="av" style="${tvars(b.t)}">${esc(initial)}</span><span class="grow"><b>${esc(nm)}</b><small>${esc([bossLoc(b.l), b.t ? tname(b.t) : ''].filter(Boolean).join(' · '))}</small><span class="minis">${team.slice(0, 6).map((p) => spr(p[0], 30)).join('')}</span></span><span class="ace">Lv. ${lv}<small>${esc(t('nPkmn', n))}</small>${verBadge(b.v)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  v.sc.innerHTML = h + `<p class="note">${esc(t('bossNote'))}</p>`;
+}
+function viewBoss(i) { const v = View({ title: '', back: true, render: renderBoss, route: ['boss', i] }); v.i = i; return v; }
+function renderBoss(v) {
+  const b = GD.boss[v.i];
+  if (!b) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('notInGameTrainer'))}</b></div>`; return; }
+  const nm = bossName(b.n);
+  v.title(nm);
+  const order = ['grass', 'fire', 'water'];
+  const conds = [...new Set(b.p.map((p) => p[5]).filter(Boolean))].sort((a, c) => order.indexOf(a) - order.indexOf(c));
+  const key = 'starter.' + G.id;
+  let pick = store.get(key, 'grass');
+  if (conds.length && !conds.includes(pick)) pick = conds[0];
+  const st = STARTERS[G.id];
+  const label = (c) => (st ? spName(st[order.indexOf(c)]) : c);
+  const team = b.p.filter((p) => !p[5] || p[5] === pick);
+  const tags = [bossLoc(b.l), b.t ? t('typeTag', tname(b.t)) : '', b.d ? t('double') : '', b.v ? G.vers.filter((x, k) => b.v & (1 << k)).map((x) => t('only', verName(x))).join(', ') : '', b.x].filter(Boolean);
+  const ch = chart(), score = {};
+  for (const a of typeIds()) {
+    score[a] = 0;
+    for (const p of team) { let x = 1; for (const d of typesOf(MON.get(p[0]))) if (d <= 18) x *= ch[a][d]; if (x >= 2) score[a]++; }
+  }
+  const best = Object.keys(score).map(Number).filter((a) => score[a] > 0).sort((a, c) => score[c] - score[a]).slice(0, 6);
+  v.sc.innerHTML = `<div class="bhero" style="${tvars(b.t || 0)}"><h2>${esc(nm)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>
+  ${conds.length ? `<h3 class="sh">${esc(G.id === 'y' ? t('eeveeBecomes') : t('yourStarter'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group">${conds.map((c) => `<button data-act="pick" data-c="${c}" class="${c === pick ? 'on' : ''}">${esc(label(c))}</button>`).join('')}</div></div>` : ''}
+  <h3 class="sh">${esc(t('team'))}<b>${esc(t('nPkmn', team.length))}</b></h3><div class="card">${team.map((p) => {
+    const [pid, lv, moves, ab, it, , tera] = p;
+    const m = MON.get(pid);
+    const info = [ab ? `<span>${esc(t('ability'))} <strong>${esc(abilName(ab))}</strong></span>` : '', it ? `<span>${esc(t('item'))} <strong>${esc(itemName(it))}</strong></span>` : '', tera ? `<span>${esc(t('tera'))} ${pill(tera, 'xs')}</span>` : ''].filter(Boolean).join('');
+    return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvs">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}" style="--tc:${TCOL[o.type] || TCOL[0]}">${cat(o.cat)}<span>${esc(o.name)}</span></button>` : ''; }).join('')}</div>` : ''}</div>`;
+  }).join('')}</div>
+  ${best.length ? `<h3 class="sh">${esc(t('goodTypes'))}<b>${esc(t('byTypeOnly'))}</b></h3><div class="card picks">${best.map((a) => `<div class="pk">${pill(a, 'sm')}<span>${esc(t('superOn', score[a], team.length))}</span></div>`).join('')}</div>` : ''}
+  ${b.p.some((p) => p[2].length) ? '' : `<p class="note">${esc(t('noBossMoves'))}</p>`}`;
+  v.acts = { pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+}
+
+/* ---------------- more ---------------- */
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let offlineBusy = false;
+function viewMore() { return View({ title: '', large: true, render: renderMore }); }
+function renderMore(v) {
+  v.title(t('more'));
+  const it = (go, color, icon, title, sub) => `<button class="lrow" data-go="${go}"><span class="ic" style="background:${color}">${icon}</span><span class="grow">${esc(title)}<small>${esc(sub)}</small></span>${ICON.chev}</button>`;
+  const off = store.get('offline', '');
+  const offSub = offlineBusy ? '…' : !FILES ? t('offlineSub') : off === FILES.v ? t('offlineSaved') : off ? t('offlineUpdate') : t('offlineSub');
+  v.sc.innerHTML = `<div class="lt"><h2>${esc(t('more'))}</h2>${gamePill()}</div>
+  <div class="list">
+    ${it('areas', '#2E9E5B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2.2"/></svg>', t('locations'), t('locSub', gameName(G)))}
+    ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
+    ${it('chart', '#E3350D', '<svg viewBox="0 0 20 20" fill="#fff"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" opacity=".6"/><rect x="3" y="11" width="6" height="6" rx="1.5" opacity=".6"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>', t('chart'), t('chartSub', G.gen))}
+    ${it('natures', '#E8A21B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>', t('natures'), t('natSub'))}
+  </div>
+  <h3 class="sh">${esc(t('settings'))}</h3>
+  <div class="list">
+    <div class="lrow"><span class="ic" style="background:#2F6BD6"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 2.2 12.7 0 15M10 2.5c-2.2 2.3-2.2 12.7 0 15"/></svg></span><span class="grow">${esc(t('language'))}</span><div class="seg mini" role="group" aria-label="${esc(t('language'))}"><button data-act="lang" data-l="en" class="${LANG === 'en' ? 'on' : ''}">English</button><button data-act="lang" data-l="de" class="${LANG === 'de' ? 'on' : ''}">Deutsch</button></div></div>
+    <button class="lrow" data-act="game"><span class="ic" style="background:none">${dots(G)}</span><span class="grow">${esc(t('game'))}<small>${esc(gameName(G))}</small></span>${ICON.chev}</button>
+    ${SWMODE && FILES ? `<button class="lrow" data-act="offline"><span class="ic" style="background:#34A853"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></span><span class="grow">${esc(t('offline'))}<small class="offsub">${esc(offSub)}</small></span>${off === FILES.v ? ICON.check : ''}</button>` : ''}
+    ${!standalone() && !IN_CLAUDE ? `<div class="lrow"><span class="ic" style="background:#636366"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M5 9H4v8h12V9h-1"/></svg></span><span class="grow">${esc(t('install'))}<small>${esc(t('installSub'))}</small></span></div>` : ''}
+    ${it('about', '#636366', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>', t('about'), t('aboutSub'))}
+  </div>`;
+  v.acts = {
+    lang: (b) => setLang(b.dataset.l),
+    offline: (row) => saveOffline(row),
+  };
+}
+async function saveOffline(row) {
+  if (offlineBusy || !FILES) return;
+  offlineBusy = true;
+  const sub = row.querySelector('.offsub');
+  const paths = Object.keys(FILES.f).filter((p) => p !== 'index.html' && p !== 'sw.js');
+  let done = 0, failed = 0;
+  const q = paths.slice();
+  const show = () => { sub.textContent = t('offlineProg', done, paths.length); };
+  show();
+  try {
+    // the offline worker has to be running, otherwise the saved files would never be used
+    await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('sw')), 8000))]);
+    const cache = await caches.open('pdx-files');
+    const worker = async () => {
+      while (q.length) {
+        const p = q.shift();
+        try {
+          const url = new URL(vq(p), location.href).href;
+          if (!(await cache.match(url))) await cache.add(url);
+        } catch (e) { failed++; }
+        done++;
+        show();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  } catch (e) { failed = failed || 1; }
+  offlineBusy = false;
+  if (!failed) { store.set('offline', FILES.v); toast(t('offlineDone')); } else toast(t('offlineFail'), 3500);
+  for (const v of STACKS.more) if (v.o.render === renderMore) v.render();
+}
+function viewAreas() { return View({ title: '', back: true, render: renderAreas, state: { q: '' }, route: ['page', 'areas'] }); }
+function renderAreas(v) {
+  v.title(t('locations'));
+  if (!G.enc) { v.sc.innerHTML = `<div class="subbar"><span>${esc(t('locationsIn'))}</span>${gamePill()}</div><div class="empty"><b>${esc(t('noLocTitle'))}</b>${esc(t('noLocTip', gameName(G)))}</div>`; return; }
+  const areas = [...GD.byArea.keys()].map((i) => [i, areaName(i)]).sort((a, b) => a[1].localeCompare(b[1], locale(), { numeric: true }));
+  v.sc.innerHTML = `<div class="subbar"><span>${esc(t('areasIn', areas.length))}</span>${gamePill()}</div><div class="pad" style="margin-top:10px"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchAreas'))}" aria-label="${esc(t('searchAreas'))}" autocomplete="off" value="${esc(v.state.q)}"></label></div><div class="arOut"></div>`;
+  const draw = () => {
+    const q = norm(v.state.q);
+    const rows = areas.filter(([i, n]) => !q || norm(n).includes(q) || norm(GD.areas[i]).includes(q));
+    v.sc.querySelector('.arOut').innerHTML = rows.length ? `<div class="list">${rows.map(([i, n]) => `<button class="lrow" data-area="${i}"><span class="grow">${esc(n)}<small>${esc(t('nPkmn', new Set(GD.byArea.get(i).map((e) => e[0])).size))}</small></span>${ICON.chev}</button>`).join('')}</div>` : `<div class="empty"><b>${esc(t('noAreas'))}</b></div>`;
+  };
+  const inp = v.sc.querySelector('input');
+  inp.addEventListener('input', () => { v.state.q = inp.value; draw(); });
+  draw();
+}
+function viewArea(i) { const v = View({ title: '', back: true, render: renderArea, route: ['area', i] }); v.i = i; return v; }
+function renderArea(v) {
+  const list = GD.byArea.get(v.i);
+  if (!list) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('noAreas'))}</b></div>`; return; }
+  v.title(areaName(v.i));
+  const byM = new Map();
+  for (const e of list) { const k = methodName(e[3]); if (!byM.has(k)) byM.set(k, []); byM.get(k).push(e); }
+  let h = `<div class="lt"><h2 style="font-size:28px">${esc(areaName(v.i))}</h2></div>`;
+  for (const [k, es] of byM) {
+    es.sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0) || MON.get(a[0]).sid - MON.get(b[0]).sid);
+    h += `<h3 class="sh">${esc(k)}<b>${es.length}</b></h3><div class="card">${encRows(es)}</div>`;
+  }
+  v.sc.innerHTML = h;
+}
+function viewAbilities() { return View({ title: '', back: true, render: renderAbilities, state: { q: '' }, route: ['page', 'abilities'] }); }
+function renderAbilities(v) {
+  v.title(t('abilities'));
+  const list = [...ABIL.values()].filter((a) => a.gen <= Math.max(G.gen, 3)).sort((a, b) => abilName(a.id).localeCompare(abilName(b.id), locale()));
+  v.sc.innerHTML = `<div class="lt"><h2>${esc(t('abilities'))}</h2></div>${G.gen < 3 ? `<p class="note" style="margin-top:0">${esc(t('abilNoGen', gameName(G)))}</p>` : ''}<div class="pad" style="margin-top:8px"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchAbil'))}" aria-label="${esc(t('searchAbil'))}" autocomplete="off" value="${esc(v.state.q)}"></label></div><div class="abOut"></div>`;
+  const draw = () => {
+    const q = norm(v.state.q);
+    const rows = list.filter((a) => !q || norm(abilName(a.id)).includes(q) || norm(a.name).includes(q));
+    v.sc.querySelector('.abOut').innerHTML = rows.length ? `<div class="list">${rows.map((a) => `<button class="ab" data-abil="${a.id}"><b>${esc(abilName(a.id))}</b><p>${esc(abilDesc(a.id))}</p></button>`).join('')}</div>` : `<div class="empty"><b>${esc(t('noAbil'))}</b></div>`;
+  };
+  const inp = v.sc.querySelector('input');
+  inp.addEventListener('input', () => { v.state.q = inp.value; draw(); });
+  draw();
+}
+function viewAbility(id) { const v = View({ title: '', back: true, render: renderAbility, route: ['abil', id] }); v.id = id; return v; }
+function renderAbility(v) {
+  const a = ABIL.get(v.id);
+  v.title(abilName(v.id));
+  const has = [], hid = [];
+  for (const m of MON.values()) {
+    if (!inGame(m.sid)) continue;
+    for (const x of abilOf(m)) if (x.a === v.id) (x.h ? hid : has).push(m.pid);
+  }
+  const cell = (p) => `<button class="gcell" data-pid="${p}">${spr(p, 56)}<span>${esc(monName(p))}</span></button>`;
+  v.sc.innerHTML = `<div class="lt"><div><h2 style="font-size:30px">${esc(abilName(v.id))}</h2><p>${esc(t('introduced', a.gen))}</p></div></div>
+  <div class="card"><p class="txt">${esc(abilDesc(v.id))}</p></div>
+  ${has.length ? `<h3 class="sh">${esc(t('pkmnIn', gameShort(G)))}<b>${has.length}</b></h3><div class="card grid">${has.map(cell).join('')}</div>` : ''}
+  ${hid.length ? `<h3 class="sh">${esc(t('asHidden'))}<b>${hid.length}</b></h3><div class="card grid">${hid.map(cell).join('')}</div>` : ''}
+  ${!has.length && !hid.length ? `<div class="empty"><b>${esc(t('noAbilMon', gameName(G)))}</b>${esc(t('noAbilMonTip', abilName(v.id)))}</div>` : ''}`;
+}
+function viewChart() { return View({ title: '', back: true, render: renderChart, route: ['page', 'chart'] }); }
+function renderChart(v) {
+  v.title(t('chart'));
+  const ids = typeIds(), ch = chart();
+  v.sc.innerHTML = `<div class="subbar"><span>${esc(t('chartFor', G.gen))}</span>${gamePill()}</div>
+  <p class="note">${esc(t('chartNote'))}</p>
+  <div class="tchart" style="margin-top:10px"><table><thead><tr><th class="r"></th>${ids.map((x) => `<th><span class="tp xs" style="${tvars(x)};writing-mode:vertical-rl;transform:rotate(180deg);height:auto;padding:5px 2px">${esc(tname(x).slice(0, 3))}</span></th>`).join('')}</tr></thead><tbody>${ids.map((a) => `<tr><th class="r">${pill(a, 'xs')}</th>${ids.map((d) => { const x = ch[a][d]; return `<td class="${x === 0 ? 'e0' : x < 1 ? 'e5' : x > 1 ? 'e2' : ''}" title="${esc(tname(a))} → ${esc(tname(d))}: ${multTxt(x)}">${x === 1 ? '' : x === 0 ? '0' : x < 1 ? '½' : '2'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function viewNatures() {
+  return View({ title: '', back: true, route: ['page', 'natures'], render: (v) => {
+    v.title(t('natures'));
+    const S = t('natStats'), H = t('natHead');
+    const rows = INF.natures.map((r, i) => (isDE() ? [DE.natures[i][0], r[1], r[2], DE.natures[i][1]] : r)).sort((a, b) => a[0].localeCompare(b[0], locale()));
+    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('natures'))}</h2></div><div class="card"><table class="nat"><thead><tr>${H.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(([n, up, dn, likes]) => `<tr><td><b>${esc(n)}</b></td><td class="up">${up ? esc(S[up]) : '—'}</td><td class="dn">${dn ? esc(S[dn]) : '—'}</td><td>${esc(likes || '—')}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(t('natNote'))}</p>`;
+  } });
+}
+function viewAbout() {
+  return View({ title: '', back: true, route: ['page', 'about'], render: (v) => {
+    v.title(t('about'));
+    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
+  } });
+}
+const PAGES = { areas: viewAreas, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+
+/* ---------------- Claude page storage (only there) ---------------- */
+// Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
+function fetchRemote() {
+  return (async () => {
+    let cl = null;
+    for (let i = 0; i < 30 && !cl; i++) {
+      if (window.claude && typeof window.claude.use === 'function') cl = window.claude;
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    if (!cl) return null;
+    const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]);
+    if (!db || !user) return null;
+    const uid = await user.id();
+    if (!uid) return null;
+    const ref = db.doc('data/users/' + uid + '/settings');
+    const snap = await ref.get();
+    let saved = null;
+    if (snap.exists) { try { saved = JSON.parse((snap.data() || {}).s || 'null'); } catch (e) { saved = null; } }
+    return { ref, saved, body: snap.exists ? (snap.data() || {}).s || '' : '' };
+  })().catch(() => null);
+}
+// Saved settings that arrive after the first screen: switch to them once.
+async function applyLateRemote(r) {
+  if (!r) return;
+  remote.ref = r.ref;
+  remote.last = r.body;
+  if (!r.saved || typeof r.saved !== 'object') { remote.save(); return; }
+  if (JSON.stringify(r.saved) === JSON.stringify(store.mem)) return;
+  try {
+    store.merge(r.saved);
+    if (store.get('game', G.id) !== G.id) await loadGame(store.get('game'));
+    LANG = store.get('lang', 'en') === 'de' ? 'de' : 'en';
+    await ensureDE();
+    MC.clear();
+    chrome();
+    resetStacks();
+    restoreNav();
+  } catch (e) { /* keep what is on screen */ }
+}
+
+/* ---------------- offline cache housekeeping ---------------- */
+async function pruneCache() {
+  try {
+    if (!FILES || !('caches' in window)) return;
+    const c = await caches.open('pdx-files');
+    const keep = new Set(Object.entries(FILES.f).map(([p, h]) => new URL(`${p}?v=${h}`, location.href).href));
+    for (const req of await c.keys()) {
+      const u = new URL(req.url);
+      if (u.searchParams.has('v') && !keep.has(u.href)) await c.delete(req);
+    }
+  } catch (e) { /* not critical */ }
+}
+
+/* ---------------- boot ---------------- */
+document.querySelectorAll('.tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+async function boot() {
+  const remoteP = IN_CLAUDE ? fetchRemote() : null;
+  let early;
+  chrome();
+  const msg = $('#splashMsg'), bar = $('#splash .meter i');
+  msg.textContent = t('loading');
+  const tot = { a: 0, b: 0, c: 0, d: 0 };
+  const upd = () => { const n = tot.a + tot.b + tot.c + tot.d; bar.style.width = Math.min(96, (n / 1100000) * 100) + '%'; msg.textContent = `${t('loading')} ${kb(n)}`; };
+  try {
+    if (SWMODE) {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode unavailable */ });
+      try { FILES = await getJSON('files.json'); } catch (e) { FILES = null; }
+    }
+    [C, INF] = await Promise.all([getJSON(vq('data/core.json'), (n) => { tot.a = n; upd(); }), getJSON(vq('data/info.json'), (n) => { tot.b = n; upd(); })]);
+    indexData();
+    if (remoteP) {
+      // settings saved on the Claude page: use them for the first screen if they come quickly
+      early = await Promise.race([remoteP, new Promise((res) => setTimeout(() => res(undefined), 1500))]);
+      if (early) {
+        remote.ref = early.ref;
+        remote.last = early.body;
+        if (early.saved && typeof early.saved === 'object') store.merge(early.saved);
+        LANG = store.get('lang', 'en') === 'de' ? 'de' : 'en';
+        chrome();
+      }
+    }
+    await loadGame(store.get('game', 'sv'), (n) => { tot.c = n; upd(); });
+    await ensureDE((n) => { tot.d = n; upd(); });
+  } catch (err) {
+    msg.textContent = t('loadFail');
+    const b = document.createElement('button');
+    b.textContent = t('retry');
+    b.onclick = () => location.reload();
+    $('#splash').appendChild(b);
+    return;
+  }
+  STACKS.dex.push(viewDex()); STACKS.moves.push(viewMoves()); STACKS.boss.push(viewBosses()); STACKS.more.push(viewMore());
+  for (const k in STACKS) { const v = STACKS[k][0]; v.render(); $('#tab-' + k).appendChild(v.el); }
+  restoreNav();
+  bar.style.width = '100%';
+  $('#splash').classList.add('done');
+  setTimeout(() => $('#splash').remove(), 400);
+  if (SWMODE) {
+    pruneCache();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* not granted */ });
+  }
+  if (remoteP && early === undefined) remoteP.then(applyLateRemote);
+  else if (early && !early.saved) remote.save();
+}
+boot();
+}
+</script>
+</body>
+</html>
