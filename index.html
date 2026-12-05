@@ -403,6 +403,36 @@ table.nat tr:last-child td{border-bottom:0}
 .tabbar button{font-size:10px}
 #toast{position:absolute;left:50%;bottom:calc(66px + var(--sb));z-index:45;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:rgba(30,30,32,.92);color:#fff;font:600 14px/1.3 var(--sans);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* items */
+.iti{display:inline-block;flex:none;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
+.irow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px 8px 10px;border-bottom:.5px solid var(--line);text-align:left;content-visibility:auto;contain-intrinsic-size:auto 60px}
+.irow:last-child{border-bottom:0}
+.irow:active{background:var(--fill)}
+.irow .grow{flex:1;min-width:0}
+.irow b{display:block;font:650 16px/1.25 var(--round)}
+.irow small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;font-size:13px;line-height:1.3;color:var(--ink2)}
+.irow .tmno{flex:none;width:44px;font:700 13px/1 var(--round);color:var(--ink3);font-variant-numeric:tabular-nums}
+.irow .check{flex:none}
+.spot{flex:none;display:inline-flex;align-items:center;gap:3px;font:700 13px/1 var(--round);color:#0E8C8C;font-variant-numeric:tabular-nums}
+.spot svg{width:10px;height:14px}
+.pctb{flex:none;font:700 15px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.ihero{display:flex;align-items:center;gap:14px;padding:4px var(--gy) 6px var(--gx)}
+.ihero .iti{border-radius:16px;background-color:var(--cell)}
+.ihero h2{margin:0;font:800 28px/1.15 var(--round)}
+.ihero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ihero .tags span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--fill);font:600 12.5px/1 var(--sans);color:var(--ink2)}
+.crow .ctop .lv{font:700 13px var(--round);color:var(--ink2)}
+.crow .evarr{flex:none;color:var(--ink3);font-weight:700}
+.itlink{display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-size:13px}
+.itlink strong{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.slot{position:relative}
+.slot .sit{position:absolute;left:38px;top:calc(50% + 6px);line-height:0}
+.lrow small.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.usechips{align-items:center}
+.usechips .chlab{flex:none;font:600 12.5px var(--sans);color:var(--ink2)}
+.usechips .chip{display:inline-flex;align-items:center;gap:4px;padding:0 11px 0 4px}
+.usechips .chip small{font-weight:600;color:var(--ink3)}
+.usechips .chip.on small{color:inherit;opacity:.75}
 @media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
 </style>
 </head>
@@ -539,7 +569,7 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: team builder. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: items with effects and locations, and item picks in the team builder. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -547,7 +577,7 @@ const T = {
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
     game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings',
-    offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 23 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
+    offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
     install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
     areasIn: (n) => `${n} areas in`, searchAreas: 'Search areas', noAreas: 'No areas found', locationsIn: 'Locations in',
@@ -556,9 +586,24 @@ const T = {
     chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. Green 2×, red ½×, black no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
+    items: 'Items', itemsSub: 'Effects, where to find them, who holds them', searchItems: 'Search items', itemGroup: 'Item group',
+    ig_hold: 'Held items', ig_med: 'Medicine', ig_ball: 'Poké Balls', ig_berry: 'Berries', ig_evo: 'Evolution', ig_battle: 'Battle items', ig_other: 'Other', ig_tm: 'TMs & HMs', ig_tmtr: 'TMs & TRs',
+    noItems: 'No items found', itemsLoading: 'Loading items…', itemsFail: "Items couldn't be loaded. Check your connection.",
+    itemsApprox: (g) => `${g} has its own, smaller set of items. This list shows the items of its generation.`,
+    price: 'Price', notSold: "Can't be bought", fling: 'Fling', itemNotIn: (g) => `Not available in ${g}.`, unknownItem: 'Unknown item', gameText: 'In-game text',
+    whereFind: 'Where to find it', nSpots: (n) => (n === 1 ? '1 spot' : `${n} spots`), hiddenSpot: 'hidden',
+    locItemNote: "Item balls and hidden items on the map, read from the game's code (pret disassemblies). Gifts, shops and prizes aren't included.",
+    noItemLoc: 'No item ball or hidden spot for it: you get it from shops, people, prizes or other events.', itemLocGen: 'Item locations are available for Generations 1–3 so far.',
+    spotNote: 'The pin counts the spots where an item lies on the map, in item balls or hidden.',
+    heldWild: 'Held by wild Pokémon', heldTrainers: 'Held by trainers', usedEvo: 'Used for evolution', popular: 'Popular in competitive',
+    popNote: (m) => `Share of each Pokémon's teams that use it, from Pokémon Showdown's public usage stats (${m}).`,
+    heldItem: 'Held item', addItem: 'Add item', noItem: 'No item', pickItem: 'Choose an item', mostUsed: 'Most used',
+    useSet: 'Use the most common set', useSetSub: (parts, f, m) => `${parts} · Showdown ${f}, ${m}`, setParts: { item: 'item', ability: 'ability', moves: 'moves', nature: 'nature', evs: 'EVs' },
+    setApplied: 'Most common set applied', usageNote: (f, m) => `“Most used” comes from Pokémon Showdown's public usage stats (${f}, ${m}).`, scarf: 'Scarf',
     aboutText: [
-      'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder. Your game, language, teams and last screen are remembered.',
+      'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, items, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder with item suggestions. Your game, language, teams and last screen are remembered.',
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
+      'Item locations for Generations 1–3 are read from the <a href="https://github.com/pret">pret</a> disassemblies of the games. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
       'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
       'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
@@ -613,7 +658,7 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: Team-Builder. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: Items mit Effekten und Fundorten, dazu Item-Tipps im Team-Builder. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -621,7 +666,7 @@ const T = {
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
     game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen',
-    offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 23 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
+    offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
     areasIn: (n) => `${n} Gebiete in`, searchAreas: 'Gebiete suchen', noAreas: 'Keine Gebiete gefunden', locationsIn: 'Fundorte in',
@@ -630,9 +675,24 @@ const T = {
     chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. Grün 2×, Rot ½×, Schwarz wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
+    items: 'Items', itemsSub: 'Effekte, Fundorte und wer sie trägt', searchItems: 'Items suchen', itemGroup: 'Item-Gruppe',
+    ig_hold: 'Trage-Items', ig_med: 'Medizin', ig_ball: 'Pokébälle', ig_berry: 'Beeren', ig_evo: 'Entwicklung', ig_battle: 'Kampf-Items', ig_other: 'Sonstige', ig_tm: 'TMs & VMs', ig_tmtr: 'TMs & TPs',
+    noItems: 'Keine Items gefunden', itemsLoading: 'Items werden geladen…', itemsFail: 'Die Items konnten nicht geladen werden. Prüfe deine Verbindung.',
+    itemsApprox: (g) => `${g} hat eigene, weniger Items. Die Liste zeigt die Items seiner Generation.`,
+    price: 'Preis', notSold: 'Nicht käuflich', fling: 'Schleuder', itemNotIn: (g) => `In ${g} nicht erhältlich.`, unknownItem: 'Unbekanntes Item', gameText: 'Text im Spiel',
+    whereFind: 'Fundorte', nSpots: (n) => (n === 1 ? '1 Fundort' : `${n} Fundorte`), hiddenSpot: 'versteckt',
+    locItemNote: 'Items in Pokébällen und versteckte Items auf der Karte, ausgelesen aus dem Spielcode (pret-Disassemblies). Geschenke, Läden und Preise sind nicht enthalten.',
+    noItemLoc: 'Kein Pokéball und keine versteckte Stelle: Du bekommst es in Läden, von Personen, als Preis oder bei anderen Ereignissen.', itemLocGen: 'Fundorte von Items gibt es bisher für Generation 1–3.',
+    spotNote: 'Die Nadel zählt die Stellen, an denen ein Item auf der Karte liegt, im Pokéball oder versteckt.',
+    heldWild: 'Von wilden Pokémon getragen', heldTrainers: 'Von Trainern getragen', usedEvo: 'Für Entwicklungen', popular: 'Beliebt im Wettkampf',
+    popNote: (m) => `Anteil der Teams, in denen das Pokémon dieses Item trägt, aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (${m}).`,
+    heldItem: 'Getragenes Item', addItem: 'Item hinzufügen', noItem: 'Kein Item', pickItem: 'Item wählen', mostUsed: 'Am häufigsten',
+    useSet: 'Häufigstes Set übernehmen', useSetSub: (parts, f, m) => `${parts} · Showdown ${f}, ${m}`, setParts: { item: 'Item', ability: 'Fähigkeit', moves: 'Attacken', nature: 'Wesen', evs: 'FP' },
+    setApplied: 'Häufigstes Set übernommen', usageNote: (f, m) => `„Am häufigsten“ stammt aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (${f}, ${m}).`, scarf: 'Schal',
     aboutText: [
-      'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
+      'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Items, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder mit Item-Tipps. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
+      'Fundorte von Items in Generation 1–3 stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies der Spiele. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
       'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
       'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
@@ -646,6 +706,8 @@ const pct = (x) => (LANG === 'de' ? `${x.toLocaleString('de-DE', { maximumFracti
 
 const ICON = {
   back: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pin: '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2s4.6-4.7 4.6-8.6A4.6 4.6 0 0 0 1.4 6.6c0 3.9 4.6 8.6 4.6 8.6z" fill="currentColor"/><circle cx="6" cy="6.4" r="1.7" style="fill:var(--cell)"/></svg>',
+  star: '<svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><path d="M10 2.4l2.3 4.8 5.2.7-3.8 3.7.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -799,7 +861,11 @@ const moveName = (id) => (isDE() && DE.moves[id] ? DE.moves[id][0] : (MOVE.get(i
 const moveDesc = (id) => (isDE() && DE.moves[id] && DE.moves[id][1] ? DE.moves[id][1] : (MOVE.get(id) || { eff: '' }).eff);
 const abilName = (id) => (isDE() && DE.abil[id] ? DE.abil[id][0] : (ABIL.get(id) || { name: '?' }).name);
 const abilDesc = (id) => (isDE() && DE.abil[id] && DE.abil[id][1] ? DE.abil[id][1] : (ABIL.get(id) || { eff: '' }).eff);
-const itemName = (id) => (isDE() && DE.items[id]) || INF.items[id] || '';
+function itemName(id) {
+  const ig = G && IG[G.id], o = itemObj(id);
+  if (!isDE() && ig && ig.n && ig.n[id]) return ig.n[id]; // Generation 1-2 spellings
+  return (isDE() && (DE.items[id] || (o && o.de))) || INF.items[id] || (o && o.en) || '';
+}
 const tname = (tid) => (isDE() && DE.types[tid]) || (TYPE.get(tid) || { name: '???' }).name;
 const eggName = (id) => (isDE() && DE.egg[id]) || C.egg[id] || '';
 const growthName = (id) => (isDE() && DE.growth[id]) || C.growth[id] || '';
@@ -833,8 +899,9 @@ function statsOf(m) {
   }
   return { s, special: special ?? s[3] };
 }
+const gameHasAbil = () => G.gen >= 3 && G.id !== 'lgpe' && G.id !== 'pla'; // Let's Go and Legends: Arceus have none
 function abilOf(m) {
-  if (G.gen < 3 || G.id === 'lgpe') return []; // Let's Go has no abilities
+  if (!gameHasAbil()) return [];
   const slots = {};
   let i = 1;
   for (const [a, h] of m.abil) { if (h) slots[3] = { a, h: 1 }; else slots[i++] = { a, h: 0 }; }
@@ -978,6 +1045,7 @@ function pop(toRoot) {
     if (toRoot && st.length > 1) { v.el.remove(); continue; }
     prev.el.classList.remove('gone', 'behind', 'drag');
     prev.el.style.transform = '';
+    if (prev.o.fresh) { const y = prev.sc.scrollTop; prev.render(); prev.sc.scrollTop = y; } // shows edits made deeper in the stack
     if (reduced()) v.el.remove();
     else { v.el.classList.remove('drag'); v.el.style.transform = ''; v.el.classList.add('enter'); setTimeout(() => v.el.remove(), 360); }
     if (!toRoot) break;
@@ -1007,6 +1075,7 @@ const ROUTES = {
   abil: (a) => (ABIL.has(a) ? viewAbility(a) : null),
   boss: (a) => (GD.boss[a] ? viewBoss(a) : null),
   area: (a) => (GD.byArea.has(a) ? viewArea(a) : null),
+  item: (a) => (+a > 0 ? viewItem(+a) : null),
   page: (a) => (PAGES[a] ? PAGES[a]() : null),
   team: (a) => (teamById(a) ? viewTeam(a) : null),
   member: (a) => { const [id, i] = String(a).split(':'); const tm = teamById(id); return tm && tm.mons[+i] ? viewMember(id, +i) : null; },
@@ -1075,13 +1144,14 @@ function chrome() {
 
 /* ---------------- taps ---------------- */
 function onTap(e, v) {
-  const el = e.target.closest('[data-pid],[data-move],[data-abil],[data-boss],[data-area],[data-act],[data-go]');
+  const el = e.target.closest('[data-pid],[data-move],[data-abil],[data-boss],[data-area],[data-item],[data-act],[data-go]');
   if (!el) return;
   if (el.dataset.pid) return push(viewMon(+el.dataset.pid));
   if (el.dataset.move) return push(viewMove(+el.dataset.move));
   if (el.dataset.abil) return push(viewAbility(+el.dataset.abil));
   if (el.dataset.boss) return push(viewBoss(+el.dataset.boss));
   if (el.dataset.area) return push(viewArea(+el.dataset.area));
+  if (el.dataset.item) return push(viewItem(+el.dataset.item));
   if (el.dataset.go) return push(PAGES[el.dataset.go]());
   if (el.dataset.act === 'game') return openGames();
   if (el.dataset.act && v.acts && v.acts[el.dataset.act]) v.acts[el.dataset.act](el);
@@ -1247,7 +1317,7 @@ function tabAbout(m) {
   const def = defense(typesOf(m));
   const groups = [4, 2, 0.5, 0.25, 0];
   h += `<h3 class="sh">${esc(t('matchups'))}<b>${esc(t('genChart', G.gen))}</b></h3><div class="card mult">${groups.map((x) => { const ts = Object.keys(def).filter((a) => def[a] === x).map(Number); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('') || `<div>${esc(t('noMatch'))}</div>`}</div>`;
-  if (G.gen >= 3 && G.id !== 'lgpe') h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
+  if (gameHasAbil()) h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
   const gr = sp.gender;
   const male = 100 - gr * 12.5, female = gr * 12.5;
   const gender = gr < 0 ? `<b>${esc(t('genderless'))}</b>` : `<b>${gr === 0 ? pct(100) + ' ♂' : gr === 8 ? pct(100) + ' ♀' : `${pct(male)} ♂ · ${pct(female)} ♀`}</b><div class="gbar"><i style="width:${male}%;background:#3E8EF7"></i><i style="width:${female}%;background:#F25C9A"></i></div>`;
@@ -1265,7 +1335,7 @@ function tabAbout(m) {
     <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
     <div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div></div>`;
   const held = GD.held[m.pid] || [];
-  if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<div class="lrow"><span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b></div>`).join('')}</div>`;
+  if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<button class="lrow" data-item="${it}">${ITEMS ? itemIcon(it, 28) : ''}<span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b>${ICON.chev}</button>`).join('')}</div>`;
   return h;
 }
 function statColor(x) { return x < 50 ? '#F0574D' : x < 70 ? '#F7962B' : x < 90 ? '#F5C531' : x < 110 ? '#A3D13C' : x < 140 ? '#2DBE67' : '#18B5A8'; }
@@ -1422,9 +1492,14 @@ function renderMove(v) {
   const cell = (p, sub) => `<button class="gcell" data-pid="${p}">${spr(p, 56)}<span>${esc(monName(p))}</span>${sub != null ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const sec = (title, arr, fn) => (arr.length ? `<h3 class="sh">${esc(title)}<b>${arr.length}</b></h3><div class="card grid">${arr.map(fn).join('')}</div>` : '');
   const mk = tm ? machine(tm).replace(/\d+$/, '') : 'TM';
+  let tmWhere = '';
+  if (tm && G.gen <= 3 && needItems(v)) {
+    const rows = spotRows('m' + v.id);
+    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div><p class="note">${esc(t('locItemNote'))}</p>` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+  }
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
-  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}
+  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${tmWhere}
   ${sec(t('byLevel'), L.sort((a, b) => a[1] - b[1] || a[0] - b[0]), ([p, lv]) => cell(p, lv === 0 ? t('evoLv') : 'Lv. ' + lv))}
   ${sec(t('byMachine', mk), TMs, (p) => cell(p))}${sec(t('eggFor'), Eg, (p) => cell(p))}${sec(t('byTutor'), Tu, (p) => cell(p))}`;
 }
@@ -1713,7 +1788,7 @@ function renderBoss(v) {
   <h3 class="sh">${esc(t('team'))}<b>${esc(t('nPkmn', team.length))}</b></h3><div class="card">${team.map((p, ti) => {
     const [pid, lv, moves, ab, it, , tera] = p;
     const m = MON.get(pid);
-    const info = [ab ? `<span>${esc(t('ability'))} <strong>${esc(abilName(ab))}</strong></span>` : '', it ? `<span>${esc(t('item'))} <strong>${esc(itemName(it))}</strong></span>` : '', tera ? `<span>${esc(t('tera'))} ${pill(tera, 'xs')}</span>` : ''].filter(Boolean).join('');
+    const info = [ab ? `<span>${esc(t('ability'))} <strong>${esc(abilName(ab))}</strong></span>` : '', it ? `<span>${esc(t('item'))} <button class="itlink" data-item="${it}">${ITEMS ? itemIcon(it, 20) : ''}<strong>${esc(itemName(it))}</strong></button></span>` : '', tera ? `<span>${esc(t('tera'))} ${pill(tera, 'xs')}</span>` : ''].filter(Boolean).join('');
     return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvs">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}" style="--tc:${TCOL[o.type] || TCOL[0]}">${cat(o.cat)}<span>${esc(o.name)}</span></button>` : ''; }).join('')}</div>` : ''}${kon(ti)}</div>`;
   }).join('')}</div>
   ${cn ? `<h3 class="sh">${esc(t('recCounters'))}<b>Lv. ${cn.A}</b></h3>
@@ -1761,7 +1836,7 @@ function lastMoves(pid, lv) {
 }
 function newMember(pid, lv = 50) {
   const ab = abilOf(MON.get(pid))[0];
-  return { pid, lv, nat: G.gen >= 3 ? 'Hardy' : '', ab: ab ? ab.a : 0, mv: lastMoves(pid, lv), iv: Array(6).fill(ivCap()), ev: Array(6).fill(0) };
+  return { pid, lv, nat: G.gen >= 3 ? 'Hardy' : '', ab: ab ? ab.a : 0, item: 0, mv: lastMoves(pid, lv), iv: Array(6).fill(ivCap()), ev: Array(6).fill(0) };
 }
 function memberStats(mb) {
   const m = MON.get(mb.pid);
@@ -1801,7 +1876,7 @@ function memberMoves(mb) {
   }).filter(Boolean);
 }
 const isAttack = (o) => o.cat !== 1 && !NO_TYPE_DMG.has(o.id);
-const memberAbil = (mb) => (G.gen >= 3 ? mb.ab || 0 : 0);
+const memberAbil = (mb) => (abilOf(MON.get(mb.pid)).length ? mb.ab || 0 : 0);
 const memberTypes = (mb) => typesOf(MON.get(mb.pid));
 function bossTeam(b) {
   const order = ['grass', 'fire', 'water'];
@@ -1860,9 +1935,9 @@ function openSheet(title, html, onClick, onOpen) {
   $('#sheetTitle').textContent = title;
   const body = $('#sheetBody');
   body.innerHTML = html;
-  body.scrollTop = 0;
   body.onclick = onClick || null;
   $('#sheet').hidden = false;
+  body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);
 }
 function pickPokemon(onPick) {
@@ -1952,8 +2027,9 @@ function sdName(pid) {
 }
 function teamText(tm) {
   return tm.mons.map((mb) => {
-    const out = [sdName(mb.pid)];
-    if (G.gen >= 3 && mb.ab && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
+    const it = mb.item && canHold() ? itemObj(mb.item) : null;
+    const out = [sdName(mb.pid) + (it ? ' @ ' + it.en.replace(/’/g, "'") : '')];
+    if (memberAbil(mb) && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
     if (mb.lv !== 100) out.push('Level: ' + mb.lv);
     if (statMode() === 'ev') {
       const ev = SD_STATS.map((n, i) => (mb.ev[i] ? `${mb.ev[i]} ${n}` : '')).filter(Boolean);
@@ -1980,7 +2056,9 @@ function sdLookup() {
   }
   for (const o of MOVE.values()) mvk.set(norm(o.name), o.id);
   for (const a of ABIL.values()) ab.set(norm(a.name), a.id);
-  SDKEYS = { sp, mv: mvk, ab };
+  const it = new Map();
+  if (ITEMS) for (const o of ITEMS.byId.values()) it.set(norm(o.en), o.id);
+  SDKEYS = { sp, mv: mvk, ab, it };
   return SDKEYS;
 }
 function parseTeamText(text) {
@@ -1989,6 +2067,7 @@ function parseTeamText(text) {
   for (const block of text.replace(/\r/g, '').split(/\n\s*\n/)) {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) continue;
+    const held = lines[0].match(/@\s*(.+?)\s*$/);
     const head = lines[0].replace(/\s*@.*$/, '').replace(/\s*\((M|F)\)\s*$/, '').trim();
     const nick = head.match(/\(([^()]+)\)\s*$/);
     const pid = K.sp.get(norm(nick ? nick[1] : head)) || K.sp.get(norm(head));
@@ -1996,6 +2075,7 @@ function parseTeamText(text) {
     const pm = MON.get(pid);
     if (!inGame(pm.sid) || (pid !== SP[pm.sid].forms[0] && !GD.learn[pid])) { skipped++; continue; } // not in this game
     const mb = newMember(pid, 100);
+    if (held && canHold()) { const id = K.it.get(norm(held[1])); if (id && (!IG[G.id] || IG[G.id].set.has(id))) mb.item = id; }
     const moves = [];
     let lvSet = false;
     const spread = (txt, arr, max) => txt.split('/').forEach((part) => {
@@ -2019,7 +2099,8 @@ function parseTeamText(text) {
   }
   return { mons: out, skipped };
 }
-function openExport(tm) {
+async function openExport(tm) {
+  try { await ensureItems(); } catch (e) { /* export without items */ }
   const txt = teamText(tm);
   openSheet(t('exportTeam'), `<div class="pad"><textarea class="ta" readonly rows="14">${esc(txt)}</textarea><button class="btn" style="width:100%;margin-top:10px" data-x="copy">${esc(t('copy'))}</button><p class="note" style="margin:8px 0 0">${esc(t('exportHint'))}</p></div>`, async (e) => {
     if (!e.target.closest('[data-x="copy"]')) return;
@@ -2028,8 +2109,9 @@ function openExport(tm) {
   });
 }
 function openImport(intoTeam) {
-  openSheet(t('importTeam'), `<div class="pad"><textarea class="ta" rows="12" placeholder="${esc('Pikachu @ Light Ball\nAbility: Static\nLevel: 50\n- Thunderbolt')}"></textarea><button class="btn" style="width:100%;margin-top:10px" data-x="go">${esc(t('importBtn'))}</button><p class="note" style="margin:8px 0 0">${esc(t('importHint'))}</p></div>`, (e) => {
+  openSheet(t('importTeam'), `<div class="pad"><textarea class="ta" rows="12" placeholder="${esc('Pikachu @ Light Ball\nAbility: Static\nLevel: 50\n- Thunderbolt')}"></textarea><button class="btn" style="width:100%;margin-top:10px" data-x="go">${esc(t('importBtn'))}</button><p class="note" style="margin:8px 0 0">${esc(t('importHint'))}</p></div>`, async (e) => {
     if (!e.target.closest('[data-x="go"]')) return;
+    try { await ensureItems(); } catch (err) { /* import without items */ }
     const { mons, skipped } = parseTeamText($('#sheetBody textarea').value);
     if (!mons.length) { toast(skipped ? t('importSkipped', skipped) : t('importFail'), 3000); return; }
     const arr = teams();
@@ -2064,7 +2146,7 @@ function openDelete(tm, done) {
 }
 
 /* views */
-function viewTeams() { return View({ title: '', large: true, render: renderTeams }); }
+function viewTeams() { return View({ title: '', large: true, render: renderTeams, fresh: true }); }
 function renderTeams(v) {
   v.title(t('tab_team'));
   const all = teams(), mine = all.filter((x) => x.game === G.id), other = all.filter((x) => x.game !== G.id);
@@ -2089,7 +2171,7 @@ function renderTeams(v) {
   };
 }
 const TEAM_TABS = ['def', 'cov', 'stats', 'vs'];
-function viewTeam(id) { const v = View({ title: '', back: true, render: renderTeam, route: ['team', id] }); v.id = id; return v; }
+function viewTeam(id) { const v = View({ title: '', back: true, render: renderTeam, route: ['team', id], fresh: true }); v.id = id; return v; }
 function renderTeam(v) {
   const tm = teamById(v.id);
   if (!tm) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('teamGone'))}</b></div>`; return; }
@@ -2102,7 +2184,8 @@ function renderTeam(v) {
   }
   const team = tm.mons;
   const tab = TEAM_TABS.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
-  const slots = team.map((mb, i) => `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`).join('')
+  if (team.some((mb) => mb.item) && canHold()) needItems(v);
+  const slots = team.map((mb, i) => `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`).join('')
     + (team.length < 6 ? `<button class="slot empty" data-act="add"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${esc(t('addPkmn'))}</span></button>` : '');
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
@@ -2155,9 +2238,11 @@ function teamCoverage(team) {
 function teamStatsHtml(team) {
   const S = t('statsShort');
   const rows = team.map((mb) => ({ mb, st: memberStats(mb) }));
-  const order = rows.slice().sort((a, c) => c.st.spe - a.st.spe);
+  const scarf = (mb) => mb.item === SCARF && G.gen >= 4 && canHold();
+  rows.forEach((r) => { r.spe = scarf(r.mb) ? Math.floor(r.st.spe * 1.5) : r.st.spe; });
+  const order = rows.slice().sort((a, c) => c.spe - a.spe);
   return `<div class="card" style="margin-top:12px;overflow-x:auto"><table class="rng tstats"><thead><tr><th></th>${S.map((s) => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ mb, st }) => `<tr><td>${spr(mb.pid, 34)}<span class="lvs">${mb.lv}</span></td>${STAT_KEYS.map((k) => `<td>${st[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, st }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34)}<span class="grow">${esc(monName(mb.pid))}</span><b>${st.spe}</b></div>`).join('')}</div>
+  <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, spe }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34)}<span class="grow">${esc(monName(mb.pid))}${scarf(mb) ? ` <span class="tag">${esc(t('scarf'))} ×1.5</span>` : ''}</span><b>${spe}</b></div>`).join('')}</div>
   <p class="note">${esc(t('statsNote'))}</p>`;
 }
 function teamVsHtml(tm) {
@@ -2197,6 +2282,13 @@ function renderMember(v) {
   const types = memberTypes(mb);
   const cov = typeIds().filter((dt) => ms.filter(isAttack).some((o) => effVs(o.type, [dt], 0) >= 2));
   const st = memberStats(mb);
+  const hold = canHold();
+  const ready = needItems(v, true); // renders again once items and usage stats are loaded
+  const use = ready ? usageOf(mb.pid) : null;
+  const tops = use && hold ? use[2].filter(([id]) => itemObj(id) && IG[G.id].set.has(id)) : [];
+  const setRow = use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
+  const itemSec = hold ? `<h3 class="sh">${esc(t('heldItem'))}</h3><div class="list"><button class="lrow" data-act="item">${mb.item && ready ? itemIcon(mb.item, 32) : ''}<span class="grow">${mb.item ? `${esc(itemName(mb.item))}${ready ? `<small class="clamp2">${esc(itemText(mb.item))}</small>` : ''}` : `<span style="color:var(--accent)">${esc(t('addItem'))}</span>`}</span>${ICON.chev}</button></div>
+  ${tops.length ? `<div class="chips usechips" role="group" aria-label="${esc(t('mostUsed'))}"><span class="chlab">${esc(t('mostUsed'))}</span>${tops.map(([id, p]) => `<button class="chip ${mb.item === id ? 'on' : ''}" data-act="setitem" data-i="${id}">${itemIcon(id, 24)}${esc(itemName(id))}<small>${pct(p)}</small></button>`).join('')}</div>` : ''}` : '';
   const slider = (i) => {
     const isIv = set === 'iv';
     const max = isIv ? ivCap() : evCap();
@@ -2208,9 +2300,11 @@ function renderMember(v) {
   const evSum = mb.ev.reduce((a, x) => a + x, 0);
   v.sc.innerHTML = `<div class="mhead2">${spr(mb.pid, 72)}<div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<div class="mlinks"><button data-act="dex">${esc(t('openDex'))}</button><button data-act="swap">${esc(t('changePkmn'))}</button></div></div></div>
   ${sp.forms.length > 1 ? `<div class="pad"><div class="chips" style="padding:4px 0 0">${sp.forms.filter((f) => GD.learn[f] || f === sp.forms[0]).map((f) => `<button class="chip ${f === mb.pid ? 'on' : ''}" data-act="form" data-f="${f}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div></div>` : ''}
+  ${setRow}
   <h3 class="sh">${esc(t('level'))}</h3><div class="card"><div class="lrow lvrow"><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button><span class="grow"></span><button class="chip" data-act="lvset" data-l="50">50</button><button class="chip" data-act="lvset" data-l="100">100</button></div></div>
   ${G.gen >= 3 ? `<h3 class="sh">${esc(t('nature'))}</h3><div class="list"><button class="lrow" data-act="nat"><span class="grow">${esc(natureName(mb.nat))}<small>${esc(natureEffect(mb.nat))}</small></span>${ICON.chev}</button></div>
   ${abil.length ? `<h3 class="sh">${esc(t('ability'))}</h3>` : ''}<div class="card"${abil.length ? '' : ' hidden'}>${abil.map(({ a, h }) => `<button class="ab abpick" data-act="ab" data-a="${a}"><b>${esc(abilName(a))}</b>${h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}${mb.ab === a ? ICON.check : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>` : ''}
+  ${itemSec}
   <h3 class="sh">${esc(t('moves'))}<b><button class="linkbtn" data-act="automv">${esc(t('autoMoves'))}</button></b></h3><div class="card">${[0, 1, 2, 3].map((k) => { const id = mb.mv[k]; const o = id ? memberMoves({ ...mb, mv: [id] })[0] : null; return `<button class="mvslot" data-act="mv" data-k="${k}">${o ? `${cat(o.cat)}<span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power}` : ''}${o.acc ? ` · ${esc(t('acc'))} ${o.acc}` : ''}</small></span>${pill(o.type, 'xs')}` : `<span class="grow" style="color:var(--accent)">${esc(t('addMove'))}</span>`}${ICON.chev}</button>`; }).join('')}</div>
   <h3 class="sh">${esc(t('statsAt', mb.lv))}<b>${esc(t('baseTotal', m.stats.reduce((a, x) => a + x, 0)))}</b></h3>
   <div class="pad"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(t(k === 'iv' ? (mode === 'dv' ? 'dvs' : 'ivs') : mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : 'evs'))}</button>`).join('')}</div></div>
@@ -2250,6 +2344,10 @@ function renderMember(v) {
     ab: (b) => { mb.ab = +b.dataset.a; save(); rerender(); },
     mv: (b) => pickMove(mb, +b.dataset.k, () => { save(); rerender(); }),
     automv: () => { mb.mv = lastMoves(mb.pid, mb.lv); save(); rerender(); },
+    item: () => { if (ready) pickItem(mb, () => { save(); rerender(); }); },
+    setitem: (b) => { const id = +b.dataset.i; mb.item = mb.item === id ? 0 : id; save(); rerender(); },
+    useset: () => { const u = usageOf(mb.pid); if (!u) return; applySet(mb, u); save(); rerender(); toast(t('setApplied')); },
+    retryItems: () => { v.itemErr = false; rerender(); },
     set: (b) => { v.state.set = b.dataset.k; rerender(); },
     fill: (b) => {
       const max = b.dataset.x === 'max';
@@ -2264,6 +2362,258 @@ function renderMember(v) {
   };
 }
 
+/* ---------------- items ---------------- */
+// Items: effects (PokéAPI), where they lie on the map in Generations 1-3 (pret disassemblies), who holds them,
+// and competitive usage from Pokémon Showdown's public stats (most used items and sets per Pokémon).
+let ITEMS = null;
+const IG = {}, USAGE = {};
+const ITEM_GROUPS = ['hold', 'med', 'ball', 'berry', 'evo', 'battle', 'other'];
+const HOLDABLE = ['hold', 'berry', 'evo'];
+const NO_HELD = new Set(['lgpe', 'pla']); // no held items in these games
+const SCARF = 264;
+const canHold = () => G.gen >= 2 && !NO_HELD.has(G.id);
+const grpOf = (o) => (G.gen === 1 && o.g === 'hold' ? 'other' : o.g); // nothing is held in Generation 1
+const usageKey = () => (G.id === 'lgpe' ? 'lgpe' : G.id === 'bdsp' ? 'bdsp' : G.id === 'pla' || G.id === 'za' ? '' : 'g' + G.gen);
+async function ensureItems() {
+  if (!ITEMS) {
+    const d = await getJSON(vq('data/items.json'));
+    const [, cols, per, sheets] = d.atlas;
+    let css = '';
+    sheets.forEach(([, rows], s) => { css += `.it${s}{background-image:url(${vq(`img/items-${s}.png`)});background-size:${cols * 100}% ${rows * 100}%}`; });
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    ITEMS = { byId: new Map(d.i.map((r) => [r[0], { id: r[0], en: r[1], de: r[2], g: r[3], cost: r[4], fling: r[5], ic: r[6], eff: r[7] }])), cols, per, sheets };
+    SDKEYS = null;
+  }
+  const gid = G.id;
+  if (!IG[gid]) {
+    const d = await getJSON(vq(`data/items-${gid}.json`));
+    d.set = new Set(d.a);
+    IG[gid] = d;
+  }
+}
+async function ensureUsage() {
+  const k = usageKey();
+  if (k && !USAGE[k]) USAGE[k] = await getJSON(vq(`data/usage-${k}.json`));
+}
+const itemsReady = (usage) => !!(ITEMS && IG[G.id] && (!usage || !usageKey() || USAGE[usageKey()]));
+// true when the item data is loaded; otherwise starts loading it and renders the view again when it arrives
+function needItems(v, usage) {
+  if (itemsReady(usage)) return true;
+  if (!v.itemLoad && !v.itemErr) {
+    v.itemLoad = Promise.all([ensureItems(), usage ? ensureUsage() : null])
+      .catch(() => { v.itemErr = true; })
+      .finally(() => { v.itemLoad = null; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } });
+  }
+  return false;
+}
+const itemsWait = (v) => (v.itemErr
+  ? `<div class="empty"><b>${esc(t('itemsFail'))}</b><div style="margin-top:12px"><button class="btn sm" data-act="retryItems">${esc(t('retry'))}</button></div></div>`
+  : `<div class="empty">${esc(t('itemsLoading'))}</div>`);
+const itemObj = (id) => (ITEMS ? ITEMS.byId.get(+id) : null);
+function itemIcon(id, size = 32) {
+  const o = itemObj(id);
+  if (!o || o.ic < 0) return `<i class="iti" style="width:${size}px;height:${size}px" aria-hidden="true"></i>`;
+  const s = Math.floor(o.ic / ITEMS.per), n = o.ic % ITEMS.per, rows = ITEMS.sheets[s][1];
+  const x = ((n % ITEMS.cols) * 100) / (ITEMS.cols - 1), y = rows > 1 ? (Math.floor(n / ITEMS.cols) * 100) / (rows - 1) : 0;
+  return `<i class="iti it${s}" style="width:${size}px;height:${size}px;background-position:${x.toFixed(3)}% ${y.toFixed(3)}%" aria-hidden="true"></i>`;
+}
+// short description: the mechanics in English, the game's own text in German
+function itemText(id) {
+  const ig = IG[G.id], o = itemObj(id);
+  if (isDE()) return (ig && (ig.d[id] || ig.f[id])) || (o && o.eff) || '';
+  return (o && o.eff) || (ig && ig.f[id]) || '';
+}
+function monthLabel(m) {
+  const [y, mo] = String(m || '').split('-').map(Number);
+  return y && mo ? new Date(y, mo - 1, 1).toLocaleDateString(locale(), { month: 'short', year: 'numeric' }) : '';
+}
+const usageMonth = () => { const u = USAGE[usageKey()]; return u ? monthLabel(u.m) : ''; };
+function usageOf(pid) {
+  const u = USAGE[usageKey()];
+  if (!u) return null;
+  if (u.p[pid]) return u.p[pid];
+  const m = MON.get(pid), base = SP[m.sid].forms[0], b = MON.get(base);
+  // cosmetic forms share the base form's numbers
+  return base !== pid && b && u.p[base] && String(typesOf(b)) === String(typesOf(m)) && String(b.stats) === String(m.stats) ? u.p[base] : null;
+}
+const tmKey = (id) => { const m = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return m ? ({ TM: 0, TR: 1, HM: 2 }[m[1]] ?? 3) * 1000 + +m[2] : 9999; };
+const tmLabel = () => (G.id === 'swsh' ? t('ig_tmtr') : G.gen >= 8 || G.id === 'lgpe' ? 'TMs' : t('ig_tm'));
+const spotsOf = (key) => { const ig = IG[G.id]; return (ig && ig.w && ig.w[key]) || []; };
+function spotRows(key) {
+  const ig = IG[G.id], by = new Map();
+  for (const [a, h] of spotsOf(key)) { const r = by.get(a) || { a, n: 0, h: 0 }; if (h) r.h++; else r.n++; by.set(a, r); }
+  const nm = (a) => ig.loc[a][isDE() ? 1 : 0];
+  return [...by.values()].sort((x, y) => nm(x.a).localeCompare(nm(y.a), locale(), { numeric: true }))
+    .map((r) => `<div class="lrow"><span class="grow">${esc(nm(r.a))}</span>${r.n > 1 ? `<span class="tag">${r.n}×</span>` : ''}${r.h ? `<span class="tag">${esc(t('hiddenSpot'))}${r.h > 1 ? ` ${r.h}×` : ''}</span>` : ''}</div>`).join('');
+}
+const spotTag = (n) => (n ? `<span class="spot" title="${esc(t('nSpots', n))}">${ICON.pin}${n}</span>` : '');
+function heldBy(id) {
+  if (!GD.heldBy) {
+    GD.heldBy = new Map();
+    for (const pid in GD.held) for (const [mask, it, r] of GD.held[pid]) { if (!GD.heldBy.has(it)) GD.heldBy.set(it, []); GD.heldBy.get(it).push([+pid, mask, r]); }
+  }
+  return GD.heldBy.get(id) || [];
+}
+function trainersWith(id) {
+  const out = [];
+  GD.boss.forEach((b, bi) => b.p.forEach((p) => { if (p[4] === id) out.push([bi, p]); }));
+  return out;
+}
+function evosWith(o) {
+  const out = [];
+  for (const c in INF.evo) for (const [fp, tp, ms] of INF.evo[c]) {
+    if (!MON.has(fp) || !MON.has(tp) || !inGame(MON.get(tp).sid)) continue;
+    const hit = ms.find(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && x.includes(o.en));
+    if (hit) out.push([fp, tp, hit]);
+  }
+  return out;
+}
+function popularWith(id) {
+  const u = USAGE[usageKey()];
+  if (!u) return [];
+  const out = [];
+  for (const pid in u.p) {
+    const r = u.p[pid], hit = r[2].find((x) => x[0] === id), m = MON.get(+pid);
+    if (hit && m && inGame(m.sid)) out.push({ pid: +pid, pct: hit[1], n: r[1] * hit[1], tier: r[0] });
+  }
+  return out.sort((a, b) => b.n - a.n).slice(0, 10);
+}
+
+function viewItems() { return View({ title: '', back: true, render: renderItems, state: { q: '', g: '' }, route: ['page', 'items'] }); }
+function renderItems(v) {
+  v.title(t('items'));
+  v.acts = { retryItems: () => { v.itemErr = false; v.render(); } };
+  const head = `<div class="lt"><h2>${esc(t('items'))}</h2>${gamePill()}</div>`;
+  if (!needItems(v)) { v.sc.innerHTML = head + itemsWait(v); return; }
+  const ig = IG[G.id];
+  const groups = ITEM_GROUPS.filter((g) => !(g === 'hold' && (NO_HELD.has(G.id) || G.gen === 1)));
+  const tms = Object.keys(GD.tm).map(Number).filter((id) => MOVE.has(id)).sort((a, b) => tmKey(a) - tmKey(b));
+  if (v.state.g && !(groups.includes(v.state.g) || (v.state.g === 'tm' && tms.length))) v.state.g = '';
+  const chip = (g, label) => `<button class="chip ${v.state.g === g ? 'on' : ''}" data-act="grp" data-g="${g}">${esc(label)}</button>`;
+  v.sc.innerHTML = `${head}
+  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(v.state.q)}"></label></div>
+  <div class="chips" role="group" aria-label="${esc(t('itemGroup'))}">${chip('', t('all'))}${groups.map((g) => chip(g, t('ig_' + g))).join('')}${tms.length ? chip('tm', tmLabel()) : ''}</div>
+  ${NO_HELD.has(G.id) ? `<p class="note">${esc(t('itemsApprox', gameName(G)))}</p>` : ''}
+  <div class="itOut"></div>`;
+  const all = [...ig.set].map(itemObj).filter((o) => o && groups.includes(grpOf(o)));
+  const draw = () => {
+    const q = norm(v.state.q || ''), g = v.state.g, sec = [];
+    for (const gg of groups) {
+      if (g && g !== gg) continue;
+      const list = all.filter((o) => grpOf(o) === gg && (!q || norm(itemName(o.id)).includes(q) || norm(o.en).includes(q))).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
+      if (list.length) sec.push([t('ig_' + gg), list.map((o) => itemRow(o.id)).join(''), list.length]);
+    }
+    if (!g || g === 'tm') {
+      const list = tms.filter((id) => !q || norm(mv(id).name).includes(q) || norm(MOVE.get(id).name).includes(q) || norm(machine(GD.tm[id])).includes(q));
+      if (list.length) sec.push([tmLabel(), list.map(tmRow).join(''), list.length]);
+    }
+    v.sc.querySelector('.itOut').innerHTML = sec.length
+      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc ? `<p class="note">${esc(t('spotNote'))}</p>` : '')
+      : `<div class="empty"><b>${esc(t('noItems'))}</b>${esc(t('noMovesTip'))}</div>`;
+  };
+  const inp = v.sc.querySelector('input');
+  let deb;
+  inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; draw(); }, 90); });
+  v.acts.grp = (b) => { v.state.g = b.dataset.g; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.g === v.state.g)); draw(); };
+  draw();
+}
+const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotsOf(String(id)).length)}</button>`;
+function tmRow(id) {
+  const o = mv(id);
+  return `<button class="irow" data-move="${id}"><span class="tmno">${esc(machine(GD.tm[id]))}</span><span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power} · ` : ''}${esc(t('cat')[o.cat])}</small></span>${spotTag(spotsOf('m' + id).length)}${pill(o.type, 'xs')}</button>`;
+}
+function viewItem(id) { const v = View({ title: '', back: true, render: renderItem, route: ['item', +id] }); v.id = +id; return v; }
+function renderItem(v) {
+  v.acts = { retryItems: () => { v.itemErr = false; v.render(); } };
+  if (!needItems(v, true)) { v.title(itemName(v.id)); v.sc.innerHTML = itemsWait(v); return; }
+  const o = itemObj(v.id);
+  if (!o) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('unknownItem'))}</b></div>`; return; }
+  const ig = IG[G.id], name = itemName(o.id), key = String(o.id);
+  v.title(name);
+  const tags = [t('ig_' + grpOf(o)), o.cost ? `${t('price')} ₽${o.cost.toLocaleString(locale())}` : t('notSold'), G.gen >= 4 && canHold() && o.fling ? `${t('fling')} ${o.fling}` : ''].filter(Boolean);
+  const own = isDE() ? ig.d[key] : ig.f[key];
+  let h = `<div class="ihero">${itemIcon(o.id, 64)}<div class="grow"><h2>${esc(name)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>`;
+  if (!ig.set.has(o.id)) h += `<p class="note">${esc(t('itemNotIn', gameName(G)))}</p>`;
+  if (!isDE() && o.eff) h += `<h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff)}</p></div>`;
+  if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
+  if (ig.loc) {
+    const rows = spotRows(key), n = spotsOf(key).length;
+    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div><p class="note">${esc(t('locItemNote'))}</p>` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+  } else if (ig.set.has(o.id)) h += `<h3 class="sh">${esc(t('whereFind'))}</h3><div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('itemLocGen'))}</p></div>`;
+  const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
+  if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
+  const tw = trainersWith(o.id);
+  if (tw.length) h += `<h3 class="sh">${esc(t('heldTrainers'))}<b>${tw.length}</b></h3><div class="card">${tw.slice(0, 40).map(([bi, p]) => `<button class="crow" data-boss="${bi}">${spr(p[0], 42)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span><small>${esc(bossName(GD.boss[bi].n))} · ${esc(bossLoc(GD.boss[bi].l))}</small></span>${ICON.chev}</button>`).join('')}</div>`;
+  const ev = evosWith(o);
+  if (ev.length) h += `<h3 class="sh">${esc(t('usedEvo'))}</h3><div class="card">${ev.map(([fp, tp, m]) => `<button class="crow" data-pid="${tp}">${spr(fp, 38)}<span class="evarr" aria-hidden="true">→</span>${spr(tp, 38)}<span class="grow"><span class="ctop"><b>${esc(monName(tp))}</b></span><small>${esc(evoText(m))}</small></span>${ICON.chev}</button>`).join('')}</div>`;
+  const pop = canHold() ? popularWith(o.id) : [];
+  if (pop.length) h += `<h3 class="sh">${esc(t('popular'))}<b>Showdown</b></h3><div class="card">${pop.map((r) => `<button class="crow" data-pid="${r.pid}">${spr(r.pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span><small>${esc(r.tier)}</small></span><span class="pctb">${pct(r.pct)}</span></button>`).join('')}</div><p class="note">${esc(t('popNote', usageMonth()))}</p>`;
+  v.sc.innerHTML = h;
+}
+
+/* item slot in the team builder */
+function pickItem(mb, done) {
+  const ig = IG[G.id], u = usageOf(mb.pid);
+  const top = u ? u[2].filter(([id]) => itemObj(id) && ig.set.has(id)) : [];
+  const row = (id, extra) => `<button class="irow" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
+  const all = [...ig.set].map(itemObj).filter((o) => o && HOLDABLE.includes(o.g)).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
+  const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
+  ${mb.item ? `<div class="list" style="margin-top:10px"><button class="lrow" data-i="0"><span class="grow" style="color:var(--accent)">${esc(t('noItem'))}</span></button></div>` : ''}
+  ${top.length ? `<h3 class="sh">${esc(t('mostUsed'))}<b>Showdown ${esc(u[0])}</b></h3><div class="list">${top.map(([id, p]) => row(id, `<span class="pctb">${pct(p)}</span>`)).join('')}</div>` : ''}
+  ${HOLDABLE.map((g) => { const list = all.filter((o) => o.g === g); return list.length ? `<h3 class="sh">${esc(t('ig_' + g))}<b>${list.length}</b></h3><div class="list">${list.map((o) => row(o.id)).join('')}</div>` : ''; }).join('')}
+  ${top.length ? `<p class="note">${esc(t('usageNote', u[0], usageMonth()))}</p>` : ''}`;
+  openSheet(t('pickItem'), html, (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    mb.item = +b.dataset.i || 0;
+    closeSheet();
+    done();
+  }, (body) => {
+    const inp = body.querySelector('input');
+    const rows = [...body.querySelectorAll('[data-q]')];
+    inp.addEventListener('input', () => {
+      const q = norm(inp.value);
+      for (const r of rows) r.hidden = !!q && !r.dataset.q.includes(q);
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (l && l.classList.contains('list')) h.hidden = ![...l.children].some((c) => !c.hidden); });
+    });
+  });
+}
+function learnable(pid) {
+  const lf = learnFor(MON.get(pid)), out = new Set();
+  if (!lf) return out;
+  const [L, M, E, Tt, O] = lf.L;
+  L.forEach((x) => out.add(x[1])); M.forEach((x) => out.add(x)); E.forEach((x) => out.add(x)); Tt.forEach((x) => out.add(x)); O.forEach((x) => out.add(x[1]));
+  return out;
+}
+// the most common item, ability, moves, nature and spread on Showdown, where this game allows them
+function applySet(mb, u) {
+  const [, , its, abs, mvs, spread] = u;
+  if (canHold()) { const it = its.find(([id]) => itemObj(id) && IG[G.id].set.has(id)); if (it) mb.item = it[0]; }
+  const legal = abilOf(MON.get(mb.pid)).map((x) => x.a);
+  const ab = abs.find(([id]) => legal.includes(id));
+  if (ab) mb.ab = ab[0];
+  const can = learnable(mb.pid);
+  const moves = mvs.map(([id]) => id).filter((id) => can.has(id) && MOVE.has(id)).slice(0, 4);
+  if (moves.length) mb.mv = moves;
+  if (spread && G.gen >= 3) {
+    if (natureOf(spread[0])) mb.nat = spread[0];
+    if (statMode() === 'ev' && spread[1].some(Boolean)) mb.ev = spread[1].map((x) => clampN(x, 0, evCap()));
+  }
+  if (statMode() === 'dv') { mb.ev = Array(6).fill(evCap()); mb.iv = Array(6).fill(15); }
+}
+function setParts() {
+  const p = t('setParts'), out = [];
+  if (canHold()) out.push(p.item);
+  if (gameHasAbil()) out.push(p.ability);
+  out.push(p.moves);
+  if (G.gen >= 3) out.push(p.nature);
+  if (statMode() === 'ev') out.push(p.evs);
+  const s = out.join(', ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /* ---------------- more ---------------- */
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let offlineBusy = false;
@@ -2276,6 +2626,7 @@ function renderMore(v) {
   v.sc.innerHTML = `<div class="lt"><h2>${esc(t('more'))}</h2>${gamePill()}</div>
   <div class="list">
     ${it('areas', '#2E9E5B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2.2"/></svg>', t('locations'), t('locSub', gameName(G)))}
+    ${it('items', '#0E8C8C', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 7.5h11l-1 9h-9z"/><path d="M7.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5"/></svg>', t('items'), t('itemsSub'))}
     ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
     ${it('chart', '#E3350D', '<svg viewBox="0 0 20 20" fill="#fff"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" opacity=".6"/><rect x="3" y="11" width="6" height="6" rx="1.5" opacity=".6"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>', t('chart'), t('chartSub', G.gen))}
     ${it('natures', '#E8A21B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>', t('natures'), t('natSub'))}
@@ -2436,7 +2787,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
   } });
 }
-const PAGES = { areas: viewAreas, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
@@ -2540,6 +2891,7 @@ async function boot() {
     updateNotice();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* not granted */ });
   }
+  setTimeout(() => { ensureItems().catch(() => { /* loaded again when needed */ }); }, 3000);
   if (remoteP && early === undefined) remoteP.then(applyLateRemote);
   else if (early && !early.saved) remote.save();
 }

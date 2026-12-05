@@ -6,6 +6,8 @@ The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (
 
 Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
 
+**More → Items** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3 it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
+
 ## Install on an iPhone
 
 1. Open https://kadir1980.github.io/pokedex/ in Safari.
@@ -16,5 +18,7 @@ Every trainer page also suggests counters: Pokémon you can catch before that ba
 
 - Pokédex data, sprites and artwork: [PokéAPI](https://pokeapi.co) (pokeapi/pokeapi and pokeapi/sprites).
 - Boss teams: [nuzlocke.data](https://github.com/domtronn/nuzlocke.data), checked against [diballesteros/nuzlocke](https://github.com/diballesteros/nuzlocke) and PokémonDB.
+- Items and icons: PokéAPI. Item locations for Generations 1–3: the [pret](https://github.com/pret) disassemblies (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered).
+- Most used items and sets: Pokémon Showdown's public usage stats via [pkmn/smogon](https://github.com/pkmn/smogon); which items Sword & Shield and Scarlet & Violet still have: [@pkmn/dex](https://github.com/pkmn/ps) (MIT).
 
 Pokémon and all related names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.
