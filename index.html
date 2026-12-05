@@ -297,7 +297,7 @@ table.nat tr:last-child td{border-bottom:0}
 .about a{color:var(--accent)}
 
 /* tab bar, sheet, toast */
-.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:calc(50px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);height:calc(50px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink3);font:600 10.5px/1 var(--sans)}
 .tabbar button svg{width:25px;height:25px}
 .tabbar button.on{color:var(--red)}
@@ -314,6 +314,93 @@ table.nat tr:last-child td{border-bottom:0}
 .check{width:20px;height:20px;color:var(--accent);flex:none}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(100%)}}
+/* team builder */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--accent);color:#fff;font:650 16px/1 var(--round);text-align:center}
+.btn.sm{min-height:36px;padding:0 14px;font-size:15px;flex:none}
+.btn.danger{background:#d1373a}
+.btn:disabled{opacity:.5}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px var(--gy) 0 var(--gx)}
+.slot{display:grid;grid-template-columns:56px minmax(0,1fr);align-content:center;column-gap:8px;row-gap:2px;min-height:86px;padding:8px 10px 8px 6px;border-radius:12px;background:var(--cell);text-align:left}
+.slot:active{opacity:.75}
+.slot>.spr{grid-row:1/4;align-self:center}
+.slot .sn{font:650 15px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .sl{font:600 12.5px/1.2 var(--sans);color:var(--ink2)}
+.slot.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:1.5px dashed color-mix(in srgb,var(--ink3) 60%,transparent);color:var(--accent);font:650 14px/1.2 var(--sans)}
+.team-minis{flex-wrap:wrap;margin-top:4px}
+.team-minis small{margin-left:4px}
+.ttb{min-height:8px}
+.deft{overflow-x:auto}
+.deft table{width:100%;border-collapse:collapse;font:700 12.5px/1 var(--round)}
+.deft th,.deft td{height:30px;padding:0;text-align:center}
+.deft thead th{height:42px}
+.deft tbody th{width:66px;padding-left:8px;text-align:left}
+.deft td{border:1px solid var(--cell);min-width:30px}
+.deft td.dw{background:color-mix(in srgb,#E8726A 34%,transparent)}
+.deft td.dw4{background:#E8726A;color:#26070a}
+.deft td.dr{background:color-mix(in srgb,#4FBF66 30%,transparent)}
+.deft td.dr4{background:#4FBF66;color:#05210c}
+.deft td.di{background:#2b2b2e;color:#fff}
+.deft .cnt{width:26px;min-width:26px;color:var(--ink2);font-weight:700}
+.deft td.w{color:#d1373a}.deft td.r{color:#1f9d55}
+.deft tr.hot th .tp{box-shadow:0 0 0 2px #E8726A}
+.covgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px}
+.covcell{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px 4px 4px;border-radius:8px;background:var(--cell2)}
+.covcell .tp{min-width:0;flex:1}
+.covcell b{font:800 13px var(--round);font-variant-numeric:tabular-nums}
+.covcell.gap{box-shadow:inset 0 0 0 1.5px #E8726A}
+.tstats td,.tstats th{padding:6px 8px;text-align:center}
+.tstats td:first-child{display:flex;align-items:center;gap:2px;text-align:left}
+.tstats .lvs{font:700 11px var(--round);color:var(--ink3)}
+.sugrow{padding:0;gap:0}
+.sugrow .sugmain{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:8px 6px 8px 8px;text-align:left}
+.sugrow .sugmain:active{background:var(--fill)}
+.sugrow small{white-space:normal}
+.addbtn{flex:none;width:44px;height:44px;margin-right:8px;border-radius:22px;display:grid;place-items:center;background:var(--fill);color:var(--accent)}
+.addbtn:active{opacity:.7}
+.vsrow{flex-wrap:wrap;gap:6px 10px}
+.vsrow .vsfoe{display:flex;align-items:center;gap:8px;flex:1 1 150px;min-width:0;text-align:left}
+.vsrow .lv{font:700 13px var(--round);color:var(--ink2)}
+.vsans{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:0}
+.ans{display:flex;align-items:center;gap:6px;min-width:0}
+.ans b{display:block;font:650 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ans small{display:block;font-size:12px;color:var(--ink2);margin:0}
+.noans{font:650 13.5px var(--sans);color:#d1373a}
+.mhead2{display:flex;align-items:center;gap:12px;padding:6px var(--gy) 4px var(--gx)}
+.mhead2 .ctop b{font:800 26px/1.15 var(--round)}
+.mhead2 .tps{margin-top:6px}
+.mlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mlinks button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans);color:var(--accent)}
+.lvrow{gap:8px}
+.lvrow input{width:64px;height:38px;border:0;border-radius:9px;background:var(--fill);text-align:center;font:700 17px var(--round);color:var(--ink)}
+.stepper{width:44px;height:38px;border-radius:9px;background:var(--fill);font:700 20px/1 var(--round);text-align:center}
+.lvrow .chip{min-height:36px}
+.abpick{position:relative;padding-right:40px}
+.abpick .check{position:absolute;right:14px;top:14px}
+.mvslot{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border-bottom:.5px solid var(--line);text-align:left}
+.mvslot:last-child{border-bottom:0}
+.mvslot:active{background:var(--fill)}
+.mvslot .grow{flex:1;min-width:0}
+.mvslot b{display:block;font:650 16px/1.25 var(--round)}
+.mvslot small{display:block;font-size:12.5px;color:var(--ink2)}
+.linkbtn{color:var(--accent);font:600 13px var(--sans);min-height:30px}
+.srow{display:grid;grid-template-columns:72px minmax(0,1fr) 46px 44px;align-items:center;gap:8px;min-height:46px;padding:4px 14px;border-bottom:.5px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .sname{font-size:14px;color:var(--ink2)}
+.srow .sname.up{color:#1f9d55}.srow .sname.dn{color:#d1373a}
+:root[data-theme=dark] .srow .sname.up{color:#4ade80}:root[data-theme=dark] .srow .sname.dn{color:#f87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .srow .sname.up{color:#4ade80}:root:not([data-theme=light]) .srow .sname.dn{color:#f87171}}
+.srow input[type=range]{width:100%;height:30px;accent-color:var(--accent)}
+.srow .sv{font:700 14px var(--round);text-align:right;font-variant-numeric:tabular-nums}
+.srow .sf{font:800 17px var(--round);text-align:right;font-variant-numeric:tabular-nums}
+.srow.sfoot{display:flex;gap:6px}
+.ta,.tinput{width:100%;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:15px/1.4 ui-monospace,Menlo,monospace;padding:12px}
+.tinput{font:17px var(--sans);height:46px}
+.ta{resize:vertical}
+.upd{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(60px + var(--sb));z-index:30;display:flex;align-items:center;gap:10px;padding:12px 10px 12px 16px;border-radius:16px;background:var(--cell);box-shadow:0 8px 28px rgba(0,0,0,.2),0 0 0 .5px var(--line);animation:rise .3s cubic-bezier(.22,.8,.24,1)}
+.upd b{display:block;font:700 15px/1.25 var(--round)}
+.upd span{display:block;font-size:13px;line-height:1.35;color:var(--ink2)}
+.updx{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:var(--fill);color:var(--ink2)}
+.tabbar button{font-size:10px}
 #toast{position:absolute;left:50%;bottom:calc(66px + var(--sb));z-index:45;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:rgba(30,30,32,.92);color:#fff;font:600 14px/1.3 var(--sans);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
@@ -330,11 +417,13 @@ table.nat tr:last-child td{border-bottom:0}
   <div class="tab" id="tab-dex"></div>
   <div class="tab" id="tab-moves" hidden></div>
   <div class="tab" id="tab-boss" hidden></div>
+  <div class="tab" id="tab-team" hidden></div>
   <div class="tab" id="tab-more" hidden></div>
   <nav class="tabbar" aria-label="Sections">
     <button data-tab="dex" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg><span>Pokédex</span></button>
     <button data-tab="moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.3"/><path d="M12 6a6 6 0 0 1 6 6"/></svg><span>Moves</span></button>
     <button data-tab="boss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.8l6.8 3.4v5.9c0 4.2-2.9 7.5-6.8 9.1-3.9-1.6-6.8-4.9-6.8-9.1V6.2z"/><path d="M12 7.6l1.4 2.9 3.2.4-2.3 2.2.6 3.1L12 14.7l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/></svg><span>Trainers</span></button>
+    <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="8.5" r="4.5"/><path d="M3.5 8.5h3M9.5 8.5h3"/><circle cx="16" cy="15.5" r="4.5"/><path d="M11.5 15.5h3M17.5 15.5h3"/></svg><span>Team</span></button>
     <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>More</span></button>
   </nav>
   <div class="sheet" id="sheet" hidden><div class="bg"></div><div class="card2" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle">Your game</h2><button id="sheetDone">Done</button></header><div class="body" id="sheetBody"></div></div></div>
@@ -426,6 +515,31 @@ const T = {
     bcat: { gym: 'Gym Leaders', trials: 'Trials & Kahunas', e4: 'Elite Four', champ: 'Champion', rival: 'Rivals', evil: 'Villains', rematch: 'Rematches', challenge: 'Challenge Mode', other: 'Other battles' },
     nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams from nuzlocke.data, checked against a second dataset and PokémonDB. Levels are for a first playthrough.', notInGameTrainer: 'Trainer not in this game',
     typeTag: (x) => `${x} type`, double: 'Double battle', only: (x) => `${x} only`, eeveeBecomes: "Rival's Eevee becomes", yourStarter: 'Your starter', team: 'Team', ability: 'Ability', item: 'Item', tera: 'Tera',
+    tab_team: 'Team', teamSub: 'Plan your team for this game', newTeam: 'New team', teamName: (n) => `Team ${n}`, noMembers: 'No Pokémon yet',
+    emptyTeams: 'No team yet', emptyTeamsTip: (g) => `Build a team for ${g} to see its weaknesses, move coverage and how it does against each trainer.`,
+    importTeam: 'Import Showdown text', importSub: 'Paste a team from Pokémon Showdown', teamsOther: 'Teams for other games', teamGone: 'Team not found',
+    otherGame: (g) => `This team is for ${g}.`, switchGame: (g) => `Switch to ${g}`, addPkmn: 'Add Pokémon',
+    teamEmptyTip: 'Add up to six Pokémon to see shared weaknesses, move coverage, stats and how the team does against each trainer.',
+    analysis: 'Analysis', tt_def: 'Defense', tt_cov: 'Coverage', tt_stats: 'Stats', tt_vs: 'vs Trainer',
+    suggestions: 'Good additions', sugResists: 'Resists', sugHits: 'Hits',
+    sugNote: 'Fully evolved Pokémon from this game that resist your shared weaknesses or hit types your moves don’t cover.',
+    teamActions: 'Team', rename: 'Rename', exportTeam: 'Copy as Showdown text', deleteTeam: 'Delete team',
+    confirmDelete: (n) => `Delete “${n}”? This can’t be undone.`, teamFull: 'The team already has six Pokémon.',
+    weakCount: (w, r) => `${w} weak · ${r} resist`, noBigWeak: 'No type hits three or more of your Pokémon super effectively.', weakShort: 'weak', resShort: 'resist',
+    defNote: 'Rows are attacking types. 2 and 4 mean super effective against that Pokémon; ½, ¼ and 0 mean it resists or is immune. Abilities like Levitate count.',
+    noMovesYet: 'Give your Pokémon moves to see what they hit.', gaps: 'Not covered', gapsTip: 'None of your moves is super effective against these types.',
+    allCovered: 'Your moves hit every type super effectively.', covTitle: 'Pokémon with a super-effective move', movesOf: 'Moves',
+    covNote: 'Counts damaging moves against single-type Pokémon.', speedOrder: 'Speed order', statsNote: 'Actual stats at each Pokémon’s level with its nature and training.',
+    vsAgainst: 'Opponent', pickTrainer: 'Choose a trainer', vsResult: (a, b) => `Your team has an answer to ${a} of ${b}`, noAnswer: 'No answer in your team',
+    safe: 'safe', close: 'close', vsNote: 'Estimated 1-on-1 fights with your levels, natures, training and moves.',
+    openDex: 'Pokédex entry', changePkmn: 'Change Pokémon', removePkmn: 'Remove from team', nature: 'Nature', neutral: 'neutral',
+    pickMove: 'Choose a move', noMove: 'No move', addMove: 'Add move', autoMoves: 'Level-up moves', statsAt: (lv) => `Stats at Lv. ${lv}`, baseTotal: (n) => `Base ${n}`,
+    ivs: 'IVs', evs: 'EVs', dvs: 'DVs', statExp: 'Stat Exp', avs: 'AVs', evLeft: (n) => `${n} EVs left`, allMax: 'Max', allZero: '0', evSpread: '252 / 252 / 4',
+    hpDv: 'from the other DVs', hiddenPower: 'Hidden Power', covers: 'Super effective against', statsShort: ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'],
+    copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
+    importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
+    imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
+    updTitle: 'Update installed', updText: (size) => `New: team builder. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -443,7 +557,7 @@ const T = {
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
     aboutText: [
-      'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, locations, Pokédex entries and boss teams. Your game, language and last screen are remembered.',
+      'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder. Your game, language, teams and last screen are remembered.',
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
       'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
@@ -475,6 +589,31 @@ const T = {
     bcat: { gym: 'Arenaleiter', trials: 'Prüfungen & Inselkönige', e4: 'Top Vier', champ: 'Champ', rival: 'Rivalen', evil: 'Bösewichte', rematch: 'Revanchen', challenge: 'Profi-Modus', other: 'Weitere Kämpfe' },
     nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams aus nuzlocke.data, abgeglichen mit einem zweiten Datensatz und PokémonDB. Level gelten für den ersten Durchgang.', notInGameTrainer: 'Trainer nicht in diesem Spiel',
     typeTag: (x) => `Typ ${x}`, double: 'Doppelkampf', only: (x) => `nur ${x}`, eeveeBecomes: 'Evoli des Rivalen wird zu', yourStarter: 'Dein Starter', team: 'Team', ability: 'Fähigkeit', item: 'Item', tera: 'Tera',
+    tab_team: 'Team', teamSub: 'Plane dein Team für dieses Spiel', newTeam: 'Neues Team', teamName: (n) => `Team ${n}`, noMembers: 'Noch keine Pokémon',
+    emptyTeams: 'Noch kein Team', emptyTeamsTip: (g) => `Stell ein Team für ${g} zusammen und sieh Schwächen, Attacken-Abdeckung und wie es gegen jeden Trainer abschneidet.`,
+    importTeam: 'Showdown-Text importieren', importSub: 'Team aus Pokémon Showdown einfügen', teamsOther: 'Teams für andere Spiele', teamGone: 'Team nicht gefunden',
+    otherGame: (g) => `Dieses Team gehört zu ${g}.`, switchGame: (g) => `Zu ${g} wechseln`, addPkmn: 'Pokémon hinzufügen',
+    teamEmptyTip: 'Füge bis zu sechs Pokémon hinzu, dann siehst du gemeinsame Schwächen, Attacken-Abdeckung, Werte und wie sich das Team gegen jeden Trainer schlägt.',
+    analysis: 'Analyse', tt_def: 'Abwehr', tt_cov: 'Abdeckung', tt_stats: 'Werte', tt_vs: 'Gegen Trainer',
+    suggestions: 'Gute Ergänzungen', sugResists: 'Resistent gegen', sugHits: 'Trifft',
+    sugNote: 'Voll entwickelte Pokémon aus diesem Spiel, die gegen die gemeinsamen Schwächen deines Teams resistent sind oder Typen sehr effektiv treffen, die deine Attacken nicht abdecken.',
+    teamActions: 'Team', rename: 'Umbenennen', exportTeam: 'Als Showdown-Text kopieren', deleteTeam: 'Team löschen',
+    confirmDelete: (n) => `„${n}“ löschen? Das lässt sich nicht rückgängig machen.`, teamFull: 'Das Team hat schon sechs Pokémon.',
+    weakCount: (w, r) => `${w} schwach · ${r} resistent`, noBigWeak: 'Kein Typ trifft drei oder mehr deiner Pokémon sehr effektiv.', weakShort: 'schwach', resShort: 'resistent',
+    defNote: 'Zeilen sind angreifende Typen. 2 und 4 heißt sehr effektiv gegen dieses Pokémon; ½, ¼ und 0 heißt resistent oder immun. Fähigkeiten wie Schwebe zählen mit.',
+    noMovesYet: 'Gib deinen Pokémon Attacken, um zu sehen, was sie treffen.', gaps: 'Nicht abgedeckt', gapsTip: 'Keine deiner Attacken ist gegen diese Typen sehr effektiv.',
+    allCovered: 'Deine Attacken treffen jeden Typ sehr effektiv.', covTitle: 'Pokémon mit sehr effektiver Attacke', movesOf: 'Attacken',
+    covNote: 'Zählt Schadensattacken gegen Pokémon mit einem Typ.', speedOrder: 'Initiative-Reihenfolge', statsNote: 'Echte Werte auf dem Level des Pokémon mit Wesen und Training.',
+    vsAgainst: 'Gegner', pickTrainer: 'Trainer wählen', vsResult: (a, b) => `Dein Team hat eine Antwort auf ${a} von ${b}`, noAnswer: 'Keine Antwort im Team',
+    safe: 'sicher', close: 'knapp', vsNote: 'Geschätzte 1-gegen-1-Kämpfe mit deinen Leveln, Wesen, Training und Attacken.',
+    openDex: 'Pokédex-Eintrag', changePkmn: 'Pokémon wechseln', removePkmn: 'Aus dem Team entfernen', nature: 'Wesen', neutral: 'neutral',
+    pickMove: 'Attacke wählen', noMove: 'Keine Attacke', addMove: 'Attacke hinzufügen', autoMoves: 'Level-Attacken', statsAt: (lv) => `Werte auf Lv. ${lv}`, baseTotal: (n) => `Basis ${n}`,
+    ivs: 'IS', evs: 'FP', dvs: 'DVs', statExp: 'Statuswert-Punkte', avs: 'EW', evLeft: (n) => `${n} FP übrig`, allMax: 'Max', allZero: '0', evSpread: '252 / 252 / 4',
+    hpDv: 'aus den anderen DVs', hiddenPower: 'Kraftreserve', covers: 'Sehr effektiv gegen', statsShort: ['KP', 'Ang', 'Vert', 'SpA', 'SpV', 'Init'],
+    copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
+    importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
+    imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
+    updTitle: 'Update installiert', updText: (size) => `Neu: Team-Builder. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -492,7 +631,7 @@ const T = {
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
     aboutText: [
-      'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Fundorte, Pokédex-Einträge und Boss-Teams. Spiel, Sprache und letzter Bildschirm werden gespeichert.',
+      'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
       'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
@@ -510,6 +649,7 @@ const ICON = {
   chev: '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  close: '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   check: '<svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ball: '<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><path d="M5 50h30M65 50h30" stroke="currentColor" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
   cat: {
@@ -694,7 +834,7 @@ function statsOf(m) {
   return { s, special: special ?? s[3] };
 }
 function abilOf(m) {
-  if (G.gen < 3) return [];
+  if (G.gen < 3 || G.id === 'lgpe') return []; // Let's Go has no abilities
   const slots = {};
   let i = 1;
   for (const [a, h] of m.abil) { if (h) slots[3] = { a, h: 1 }; else slots[i++] = { a, h: 0 }; }
@@ -798,7 +938,7 @@ function toast(msg, ms = 1800) {
 const kb = (n) => (n > 1048576 ? num1(n / 1048576) + ' MB' : Math.round(n / 1024) + ' KB');
 
 /* ---------------- navigation ---------------- */
-const STACKS = { dex: [], moves: [], boss: [], more: [] };
+const STACKS = { dex: [], moves: [], boss: [], team: [], more: [] };
 let TAB = 'dex';
 function View(o) {
   const el = document.createElement('section');
@@ -868,6 +1008,8 @@ const ROUTES = {
   boss: (a) => (GD.boss[a] ? viewBoss(a) : null),
   area: (a) => (GD.byArea.has(a) ? viewArea(a) : null),
   page: (a) => (PAGES[a] ? PAGES[a]() : null),
+  team: (a) => (teamById(a) ? viewTeam(a) : null),
+  member: (a) => { const [id, i] = String(a).split(':'); const tm = teamById(id); return tm && tm.mons[+i] ? viewMember(id, +i) : null; },
 };
 function restoreNav() {
   const nav = store.get('nav', null);
@@ -893,7 +1035,7 @@ function rerenderAll() {
 }
 function chrome() {
   document.documentElement.lang = LANG;
-  const lab = { dex: t('tab_dex'), moves: t('tab_moves'), boss: t('tab_boss'), more: t('tab_more') };
+  const lab = { dex: t('tab_dex'), moves: t('tab_moves'), boss: t('tab_boss'), team: t('tab_team'), more: t('tab_more') };
   document.querySelectorAll('.tabbar button').forEach((b) => { b.querySelector('span').textContent = lab[b.dataset.tab]; });
   $('#sheetTitle').textContent = t('yourGame');
   $('#sheetDone').textContent = t('done');
@@ -949,6 +1091,7 @@ function onTap(e, v) {
 function openGames() {
   const body = $('#sheetBody');
   const gens = [...new Set(C.games.map((g) => g.gen))];
+  $('#sheetTitle').textContent = t('yourGame');
   body.innerHTML = gens.map((gen) => `<h3 class="sh">${t('gen', gen)}</h3><div class="list">${C.games.filter((g) => g.gen === gen).map((g) => `<button class="lrow" data-g="${g.id}">${dots(g)}<span class="grow">${esc(gameName(g))}<small>${esc(g.dex.map((d) => shortDex(dexName(d))).join(', '))}${g.enc ? '' : ' · ' + t('noLoc')}${g.boss ? '' : ' · ' + t('noGyms')}</small></span>${g.id === G.id ? ICON.check : ''}</button>`).join('')}</div>`).join('');
   $('#sheet').hidden = false;
   const cur = body.querySelector(`[data-g="${G.id}"]`);
@@ -1104,7 +1247,7 @@ function tabAbout(m) {
   const def = defense(typesOf(m));
   const groups = [4, 2, 0.5, 0.25, 0];
   h += `<h3 class="sh">${esc(t('matchups'))}<b>${esc(t('genChart', G.gen))}</b></h3><div class="card mult">${groups.map((x) => { const ts = Object.keys(def).filter((a) => def[a] === x).map(Number); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('') || `<div>${esc(t('noMatch'))}</div>`}</div>`;
-  if (G.gen >= 3) h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
+  if (G.gen >= 3 && G.id !== 'lgpe') h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
   const gr = sp.gender;
   const male = 100 - gr * 12.5, female = gr * 12.5;
   const gender = gr < 0 ? `<b>${esc(t('genderless'))}</b>` : `<b>${gr === 0 ? pct(100) + ' ♂' : gr === 8 ? pct(100) + ' ♀' : `${pct(male)} ♂ · ${pct(female)} ♀`}</b><div class="gbar"><i style="width:${male}%;background:#3E8EF7"></i><i style="width:${female}%;background:#F25C9A"></i></div>`;
@@ -1437,16 +1580,26 @@ function storyPool(bi, A, starter) {
 function assumedMove(ty, st, L) {
   return { power: Math.min(90, 40 + L), type: ty, cat: (G.gen <= 3 ? PHYS.has(ty) : st.atk >= st.spa) ? 2 : 3, acc: 100, hits: 1, flag: 0 };
 }
+function fighter(pid, lv, st, moves, ab) {
+  return { pid, lv, types: typesOf(MON.get(pid)), st, ab: ab || 0, moves: moves.filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1) };
+}
+// a attacks with its best move, b answers with its best; true if a knocks b out first and how much HP a keeps
+function duel(a, b) {
+  let dOut = 0, bm = null;
+  for (const o of a.moves) { const d = hitDmg(o, a.st, a.lv, a.types, b.st, b.types, b.ab); if (d > dOut) { dOut = d; bm = o; } }
+  let dIn = 0;
+  for (const o of b.moves) dIn = Math.max(dIn, hitDmg(o, b.st, b.lv, b.types, a.st, a.types, a.ab));
+  const nOut = dOut > 0 ? Math.ceil(b.st.hp / dOut) : 99;
+  const faster = a.st.spe > b.st.spe;
+  const left = nOut >= 99 ? -1 : 1 - (dIn / a.st.hp) * (faster ? nOut - 1 : nOut);
+  return { win: left > 0, left, nOut, mv: bm ? bm.id : 0, margin: left > 0 ? left + 0.6 / nOut : Math.max(-1, left) };
+}
 function counters(bi, team, starter) {
   const A = Math.max(1, ...team.map((p) => p[1]));
   const key = G.id + ':' + bi + ':' + starter + ':' + team.map((p) => p[0]).join(',');
   if (CNT.has(key)) return CNT.get(key);
   const pool = storyPool(bi, A, starter);
-  const foes = team.map((p) => {
-    const m = MON.get(p[0]), types = typesOf(m), stt = lvStats(m, p[1]);
-    const ms = p[2].map(mv).filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1);
-    return { p, types, st: stt, ab: p[3] || 0, moves: ms.length ? ms : types.filter((x) => x <= 18).map((x) => assumedMove(x, stt, p[1])) };
-  });
+  const foes = team.map(foeFighter);
   const rows = [];
   for (const [pid, info] of pool) {
     const m = MON.get(pid);
@@ -1454,25 +1607,15 @@ function counters(bi, team, starter) {
     const lf = learnFor(m);
     if (!lf) continue;
     const seen = new Set();
-    const moves = lf.L[0].filter((x) => x[0] <= A).map((x) => mv(x[1])).filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1 && !seen.has(o.id) && seen.add(o.id));
-    if (!moves.length) continue;
-    const types = typesOf(m), stt = lvStats(m, A), ab = sureAbil(m);
+    const me = fighter(pid, A, lvStats(m, A), lf.L[0].filter((x) => x[0] <= A).map((x) => mv(x[1])).filter((o) => o && !seen.has(o.id) && seen.add(o.id)), sureAbil(m));
+    if (!me.moves.length) continue;
     let wins = 0, score = 0;
     const per = [], used = new Map();
     for (const f of foes) {
-      let dOut = 0, bm = null;
-      for (const o of moves) { const d = hitDmg(o, stt, A, types, f.st, f.types, f.ab); if (d > dOut) { dOut = d; bm = o; } }
-      let dIn = 0;
-      for (const o of f.moves) dIn = Math.max(dIn, hitDmg(o, f.st, f.p[1], f.types, stt, types, ab));
-      const nOut = dOut > 0 ? Math.ceil(f.st.hp / dOut) : 99;
-      const faster = stt.spe > f.st.spe;
-      // share of its HP the candidate still has after knocking the foe out
-      const left = nOut >= 99 ? -1 : 1 - (dIn / stt.hp) * (faster ? nOut - 1 : nOut);
-      const win = left > 0;
-      const margin = win ? left + 0.6 / nOut : Math.max(-1, left);
-      if (win) { wins++; used.set(bm.id, (used.get(bm.id) || 0) + 1); }
-      score += margin;
-      per.push({ win, margin, mv: bm ? bm.id : 0, nOut });
+      const r = duel(me, f);
+      if (r.win) { wins++; used.set(r.mv, (used.get(r.mv) || 0) + 1); }
+      score += r.margin;
+      per.push(r);
     }
     if (!wins) continue;
     const bst = m.stats.reduce((a, x) => a + x, 0);
@@ -1553,7 +1696,7 @@ function renderBoss(v) {
   if (conds.length && !conds.includes(pick)) pick = conds[0];
   const st = STARTERS[G.id];
   const label = (c) => (st ? spName(st[order.indexOf(c)]) : c);
-  const team = b.p.filter((p) => !p[5] || p[5] === pick);
+  const team = bossTeam(b);
   const tags = [bossLoc(b.l), b.t ? t('typeTag', tname(b.t)) : '', b.d ? t('double') : '', b.v ? G.vers.filter((x, k) => b.v & (1 << k)).map((x) => t('only', verName(x))).join(', ') : '', b.x].filter(Boolean);
   const ch = chart(), score = {};
   for (const a of typeIds()) {
@@ -1582,6 +1725,545 @@ function renderBoss(v) {
   v.acts = { pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
 }
 
+/* ---------------- team builder ---------------- */
+// Teams belong to one game; each member keeps its level, nature, ability, moves, IVs and EVs
+// (DVs and Stat Exp in Generations 1-2, Awakening Values in Let's Go).
+const NO_TYPE_DMG = new Set([49, 68, 69, 82, 101, 117, 149, 162, 243, 283, 368, 515, 717, 877, 894]); // fixed damage, counters
+const HP_TYPES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const teams = () => store.get('teams', []);
+const saveTeams = (arr) => store.set('teams', arr || teams());
+const teamById = (id) => teams().find((x) => x.id === id);
+const statMode = () => (G.gen <= 2 ? 'dv' : G.id === 'lgpe' ? 'av' : 'ev');
+const ivCap = () => (statMode() === 'dv' ? 15 : 31);
+const evCap = () => (statMode() === 'dv' ? 65535 : statMode() === 'av' ? 200 : G.gen >= 6 ? 252 : 255);
+const clampN = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x || 0)));
+const natureOf = (name) => INF.natures.find((n) => n[0] === name) || null;
+function natureName(name) {
+  const i = INF.natures.findIndex((n) => n[0] === name);
+  return i < 0 ? '—' : isDE() ? DE.natures[i][0] : name;
+}
+function natureEffect(name) {
+  const n = natureOf(name);
+  const S = t('statsShort');
+  return !n || n[1] === n[2] ? t('neutral') : `+${S[n[1] - 1]} −${S[n[2] - 1]}`;
+}
+function lastMoves(pid, lv) {
+  const lf = learnFor(MON.get(pid));
+  if (!lf) return [];
+  const out = [];
+  for (const [l, id] of lf.L[0].slice().sort((a, c) => a[0] - c[0])) {
+    if (l > lv) break;
+    const i = out.indexOf(id);
+    if (i >= 0) out.splice(i, 1);
+    out.push(id);
+  }
+  return out.slice(-4);
+}
+function newMember(pid, lv = 50) {
+  const ab = abilOf(MON.get(pid))[0];
+  return { pid, lv, nat: G.gen >= 3 ? 'Hardy' : '', ab: ab ? ab.a : 0, mv: lastMoves(pid, lv), iv: Array(6).fill(ivCap()), ev: Array(6).fill(0) };
+}
+function memberStats(mb) {
+  const m = MON.get(mb.pid);
+  const { s, special } = statsOf(m);
+  const L = clampN(mb.lv, 1, 100), iv = mb.iv, ev = mb.ev;
+  if (statMode() === 'dv') {
+    const hpDv = ((iv[1] & 1) << 3) | ((iv[2] & 1) << 2) | ((iv[5] & 1) << 1) | (iv[3] & 1);
+    const f = (b, d, e) => Math.floor((((b + d) * 2 + Math.floor(Math.ceil(Math.sqrt(e)) / 4)) * L) / 100);
+    const spa = f(G.gen === 1 ? special : s[3], iv[3], ev[3]) + 5;
+    return { hp: f(s[0], hpDv, ev[0]) + L + 10, atk: f(s[1], iv[1], ev[1]) + 5, def: f(s[2], iv[2], ev[2]) + 5, spa, spd: G.gen === 1 ? spa : f(s[4], iv[3], ev[3]) + 5, spe: f(s[5], iv[5], ev[5]) + 5, hpDv };
+  }
+  const n = natureOf(mb.nat);
+  const mod = (i) => (n && n[1] !== n[2] ? (n[1] === i + 1 ? 1.1 : n[2] === i + 1 ? 0.9 : 1) : 1);
+  const av = statMode() === 'av';
+  const core = (i) => Math.floor(((2 * s[i] + iv[i] + (av ? 0 : Math.floor(ev[i] / 4))) * L) / 100);
+  const st = (i) => Math.floor((core(i) + 5) * mod(i)) + (av ? ev[i] : 0);
+  return { hp: m.sid === 292 ? 1 : core(0) + L + 10 + (av ? ev[0] : 0), atk: st(1), def: st(2), spa: st(3), spd: st(4), spe: st(5) };
+}
+const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+function hiddenPower(mb) {
+  if (G.gen < 2 || G.gen > 7 || G.id === 'lgpe') return null;
+  const iv = mb.iv;
+  if (G.gen === 2) {
+    const msb = (d) => (d >> 3) & 1;
+    return { type: HP_TYPES[4 * (iv[1] % 4) + (iv[2] % 4)], power: Math.floor((5 * (msb(iv[3]) + 2 * msb(iv[5]) + 4 * msb(iv[2]) + 8 * msb(iv[1])) + Math.min(3, iv[3] % 4)) / 2) + 31 };
+  }
+  let a = 0, b = 0;
+  [0, 1, 2, 5, 3, 4].forEach((k, i) => { a += (iv[k] & 1) << i; b += ((iv[k] >> 1) & 1) << i; });
+  return { type: HP_TYPES[Math.floor((a * 15) / 63)], power: G.gen >= 6 ? 60 : Math.floor((b * 40) / 63) + 30 };
+}
+function memberMoves(mb) {
+  const hp = hiddenPower(mb);
+  return mb.mv.filter(Boolean).map((id) => {
+    const o = mv(id);
+    if (!o) return null;
+    return id === 237 && hp ? { ...o, type: hp.type, power: hp.power, flag: 0 } : o;
+  }).filter(Boolean);
+}
+const isAttack = (o) => o.cat !== 1 && !NO_TYPE_DMG.has(o.id);
+const memberAbil = (mb) => (G.gen >= 3 ? mb.ab || 0 : 0);
+const memberTypes = (mb) => typesOf(MON.get(mb.pid));
+function bossTeam(b) {
+  const order = ['grass', 'fire', 'water'];
+  const conds = [...new Set(b.p.map((p) => p[5]).filter(Boolean))].sort((a, c) => order.indexOf(a) - order.indexOf(c));
+  let pick = store.get('starter.' + G.id, 'grass');
+  if (conds.length && !conds.includes(pick)) pick = conds[0];
+  return b.p.filter((p) => !p[5] || p[5] === pick);
+}
+function foeFighter(p) {
+  const m = MON.get(p[0]), st = lvStats(m, p[1]);
+  const ms = p[2].map(mv).filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1);
+  return fighter(p[0], p[1], st, ms.length ? ms : typesOf(m).filter((x) => x <= 18).map((x) => assumedMove(x, st, p[1])), p[3] || 0);
+}
+const memberFighter = (mb) => fighter(mb.pid, clampN(mb.lv, 1, 100), memberStats(mb), memberMoves(mb), memberAbil(mb));
+
+function defTable(team) {
+  return typeIds().map((at) => {
+    const mult = team.map((mb) => effVs(at, memberTypes(mb), memberAbil(mb)));
+    return { at, mult, weak: mult.filter((x) => x > 1).length, res: mult.filter((x) => x < 1).length };
+  });
+}
+function coverage(team) {
+  return typeIds().map((dt) => {
+    const by = team.map((mb) => Math.max(0, ...memberMoves(mb).filter(isAttack).map((o) => effVs(o.type, [dt], 0))));
+    return { dt, by, best: Math.max(0, ...by), n: by.filter((x) => x >= 2).length };
+  });
+}
+const sharedWeak = (rows) => rows.filter((r) => r.weak >= 3 || (r.weak >= 2 && r.res === 0));
+function teamSuggestions(team) {
+  const rows = defTable(team);
+  const weak = sharedWeak(rows).map((r) => r.at);
+  const cov = team.some((mb) => memberMoves(mb).some(isAttack)) ? coverage(team).filter((c) => c.best < 2).map((c) => c.dt) : [];
+  if (!weak.length && !cov.length) return [];
+  const fams = new Set(team.map((mb) => SP[MON.get(mb.pid).sid].chain));
+  const cands = new Set(Object.keys(GD.learn).map(Number));
+  for (let s = 1; s < SP.length; s++) if (inGame(s)) cands.add(SP[s].forms[0]);
+  const out = [];
+  for (const pid of cands) {
+    const m = MON.get(pid);
+    if (!m || !inGame(m.sid) || m.label.startsWith('Mega') || SP[m.sid].flags & 3 || fams.has(SP[m.sid].chain)) continue;
+    if ((EVO_FROM.get(pid) || []).some(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid))) continue; // fully evolved only
+    const ts = typesOf(m), ab = sureAbil(m);
+    const res = weak.filter((at) => effVs(at, ts, ab) < 1);
+    const hit = cov.filter((d) => ts.some((x) => x <= 18 && effVs(x, [d], 0) >= 2));
+    if (!res.length && !hit.length) continue;
+    const worse = weak.filter((at) => effVs(at, ts, ab) > 1).length;
+    out.push({ pid, res, hit, score: res.length * 2 + hit.length * 1.5 - worse * 1.5 + m.stats.reduce((a, x) => a + x, 0) / 600 });
+  }
+  out.sort((a, c) => c.score - a.score);
+  const seen = new Set();
+  return out.filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (seen.has(ch)) return false; seen.add(ch); return true; }).slice(0, 6);
+}
+
+/* sheets */
+function openSheet(title, html, onClick, onOpen) {
+  $('#sheetTitle').textContent = title;
+  const body = $('#sheetBody');
+  body.innerHTML = html;
+  body.scrollTop = 0;
+  body.onclick = onClick || null;
+  $('#sheet').hidden = false;
+  if (onOpen) onOpen(body);
+}
+function pickPokemon(onPick) {
+  const rows = [], seen = new Set();
+  for (const d of G.dex) for (const [n, sid] of C.dex[d[0]] || []) if (!seen.has(sid) && SP[sid]) { seen.add(sid); rows.push([n, sid]); }
+  for (let s = 1; s < SP.length; s++) if (!seen.has(s) && inGame(s)) { seen.add(s); rows.push([s, s]); }
+  const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" aria-label="${esc(t('searchDexAria'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
+  <div class="list pk-list">${rows.map(([n, sid]) => { const pid = SP[sid].forms[0]; return `<button class="row" data-a="${pid}" data-q="${esc(norm(spName(sid)) + ' ' + norm(SP[sid].name) + ' ' + sid + ' ' + n)}"><span class="num">#${pad(n, 3)}</span>${spr(pid, 50)}<span class="nm">${esc(spName(sid))}</span>${pills(typesOf(MON.get(pid)), 'sm')}</button>`; }).join('')}</div>`;
+  openSheet(t('addPkmn'), html, (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    closeSheet();
+    onPick(+b.dataset.a);
+  }, (body) => {
+    const inp = body.querySelector('input');
+    const items = [...body.querySelectorAll('.pk-list .row')];
+    inp.addEventListener('input', () => {
+      const q = norm(inp.value), qn = inp.value.replace(/[^0-9]/g, '');
+      for (const r of items) r.hidden = !!q && !r.dataset.q.split(' ').some((w) => (qn && w === qn) || (!/^\d+$/.test(w) && w.includes(q)));
+    });
+  });
+}
+function pickMove(mb, slot, done) {
+  const lf = learnFor(MON.get(mb.pid));
+  const [L, M, E, Tt, O] = lf ? lf.L : [[], [], [], [], []];
+  const seen = new Set();
+  const group = (title, list) => {
+    const items = list.filter(([id]) => MOVE.has(id) && !seen.has(id) && seen.add(id));
+    return items.length ? `<h3 class="sh">${esc(title)}<b>${items.length}</b></h3><div class="list">${items.map(([id, how]) => { const o = mv(id); return `<button class="mrow nolv" data-m="${id}" data-q="${esc(norm(o.name) + ' ' + norm(MOVE.get(id).name))}"><span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${how ? `<span class="tag">${esc(how)}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`; }).join('')}</div>` : '';
+  };
+  const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchMoves'))}" aria-label="${esc(t('searchMoves'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
+  ${mb.mv[slot] ? `<div class="list" style="margin-top:10px"><button class="lrow" data-m="0"><span class="grow" style="color:var(--accent)">${esc(t('noMove'))}</span></button></div>` : ''}
+  ${group(t('level'), L.slice().sort((a, c) => a[0] - c[0]).map(([lv, id]) => [id, lv === 0 ? t('evoLv') : `Lv. ${lv}`]))}
+  ${group(G.id === 'swsh' ? t('tmtr') : t('tm'), M.map((id) => [id, GD.tm[id] ? machine(GD.tm[id]) : '']))}
+  ${group(t('egg'), E.map((id) => [id, '']))}${group(t('tutor'), Tt.map((id) => [id, '']))}${group(t('other'), O.map(([, id]) => [id, '']))}`;
+  openSheet(t('pickMove'), html, (e) => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    const id = +b.dataset.m;
+    const cur = mb.mv.slice(0, 4);
+    while (cur.length < 4) cur.push(0);
+    const other = cur.indexOf(id);
+    if (id && other >= 0 && other !== slot) cur[other] = cur[slot];
+    cur[slot] = id;
+    mb.mv = cur.filter(Boolean);
+    closeSheet();
+    done();
+  }, (body) => {
+    const inp = body.querySelector('input');
+    const items = [...body.querySelectorAll('[data-q]')];
+    inp.addEventListener('input', () => {
+      const q = norm(inp.value);
+      for (const r of items) r.hidden = !!q && !r.dataset.q.includes(q);
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; h.hidden = l && ![...l.children].some((c) => !c.hidden); });
+    });
+  });
+}
+function pickNature(mb, done) {
+  const S = t('statsShort');
+  const list = INF.natures.map((n, i) => [n, isDE() ? DE.natures[i][0] : n[0]]).sort((a, c) => a[1].localeCompare(c[1], locale()));
+  const html = `<div class="list">${list.map(([n, label]) => `<button class="lrow" data-n="${esc(n[0])}"><span class="grow">${esc(label)}<small>${n[1] === n[2] ? esc(t('neutral')) : `<span class="up">+${esc(S[n[1] - 1])}</span> <span class="dn">−${esc(S[n[2] - 1])}</span>`}</small></span>${mb.nat === n[0] ? ICON.check : ''}</button>`).join('')}</div>`;
+  openSheet(t('nature'), html, (e) => {
+    const b = e.target.closest('[data-n]');
+    if (!b) return;
+    mb.nat = b.dataset.n;
+    closeSheet();
+    done();
+  });
+}
+function pickBoss(onPick) {
+  const html = `<div class="list">${GD.boss.map((b, i) => `<button class="trow" data-b="${i}"><span class="av" style="${tvars(b.t)}">${esc((bossName(b.n).replace(/^(Champ|Champion|Inselkönigin|Inselkönig|Island Kahuna|Captain|Executive|Vorstand|Elite Four|Pokémon-Trainerin|Pokémon-Trainer|Pokémon Trainer|Prüfung von)\s+/, '')[0]) || '?')}</span><span class="grow"><b>${esc(bossName(b.n))}</b><small>${esc([bossLoc(b.l), t('bcat')[b.c] || ''].filter(Boolean).join(' · '))}</small></span><span class="ace">Lv. ${Math.max(...b.p.map((p) => p[1]))}</span></button>`).join('')}</div>`;
+  openSheet(t('pickTrainer'), html, (e) => {
+    const b = e.target.closest('[data-b]');
+    if (!b) return;
+    closeSheet();
+    onPick(+b.dataset.b);
+  });
+}
+
+/* Showdown text */
+const SD_REGION = { Alolan: 'Alola', Galarian: 'Galar', Hisuian: 'Hisui', Paldean: 'Paldea' };
+const SD_STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+function sdName(pid) {
+  const m = MON.get(pid), base = SP[m.sid].name;
+  if (!m.label) return base;
+  return base + '-' + m.label.replace(/^(Alolan|Galarian|Hisuian|Paldean)\b/, (x) => SD_REGION[x]).replace(/\s+(Form|Forme|Style|Mode|Cloak|Breed)\b/g, '').replace(/[()]/g, '').trim().replace(/\s+/g, '-');
+}
+function teamText(tm) {
+  return tm.mons.map((mb) => {
+    const out = [sdName(mb.pid)];
+    if (G.gen >= 3 && mb.ab && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
+    if (mb.lv !== 100) out.push('Level: ' + mb.lv);
+    if (statMode() === 'ev') {
+      const ev = SD_STATS.map((n, i) => (mb.ev[i] ? `${mb.ev[i]} ${n}` : '')).filter(Boolean);
+      if (ev.length) out.push('EVs: ' + ev.join(' / '));
+    }
+    if (G.gen >= 3 && mb.nat) out.push(mb.nat + ' Nature');
+    if (statMode() === 'ev') {
+      const iv = SD_STATS.map((n, i) => (mb.iv[i] !== 31 ? `${mb.iv[i]} ${n}` : '')).filter(Boolean);
+      if (iv.length) out.push('IVs: ' + iv.join(' / '));
+    }
+    mb.mv.forEach((id) => { if (MOVE.has(id)) out.push('- ' + MOVE.get(id).name); });
+    return out.join('\n');
+  }).join('\n\n');
+}
+let SDKEYS = null;
+function sdLookup() {
+  if (SDKEYS) return SDKEYS;
+  const sp = new Map(), mvk = new Map(), ab = new Map();
+  for (const m of MON.values()) {
+    const base = SP[m.sid].name;
+    const keys = [norm(m.name), norm(base + m.label), norm(sdName(m.pid)), norm(base + m.label.replace(/^(Alolan|Galarian|Hisuian|Paldean)\b/, (x) => SD_REGION[x]))];
+    if (!m.label) keys.push(norm(base));
+    for (const k of keys) if (k && !sp.has(k)) sp.set(k, m.pid);
+  }
+  for (const o of MOVE.values()) mvk.set(norm(o.name), o.id);
+  for (const a of ABIL.values()) ab.set(norm(a.name), a.id);
+  SDKEYS = { sp, mv: mvk, ab };
+  return SDKEYS;
+}
+function parseTeamText(text) {
+  const K = sdLookup(), out = [];
+  let skipped = 0;
+  for (const block of text.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    const head = lines[0].replace(/\s*@.*$/, '').replace(/\s*\((M|F)\)\s*$/, '').trim();
+    const nick = head.match(/\(([^()]+)\)\s*$/);
+    const pid = K.sp.get(norm(nick ? nick[1] : head)) || K.sp.get(norm(head));
+    if (!pid) continue;
+    const pm = MON.get(pid);
+    if (!inGame(pm.sid) || (pid !== SP[pm.sid].forms[0] && !GD.learn[pid])) { skipped++; continue; } // not in this game
+    const mb = newMember(pid, 100);
+    const moves = [];
+    let lvSet = false;
+    const spread = (txt, arr, max) => txt.split('/').forEach((part) => {
+      const m = part.trim().match(/^(\d+)\s+(\w+)/);
+      const i = m ? SD_STATS.findIndex((s) => s.toLowerCase() === m[2].toLowerCase()) : -1;
+      if (i >= 0) arr[i] = clampN(m[1], 0, max);
+    });
+    for (const l of lines.slice(1)) {
+      let m;
+      if ((m = l.match(/^Ability:\s*(.+)$/i))) mb.ab = K.ab.get(norm(m[1])) || mb.ab;
+      else if ((m = l.match(/^Level:\s*(\d+)/i))) { mb.lv = clampN(m[1], 1, 100); lvSet = true; }
+      else if ((m = l.match(/^EVs:\s*(.+)$/i))) { if (statMode() === 'ev') spread(m[1], mb.ev, evCap()); }
+      else if ((m = l.match(/^IVs:\s*(.+)$/i))) { if (statMode() === 'ev') spread(m[1], mb.iv, 31); }
+      else if ((m = l.match(/^(\w+)\s+Nature/i))) { const n = INF.natures.find((x) => x[0].toLowerCase() === m[1].toLowerCase()); if (n && G.gen >= 3) mb.nat = n[0]; }
+      else if ((m = l.match(/^[-~]\s*(.+)$/))) { const id = K.mv.get(norm(m[1].replace(/\[.*\]/, ''))); if (id && !moves.includes(id)) moves.push(id); }
+    }
+    if (moves.length) mb.mv = moves.slice(0, 4);
+    else if (!lvSet) mb.mv = lastMoves(pid, mb.lv);
+    out.push(mb);
+    if (out.length === 6) break;
+  }
+  return { mons: out, skipped };
+}
+function openExport(tm) {
+  const txt = teamText(tm);
+  openSheet(t('exportTeam'), `<div class="pad"><textarea class="ta" readonly rows="14">${esc(txt)}</textarea><button class="btn" style="width:100%;margin-top:10px" data-x="copy">${esc(t('copy'))}</button><p class="note" style="margin:8px 0 0">${esc(t('exportHint'))}</p></div>`, async (e) => {
+    if (!e.target.closest('[data-x="copy"]')) return;
+    const ta = $('#sheetBody textarea');
+    try { await navigator.clipboard.writeText(txt); toast(t('copied')); } catch (err) { ta.focus(); ta.select(); toast(t('copyManual'), 2500); }
+  });
+}
+function openImport(intoTeam) {
+  openSheet(t('importTeam'), `<div class="pad"><textarea class="ta" rows="12" placeholder="${esc('Pikachu @ Light Ball\nAbility: Static\nLevel: 50\n- Thunderbolt')}"></textarea><button class="btn" style="width:100%;margin-top:10px" data-x="go">${esc(t('importBtn'))}</button><p class="note" style="margin:8px 0 0">${esc(t('importHint'))}</p></div>`, (e) => {
+    if (!e.target.closest('[data-x="go"]')) return;
+    const { mons, skipped } = parseTeamText($('#sheetBody textarea').value);
+    if (!mons.length) { toast(skipped ? t('importSkipped', skipped) : t('importFail'), 3000); return; }
+    const arr = teams();
+    let tm = intoTeam ? arr.find((x) => x.id === intoTeam) : null;
+    if (!tm) {
+      tm = { id: 't' + Date.now().toString(36), name: t('importedName'), game: G.id, mons: [] };
+      arr.push(tm);
+    }
+    tm.mons = tm.mons.concat(mons).slice(0, 6);
+    saveTeams(arr);
+    closeSheet();
+    toast(t('imported', mons.length) + (skipped ? ' · ' + t('importSkipped', skipped) : ''), skipped ? 3500 : 1800);
+    if (intoTeam) rerenderAll(); else push(viewTeam(tm.id));
+  });
+}
+function openRename(tm, done) {
+  openSheet(t('rename'), `<div class="pad"><input class="tinput" type="text" maxlength="40" value="${esc(tm.name)}" aria-label="${esc(t('rename'))}"><button class="btn" style="width:100%;margin-top:10px" data-x="ok">${esc(t('done'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x="ok"]')) return;
+    const name = $('#sheetBody input').value.trim();
+    if (name) { tm.name = name; saveTeams(); }
+    closeSheet();
+    done();
+  }, (body) => { const i = body.querySelector('input'); i.focus(); i.select(); });
+}
+function openDelete(tm, done) {
+  openSheet(t('deleteTeam'), `<div class="pad"><p class="txt" style="padding:4px 2px 12px">${esc(t('confirmDelete', tm.name))}</p><button class="btn danger" style="width:100%" data-x="del">${esc(t('deleteTeam'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x="del"]')) return;
+    saveTeams(teams().filter((x) => x.id !== tm.id));
+    closeSheet();
+    done();
+  });
+}
+
+/* views */
+function viewTeams() { return View({ title: '', large: true, render: renderTeams }); }
+function renderTeams(v) {
+  v.title(t('tab_team'));
+  const all = teams(), mine = all.filter((x) => x.game === G.id), other = all.filter((x) => x.game !== G.id);
+  const plus = '<span class="ic" style="background:var(--accent)"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span>';
+  const row = (tm, act) => `<button class="lrow" data-act="${act}" data-id="${tm.id}"><span class="grow">${esc(tm.name)}${act === 'switch' ? `<small>${esc(gameName(gameById(tm.game)))}</small>` : ''}<span class="minis team-minis">${tm.mons.map((mb) => spr(mb.pid, 34)).join('') || `<small>${esc(t('noMembers'))}</small>`}</span></span>${ICON.chev}</button>`;
+  v.sc.innerHTML = `<div class="lt"><div><h2>${esc(t('tab_team'))}</h2><p>${esc(t('teamSub'))}</p></div>${gamePill()}</div>
+  ${mine.length ? `<div class="list">${mine.map((tm) => row(tm, 'open')).join('')}<button class="lrow" data-act="new">${plus}<span class="grow">${esc(t('newTeam'))}</span></button></div>`
+    : `<div class="empty"><b>${esc(t('emptyTeams'))}</b>${esc(t('emptyTeamsTip', gameName(G)))}<div style="margin-top:14px"><button class="btn" data-act="new">${esc(t('newTeam'))}</button></div></div>`}
+  <div class="list" style="margin-top:22px"><button class="lrow" data-act="import"><span class="ic" style="background:#636366"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></span><span class="grow">${esc(t('importTeam'))}<small>${esc(t('importSub'))}</small></span></button></div>
+  ${other.length ? `<h3 class="sh">${esc(t('teamsOther'))}</h3><div class="list">${other.map((tm) => row(tm, 'switch')).join('')}</div>` : ''}`;
+  v.acts = {
+    new: () => {
+      const arr = teams();
+      const tm = { id: 't' + Date.now().toString(36), name: t('teamName', arr.filter((x) => x.game === G.id).length + 1), game: G.id, mons: [] };
+      arr.push(tm);
+      saveTeams(arr);
+      push(viewTeam(tm.id));
+    },
+    open: (b) => push(viewTeam(b.dataset.id)),
+    switch: async (b) => { const tm = teamById(b.dataset.id); if (tm) { await setGame(tm.game); push(viewTeam(tm.id)); } },
+    import: () => openImport(),
+  };
+}
+const TEAM_TABS = ['def', 'cov', 'stats', 'vs'];
+function viewTeam(id) { const v = View({ title: '', back: true, render: renderTeam, route: ['team', id] }); v.id = id; return v; }
+function renderTeam(v) {
+  const tm = teamById(v.id);
+  if (!tm) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('teamGone'))}</b></div>`; return; }
+  v.title(tm.name);
+  if (tm.game !== G.id) {
+    const g = gameById(tm.game);
+    v.sc.innerHTML = `<div class="empty"><b>${esc(tm.name)}</b>${esc(t('otherGame', gameName(g)))}<div style="margin-top:14px"><button class="btn" data-act="switch">${esc(t('switchGame', gameName(g)))}</button></div></div>`;
+    v.acts = { switch: () => setGame(tm.game) };
+    return;
+  }
+  const team = tm.mons;
+  const tab = TEAM_TABS.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
+  const slots = team.map((mb, i) => `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`).join('')
+    + (team.length < 6 ? `<button class="slot empty" data-act="add"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${esc(t('addPkmn'))}</span></button>` : '');
+  let body = '';
+  if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
+  else if (tab === 'def') body = teamDefense(team);
+  else if (tab === 'cov') body = teamCoverage(team);
+  else if (tab === 'stats') body = teamStatsHtml(team);
+  else body = teamVsHtml(tm);
+  const sug = team.length && team.length < 6 ? teamSuggestions(team) : [];
+  v.sc.innerHTML = `<div class="subbar"><span>${esc(t('nPkmn', team.length))} · ${esc(gameShort(G))}</span><span></span></div>
+  <div class="tgrid">${slots}</div>
+  ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${TEAM_TABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
+  <div class="ttb">${body}</div>
+  ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div><p class="note">${esc(t('sugNote'))}</p>` : ''}
+  <h3 class="sh">${esc(t('teamActions'))}</h3><div class="list">
+    <button class="lrow" data-act="rename"><span class="grow">${esc(t('rename'))}</span>${ICON.chev}</button>
+    ${team.length ? `<button class="lrow" data-act="export"><span class="grow">${esc(t('exportTeam'))}</span>${ICON.chev}</button>` : ''}
+    ${team.length < 6 ? `<button class="lrow" data-act="importin"><span class="grow">${esc(t('importTeam'))}</span>${ICON.chev}</button>` : ''}
+    <button class="lrow" data-act="del"><span class="grow" style="color:#d1373a">${esc(t('deleteTeam'))}</span></button>
+  </div>`;
+  const add = (pid) => { if (tm.mons.length >= 6) { toast(t('teamFull')); return; } tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  v.acts = {
+    tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    add: () => pickPokemon(add),
+    addsug: (b) => add(+b.dataset.p),
+    edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
+    vsPick: () => pickBoss((bi) => { tm.vs = bi; saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
+    rename: () => openRename(tm, () => v.render()),
+    export: () => openExport(tm),
+    importin: () => openImport(tm.id),
+    del: () => openDelete(tm, () => pop()),
+  };
+}
+const multSym = (x) => (x === 0 ? '0' : x === 0.25 ? '¼' : x === 0.5 ? '½' : x === 1 ? '' : String(x));
+const multCls = (x) => (x === 0 ? 'di' : x >= 4 ? 'dw4' : x > 1 ? 'dw' : x <= 0.25 ? 'dr4' : x < 1 ? 'dr' : '');
+function teamDefense(team) {
+  const rows = defTable(team), bad = sharedWeak(rows);
+  return `${bad.length ? `<div class="card picks" style="margin-top:12px">${bad.map((r) => `<div class="pk">${pill(r.at, 'sm')}<span>${esc(t('weakCount', r.weak, r.res))}</span></div>`).join('')}</div>` : `<p class="note">${esc(t('noBigWeak'))}</p>`}
+  <div class="card deft" style="margin-top:12px"><table><thead><tr><th></th>${team.map((mb) => `<th>${spr(mb.pid, 30)}</th>`).join('')}<th class="cnt" title="${esc(t('weakShort'))}">−</th><th class="cnt" title="${esc(t('resShort'))}">+</th></tr></thead>
+  <tbody>${rows.map((r) => `<tr class="${bad.includes(r) ? 'hot' : ''}"><th>${pill(r.at, 'xs')}</th>${r.mult.map((x) => `<td class="${multCls(x)}">${multSym(x)}</td>`).join('')}<td class="cnt w">${r.weak || ''}</td><td class="cnt r">${r.res || ''}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">${esc(t('defNote'))}</p>`;
+}
+function teamCoverage(team) {
+  if (!team.some((mb) => memberMoves(mb).some(isAttack))) return `<p class="note">${esc(t('noMovesYet'))}</p>`;
+  const cov = coverage(team), gaps = cov.filter((c) => c.best < 2);
+  return `${gaps.length ? `<h3 class="sh">${esc(t('gaps'))}</h3><div class="card picks"><div class="tps">${gaps.map((c) => pill(c.dt, 'sm')).join('')}</div><p style="margin:8px 0 0">${esc(t('gapsTip'))}</p></div>` : `<p class="note">${esc(t('allCovered'))}</p>`}
+  <h3 class="sh">${esc(t('covTitle'))}</h3><div class="card covgrid">${cov.map((c) => `<div class="covcell${c.best < 2 ? ' gap' : ''}">${pill(c.dt, 'xs')}<b>${c.n || '–'}</b></div>`).join('')}</div>
+  <h3 class="sh">${esc(t('movesOf'))}</h3><div class="card">${team.map((mb) => { const ms = memberMoves(mb); return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b><div class="meta">${ms.length ? ms.map((o) => `${pill(o.type, 'xs')}<span>${esc(o.name)}</span>`).join('') : esc(t('none'))}</div></div></div>`; }).join('')}</div>
+  <p class="note">${esc(t('covNote'))}</p>`;
+}
+function teamStatsHtml(team) {
+  const S = t('statsShort');
+  const rows = team.map((mb) => ({ mb, st: memberStats(mb) }));
+  const order = rows.slice().sort((a, c) => c.st.spe - a.st.spe);
+  return `<div class="card" style="margin-top:12px;overflow-x:auto"><table class="rng tstats"><thead><tr><th></th>${S.map((s) => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ mb, st }) => `<tr><td>${spr(mb.pid, 34)}<span class="lvs">${mb.lv}</span></td>${STAT_KEYS.map((k) => `<td>${st[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, st }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34)}<span class="grow">${esc(monName(mb.pid))}</span><b>${st.spe}</b></div>`).join('')}</div>
+  <p class="note">${esc(t('statsNote'))}</p>`;
+}
+function teamVsHtml(tm) {
+  if (!GD.boss.length) return `<div class="empty"><b>${esc(t('noGymTitle'))}</b>${esc(t('noGymTip', gameName(G)))}</div>`;
+  const bi = tm.vs != null && GD.boss[tm.vs] ? tm.vs : null;
+  const pickRow = `<div class="list" style="margin-top:12px"><button class="lrow" data-act="vsPick"><span class="grow">${esc(t('vsAgainst'))}<small>${bi == null ? esc(t('pickTrainer')) : esc(bossName(GD.boss[bi].n) + ' · ' + bossLoc(GD.boss[bi].l))}</small></span>${ICON.chev}</button></div>`;
+  if (bi == null) return pickRow;
+  const mine = tm.mons.map(memberFighter);
+  const foes = bossTeam(GD.boss[bi]);
+  let beaten = 0;
+  const rows = foes.map((p) => {
+    const f = foeFighter(p);
+    const res = mine.map((me, i) => ({ i, r: duel(me, f) })).sort((a, c) => c.r.margin - a.r.margin);
+    const best = res.filter((x) => x.r.win).slice(0, 2);
+    if (best.length) beaten++;
+    return `<div class="crow vsrow"><button class="vsfoe" data-pid="${p[0]}">${spr(p[0], 46)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span>${pills(typesOf(MON.get(p[0])), 'xs')}</span></button>
+      <span class="vsans">${best.length ? best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(moveName(r.mv))} · ${esc(r.left > 0.5 ? t('safe') : t('close'))}</small></span></span>`).join('') : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span></div>`;
+  });
+  return `${pickRow}<h3 class="sh">${esc(t('vsResult', beaten, foes.length))}</h3><div class="card">${rows.join('')}</div><p class="note">${esc(t('vsNote'))}</p>`;
+}
+function viewMember(id, i) { const v = View({ title: '', back: true, render: renderMember, route: ['member', id + ':' + i], state: { set: 'ev' } }); v.id = id; v.i = i; return v; }
+function renderMember(v) {
+  const tm = teamById(v.id), mb = tm && tm.mons[v.i];
+  if (!mb || tm.game !== G.id) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('teamGone'))}</b></div>`; return; }
+  const m = MON.get(mb.pid), sp = SP[m.sid];
+  v.title(monName(mb.pid));
+  const mode = statMode();
+  const save = () => saveTeams();
+  const rerender = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const S = t('stats'), N = natureOf(mb.nat);
+  const statRows = mode === 'dv' ? [0, 1, 2, 3, 5] : [0, 1, 2, 3, 4, 5];
+  const label = (i) => (mode === 'dv' && i === 3 ? t('special') : S[i]);
+  const set = v.state.set;
+  const hp = hiddenPower(mb);
+  const abil = abilOf(m);
+  const ms = memberMoves(mb);
+  const types = memberTypes(mb);
+  const cov = typeIds().filter((dt) => ms.filter(isAttack).some((o) => effVs(o.type, [dt], 0) >= 2));
+  const st = memberStats(mb);
+  const slider = (i) => {
+    const isIv = set === 'iv';
+    const max = isIv ? ivCap() : evCap();
+    const val = isIv ? mb.iv[i] : mb.ev[i];
+    const fixed = isIv && mode === 'dv' && i === 0;
+    const cls = N && N[1] !== N[2] && i > 0 ? (N[1] === i + 1 ? 'up' : N[2] === i + 1 ? 'dn' : '') : '';
+    return `<div class="srow"><span class="sname ${cls}">${esc(label(i))}</span>${fixed ? `<span class="note" style="margin:0">${esc(t('hpDv'))}</span>` : `<input type="range" min="0" max="${max}" step="${!isIv && mode === 'ev' ? 4 : mode === 'dv' && !isIv ? 257 : 1}" value="${val}" data-s="${i}" aria-label="${esc(label(i))}">`}<b class="sv">${fixed ? st.hpDv : val}</b><span class="sf" data-f="${i}">${st[STAT_KEYS[i]]}</span></div>`;
+  };
+  const evSum = mb.ev.reduce((a, x) => a + x, 0);
+  v.sc.innerHTML = `<div class="mhead2">${spr(mb.pid, 72)}<div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<div class="mlinks"><button data-act="dex">${esc(t('openDex'))}</button><button data-act="swap">${esc(t('changePkmn'))}</button></div></div></div>
+  ${sp.forms.length > 1 ? `<div class="pad"><div class="chips" style="padding:4px 0 0">${sp.forms.filter((f) => GD.learn[f] || f === sp.forms[0]).map((f) => `<button class="chip ${f === mb.pid ? 'on' : ''}" data-act="form" data-f="${f}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div></div>` : ''}
+  <h3 class="sh">${esc(t('level'))}</h3><div class="card"><div class="lrow lvrow"><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button><span class="grow"></span><button class="chip" data-act="lvset" data-l="50">50</button><button class="chip" data-act="lvset" data-l="100">100</button></div></div>
+  ${G.gen >= 3 ? `<h3 class="sh">${esc(t('nature'))}</h3><div class="list"><button class="lrow" data-act="nat"><span class="grow">${esc(natureName(mb.nat))}<small>${esc(natureEffect(mb.nat))}</small></span>${ICON.chev}</button></div>
+  ${abil.length ? `<h3 class="sh">${esc(t('ability'))}</h3>` : ''}<div class="card"${abil.length ? '' : ' hidden'}>${abil.map(({ a, h }) => `<button class="ab abpick" data-act="ab" data-a="${a}"><b>${esc(abilName(a))}</b>${h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}${mb.ab === a ? ICON.check : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>` : ''}
+  <h3 class="sh">${esc(t('moves'))}<b><button class="linkbtn" data-act="automv">${esc(t('autoMoves'))}</button></b></h3><div class="card">${[0, 1, 2, 3].map((k) => { const id = mb.mv[k]; const o = id ? memberMoves({ ...mb, mv: [id] })[0] : null; return `<button class="mvslot" data-act="mv" data-k="${k}">${o ? `${cat(o.cat)}<span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power}` : ''}${o.acc ? ` · ${esc(t('acc'))} ${o.acc}` : ''}</small></span>${pill(o.type, 'xs')}` : `<span class="grow" style="color:var(--accent)">${esc(t('addMove'))}</span>`}${ICON.chev}</button>`; }).join('')}</div>
+  <h3 class="sh">${esc(t('statsAt', mb.lv))}<b>${esc(t('baseTotal', m.stats.reduce((a, x) => a + x, 0)))}</b></h3>
+  <div class="pad"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(t(k === 'iv' ? (mode === 'dv' ? 'dvs' : 'ivs') : mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : 'evs'))}</button>`).join('')}</div></div>
+  <div class="card" style="margin-top:10px">${statRows.map(slider).join('')}
+    <div class="srow sfoot"><span class="note" style="margin:0">${set === 'ev' && mode === 'ev' ? esc(t('evLeft', 510 - evSum)) : ''}</span><span class="grow"></span><button class="chip" data-act="fill" data-x="max">${esc(set === 'ev' && mode === 'ev' ? t('evSpread') : t('allMax'))}</button><button class="chip" data-act="fill" data-x="zero">${esc(t('allZero'))}</button></div></div>
+  ${hp ? `<p class="note">${esc(t('hiddenPower'))}: ${pill(hp.type, 'xs')} ${hp.power}</p>` : ''}
+  <h3 class="sh">${esc(t('matchups'))}</h3><div class="card mult">${[4, 2, 0.5, 0.25, 0].map((x) => { const ts = typeIds().filter((a) => effVs(a, types, memberAbil(mb)) === x); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('')}</div>
+  <h3 class="sh">${esc(t('covers'))}</h3><div class="card picks">${cov.length ? `<div class="tps">${cov.map((x) => pill(x, 'xs')).join('')}</div>` : esc(t('noMovesYet'))}</div>
+  <div class="list" style="margin-top:22px"><button class="lrow" data-act="remove"><span class="grow" style="color:#d1373a">${esc(t('removePkmn'))}</span></button></div>`;
+  // live sliders: update numbers while dragging, save when released
+  v.sc.querySelectorAll('input[type=range]').forEach((r) => {
+    const i = +r.dataset.s;
+    r.addEventListener('input', () => {
+      let val = +r.value;
+      if (set === 'iv') mb.iv[i] = val;
+      else {
+        if (mode === 'ev') { const other = mb.ev.reduce((a, x, k) => a + (k === i ? 0 : x), 0); val = Math.min(val, Math.max(0, 510 - other) - (Math.max(0, 510 - other) % 4)); r.value = val; }
+        mb.ev[i] = val;
+      }
+      r.parentElement.querySelector('.sv').textContent = val;
+      const ns = memberStats(mb);
+      v.sc.querySelectorAll('[data-f]').forEach((el) => { el.textContent = ns[STAT_KEYS[+el.dataset.f]]; });
+      const left = v.sc.querySelector('.sfoot .note');
+      if (left && set === 'ev' && mode === 'ev') left.textContent = t('evLeft', 510 - mb.ev.reduce((a, x) => a + x, 0));
+    });
+    r.addEventListener('change', () => { save(); if (statMode() === 'dv' || set === 'iv') rerender(); });
+  });
+  const lvIn = v.sc.querySelector('.lvrow input');
+  lvIn.addEventListener('change', () => { mb.lv = clampN(lvIn.value, 1, 100); save(); rerender(); });
+  v.acts = {
+    dex: () => push(viewMon(mb.pid)),
+    swap: () => pickPokemon((pid) => { const n = newMember(pid, mb.lv); Object.assign(mb, { pid: n.pid, ab: n.ab, mv: n.mv }); save(); rerender(); }),
+    form: (b) => { mb.pid = +b.dataset.f; if (!abilOf(MON.get(mb.pid)).some((x) => x.a === mb.ab)) mb.ab = (abilOf(MON.get(mb.pid))[0] || { a: 0 }).a; save(); rerender(); },
+    lv: (b) => { mb.lv = clampN(mb.lv + +b.dataset.d, 1, 100); save(); rerender(); },
+    lvset: (b) => { mb.lv = +b.dataset.l; save(); rerender(); },
+    nat: () => pickNature(mb, () => { save(); rerender(); }),
+    ab: (b) => { mb.ab = +b.dataset.a; save(); rerender(); },
+    mv: (b) => pickMove(mb, +b.dataset.k, () => { save(); rerender(); }),
+    automv: () => { mb.mv = lastMoves(mb.pid, mb.lv); save(); rerender(); },
+    set: (b) => { v.state.set = b.dataset.k; rerender(); },
+    fill: (b) => {
+      const max = b.dataset.x === 'max';
+      if (set === 'iv') mb.iv = Array(6).fill(max ? ivCap() : 0);
+      else if (mode === 'ev') {
+        mb.ev = Array(6).fill(0);
+        if (max) { const s0 = memberStats(mb); mb.ev[s0.atk >= s0.spa ? 1 : 3] = 252; mb.ev[5] = 252; mb.ev[0] = 4; } // the usual attacker spread
+      } else mb.ev = Array(6).fill(max ? evCap() : 0);
+      save(); rerender();
+    },
+    remove: () => { tm.mons.splice(v.i, 1); saveTeams(); pop(); },
+  };
+}
+
 /* ---------------- more ---------------- */
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let offlineBusy = false;
@@ -1608,17 +2290,19 @@ function renderMore(v) {
   </div>`;
   v.acts = {
     lang: (b) => setLang(b.dataset.l),
-    offline: (row) => saveOffline(row),
+    offline: (row) => {
+      const sub = row.querySelector('.offsub');
+      saveOffline((a, n) => { sub.textContent = t('offlineProg', a, n); }).then((ok) => { if (ok) { toast(t('offlineDone')); document.querySelectorAll('.upd').forEach((x) => x.remove()); } else toast(t('offlineFail'), 3500); });
+    },
   };
 }
-async function saveOffline(row) {
-  if (offlineBusy || !FILES) return;
+async function saveOffline(onProg) {
+  if (offlineBusy || !FILES) return false;
   offlineBusy = true;
-  const sub = row.querySelector('.offsub');
   const paths = Object.keys(FILES.f).filter((p) => p !== 'index.html' && p !== 'sw.js');
   let done = 0, failed = 0;
   const q = paths.slice();
-  const show = () => { sub.textContent = t('offlineProg', done, paths.length); };
+  const show = () => { if (onProg) onProg(done, paths.length); };
   show();
   try {
     // the offline worker has to be running, otherwise the saved files would never be used
@@ -1638,8 +2322,38 @@ async function saveOffline(row) {
     await Promise.all([worker(), worker(), worker(), worker()]);
   } catch (e) { failed = failed || 1; }
   offlineBusy = false;
-  if (!failed) { store.set('offline', FILES.v); toast(t('offlineDone')); } else toast(t('offlineFail'), 3500);
+  if (!failed) store.set('offline', FILES.v);
   for (const v of STACKS.more) if (v.o.render === renderMore) v.render();
+  return !failed;
+}
+// after an update, people who saved everything for offline use are offered to save the new files
+async function updateNotice() {
+  if (!SWMODE || !FILES) return;
+  const saved = store.get('offline', '');
+  if (!saved || saved === FILES.v || store.get('offlineSkip', '') === FILES.v) return;
+  let bytes = 0;
+  try {
+    const c = await caches.open('pdx-files');
+    for (const [p, h] of Object.entries(FILES.f)) {
+      if (p === 'index.html' || p === 'sw.js') continue;
+      if (!(await c.match(new URL(`${p}?v=${h}`, location.href).href))) bytes += (FILES.s && FILES.s[p]) || 1;
+    }
+  } catch (e) { return; }
+  if (!bytes) { store.set('offline', FILES.v); return; }
+  const el = document.createElement('div');
+  el.className = 'upd';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="grow"><b>${esc(t('updTitle'))}</b><span>${esc(t('updText', kb(bytes)))}</span></div><button class="btn sm" data-u="save">${esc(t('updSave'))}</button><button class="updx" data-u="later" aria-label="${esc(t('updLater'))}">${ICON.close}</button>`;
+  $('#app').appendChild(el);
+  el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-u]');
+    if (!b) return;
+    if (b.dataset.u === 'later') { store.set('offlineSkip', FILES.v); el.remove(); return; }
+    b.disabled = true;
+    const span = el.querySelector('span');
+    const ok = await saveOffline((a, n) => { span.textContent = t('offlineProg', a, n); });
+    if (ok) { el.remove(); toast(t('offlineDone')); } else { span.textContent = t('offlineFail'); b.disabled = false; }
+  });
 }
 function viewAreas() { return View({ title: '', back: true, render: renderAreas, state: { q: '' }, route: ['page', 'areas'] }); }
 function renderAreas(v) {
@@ -1815,7 +2529,7 @@ async function boot() {
     $('#splash').appendChild(b);
     return;
   }
-  STACKS.dex.push(viewDex()); STACKS.moves.push(viewMoves()); STACKS.boss.push(viewBosses()); STACKS.more.push(viewMore());
+  STACKS.dex.push(viewDex()); STACKS.moves.push(viewMoves()); STACKS.boss.push(viewBosses()); STACKS.team.push(viewTeams()); STACKS.more.push(viewMore());
   for (const k in STACKS) { const v = STACKS[k][0]; v.render(); $('#tab-' + k).appendChild(v.el); }
   restoreNav();
   bar.style.width = '100%';
@@ -1823,6 +2537,7 @@ async function boot() {
   setTimeout(() => $('#splash').remove(), 400);
   if (SWMODE) {
     pruneCache();
+    updateNotice();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* not granted */ });
   }
   if (remoteP && early === undefined) remoteP.then(applyLateRemote);
