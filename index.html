@@ -243,6 +243,21 @@ table.rng tr:last-child td{border-bottom:0}
 .mvs button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--tc) 14%,var(--cell));box-shadow:inset 3px 0 0 var(--tc);font:600 13px/1.15 var(--sans);text-align:left;overflow:hidden}
 .mvs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .picks{padding:10px 14px 12px;font-size:14px;color:var(--ink2)}
+.kon{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-size:12.5px;color:var(--ink2)}
+.kon>span{font-weight:600;margin-right:2px}
+.kon button{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 9px 0 2px;border-radius:16px;background:var(--fill);font:600 12.5px/1 var(--sans);color:var(--ink)}
+.crow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-bottom:.5px solid var(--line);text-align:left}
+.crow:last-child{border-bottom:0}
+.crow:active{background:var(--fill)}
+.crow .grow{flex:1;min-width:0}
+.crow .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.crow .ctop b{font:650 16px/1.25 var(--round)}
+.crow small{display:block;margin-top:2px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ctags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px}
+.crow .where{max-width:100%;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .cwin{flex:none;min-width:56px;text-align:center;font:800 17px/1.1 var(--round);font-variant-numeric:tabular-nums}
+.crow .cwin small{font:500 11.5px var(--sans);color:var(--ink2);margin:0}
+.tag.warn{background:color-mix(in srgb,#E8A21B 22%,transparent);color:var(--ink)}
 .pk{display:flex;align-items:center;gap:10px;padding:5px 0}
 
 /* move / ability detail, grids */
@@ -411,6 +426,10 @@ const T = {
     bcat: { gym: 'Gym Leaders', trials: 'Trials & Kahunas', e4: 'Elite Four', champ: 'Champion', rival: 'Rivals', evil: 'Villains', rematch: 'Rematches', challenge: 'Challenge Mode', other: 'Other battles' },
     nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams from nuzlocke.data, checked against a second dataset and PokémonDB. Levels are for a first playthrough.', notInGameTrainer: 'Trainer not in this game',
     typeTag: (x) => `${x} type`, double: 'Double battle', only: (x) => `${x} only`, eeveeBecomes: "Rival's Eevee becomes", yourStarter: 'Your starter', team: 'Team', ability: 'Ability', item: 'Item', tera: 'Tera',
+    counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
+    evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
+    counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
+    pickStarter: 'Pick your starter above to leave out the other two.',
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
     game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings',
@@ -456,6 +475,10 @@ const T = {
     bcat: { gym: 'Arenaleiter', trials: 'Prüfungen & Inselkönige', e4: 'Top Vier', champ: 'Champ', rival: 'Rivalen', evil: 'Bösewichte', rematch: 'Revanchen', challenge: 'Profi-Modus', other: 'Weitere Kämpfe' },
     nPkmn: (n) => `${n} Pokémon`, bossNote: 'Teams aus nuzlocke.data, abgeglichen mit einem zweiten Datensatz und PokémonDB. Level gelten für den ersten Durchgang.', notInGameTrainer: 'Trainer nicht in diesem Spiel',
     typeTag: (x) => `Typ ${x}`, double: 'Doppelkampf', only: (x) => `nur ${x}`, eeveeBecomes: 'Evoli des Rivalen wird zu', yourStarter: 'Dein Starter', team: 'Team', ability: 'Fähigkeit', item: 'Item', tera: 'Tera',
+    counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
+    evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
+    counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
+    pickStarter: 'Wähle oben deinen Starter, dann fallen die anderen beiden weg.',
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
     game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen',
@@ -521,6 +544,7 @@ const CATS = ['gym', 'e4', 'champ', 'rival', 'evil', 'rematch', 'challenge', 'ot
 
 /* ---------------- data ---------------- */
 let C, INF, G, GD, DE = null, FILES = null, AV = new Uint8Array(200), CHART = null, CHART_GEN = 0;
+const EVO_FROM = new Map(), EVO_TO = new Map(), CNT = new Map(), CHAINLV = new Map();
 const MON = new Map(), SP = [], MOVE = new Map(), ABIL = new Map(), TYPE = new Map(), PT = new Map(), PS = new Map(), PA = new Map(), CHG = new Map(), MC = new Map(), GAMES = {}, DEG = {};
 let SPC, SPP, ARC, ARP, NMON;
 let TOP = true;
@@ -551,7 +575,13 @@ function indexData() {
   NMON = C.mon.length;
   C.mon.forEach((r, i) => MON.set(r[0], { pid: r[0], sid: r[1], name: r[2], label: r[3], types: r[4], stats: r[5], abil: r[6], h: r[7], w: r[8], exp: r[9], evs: r[10], px: r[11], idx: i }));
   C.species.forEach((r) => { SP[r[0]] = { sid: r[0], name: r[1], genus: r[2], gen: r[3], capture: r[4], happy: r[5], gender: r[6], hatch: r[7], growth: r[8], egg: r[9], chain: r[10], flags: r[11], forms: r[12] }; });
-  INF.moves.forEach((r) => MOVE.set(r[0], { id: r[0], name: r[1], type: r[2], cat: r[3], power: r[4], acc: r[5], pp: r[6], prio: r[7], gen: r[8], eff: r[9] }));
+  INF.moves.forEach((r) => MOVE.set(r[0], { id: r[0], name: r[1], type: r[2], cat: r[3], power: r[4], acc: r[5], pp: r[6], prio: r[7], gen: r[8], eff: r[9], hits: r[10] || 1, flag: r[11] || 0 }));
+  for (const c in INF.evo) for (const [fp, tp, ms] of INF.evo[c]) {
+    if (!EVO_FROM.has(fp)) EVO_FROM.set(fp, []);
+    EVO_FROM.get(fp).push([tp, ms]);
+    if (!EVO_TO.has(tp)) EVO_TO.set(tp, []);
+    EVO_TO.get(tp).push([fp, ms]);
+  }
   INF.abil.forEach((r) => ABIL.set(r[0], { id: r[0], name: r[1], eff: r[2], gen: r[3] }));
   const add = (map, k, v) => { let a = map.get(k); if (!a) map.set(k, (a = [])); a.push(v); };
   C.past.types.forEach(([p, g, ts]) => add(PT, p, [g, ts]));
@@ -601,6 +631,8 @@ async function loadGame(id, onBytes) {
   G = g;
   GD = GAMES[g.id];
   MC.clear();
+  CNT.clear();
+  CHAINLV.clear();
   const s = atob(g.avail);
   AV = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) AV[i] = s.charCodeAt(i);
@@ -1254,6 +1286,235 @@ function renderMove(v) {
   ${sec(t('byMachine', mk), TMs, (p) => cell(p))}${sec(t('eggFor'), Eg, (p) => cell(p))}${sec(t('byTutor'), Tu, (p) => cell(p))}`;
 }
 
+/* ---------------- counters ---------------- */
+// Recommendations come from estimated 1-on-1 fights between the opponent's team and the Pokémon you can
+// have when you reach that battle (story order from the route lists, wild levels, evolution levels),
+// at the level of the opponent's strongest Pokémon and with the moves they learn by level-up.
+const ABIL_IMMUNE = { 26: [5], 18: [10], 10: [13], 11: [11], 87: [11], 78: [13], 157: [12], 297: [5], 273: [10] };
+const ABIL_IMMUNE5 = { 31: [13], 114: [11] }; // Lightning Rod and Storm Drain block their type from Generation 5
+const ABIL_HALF = { 47: [10, 15], 85: [10], 272: [8], 199: [10] };
+const FLAG_X = [1, 0, 0.5, 0.6]; // normal, skipped, charge or two-turn, recharge
+function effVs(type, defTypes, abil) {
+  if (!type || type > 18) return 1;
+  const ch = chart();
+  let x = 1;
+  for (const d of defTypes) if (d <= 18) x *= ch[type][d];
+  if (abil && G.gen >= 3) {
+    if ((ABIL_IMMUNE[abil] || []).includes(type) || (G.gen >= 5 && (ABIL_IMMUNE5[abil] || []).includes(type))) return 0;
+    if ((ABIL_HALF[abil] || []).includes(type)) x *= 0.5;
+    if (abil === 25 && x <= 1) return 0; // Wonder Guard
+  }
+  return x;
+}
+function lvStats(m, L) {
+  const { s, special } = statsOf(m);
+  const iv = G.gen <= 2 ? 16 : 15;
+  const st = (b) => Math.floor(((2 * b + iv) * L) / 100) + 5;
+  return {
+    hp: m.sid === 292 ? 1 : Math.floor(((2 * s[0] + iv) * L) / 100) + L + 10,
+    atk: st(s[1]), def: st(s[2]), spa: st(G.gen === 1 ? special : s[3]), spd: st(G.gen === 1 ? special : s[4]), spe: st(s[5]),
+  };
+}
+// expected damage of one use of a move, with the usual damage formula
+function hitDmg(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
+  if (!o || !o.power || o.cat === 1 || o.flag === 1) return 0;
+  const phys = o.cat === 2;
+  const base = Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+  return base * (aTypes.includes(o.type) ? 1.5 : 1) * effVs(o.type, dTypes, dAbil) * 0.925 * ((o.acc || 100) / 100) * (o.hits || 1) * FLAG_X[o.flag || 0];
+}
+function sureAbil(m) {
+  if (G.gen < 3) return 0;
+  const ab = abilOf(m).filter((x) => !x.h).map((x) => x.a);
+  return ab.length && ab.every((a) => a === ab[0]) ? ab[0] : 0;
+}
+// where in the story a battle is: one index per version into the route list's battle markers
+function bossStep(bi) {
+  const pr = GD.prog;
+  if (!pr) return null;
+  const find = (id) => pr.s.map((st) => st.indexOf(id));
+  const ok = (ks) => ks.some((k) => k >= 0);
+  const b = GD.boss[bi];
+  for (const id of [b.id, b.id.replace(/c$/, 'n'), b.id.replace(/_?\d+$/, ''), b.id.replace(/\d+$/, '1')]) { const ks = find(id); if (ok(ks)) return ks; }
+  for (let i = bi - 1; i >= 0; i--) { const ks = find(GD.boss[i].id); if (ok(ks)) return ks; }
+  return null;
+}
+// minimum level of the opponent's ace before a way of finding Pokémon counts as available
+const METHOD_FROM = { 2: 15, 3: 25, 4: 30, 5: 30, 12: 30, 13: 30, 27: 30, 29: 30, 31: 30, 34: 30, 37: 30, 39: 30, 58: 30, 59: 30, 6: 20, 7: 18, 22: 18, 23: 18, 24: 18, 60: 60 };
+const METHOD_SKIP = new Set([41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53]); // rare spawns and events
+const POSTGAME_COND = new Set([34, 35, 37, 55, 99]);
+// level a Pokémon needs before it can have evolved into this form (stones, friendship and trades count as 25)
+function chainLv(pid, depth = 0) {
+  if (CHAINLV.has(pid)) return CHAINLV.get(pid);
+  let best = 0;
+  const from = EVO_TO.get(pid) || [];
+  if (from.length && depth < 4) {
+    best = 99;
+    for (const [fp, ms] of from) {
+      for (const m of ms) {
+        if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r)))) continue;
+        best = Math.min(best, Math.max(chainLv(fp, depth + 1), m[5] || 25));
+      }
+    }
+    if (best === 99) best = 0;
+  }
+  CHAINLV.set(pid, best);
+  return best;
+}
+// Pokémon you can have at this battle: pid -> {mask, how, e (where), from, evo, trade}
+function storyPool(bi, A, starter) {
+  const b = GD.boss[bi], pr = GD.prog;
+  const nV = G.vers.length, full = (1 << nV) - 1;
+  let ks = pr ? (b.c === 'rematch' ? pr.s.map((x) => x.length) : bossStep(bi)) : null;
+  const ci = GD.boss.findIndex((x) => x.c === 'champ');
+  const champ = ci >= 0 ? bossStep(ci) : null;
+  const post = b.c === 'rematch' || (ks && champ && ks.some((k, i) => k > champ[i]));
+  const kmax = ks ? Math.max(...ks) : 0;
+  const legend = (pid) => SP[MON.get(pid).sid].flags & 3;
+  const water = new Set(GD.wo || []);
+  const pool = new Map();
+  const add = (pid, mask, e) => {
+    const p = pool.get(pid);
+    if (!p) pool.set(pid, { mask, how: 'wild', e });
+    else { p.mask |= mask; if (e[4] != null && (p.e[4] == null || e[4] < p.e[4])) p.e = e; }
+  };
+  const reach = (pid, e) => {
+    // versions in which this encounter's area is reached before the battle
+    if (!ks) return e[1];
+    const kk = (pr.a && pr.a[e[2]]) || pr.p[pid];
+    if (!kk) return 0;
+    let mask = 0;
+    for (let i = 0; i < nV; i++) if ((e[1] >> i) & 1 && kk[i] >= 0 && kk[i] <= (ks[i] >= 0 ? ks[i] : kmax)) mask |= 1 << i;
+    return mask;
+  };
+  const trades = [];
+  for (const e of GD.enc) {
+    const [pid, , , meth, lo, , , conds] = e;
+    if (!MON.has(pid) || METHOD_SKIP.has(meth)) continue;
+    if (METHOD_FROM[meth] && A < METHOD_FROM[meth]) continue;
+    if (meth === 900 && water.has(pid) && A < 30) continue;
+    if (!post && conds.some((c) => POSTGAME_COND.has(c))) continue;
+    // a known wild level must fit; without one (or with a scaling range) evolved forms must be plausible by now
+    // legendaries usually join late or only after the story, so they are left out until then
+    if (legend(pid) && !post) continue;
+    const sure = lo != null && (e[5] == null || e[5] - lo <= 25);
+    if (sure ? lo > A + 3 : chainLv(pid) > A + 5) continue;
+    const mask = reach(pid, e);
+    if (!mask) continue;
+    if (meth === 36) trades.push([pid, mask, e]);
+    else add(pid, mask, e);
+  }
+  // in-game trades need the Pokémon you hand over
+  for (const [pid, mask, e] of trades) {
+    const need = e[7].map((c) => INF.tradeNeed[c]).find((x) => x !== undefined);
+    if (need === 0 || pool.has(need)) add(pid, mask, e);
+  }
+  const st = STARTERS[G.id];
+  if (st && G.id !== 'y') {
+    const chosen = starter ? st[['grass', 'fire', 'water'].indexOf(starter)] : 0;
+    for (const sid of st) {
+      const pid = SP[sid].forms[0];
+      if (chosen && sid !== chosen) pool.delete(pid);
+      else pool.set(pid, { mask: full, how: 'starter' });
+    }
+  }
+  // evolutions that are possible by now
+  for (let pass = 0; pass < 3; pass++) {
+    for (const [pid, info] of [...pool]) {
+      for (const [tp, ms] of EVO_FROM.get(pid) || []) {
+        if (pool.has(tp) || !MON.has(tp) || (legend(tp) && !post)) continue;
+        let best = null;
+        for (const m of ms) {
+          if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r))) || (G.gen > 7 && /affection/i.test(m[0]))) continue;
+          const c = m[5] ? (m[5] <= A + 2 ? { lv: m[5], trade: false } : null) : m[4] === 2 ? (A >= 15 ? { lv: 99, trade: true } : null) : A >= 25 ? { lv: 50, trade: false } : null;
+          if (c && (!best || c.lv < best.lv)) best = { ...c, m };
+        }
+        if (best) pool.set(tp, { mask: info.mask, how: 'evo', from: pid, evo: best.m, trade: best.trade || !!info.trade });
+      }
+    }
+  }
+  return pool;
+}
+function assumedMove(ty, st, L) {
+  return { power: Math.min(90, 40 + L), type: ty, cat: (G.gen <= 3 ? PHYS.has(ty) : st.atk >= st.spa) ? 2 : 3, acc: 100, hits: 1, flag: 0 };
+}
+function counters(bi, team, starter) {
+  const A = Math.max(1, ...team.map((p) => p[1]));
+  const key = G.id + ':' + bi + ':' + starter + ':' + team.map((p) => p[0]).join(',');
+  if (CNT.has(key)) return CNT.get(key);
+  const pool = storyPool(bi, A, starter);
+  const foes = team.map((p) => {
+    const m = MON.get(p[0]), types = typesOf(m), stt = lvStats(m, p[1]);
+    const ms = p[2].map(mv).filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1);
+    return { p, types, st: stt, ab: p[3] || 0, moves: ms.length ? ms : types.filter((x) => x <= 18).map((x) => assumedMove(x, stt, p[1])) };
+  });
+  const rows = [];
+  for (const [pid, info] of pool) {
+    const m = MON.get(pid);
+    if (m.sid === 292) continue; // Shedinja's 1 HP makes a damage estimate meaningless
+    const lf = learnFor(m);
+    if (!lf) continue;
+    const seen = new Set();
+    const moves = lf.L[0].filter((x) => x[0] <= A).map((x) => mv(x[1])).filter((o) => o && o.power && o.cat !== 1 && o.flag !== 1 && !seen.has(o.id) && seen.add(o.id));
+    if (!moves.length) continue;
+    const types = typesOf(m), stt = lvStats(m, A), ab = sureAbil(m);
+    let wins = 0, score = 0;
+    const per = [], used = new Map();
+    for (const f of foes) {
+      let dOut = 0, bm = null;
+      for (const o of moves) { const d = hitDmg(o, stt, A, types, f.st, f.types, f.ab); if (d > dOut) { dOut = d; bm = o; } }
+      let dIn = 0;
+      for (const o of f.moves) dIn = Math.max(dIn, hitDmg(o, f.st, f.p[1], f.types, stt, types, ab));
+      const nOut = dOut > 0 ? Math.ceil(f.st.hp / dOut) : 99;
+      const faster = stt.spe > f.st.spe;
+      // share of its HP the candidate still has after knocking the foe out
+      const left = nOut >= 99 ? -1 : 1 - (dIn / stt.hp) * (faster ? nOut - 1 : nOut);
+      const win = left > 0;
+      const margin = win ? left + 0.6 / nOut : Math.max(-1, left);
+      if (win) { wins++; used.set(bm.id, (used.get(bm.id) || 0) + 1); }
+      score += margin;
+      per.push({ win, margin, mv: bm ? bm.id : 0, nOut });
+    }
+    if (!wins) continue;
+    const bst = m.stats.reduce((a, x) => a + x, 0);
+    rows.push({ pid, info, wins, score: score - (info.trade ? 1.5 : 0), per, bst, moves: [...used].sort((a, c) => c[1] - a[1]).map((x) => x[0]).slice(0, 2) });
+  }
+  const eff = (r) => r.wins - (r.info.trade ? 1 : 0);
+  rows.sort((a, c) => eff(c) - eff(a) || c.score - a.score || c.bst - a.bst);
+  // one entry per evolution family
+  const fam = new Set(), top = [];
+  for (const r of rows) {
+    const ch = SP[MON.get(r.pid).sid].chain;
+    if (fam.has(ch)) continue;
+    fam.add(ch);
+    top.push(r);
+  }
+  const perFoe = foes.map((f, i) => {
+    const famF = new Set();
+    return rows.filter((r) => r.per[i].win).sort((a, c) => c.per[i].margin - a.per[i].margin || a.per[i].nOut - c.per[i].nOut || c.bst - a.bst)
+      .filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (famF.has(ch)) return false; famF.add(ch); return true; }).slice(0, 3);
+  });
+  const out = { A, top: top.slice(0, 8), perFoe };
+  CNT.set(key, out);
+  return out;
+}
+function whereText(e) {
+  if (!e) return '';
+  const lv = e[4] == null ? '' : e[5] != null && e[5] > e[4] ? ` · Lv. ${e[4]}–${e[5]}` : ` · Lv. ${e[4]}`;
+  return areaName(e[2]) + lv;
+}
+function counterRow(r, n) {
+  const m = MON.get(r.pid), i = r.info;
+  const tags = [];
+  if (i.how === 'starter') tags.push(`<span class="tag">${esc(t('starterTag'))}</span>`);
+  if (i.how === 'evo') tags.push(`<span class="tag">${esc(t('evoFrom', monName(i.from), evoText(i.evo)))}</span>`);
+  if (i.trade) tags.push(`<span class="tag warn">${esc(t('tradeNeeded'))}</span>`);
+  if (i.how === 'wild' && i.e) tags.push(`<span class="where">${esc(whereText(i.e))}</span>`);
+  const vb = verBadge(i.mask);
+  return `<button class="crow" data-pid="${r.pid}">${spr(r.pid, 52)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(m), 'xs')}</span>
+    <small>${esc(r.moves.map(moveName).join(', '))}</small>${tags.length || vb ? `<span class="ctags">${tags.join('')}${vb}</span>` : ''}</span>
+    <span class="cwin"><b>${r.wins}/${n}</b><small>${esc(t('beats'))}</small></span></button>`;
+}
+
 /* ---------------- trainers ---------------- */
 function viewBosses() { return View({ title: '', large: true, render: renderBosses }); }
 function renderBosses(v) {
@@ -1300,14 +1561,22 @@ function renderBoss(v) {
     for (const p of team) { let x = 1; for (const d of typesOf(MON.get(p[0]))) if (d <= 18) x *= ch[a][d]; if (x >= 2) score[a]++; }
   }
   const best = Object.keys(score).map(Number).filter((a) => score[a] > 0).sort((a, c) => score[c] - score[a]).slice(0, 6);
+  const canPick = st && G.id !== 'y' && GD.enc.length > 0;
+  const starter = conds.length ? pick : (canPick && key in store.mem ? store.get(key) : '');
+  const cn = GD.enc.length ? counters(v.i, team, starter) : null;
+  const kon = (i) => (cn && cn.perFoe[i] && cn.perFoe[i].length ? `<div class="kon"><span>${esc(t('counters'))}</span>${cn.perFoe[i].map((r) => `<button data-pid="${r.pid}">${spr(r.pid, 30)}<span>${esc(monName(r.pid))}</span></button>`).join('')}</div>` : '');
   v.sc.innerHTML = `<div class="bhero" style="${tvars(b.t || 0)}"><h2>${esc(nm)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>
   ${conds.length ? `<h3 class="sh">${esc(G.id === 'y' ? t('eeveeBecomes') : t('yourStarter'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group">${conds.map((c) => `<button data-act="pick" data-c="${c}" class="${c === pick ? 'on' : ''}">${esc(label(c))}</button>`).join('')}</div></div>` : ''}
-  <h3 class="sh">${esc(t('team'))}<b>${esc(t('nPkmn', team.length))}</b></h3><div class="card">${team.map((p) => {
+  <h3 class="sh">${esc(t('team'))}<b>${esc(t('nPkmn', team.length))}</b></h3><div class="card">${team.map((p, ti) => {
     const [pid, lv, moves, ab, it, , tera] = p;
     const m = MON.get(pid);
     const info = [ab ? `<span>${esc(t('ability'))} <strong>${esc(abilName(ab))}</strong></span>` : '', it ? `<span>${esc(t('item'))} <strong>${esc(itemName(it))}</strong></span>` : '', tera ? `<span>${esc(t('tera'))} ${pill(tera, 'xs')}</span>` : ''].filter(Boolean).join('');
-    return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvs">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}" style="--tc:${TCOL[o.type] || TCOL[0]}">${cat(o.cat)}<span>${esc(o.name)}</span></button>` : ''; }).join('')}</div>` : ''}</div>`;
+    return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvs">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}" style="--tc:${TCOL[o.type] || TCOL[0]}">${cat(o.cat)}<span>${esc(o.name)}</span></button>` : ''; }).join('')}</div>` : ''}${kon(ti)}</div>`;
   }).join('')}</div>
+  ${cn ? `<h3 class="sh">${esc(t('recCounters'))}<b>Lv. ${cn.A}</b></h3>
+  ${canPick && !conds.length ? `<div class="pad"><div class="seg" style="margin:0 0 10px" role="group" aria-label="${esc(t('yourStarter'))}">${order.map((c) => `<button data-act="pick" data-c="${c}" class="${c === starter ? 'on' : ''}">${esc(label(c))}</button>`).join('')}</div></div>` : ''}
+  ${cn.top.length ? `<div class="card">${cn.top.map((r) => counterRow(r, team.length)).join('')}</div>` : `<div class="empty" style="margin-top:0">${esc(t('noCounters'))}</div>`}
+  <p class="note">${esc(t('counterNote', cn.A))}${canPick && !conds.length && !starter ? ' ' + esc(t('pickStarter')) : ''}</p>` : ''}
   ${best.length ? `<h3 class="sh">${esc(t('goodTypes'))}<b>${esc(t('byTypeOnly'))}</b></h3><div class="card picks">${best.map((a) => `<div class="pk">${pill(a, 'sm')}<span>${esc(t('superOn', score[a], team.length))}</span></div>`).join('')}</div>` : ''}
   ${b.p.some((p) => p[2].length) ? '' : `<p class="note">${esc(t('noBossMoves'))}</p>`}`;
   v.acts = { pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };

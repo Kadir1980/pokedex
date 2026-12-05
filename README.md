@@ -2,6 +2,8 @@
 
 An ad-free Pokédex for playing the main-series Pokémon games, in English and German. Pick your game and everything follows it: regional Pokédex, types and stats for that generation, moves, locations, Pokédex entries and the teams of Gym Leaders, the Elite Four and Champions.
 
+Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
+
 ## Install on an iPhone
 
 1. Open https://kadir1980.github.io/pokedex/ in Safari.
