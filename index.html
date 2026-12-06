@@ -227,6 +227,9 @@ table.rng tr:last-child td{border-bottom:0}
 .erow .meta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px;font-size:13.5px;color:var(--ink2)}
 .erow .meta .pct{margin-left:auto;font:700 15px/1.2 var(--round);color:var(--ink);font-variant-numeric:tabular-nums}
 .erow .rate{flex:none;text-align:right;font:700 16px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.erb{width:100%;align-items:center;text-align:left}
+.erb:active{background:var(--fill)}
+.erb .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .alsoin{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
 .alsoin button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans)}
 
@@ -305,6 +308,16 @@ table.rng tr:last-child td{border-bottom:0}
 .tchart tbody .tp{width:32px;height:17px}
 .e0{background:color-mix(in srgb,var(--ink) 72%,transparent);color:var(--cell)}.e5{background:color-mix(in srgb,#E8726A 30%,transparent);color:var(--bad)}.e2{background:color-mix(in srgb,#4FBF66 30%,transparent);color:var(--good)}
 .tcpick .grow .tps{display:inline-flex}
+.natcard{padding:8px 6px}
+.natg{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.natg th{font:700 12px/1.2 var(--round);text-align:center;padding:2px 0}
+.natg thead th{padding-bottom:4px}
+.natg tbody th{width:50px;text-align:left;padding-left:4px}
+.natg tbody th small{display:block;font:500 11px var(--sans);color:var(--ink3)}
+.natg td{padding:0}
+.natg button,.natg td>span{display:grid;place-items:center;width:100%;min-height:44px;padding:0 2px;border-radius:9px;background:var(--fill);font:600 13px/1.15 var(--sans);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.natg .neu{background:none;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.natg .on{background:var(--segon);color:var(--ink);font-weight:750;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 table.nat{width:100%;border-collapse:collapse;font-size:14.5px}
 table.nat th,table.nat td{padding:10px 12px;border-bottom:.5px solid var(--line);text-align:left;white-space:nowrap}
 table.nat th{font-size:12.5px;color:var(--ink2);font-weight:600}
@@ -736,6 +749,7 @@ const T = {
     vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
     popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
     abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
+    natGridNote: 'Rows raise a stat, columns lower one; the diagonal is neutral.', natFlavor: 'Under each raised stat: the flavor those natures like.',
     tcHint2: 'Up to two types, like a Pokémon with two types.', tcTitle: 'Quick check', tcDef: 'Defending', tcAtk: 'Attacking', tcChoose2: 'Choose one or two types', tcChoose1: 'Choose a type', chartAll: 'All types',
     tcPick2: 'Pick one or two types to see which attacks hit them hard and which barely scratch them.', tcPick1: 'Pick an attacking type to see what it hits hard.',
     newVersion: 'Update available', newVersionSub: 'A new version of the app is ready.', reload: 'Reload',
@@ -849,6 +863,7 @@ const T = {
     vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
     abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
+    natGridNote: 'Zeilen erhöhen einen Wert, Spalten senken einen; die Diagonale ist neutral.', natFlavor: 'Unter jedem erhöhten Wert: der Geschmack, den diese Wesen mögen.',
     tcHint2: 'Bis zu zwei Typen, wie bei einem Pokémon mit zwei Typen.', tcTitle: 'Schnellcheck', tcDef: 'Verteidigung', tcAtk: 'Angriff', tcChoose2: 'Ein oder zwei Typen wählen', tcChoose1: 'Typ wählen', chartAll: 'Alle Typen',
     tcPick2: 'Wähle ein oder zwei Typen und sieh, welche Angriffe sie hart treffen und welche kaum.', tcPick1: 'Wähle einen Angriffstyp und sieh, was er hart trifft.',
     newVersion: 'Update verfügbar', newVersionSub: 'Eine neue Version der App ist bereit.', reload: 'Neu laden',
@@ -1550,11 +1565,12 @@ function tabAbout(m) {
   const sp = SP[m.sid];
   let h = '';
   const fl = flavorOf(sp.sid);
-  h += `<h3 class="sh">${esc(t('entry'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${fl.length ? fl.map(([mask, x]) => `<p class="entry">${verBadge(mask)}${esc(x)}</p>`).join('') : `<p class="entry" style="color:var(--ink2)">${esc(t('noEntry', spName(sp.sid), gameName(G)))}</p>`}</div>`;
+  const entry = `<h3 class="sh">${esc(t('entry'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${fl.length ? fl.map(([mask, x]) => `<p class="entry">${verBadge(mask)}${esc(x)}</p>`).join('') : `<p class="entry" style="color:var(--ink2)">${esc(t('noEntry', spName(sp.sid), gameName(G)))}</p>`}</div>`;
   const def = defense(typesOf(m));
   const groups = [4, 2, 0.5, 0.25, 0];
   h += `<h3 class="sh">${esc(t('matchups'))}<b>${esc(t('genChart', G.gen))}</b></h3><div class="card mult">${groups.map((x) => { const ts = Object.keys(def).filter((a) => def[a] === x).map(Number); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('') || `<div>${esc(t('noMatch'))}</div>`}</div>`;
   if (gameHasAbil()) h += `<h3 class="sh">${esc(t('abilities'))}</h3><div class="card">${abilOf(m).map(({ a, h: hid }) => `<button class="ab" data-abil="${a}"><b>${esc(abilName(a))}</b>${hid ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
+  h += entry;
   const gr = sp.gender;
   const male = 100 - gr * 12.5, female = gr * 12.5;
   const gender = gr < 0 ? `<b>${esc(t('genderless'))}</b>` : `<b>${gr === 0 ? pct(100) + ' ♂' : gr === 8 ? pct(100) + ' ♀' : `${pct(male)} ♂ · ${pct(female)} ♀`}</b><div class="gbar"><i style="width:${male}%;background:#3E8EF7"></i><i style="width:${female}%;background:#F25C9A"></i></div>`;
@@ -1570,7 +1586,7 @@ function tabAbout(m) {
     <div><span>${esc(t('eggCycles'))}</span><b>${sp.hatch ?? '—'}</b></div>
     <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b></div>
     <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
-    <div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div></div>`;
+    ${G.gen >= 3 ? `<div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div>` : ''}</div>`;
   const held = GD.held[m.pid] || [];
   if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<button class="lrow" data-item="${it}">${ITEMS ? itemIcon(it, 28) : ''}<span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b>${ICON.chev}</button>`).join('')}</div>`;
   return h;
@@ -1680,8 +1696,11 @@ function tabWhere(m) {
   }
   const byArea = new Map();
   for (const e of list) { if (!byArea.has(e[2])) byArea.set(e[2], []); byArea.get(e[2]).push(e); }
+  const stop = GD.prog ? storyStops() : null;
+  const when = (a) => { const st = areaStory(a), bi = st && stop ? stop(st[0]) : -2; return bi >= 0 ? t('untilBoss', bossName(GD.boss[bi].n)) : bi === -1 ? t('afterStory') : ''; };
+  const order = [...byArea.keys()].sort((a, b) => { const x = areaStory(a), y = areaStory(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; });
   let h = head + `<h3 class="sh">${esc(t('areas', byArea.size))}</h3><div class="card">`;
-  for (const [a, es] of byArea) h += `<div class="erow"><div class="grow"><b>${esc(areaName(a))}</b>${es.map(encLine).join('')}</div></div>`;
+  for (const a of order) { const w = when(a); h += `<button class="erow erb" data-area="${a}"><div class="grow"><span class="ctop"><b>${esc(areaName(a))}</b>${w ? `<span class="tag">${esc(w)}</span>` : ''}</span>${byArea.get(a).map(encLine).join('')}</div>${ICON.chev}</button>`; }
   h += '</div>';
   if (G.enc === 'routes') h += `<p class="note">${esc(t('routeNote', gameName(G)))}</p>`;
   if (others.length) h += `<h3 class="sh">${esc(t('alsoIn'))}</h3><div class="card">${gameJump(others)}</div>`;
@@ -2301,10 +2320,17 @@ function pickMove(mb, slot, done) {
     });
   });
 }
+const NEUTRAL_AT = { 2: 'Hardy', 3: 'Docile', 4: 'Bashful', 5: 'Quirky', 6: 'Serious' }; // the game's own order puts them on the diagonal
+function natureGrid(sel, pick) {
+  const S = t('statsShort'), K = [2, 3, 4, 5, 6];
+  const lab = (n) => (isDE() ? DE.natures[INF.natures.indexOf(n)][0] : n[0]);
+  const at = (u, d) => INF.natures.find((n) => (u === d ? n[0] === NEUTRAL_AT[u] : n[1] === u && n[2] === d));
+  const likes = (u) => { const n = INF.natures.find((x) => x[1] === u && x[2] !== u); if (!n) return ''; const i = INF.natures.indexOf(n); return isDE() ? DE.natures[i][1] : n[3]; };
+  const cell = (n, u, d) => { const cls = `${u === d ? 'neu' : ''}${sel === n[0] ? ' on' : ''}`; return pick ? `<button class="${cls}" data-n="${esc(n[0])}" aria-pressed="${sel === n[0]}">${esc(lab(n))}</button>` : `<span class="${cls}">${esc(lab(n))}</span>`; };
+  return `<table class="natg"><thead><tr><th></th>${K.map((d) => `<th class="dn">−${esc(S[d - 1])}</th>`).join('')}</tr></thead><tbody>${K.map((u) => `<tr><th><span class="up">+${esc(S[u - 1])}</span><small>${esc(likes(u))}</small></th>${K.map((d) => { const n = at(u, d); return `<td>${n ? cell(n, u, d) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+}
 function pickNature(mb, done) {
-  const S = t('statsShort');
-  const list = INF.natures.map((n, i) => [n, isDE() ? DE.natures[i][0] : n[0]]).sort((a, c) => a[1].localeCompare(c[1], locale()));
-  const html = `<div class="list">${list.map(([n, label]) => `<button class="lrow" data-n="${esc(n[0])}"><span class="grow">${esc(label)}<small>${n[1] === n[2] ? esc(t('neutral')) : `<span class="up">+${esc(S[n[1] - 1])}</span> <span class="dn">−${esc(S[n[2] - 1])}</span>`}</small></span>${mb.nat === n[0] ? ICON.check : ''}</button>`).join('')}</div>`;
+  const html = `<div class="card natcard">${natureGrid(mb.nat, true)}</div><p class="note">${esc(t('natGridNote'))}</p>`;
   openSheet(t('nature'), html, (e) => {
     const b = e.target.closest('[data-n]');
     if (!b) return;
@@ -3412,9 +3438,8 @@ function renderChart(v) {
 function viewNatures() {
   return View({ title: '', back: true, route: ['page', 'natures'], render: (v) => {
     v.title(t('natures'));
-    const S = t('natStats'), H = t('natHead');
-    const rows = INF.natures.map((r, i) => (isDE() ? [DE.natures[i][0], r[1], r[2], DE.natures[i][1]] : r)).sort((a, b) => a[0].localeCompare(b[0], locale()));
-    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('natures'))}</h2></div><div class="card"><table class="nat"><thead><tr>${H.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(([n, up, dn, likes]) => `<tr><td><b>${esc(n)}</b></td><td class="up">${up ? esc(S[up]) : '—'}</td><td class="dn">${dn ? esc(S[dn]) : '—'}</td><td>${esc(likes || '—')}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(t('natNote'))}</p>`;
+    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('natures'))}</h2></div><div class="card natcard">${natureGrid('', false)}</div>
+    <p class="note">${esc(t('natGridNote'))} ${esc(t('natFlavor'))}</p><p class="note">${esc(t('natNote'))}</p>`;
   } });
 }
 function viewAbout() {
