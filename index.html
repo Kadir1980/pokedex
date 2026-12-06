@@ -179,6 +179,7 @@ div.lrow:active{background:none}
 .mult .tps{flex:1}
 .ab{display:block;width:100%;padding:12px 16px;border-bottom:.5px solid var(--line)}
 .ab:last-child{border-bottom:0}
+.ab1 p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab b{font:650 16px/1.3 var(--round)}
 .ab .tag{margin-left:6px;vertical-align:2px}
 .ab p{margin:3px 0 0;font-size:14.5px;color:var(--ink2);line-height:1.4}
@@ -265,9 +266,10 @@ table.rng tr:last-child td{border-bottom:0}
 .mvl .cat{width:18px;height:18px}
 .mvl .tp{min-width:56px}
 .picks{padding:10px 14px 12px;font-size:14px;color:var(--ink2)}
-.kon{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-size:12.5px;color:var(--ink2)}
-.kon>span{font-weight:600;margin-right:2px}
-.kon button{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 9px 0 2px;border-radius:16px;background:var(--fill);font:600 12.5px/1 var(--sans);color:var(--ink)}
+.kon{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:4px;font-size:13.5px;color:var(--ink2)}
+.kon>span{margin-right:2px}
+.kon i{font-style:normal;color:var(--ink3)}
+.kon button{min-height:32px;font:600 13.5px/1 var(--sans);color:var(--accent)}
 .crow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px 8px 8px;border-bottom:.5px solid var(--line);text-align:left}
 .crow:last-child{border-bottom:0}
 .crow:active{background:var(--fill)}
@@ -352,7 +354,9 @@ table.nat tr:last-child td{border-bottom:0}
 .btn.sm{min-height:36px;padding:0 14px;font-size:15px;flex:none}
 .btn.danger{background:#d1373a}
 .btn:disabled{opacity:.5}
-.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px var(--gy) 0 var(--gx)}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin:10px var(--gy) 0 var(--gx)}
+.slot .tps{flex-wrap:nowrap;overflow:hidden}
+.slot .tp.xs{padding:0 4px;font-size:10px}
 .slot{display:grid;grid-template-columns:56px minmax(0,1fr);align-content:center;column-gap:8px;row-gap:2px;min-height:86px;padding:8px 10px 8px 6px;border-radius:12px;background:var(--cell);text-align:left}
 .slot:active{opacity:.75}
 .slot>.spr{grid-row:1/4;align-self:center}
@@ -377,6 +381,10 @@ table.nat tr:last-child td{border-bottom:0}
 .deft .cnt{width:32px;min-width:32px;color:var(--ink3);font-weight:700}
 .deft td.w{color:var(--bad)}.deft td.r{color:var(--good)}
 .deft tr.hot td.w b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d1373a;color:#fff}
+.mv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-top:4px}
+.mv2 button{display:flex;align-items:center;gap:6px;min-height:30px;text-align:left;min-width:0}
+.mv2 .tp{min-width:46px;padding:0 4px}
+.mv2 span:not(.tp){font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .covgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px}
 .covcell{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px 4px 4px;border-radius:8px;background:var(--cell2)}
 .covcell .tp{min-width:0;flex:1}
@@ -473,6 +481,8 @@ button.frow:active{background:var(--fill)}
 .sh.withpic .tav{margin-right:10px}
 /* places: order switch, pager */
 .arseg{margin-top:10px}
+.arow .minis{align-items:center;margin-top:2px}
+.arow .minis small{display:inline;margin-left:6px;font-size:12.5px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px var(--gy) 4px var(--gx)}
 .pager button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:9px 12px;border-radius:14px;background:var(--cell);text-align:left;min-width:0}
 .pager button.nx{text-align:right;align-items:flex-end}
@@ -2105,7 +2115,7 @@ function renderBoss(v) {
   const canPick = st && G.id !== 'y' && GD.enc.length > 0;
   const starter = conds.length ? pick : (canPick && key in store.mem ? store.get(key) : '');
   const cn = GD.enc.length ? counters(v.i, team, starter) : null;
-  const kon = (i) => (cn && cn.perFoe[i] && cn.perFoe[i].length ? `<div class="kon"><span>${esc(t('counters'))}</span>${cn.perFoe[i].map((r) => `<button data-pid="${r.pid}">${spr(r.pid, 30)}<span>${esc(monName(r.pid))}</span></button>`).join('')}</div>` : '');
+  const kon = (i) => (cn && cn.perFoe[i] && cn.perFoe[i].length ? `<div class="kon"><span>${esc(t('counters'))}</span>${cn.perFoe[i].map((r) => `<button data-pid="${r.pid}">${esc(monName(r.pid))}</button>`).join('<i aria-hidden="true">·</i>')}</div>` : '');
   needTrainerPics(v);
   const full = TPICS ? trainerFull(b, starter || pick) : '';
   v.sc.innerHTML = `<div class="bhero${full ? ' pic' : ''}" style="${tvars(b.t || 0)}"><div class="bht"><h2>${esc(nm)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>${full}</div>
@@ -2291,7 +2301,7 @@ function pickMove(mb, slot, done) {
   const seen = new Set();
   const group = (title, list) => {
     const items = list.filter(([id]) => MOVE.has(id) && !seen.has(id) && seen.add(id));
-    return items.length ? `<h3 class="sh">${esc(title)}<b>${items.length}</b></h3><div class="list">${items.map(([id, how]) => { const o = mv(id); return `<button class="mrow nolv" data-m="${id}" data-q="${esc(norm(o.name) + ' ' + norm(MOVE.get(id).name))}"><span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${how ? `<span class="tag">${esc(how)}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`; }).join('')}</div>` : '';
+    return items.length ? `<h3 class="sh">${esc(title)}<b>${items.length}</b></h3><div class="list"><div class="mhead nolv"><span>${esc(t('move'))}</span><span class="n">${esc(t('pow'))}</span><span class="n">${esc(t('acc'))}</span><span class="n">${esc(t('pp'))}</span></div>${items.map(([id, how]) => { const o = mv(id); return `<button class="mrow nolv" data-m="${id}" data-q="${esc(norm(o.name) + ' ' + norm(MOVE.get(id).name))}"><span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${how ? `<span class="tag">${esc(how)}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`; }).join('')}</div>` : '';
   };
   const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchMoves'))}" aria-label="${esc(t('searchMoves'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
   ${mb.mv[slot] ? `<div class="list" style="margin-top:10px"><button class="lrow" data-m="0"><span class="grow" style="color:var(--accent)">${esc(t('noMove'))}</span></button></div>` : ''}
@@ -2316,7 +2326,7 @@ function pickMove(mb, slot, done) {
     inp.addEventListener('input', () => {
       const q = norm(inp.value);
       for (const r of items) r.hidden = !!q && !r.dataset.q.includes(q);
-      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; h.hidden = l && ![...l.children].some((c) => !c.hidden); });
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l) return; h.hidden = l.hidden = ![...l.querySelectorAll('[data-q]')].some((c) => !c.hidden); });
     });
   });
 }
@@ -2486,7 +2496,7 @@ function renderTeams(v) {
   v.title(t('tab_team'));
   const all = teams(), mine = all.filter((x) => x.game === G.id), other = all.filter((x) => x.game !== G.id);
   const plus = '<span class="ic" style="background:var(--accent)"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span>';
-  const row = (tm, act) => `<button class="lrow" data-act="${act}" data-id="${tm.id}"><span class="grow">${esc(tm.name)}${act === 'switch' ? `<small>${esc(gameName(gameById(tm.game)))}</small>` : ''}<span class="minis team-minis">${tm.mons.map((mb) => spr(mb.pid, 34)).join('') || `<small>${esc(t('noMembers'))}</small>`}</span></span>${ICON.chev}</button>`;
+  const row = (tm, act) => `<button class="lrow" data-act="${act}" data-id="${tm.id}"><span class="grow">${esc(tm.name)}${act === 'switch' ? `<small>${esc(gameName(gameById(tm.game)))}</small>` : ''}<span class="minis team-minis">${tm.mons.map((mb) => spr(mb.pid, 44)).join('') || `<small>${esc(t('noMembers'))}</small>`}</span></span>${ICON.chev}</button>`;
   v.sc.innerHTML = `<div class="lt"><div><h2>${esc(t('tab_team'))}</h2><p>${esc(t('teamSub'))}</p></div>${gamePill()}</div>
   ${mine.length ? `<div class="list">${mine.map((tm) => row(tm, 'open')).join('')}<button class="lrow" data-act="new">${plus}<span class="grow">${esc(t('newTeam'))}</span></button></div>`
     : `<div class="empty"><b>${esc(t('emptyTeams'))}</b>${esc(t('emptyTeamsTip', gameName(G)))}<div style="margin-top:14px"><button class="btn" data-act="new">${esc(t('newTeam'))}</button></div></div>`}
@@ -2583,7 +2593,7 @@ function teamCoverage(team) {
   const cov = coverage(team), gaps = cov.filter((c) => c.best < 2);
   return `${gaps.length ? `<h3 class="sh">${esc(t('gaps'))}</h3><div class="card picks"><div class="tps">${gaps.map((c) => pill(c.dt, 'sm')).join('')}</div><p style="margin:8px 0 0">${esc(t('gapsTip'))}</p></div>` : `<p class="note">${esc(t('allCovered'))}</p>`}
   <h3 class="sh">${esc(t('covTitle'))}</h3><div class="card covgrid">${cov.map((c) => `<div class="covcell${c.best < 2 ? ' gap' : ''}">${pill(c.dt, 'xs')}<b>${c.n || '–'}</b></div>`).join('')}</div>
-  <h3 class="sh">${esc(t('movesOf'))}</h3><div class="card">${team.map((mb) => { const ms = memberMoves(mb); return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b><div class="meta">${ms.length ? ms.map((o) => `${pill(o.type, 'xs')}<span>${esc(o.name)}</span>`).join('') : esc(t('none'))}</div></div></div>`; }).join('')}</div>
+  <h3 class="sh">${esc(t('movesOf'))}</h3><div class="card">${team.map((mb) => { const ms = memberMoves(mb); return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${ms.length ? `<div class="mv2">${ms.map((o) => `<button data-move="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span></button>`).join('')}</div>` : `<div class="meta">${esc(t('none'))}</div>`}</div></div>`; }).join('')}</div>
   <p class="note">${esc(t('covNote'))}</p>`;
 }
 function teamStatsHtml(team) {
@@ -2991,7 +3001,7 @@ function renderItem(v) {
   if (ig.loc) {
     const rows = spotRows(key), n = spotsOf(key).length;
     h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${noteI(t('locItemShort'), t('locItemNote'))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
-  } else if (ig.set.has(o.id)) h += `<h3 class="sh">${esc(t('whereFind'))}</h3><div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('itemLocGen'))}</p></div>`;
+  } else if (ig.set.has(o.id)) h += `<p class="note">${esc(t('itemLocGen'))}</p>`;
   const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
   if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
   const tw = trainersWith(o.id);
@@ -3312,7 +3322,12 @@ function renderAreas(v) {
   needTrainerPics(v);
   v.sc.innerHTML = `<div class="subbar"><span>${esc(t('areasIn', ids.length))}</span>${gamePill()}</div><div class="pad" style="margin-top:10px"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchAreas'))}" aria-label="${esc(t('searchAreas'))}" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(v.state.q)}"></label>
   ${GD.prog ? `<div class="seg arseg" role="group" aria-label="${esc(t('areaSort'))}"><button data-act="sort" data-m="story" class="${mode === 'story' ? 'on' : ''}">${esc(t('areasStory'))}</button><button data-act="sort" data-m="az" class="${mode === 'az' ? 'on' : ''}">${esc(t('areasAZ'))}</button></div>` : ''}</div><div class="arOut"></div>`;
-  const row = (i) => `<button class="lrow" data-area="${i}"><span class="grow">${esc(areaName(i))}<small>${esc(t('nPkmn', new Set(GD.byArea.get(i).map((e) => e[0])).size))}</small></span>${ICON.chev}</button>`;
+  const row = (i) => {
+    const best = new Map();
+    for (const e of GD.byArea.get(i)) if (!best.has(e[0]) || (e[6] ?? 0) > (best.get(e[0])[6] ?? 0)) best.set(e[0], e);
+    const top = [...best.values()].sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0)).map((e) => e[0]), more = top.length - 7;
+    return `<button class="lrow arow" data-area="${i}"><span class="grow">${esc(areaName(i))}<span class="minis">${top.slice(0, 7).map((p) => spr(p, 34)).join('')}${more > 0 ? `<small>+${more}</small>` : ''}</span></span>${ICON.chev}</button>`;
+  };
   const draw = () => {
     const q = norm(v.state.q);
     const rows = ids.filter((i) => !q || norm(areaName(i)).includes(q) || norm(GD.areas[i]).includes(q));
@@ -3337,14 +3352,17 @@ function renderAreas(v) {
   draw();
 }
 function viewArea(i) { const v = View({ title: '', back: true, render: renderArea, route: ['area', i] }); v.i = i; return v; }
+// walking first, then water, then the special spots, gifts and trades last
+const METHOD_ORDER = [1, 8, 38, 9, 17, 5, 13, 39, 27, 2, 3, 4, 12, 10, 11, 6, 7, 22, 23, 24, 14, 15, 16, 40, 33, 34, 37, 35, 31, 30, 32, 25, 26, 21, 28, 29, 20, 18, 19, 36];
 function renderArea(v) {
   const list = GD.byArea.get(v.i);
   if (!list) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('noAreas'))}</b></div>`; return; }
   v.title(areaName(v.i));
   const byM = new Map();
   for (const e of list) { const k = methodName(e[3]); if (!byM.has(k)) byM.set(k, []); byM.get(k).push(e); }
+  const rank = (es) => Math.min(...es.map((e) => { const r = METHOD_ORDER.indexOf(e[3]); return r < 0 ? 99 : r; }));
   let h = `<div class="lt"><h2 style="font-size:28px">${esc(areaName(v.i))}</h2></div>`;
-  for (const [k, es] of byM) {
+  for (const [k, es] of [...byM].sort((a, b) => rank(a[1]) - rank(b[1]))) {
     es.sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0) || MON.get(a[0]).sid - MON.get(b[0]).sid);
     h += `<h3 class="sh">${esc(k)}<b>${es.length}</b></h3><div class="card">${encRows(es)}</div>`;
   }
@@ -3386,7 +3404,7 @@ function renderAbilities(v) {
   const draw = () => {
     const q = norm(v.state.q);
     const rows = list.filter((a) => !q || norm(abilName(a.id)).includes(q) || norm(a.name).includes(q));
-    v.sc.querySelector('.abOut').innerHTML = rows.length ? `<div class="list">${rows.map((a) => `<button class="ab" data-abil="${a.id}"><b>${esc(abilName(a.id))}</b><p>${esc(abilDesc(a.id))}</p></button>`).join('')}</div>` : `<div class="empty"><b>${esc(t('noAbil'))}</b></div>`;
+    v.sc.querySelector('.abOut').innerHTML = rows.length ? `<div class="list">${rows.map((a) => `<button class="ab ab1" data-abil="${a.id}"><b>${esc(abilName(a.id))}</b><p>${esc(abilDesc(a.id))}</p></button>`).join('')}</div>` : `<div class="empty"><b>${esc(t('noAbil'))}</b></div>`;
   };
   const inp = v.sc.querySelector('input');
   inp.addEventListener('input', () => { v.state.q = inp.value; draw(); });
