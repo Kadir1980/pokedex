@@ -25,6 +25,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}}
 :root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-user-select:none;user-select:none}
@@ -403,6 +404,41 @@ table.nat tr:last-child td{border-bottom:0}
 .tabbar button{font-size:10px}
 #toast{position:absolute;left:50%;bottom:calc(66px + var(--sb));z-index:45;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:rgba(30,30,32,.92);color:#fff;font:600 14px/1.3 var(--sans);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* filter button and type sheet */
+.sbar{display:flex;gap:8px;align-items:center}
+.sbar .search{flex:1}
+.fbtn{position:relative;flex:none;display:grid;place-items:center;width:44px;height:38px;border-radius:11px;background:var(--fill);color:var(--ink2)}
+.fbtn svg{width:20px;height:20px}
+.fbtn.on{background:var(--accent);color:#fff}
+.fbtn b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font:700 11px/18px var(--round)}
+.fsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px var(--gy) 0 var(--gx)}
+.fsum .chip{display:inline-flex;align-items:center;gap:5px;padding:0 10px 0 13px}
+.fsum .chip svg{width:10px;height:10px;opacity:.8}
+.tgridf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 var(--gy) 0 var(--gx)}
+.tbtn{min-height:46px;padding:0 6px;border-radius:12px;background:color-mix(in srgb,var(--tb) 14%,var(--cell));color:var(--ink);font:650 15px/1.1 var(--round);text-align:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tb) 35%,transparent)}
+.tbtn.on{background:var(--tb);color:var(--tx);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 18%,transparent)}
+.tbtn:active{opacity:.8}
+.btn.ghost{background:var(--fill);color:var(--accent)}
+/* team vs trainers */
+.vsf{padding-top:12px}
+.vstr{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 12px 6px 6px;border-bottom:.5px solid var(--line);text-align:left}
+.vstr:last-child{border-bottom:0}
+.vstr:active{background:var(--fill)}
+.vstr .grow{flex:1;min-width:0}
+.vstr .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vstr b{font:650 16px/1.25 var(--round)}
+.vstr small{display:block;margin-top:1px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vstr .chev{transition:transform .2s}
+.vstr.open .chev{transform:rotate(90deg)}
+.score{flex:none;min-width:44px;height:26px;padding:0 8px;border-radius:13px;font:700 14px/26px var(--round);text-align:center;font-variant-numeric:tabular-nums}
+.score.full{background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1a7f46}
+.score.part{background:color-mix(in srgb,#E8A21B 22%,transparent);color:#9a6400}
+.score.low{background:color-mix(in srgb,#d1373a 16%,transparent);color:#b3261e}
+:root[data-theme=dark] .score.full{color:#4ade80}:root[data-theme=dark] .score.part{color:#fbbf24}:root[data-theme=dark] .score.low{color:#f87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score.full{color:#4ade80}:root:not([data-theme=light]) .score.part{color:#fbbf24}:root:not([data-theme=light]) .score.low{color:#f87171}}
+.vsdet{background:var(--cell2);border-bottom:.5px solid var(--line)}
+.vsdet:last-child{border-bottom:0}
+.vsdet .crow{border-bottom-color:var(--line)}
 /* items */
 .iti{display:inline-block;flex:none;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
 .irow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px 8px 10px;border-bottom:.5px solid var(--line);text-align:left;content-visibility:auto;contain-intrinsic-size:auto 60px}
@@ -569,7 +605,7 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: items with effects and locations, and item picks in the team builder. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: type filter, an overview of every battle in the team builder, and update alerts while the app is open. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -586,6 +622,10 @@ const T = {
     chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. Green 2×, red ½×, black no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
+    filter: 'Filter', filterType: 'Filter by type', reset: 'Reset', typeHint2: 'Pick up to two types. With two, only Pokémon that have both are shown.', typeHint1: 'Pick a type.',
+    newVersion: 'Update available', newVersionSub: 'A new version of the app is ready.', reload: 'Reload',
+    vsReady: (a, b) => `Your team has an answer to every Pokémon in ${a} of ${b} battles.`, vsg_all: 'All', vsg_league: 'Elite Four & Champion',
+    vsTap: 'Tap a battle to see which of your Pokémon answers each opponent.',
     items: 'Items', itemsSub: 'Effects, where to find them, who holds them', searchItems: 'Search items', itemGroup: 'Item group',
     ig_hold: 'Held items', ig_med: 'Medicine', ig_ball: 'Poké Balls', ig_berry: 'Berries', ig_evo: 'Evolution', ig_battle: 'Battle items', ig_other: 'Other', ig_tm: 'TMs & HMs', ig_tmtr: 'TMs & TRs',
     noItems: 'No items found', itemsLoading: 'Loading items…', itemsFail: "Items couldn't be loaded. Check your connection.",
@@ -658,7 +698,7 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: Items mit Effekten und Fundorten, dazu Item-Tipps im Team-Builder. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: Typ-Filter, eine Übersicht aller Kämpfe im Team-Builder und Update-Hinweise, während die App offen ist. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -675,6 +715,10 @@ const T = {
     chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. Grün 2×, Rot ½×, Schwarz wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
+    filter: 'Filter', filterType: 'Nach Typ filtern', reset: 'Zurücksetzen', typeHint2: 'Bis zu zwei Typen. Bei zwei werden nur Pokémon mit beiden Typen gezeigt.', typeHint1: 'Wähle einen Typ.',
+    newVersion: 'Update verfügbar', newVersionSub: 'Eine neue Version der App ist bereit.', reload: 'Neu laden',
+    vsReady: (a, b) => `Dein Team hat in ${a} von ${b} Kämpfen eine Antwort auf jedes Pokémon.`, vsg_all: 'Alle', vsg_league: 'Top Vier & Champ',
+    vsTap: 'Tippe auf einen Kampf, um zu sehen, welches deiner Pokémon gegen jeden Gegner hilft.',
     items: 'Items', itemsSub: 'Effekte, Fundorte und wer sie trägt', searchItems: 'Items suchen', itemGroup: 'Item-Gruppe',
     ig_hold: 'Trage-Items', ig_med: 'Medizin', ig_ball: 'Pokébälle', ig_berry: 'Beeren', ig_evo: 'Entwicklung', ig_battle: 'Kampf-Items', ig_other: 'Sonstige', ig_tm: 'TMs & VMs', ig_tmtr: 'TMs & TPs',
     noItems: 'Keine Items gefunden', itemsLoading: 'Items werden geladen…', itemsFail: 'Die Items konnten nicht geladen werden. Prüfe deine Verbindung.',
@@ -706,6 +750,8 @@ const pct = (x) => (LANG === 'de' ? `${x.toLocaleString('de-DE', { maximumFracti
 
 const ICON = {
   back: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  filter: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h8.5M15.5 6H17M3 14h1.5M8.5 14H17"/><circle cx="13.5" cy="6" r="2"/><circle cx="6.5" cy="14" r="2"/></svg>',
+  x: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>',
   pin: '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2s4.6-4.7 4.6-8.6A4.6 4.6 0 0 0 1.4 6.6c0 3.9 4.6 8.6 4.6 8.6z" fill="currentColor"/><circle cx="6" cy="6.4" r="1.7" style="fill:var(--cell)"/></svg>',
   star: '<svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><path d="M10 2.4l2.3 4.8 5.2.7-3.8 3.7.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1211,28 +1257,59 @@ async function setLang(l) {
 }
 
 /* ---------------- Pokédex list ---------------- */
-function viewDex() { return View({ title: 'Pokédex', large: true, render: renderDex, state: { q: '', type: 0 } }); }
+function viewDex() { return View({ title: 'Pokédex', large: true, render: renderDex, state: { q: '', types: [] } }); }
+// filter button next to a search field, and the chosen types under it
+const filterBtn = (n) => `<button class="fbtn${n ? ' on' : ''}" data-act="filter" aria-label="${esc(t('filter'))}${n ? ` (${n})` : ''}">${ICON.filter}${n ? `<b>${n}</b>` : ''}</button>`;
+const filterSum = (types) => (types.length ? `${types.map((x) => `<button class="chip t on" style="${tvars(x)}" data-act="untype" data-t="${x}" aria-label="${esc(t('reset'))}: ${esc(tname(x))}">${esc(tname(x))}${ICON.x}</button>`).join('')}<button class="linkbtn" data-act="clearf">${esc(t('reset'))}</button>` : '');
+function openTypeFilter(selected, max, onChange) {
+  const body = () => `<p class="note" style="margin:0 var(--gy) 12px var(--gx)">${esc(max > 1 ? t('typeHint2') : t('typeHint1'))}</p>
+  <div class="tgridf">${typeIds().map((x) => `<button class="tbtn${selected.includes(x) ? ' on' : ''}" style="${tvars(x)}" data-t="${x}" aria-pressed="${selected.includes(x)}">${esc(tname(x))}</button>`).join('')}</div>
+  <div class="pad" style="margin-top:16px"><button class="btn ghost" style="width:100%" data-x="reset"${selected.length ? '' : ' disabled'}>${esc(t('reset'))}</button></div>`;
+  openSheet(t('filterType'), body(), (e) => {
+    const b = e.target.closest('[data-t],[data-x]');
+    if (!b) return;
+    if (b.dataset.x === 'reset') selected.splice(0);
+    else {
+      const x = +b.dataset.t, i = selected.indexOf(x);
+      if (i >= 0) selected.splice(i, 1);
+      else { selected.push(x); while (selected.length > max) selected.shift(); }
+    }
+    $('#sheetBody').innerHTML = body();
+    onChange();
+  });
+}
 function renderDex(v) {
   v.title('Pokédex');
   const mode = store.get('mode', 'regional');
   const regionLabel = shortDex(dexName(G.dex[0])) + (G.dex.length > 1 ? ' +' + (G.dex.length - 1) : '');
+  const types = (v.state.types = (v.state.types || []).filter((x) => typeIds().includes(x)));
   v.sc.innerHTML = `<div class="lt"><h2>Pokédex</h2>${gamePill()}</div>
-  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchDexAria'))}" value="${esc(v.state.q)}"></label>
+  <div class="pad"><div class="sbar"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchDexAria'))}" value="${esc(v.state.q)}"></label>${filterBtn(types.length)}</div>
   <div class="seg" role="group" aria-label="${esc(t('whichDex'))}"><button data-act="mode" data-m="regional" class="${mode === 'regional' ? 'on' : ''}">${esc(regionLabel)}</button><button data-act="mode" data-m="national" class="${mode === 'national' ? 'on' : ''}">${esc(t('national'))}</button></div></div>
-  <div class="chips" role="group" aria-label="${esc(t('typeFilter'))}"><button class="chip ${v.state.type ? '' : 'on'}" data-act="type" data-t="0">${esc(t('allTypes'))}</button>${typeIds().map((x) => `<button class="chip t ${v.state.type === x ? 'on' : ''}" style="${tvars(x)}" data-act="type" data-t="${x}">${esc(tname(x))}</button>`).join('')}</div>
+  <div class="fsum" role="group" aria-label="${esc(t('typeFilter'))}"${types.length ? '' : ' hidden'}>${filterSum(types)}</div>
   <div class="dexOut"></div>`;
   const inp = v.sc.querySelector('input');
   let deb;
   inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; dexList(v); }, 90); });
+  const refresh = () => {
+    const n = v.state.types.length;
+    v.sc.querySelector('.fbtn').outerHTML = filterBtn(n);
+    const sum = v.sc.querySelector('.fsum');
+    sum.innerHTML = filterSum(v.state.types);
+    sum.hidden = !n;
+    dexList(v);
+  };
   v.acts = {
     mode: (b) => { store.set('mode', b.dataset.m); v.render(); },
-    type: (b) => { const x = +b.dataset.t; v.state.type = v.state.type === x ? 0 : x; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', +c.dataset.t === v.state.type)); dexList(v); },
+    filter: () => openTypeFilter(v.state.types, 2, refresh),
+    untype: (b) => { v.state.types = v.state.types.filter((x) => x !== +b.dataset.t); refresh(); },
+    clearf: () => { v.state.types = []; refresh(); },
   };
   dexList(v);
 }
 function dexList(v) {
   const mode = store.get('mode', 'regional');
-  const q = norm(v.state.q || ''), qn = (v.state.q || '').replace(/[^0-9]/g, ''), ty = v.state.type;
+  const q = norm(v.state.q || ''), qn = (v.state.q || '').replace(/[^0-9]/g, ''), tys = v.state.types || [];
   const ok = (sid, n) => {
     const sp = SP[sid];
     if (!sp) return false;
@@ -1240,7 +1317,7 @@ function dexList(v) {
       const byNum = qn && (+qn === n || +qn === sid);
       if (!byNum && !norm(spName(sid)).includes(q) && !norm(sp.name).includes(q)) return false;
     }
-    if (ty && !typesOf(MON.get(sp.forms[0])).includes(ty)) return false;
+    if (tys.length) { const ts = typesOf(MON.get(sp.forms[0])); if (!tys.every((x) => ts.includes(x))) return false; }
     return true;
   };
   const groups = [];
@@ -1452,26 +1529,36 @@ function tabWhere(m) {
 }
 
 /* ---------------- moves ---------------- */
-function viewMoves() { return View({ title: '', large: true, render: renderMoves, state: { q: '', type: 0, cat: 0 } }); }
+function viewMoves() { return View({ title: '', large: true, render: renderMoves, state: { q: '', types: [], cat: 0 } }); }
 function renderMoves(v) {
   v.title(t('moves'));
   v.sc.innerHTML = `<div class="lt"><h2>${esc(t('moves'))}</h2>${gamePill()}</div>
-  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchMoves'))}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${esc(t('searchMoves'))}" value="${esc(v.state.q)}"></label>
+  <div class="pad"><div class="sbar"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchMoves'))}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${esc(t('searchMoves'))}" value="${esc(v.state.q)}"></label>${filterBtn((v.state.types || []).length)}</div>
   <div class="seg" role="group" aria-label="${esc(t('category'))}">${[[0, t('all')], [2, t('cat')[2]], [3, t('cat')[3]], [1, t('cat')[1]]].map(([c, l]) => `<button data-act="cat" data-c="${c}" class="${v.state.cat === c ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
-  <div class="chips" role="group" aria-label="${esc(t('typeFilter'))}"><button class="chip ${v.state.type ? '' : 'on'}" data-act="type" data-t="0">${esc(t('allTypes'))}</button>${typeIds().map((x) => `<button class="chip t ${v.state.type === x ? 'on' : ''}" style="${tvars(x)}" data-act="type" data-t="${x}">${esc(tname(x))}</button>`).join('')}</div>
+  <div class="fsum" role="group" aria-label="${esc(t('typeFilter'))}"${(v.state.types || []).length ? '' : ' hidden'}>${filterSum(v.state.types || [])}</div>
   <div class="mvOut"></div>`;
   const inp = v.sc.querySelector('input');
   let deb;
   inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; movesList(v); }, 90); });
   v.acts = {
     cat: (b) => { v.state.cat = +b.dataset.c; v.sc.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); movesList(v); },
-    type: (b) => { const x = +b.dataset.t; v.state.type = v.state.type === x ? 0 : x; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', +c.dataset.t === v.state.type)); movesList(v); },
+    filter: () => openTypeFilter(v.state.types, 1, refresh),
+    untype: () => { v.state.types = []; refresh(); },
+    clearf: () => { v.state.types = []; refresh(); },
   };
+  function refresh() {
+    const n = v.state.types.length;
+    v.sc.querySelector('.fbtn').outerHTML = filterBtn(n);
+    const sum = v.sc.querySelector('.fsum');
+    sum.innerHTML = filterSum(v.state.types);
+    sum.hidden = !n;
+    movesList(v);
+  }
   movesList(v);
 }
 function movesList(v) {
   const q = norm(v.state.q || '');
-  const ids = [...GD.moveSet].map(mv).filter((o) => o && (!q || norm(o.name).includes(q) || norm(MOVE.get(o.id).name).includes(q)) && (!v.state.type || o.type === v.state.type) && (!v.state.cat || o.cat === v.state.cat)).sort((a, b) => a.name.localeCompare(b.name, locale()));
+  const ids = [...GD.moveSet].map(mv).filter((o) => o && (!q || norm(o.name).includes(q) || norm(MOVE.get(o.id).name).includes(q)) && (!(v.state.types || []).length || v.state.types.includes(o.type)) && (!v.state.cat || o.cat === v.state.cat)).sort((a, b) => a.name.localeCompare(b.name, locale()));
   v.sc.querySelector('.mvOut').innerHTML = ids.length ? `<div class="count">${esc(t('movesCount', ids.length, gameName(G)))}</div><div class="card" style="margin-top:8px">${MHEAD('')}${ids.map((o) => moveRow(o.id)).join('')}</div>` : `<div class="empty"><b>${esc(t('noMoves'))}</b>${esc(t('noMovesTip'))}</div>`;
 }
 function viewMove(id) { const v = View({ title: '', back: true, render: renderMove, route: ['move', id] }); v.id = id; return v; }
@@ -1878,10 +1965,10 @@ function memberMoves(mb) {
 const isAttack = (o) => o.cat !== 1 && !NO_TYPE_DMG.has(o.id);
 const memberAbil = (mb) => (abilOf(MON.get(mb.pid)).length ? mb.ab || 0 : 0);
 const memberTypes = (mb) => typesOf(MON.get(mb.pid));
-function bossTeam(b) {
+function bossTeam(b, starter) {
   const order = ['grass', 'fire', 'water'];
   const conds = [...new Set(b.p.map((p) => p[5]).filter(Boolean))].sort((a, c) => order.indexOf(a) - order.indexOf(c));
-  let pick = store.get('starter.' + G.id, 'grass');
+  let pick = starter || store.get('starter.' + G.id, 'grass');
   if (conds.length && !conds.includes(pick)) pick = conds[0];
   return b.p.filter((p) => !p[5] || p[5] === pick);
 }
@@ -2005,15 +2092,6 @@ function pickNature(mb, done) {
     mb.nat = b.dataset.n;
     closeSheet();
     done();
-  });
-}
-function pickBoss(onPick) {
-  const html = `<div class="list">${GD.boss.map((b, i) => `<button class="trow" data-b="${i}"><span class="av" style="${tvars(b.t)}">${esc((bossName(b.n).replace(/^(Champ|Champion|Inselkönigin|Inselkönig|Island Kahuna|Captain|Executive|Vorstand|Elite Four|Pokémon-Trainerin|Pokémon-Trainer|Pokémon Trainer|Prüfung von)\s+/, '')[0]) || '?')}</span><span class="grow"><b>${esc(bossName(b.n))}</b><small>${esc([bossLoc(b.l), t('bcat')[b.c] || ''].filter(Boolean).join(' · '))}</small></span><span class="ace">Lv. ${Math.max(...b.p.map((p) => p[1]))}</span></button>`).join('')}</div>`;
-  openSheet(t('pickTrainer'), html, (e) => {
-    const b = e.target.closest('[data-b]');
-    if (!b) return;
-    closeSheet();
-    onPick(+b.dataset.b);
   });
 }
 
@@ -2189,10 +2267,10 @@ function renderTeam(v) {
     + (team.length < 6 ? `<button class="slot empty" data-act="add"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${esc(t('addPkmn'))}</span></button>` : '');
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
+  else if (tab === 'vs') body = teamVsHtml(tm);
   else if (tab === 'def') body = teamDefense(team);
   else if (tab === 'cov') body = teamCoverage(team);
   else if (tab === 'stats') body = teamStatsHtml(team);
-  else body = teamVsHtml(tm);
   const sug = team.length && team.length < 6 ? teamSuggestions(team) : [];
   v.sc.innerHTML = `<div class="subbar"><span>${esc(t('nPkmn', team.length))} · ${esc(gameShort(G))}</span><span></span></div>
   <div class="tgrid">${slots}</div>
@@ -2211,7 +2289,16 @@ function renderTeam(v) {
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
-    vsPick: () => pickBoss((bi) => { tm.vs = bi; saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
+    vsOpen: (b) => {
+      const k = vsKey(GD.boss[+b.dataset.b]);
+      tm.vsKey = tm.vsKey === k ? '' : k;
+      delete tm.vs;
+      saveTeams();
+      const y = v.sc.scrollTop;
+      v.render();
+      v.sc.scrollTop = y;
+    },
+    vsf: (b) => { store.set('vsf', b.dataset.g); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     rename: () => openRename(tm, () => v.render()),
     export: () => openExport(tm),
     importin: () => openImport(tm.id),
@@ -2245,23 +2332,68 @@ function teamStatsHtml(team) {
   <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, spe }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34)}<span class="grow">${esc(monName(mb.pid))}${scarf(mb) ? ` <span class="tag">${esc(t('scarf'))} ×1.5</span>` : ''}</span><b>${spe}</b></div>`).join('')}</div>
   <p class="note">${esc(t('statsNote'))}</p>`;
 }
+// every battle of the game, grouped by place in story order, with how many opponents your team answers
+const VS_GROUP = { gym: 'gym', trials: 'gym', e4: 'league', champ: 'league', rival: 'rival', evil: 'evil' };
+const vsGroup = (b) => VS_GROUP[b.c] || 'other';
+const vsKey = (b) => [b.id, b.v || 0, b.l, b.n].join('|');
+function vsGroupName(g) {
+  if (g === 'all' || g === 'league') return t('vsg_' + g);
+  if (g === 'gym') return GD.boss.some((b) => b.c === 'trials') ? t('bcat').trials : t('bcat').gym;
+  return t('bcat')[g] || t('bcat').other;
+}
+// the team's own starter decides which team the rival brings
+function teamStarter(tm) {
+  const st = STARTERS[G.id];
+  if (!st || G.id === 'y') return '';
+  const chains = st.map((sid) => SP[sid] && SP[sid].chain);
+  for (const mb of tm.mons) { const i = chains.indexOf(SP[MON.get(mb.pid).sid].chain); if (i >= 0) return ['grass', 'fire', 'water'][i]; }
+  return '';
+}
 function teamVsHtml(tm) {
   if (!GD.boss.length) return `<div class="empty"><b>${esc(t('noGymTitle'))}</b>${esc(t('noGymTip', gameName(G)))}</div>`;
-  const bi = tm.vs != null && GD.boss[tm.vs] ? tm.vs : null;
-  const pickRow = `<div class="list" style="margin-top:12px"><button class="lrow" data-act="vsPick"><span class="grow">${esc(t('vsAgainst'))}<small>${bi == null ? esc(t('pickTrainer')) : esc(bossName(GD.boss[bi].n) + ' · ' + bossLoc(GD.boss[bi].l))}</small></span>${ICON.chev}</button></div>`;
-  if (bi == null) return pickRow;
-  const mine = tm.mons.map(memberFighter);
-  const foes = bossTeam(GD.boss[bi]);
-  let beaten = 0;
-  const rows = foes.map((p) => {
-    const f = foeFighter(p);
-    const res = mine.map((me, i) => ({ i, r: duel(me, f) })).sort((a, c) => c.r.margin - a.r.margin);
+  if (tm.vs != null && !tm.vsKey) { // older teams kept a list position; one duplicate battle in Black & White was removed since
+    const i = tm.game === 'bw' && tm.vs >= 5 ? tm.vs - 1 : tm.vs;
+    if (GD.boss[i]) tm.vsKey = vsKey(GD.boss[i]);
+    delete tm.vs;
+    saveTeams();
+  }
+  const order = ['gym', 'league', 'rival', 'evil', 'other'];
+  const groups = [...new Set(GD.boss.map(vsGroup))].sort((a, c) => order.indexOf(a) - order.indexOf(c));
+  let f = store.get('vsf', 'all');
+  if (f !== 'all' && !groups.includes(f)) f = 'all';
+  const mine = tm.mons.map(memberFighter), starter = teamStarter(tm);
+  const list = GD.boss.map((b, i) => ({ b, i })).filter(({ b }) => f === 'all' || vsGroup(b) === f);
+  const blocks = [];
+  let ready = 0;
+  for (const it of list) {
+    it.team = bossTeam(it.b, starter);
+    it.foes = it.team.map(foeFighter);
+    it.ok = it.foes.filter((fo) => mine.some((me) => duel(me, fo).win)).length;
+    if (it.team.length && it.ok === it.team.length) ready++;
+    const loc = bossLoc(it.b.l) || '—', last = blocks[blocks.length - 1];
+    if (last && last.loc === loc) last.items.push(it);
+    else blocks.push({ loc, items: [it] });
+  }
+  const row = (it) => {
+    const { b, i, team, ok } = it, n = team.length, open = vsKey(b) === tm.vsKey;
+    if (!n) return '';
+    const ace = team.reduce((a, p) => (p[1] >= a[1] ? p : a), team[0]);
+    const lvs = team.map((p) => p[1]), lo = Math.min(...lvs), hi = Math.max(...lvs);
+    const sub = [f === 'all' ? vsGroupName(vsGroup(b)) : '', lo === hi ? `Lv. ${hi}` : `Lv. ${lo}–${hi}`, b.d ? t('double') : ''].filter(Boolean).join(' · ');
+    return `<button class="vstr${open ? ' open' : ''}" data-act="vsOpen" data-b="${i}" aria-expanded="${open}">${spr(ace[0], 42)}<span class="grow"><span class="ctop"><b>${esc(bossName(b.n))}</b>${verBadge(b.v)}</span><small>${esc(sub)}</small></span><span class="score ${ok === n ? 'full' : ok * 2 >= n ? 'part' : 'low'}" aria-label="${esc(t('vsResult', ok, n))}">${ok}/${n}</span>${ICON.chev}</button>${open ? vsDetail(tm, mine, it) : ''}`;
+  };
+  return `<div class="chips vsf" role="group">${['all', ...groups].map((g) => `<button class="chip ${g === f ? 'on' : ''}" data-act="vsf" data-g="${g}">${esc(vsGroupName(g))}</button>`).join('')}</div>
+  <p class="note">${esc(t('vsReady', ready, list.length))} ${esc(t('vsTap'))}</p>
+  ${blocks.map((bl) => `<h3 class="sh">${esc(bl.loc)}</h3><div class="card">${bl.items.map(row).join('')}</div>`).join('')}
+  <p class="note">${esc(t('vsNote'))}</p>`;
+}
+function vsDetail(tm, mine, it) {
+  return `<div class="vsdet">${it.team.map((p, k) => {
+    const res = mine.map((me, i) => ({ i, r: duel(me, it.foes[k]) })).sort((a, c) => c.r.margin - a.r.margin);
     const best = res.filter((x) => x.r.win).slice(0, 2);
-    if (best.length) beaten++;
     return `<div class="crow vsrow"><button class="vsfoe" data-pid="${p[0]}">${spr(p[0], 46)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span>${pills(typesOf(MON.get(p[0])), 'xs')}</span></button>
       <span class="vsans">${best.length ? best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(moveName(r.mv))} · ${esc(r.left > 0.5 ? t('safe') : t('close'))}</small></span></span>`).join('') : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span></div>`;
-  });
-  return `${pickRow}<h3 class="sh">${esc(t('vsResult', beaten, foes.length))}</h3><div class="card">${rows.join('')}</div><p class="note">${esc(t('vsNote'))}</p>`;
+  }).join('')}</div>`;
 }
 function viewMember(id, i) { const v = View({ title: '', back: true, render: renderMember, route: ['member', id + ':' + i], state: { set: 'ev' } }); v.id = id; v.i = i; return v; }
 function renderMember(v) {
@@ -2706,6 +2838,33 @@ async function updateNotice() {
     if (ok) { el.remove(); toast(t('offlineDone')); } else { span.textContent = t('offlineFail'); b.disabled = false; }
   });
 }
+// Home Screen apps stay open for days: look for a new version now and then, and when the app comes back
+let updSeen = '', updLast = 0;
+async function checkUpdate() {
+  if (!SWMODE || !FILES || document.visibilityState === 'hidden' || Date.now() - updLast < 60000) return;
+  updLast = Date.now();
+  try {
+    const r = await fetch('files.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const f = await r.json();
+    if (f && f.v && f.v !== FILES.v && f.v !== updSeen) { updSeen = f.v; showReload(); }
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((reg) => reg && reg.update()).catch(() => { /* offline */ });
+  } catch (e) { /* offline: try again later */ }
+}
+function showReload() {
+  document.querySelectorAll('.upd').forEach((x) => x.remove());
+  const el = document.createElement('div');
+  el.className = 'upd';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="grow"><b>${esc(t('newVersion'))}</b><span>${esc(t('newVersionSub'))}</span></div><button class="btn sm" data-u="reload">${esc(t('reload'))}</button><button class="updx" data-u="later" aria-label="${esc(t('updLater'))}">${ICON.close}</button>`;
+  $('#app').appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-u]');
+    if (!b) return;
+    if (b.dataset.u === 'later') el.remove();
+    else { saveNav(); location.reload(); }
+  });
+}
 function viewAreas() { return View({ title: '', back: true, render: renderAreas, state: { q: '' }, route: ['page', 'areas'] }); }
 function renderAreas(v) {
   v.title(t('locations'));
@@ -2889,6 +3048,10 @@ async function boot() {
   if (SWMODE) {
     pruneCache();
     updateNotice();
+    setInterval(checkUpdate, 15 * 60 * 1000);
+    setTimeout(checkUpdate, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+    window.addEventListener('focus', checkUpdate);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* not granted */ });
   }
   setTimeout(() => { ensureItems().catch(() => { /* loaded again when needed */ }); }, 3000);
