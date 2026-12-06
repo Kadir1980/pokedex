@@ -518,6 +518,17 @@ button.frow:active{background:var(--fill)}
 .nz-missed,.nz-dupe{background:var(--fill);color:var(--ink2)}
 .nz-dead{background:color-mix(in srgb,#d1373a 16%,transparent);color:var(--bad)}
 .nzname{font:650 17px/1.2 var(--round)}
+.mk{margin-left:6px;font-size:14px;color:var(--good);vertical-align:1px}
+.mk.sh{color:#E8A21B}
+.dexprog{display:flex;align-items:center;gap:10px;margin:12px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
+.dexprog i{flex:1;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.dexprog i b{display:block;height:100%;background:var(--good)}
+.dexprog .linkbtn{flex:none}
+.markrow{display:flex;gap:8px;padding:14px var(--gy) 0 var(--gx)}
+.markrow button{flex:1;min-height:40px;border-radius:12px;background:var(--fill);font:650 15px/1 var(--round);color:var(--ink2)}
+.markrow button.on{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.spk{display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.spk svg{width:16px;height:16px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px var(--gy) 4px var(--gx)}
 .pager button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:9px 12px;border-radius:14px;background:var(--cell);text-align:left;min-width:0}
 .pager button.nx{text-align:right;align-items:flex-end}
@@ -759,7 +770,7 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: a calmer team builder with six slots, an item filter and shorter notes. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: run tracker with a Nuzlocke log, damage check, catch chance, EV training, Living Dex and one search for everything. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -794,6 +805,12 @@ const T = {
     vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
     popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
     abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
+    markCaught: 'Caught', markShiny: 'Shiny', caughtOf: (a, b) => `${a} of ${b} caught`, showMissing: 'Show missing', showAll: 'Show all', readAloud: 'Read aloud',
+    evTitle: 'EV training', evSub: 'Best places to train each stat', evReach: 'Only places you can reach', evReachSub: (b) => `Before ${b}, on foot`, evBest: (s) => `Best places for ${s}`,
+    evPer: (x) => `≈ ${x} EVs per battle`, evNote: 'Average EVs from one wild battle there, by encounter rate. Items like the Power items or Macho Brace add more.',
+    evNone: 'No place yields this stat so far.', evOld: (g) => `${g} has no EVs yet: Pokémon gain stat experience from every battle.`, evNoRates: (g) => `${g} has no encounter rates, so places can't be ranked.`,
+    shareTeam: 'Share as link', shareText: (n, g) => `My team “${n}” for ${g}`, linkCopied: 'Link copied', sharedTitle: 'Shared team',
+    sharedQ: (n, g) => `Add the team “${n}” for ${g}?`, sharedAdd: 'Add team',
     catchTitle: 'Catch chance', catchSub: (r) => `Catch rate ${r} · per ball, HP and status`, hpFull: 'Full', hpHalf: 'Half', hpRed: 'Red', hp1: '1 HP',
     stNone: 'No status', stSleep: 'Sleep/Freeze', stPar: 'Par/Psn/Brn', perBall: 'Chance per ball', sureCatch: 'always works', ballsFor90: (n) => (n === 1 ? 'usually one ball' : `about ${n} balls for 90%`),
     ball_poke: 'Poké Ball', ball_great: 'Great Ball', ball_ultra: 'Ultra Ball', ball_net: 'Net Ball', ball_nest: 'Nest Ball', ball_quick: 'Quick Ball', ball_dusk: 'Dusk Ball', ball_timer: 'Timer Ball',
@@ -890,7 +907,7 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: ruhigerer Team-Editor mit sechs Plätzen, Item-Filter und kürzere Hinweise. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: Durchlauf mit Nuzlocke-Log, Schadensrechner, Fangchance, FP-Training, Living Dex und eine Suche für alles. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -925,6 +942,12 @@ const T = {
     vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
     abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
+    markCaught: 'Gefangen', markShiny: 'Shiny', caughtOf: (a, b) => `${a} von ${b} gefangen`, showMissing: 'Fehlende zeigen', showAll: 'Alle zeigen', readAloud: 'Vorlesen',
+    evTitle: 'FP-Training', evSub: 'Die besten Orte für jeden Wert', evReach: 'Nur erreichbare Orte', evReachSub: (b) => `Vor ${b}, zu Fuß`, evBest: (s) => `Beste Orte für ${s}`,
+    evPer: (x) => `≈ ${x} FP pro Kampf`, evNote: 'Durchschnittliche FP aus einem wilden Kampf dort, nach Begegnungsrate. Items wie Machoband oder die Kraft-Items geben mehr.',
+    evNone: 'Bisher gibt kein Ort diesen Wert.', evOld: (g) => `In ${g} gibt es noch keine FP: Pokémon sammeln Statuswert-Punkte in jedem Kampf.`, evNoRates: (g) => `Für ${g} gibt es keine Begegnungsraten, darum lassen sich die Orte nicht vergleichen.`,
+    shareTeam: 'Als Link teilen', shareText: (n, g) => `Mein Team „${n}“ für ${g}`, linkCopied: 'Link kopiert', sharedTitle: 'Geteiltes Team',
+    sharedQ: (n, g) => `Das Team „${n}“ für ${g} übernehmen?`, sharedAdd: 'Team übernehmen',
     catchTitle: 'Fangchance', catchSub: (r) => `Fangrate ${r} · je Ball, KP und Status`, hpFull: 'Voll', hpHalf: 'Halb', hpRed: 'Rot', hp1: '1 KP',
     stNone: 'Kein Status', stSleep: 'Schlaf/Eis', stPar: 'Para/Gift/Brand', perBall: 'Chance je Ball', sureCatch: 'klappt immer', ballsFor90: (n) => (n === 1 ? 'meist reicht einer' : `etwa ${n} Bälle für 90 %`),
     ball_poke: 'Pokéball', ball_great: 'Superball', ball_ultra: 'Hyperball', ball_net: 'Netzball', ball_nest: 'Nestball', ball_quick: 'Flottball', ball_dusk: 'Finsterball', ball_timer: 'Timerball',
@@ -991,6 +1014,7 @@ const ICON = {
   plus: '<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>',
   calc: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2.5"/><path d="M7 6.5h6M7.5 10.5h.01M10 10.5h.01M12.5 10.5h.01M7.5 13.5h.01M10 13.5h.01M12.5 13.5h.01"/></svg>',
   ballw: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h4.6M12.6 10h4.6"/><circle cx="10" cy="10" r="2.4"/></svg>',
+  speak: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8v4h3l4 3.5v-11l-4 3.5z"/><path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.6 5a7 7 0 0 1 0 10"/></svg>',
   check: '<svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ball: '<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><path d="M5 50h30M65 50h30" stroke="currentColor" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
   cat: {
@@ -1493,7 +1517,7 @@ async function setLang(l) {
 }
 
 /* ---------------- Pokédex list ---------------- */
-function viewDex() { return View({ title: 'Pokédex', large: true, render: renderDex, state: { q: '', types: [] } }); }
+function viewDex() { return View({ title: 'Pokédex', large: true, render: renderDex, state: { q: '', types: [] }, fresh: true }); }
 // filter button next to a search field, and the chosen types under it
 const filterBtn = (n) => `<button class="fbtn${n ? ' on' : ''}" data-act="filter" aria-label="${esc(t('filter'))}${n ? ` (${n})` : ''}">${ICON.filter}${n ? `<b>${n}</b>` : ''}</button>`;
 const filterSum = (types) => (types.length ? `${types.map((x) => `<button class="chip t on" style="${tvars(x)}" data-act="untype" data-t="${x}" aria-label="${esc(t('reset'))}: ${esc(tname(x))}">${esc(tname(x))}${ICON.x}</button>`).join('')}<button class="linkbtn" data-act="clearf">${esc(t('reset'))}</button>` : '');
@@ -1537,6 +1561,7 @@ function renderDex(v) {
   };
   v.acts = {
     mode: (b) => { store.set('mode', b.dataset.m); v.render(); },
+    missing: () => { v.state.missing = !v.state.missing; dexList(v); },
     filter: () => openTypeFilter(v.state.types, 2, refresh),
     untype: (b) => { v.state.types = v.state.types.filter((x) => x !== +b.dataset.t); refresh(); },
     clearf: () => { v.state.types = []; refresh(); },
@@ -1555,14 +1580,18 @@ function searchOthers(v) {
   if (GD.byArea) add(t('locations'), [...GD.byArea.keys()].filter((a) => hit(areaName(a), GD.areas[a])).map((a) => `<button class="lrow" data-area="${a}"><span class="grow">${esc(areaName(a))}</span>${ICON.chev}</button>`));
   return out.join('');
 }
+// caught (1) and shiny (2) marks per game, for a Living Dex checklist
+const marksAll = () => store.get('dexmarks', {});
+const marks = () => marksAll()[G.id] || {};
+function setMark(sid, val) { const all = marksAll(), m = all[G.id] || {}; if (val) m[sid] = val; else delete m[sid]; all[G.id] = m; store.set('dexmarks', all); }
 function dexList(v) {
   let mode = store.get('mode', 'regional');
   if (mode === 'catch' && !(runAvail() && G.enc)) mode = 'regional';
-  const cs = mode === 'catch' ? catchableSet() : null;
+  const cs = mode === 'catch' ? catchableSet() : null, mks = marks();
   const q = norm(v.state.q || ''), qn = (v.state.q || '').replace(/[^0-9]/g, ''), tys = v.state.types || [];
   const ok = (sid, n) => {
     const sp = SP[sid];
-    if (!sp || (cs && !cs.has(sid))) return false;
+    if (!sp || (cs && !cs.has(sid)) || (v.state.missing && mks[sid])) return false;
     if (q) {
       const byNum = qn && (+qn === n || +qn === sid);
       if (!byNum && !norm(spName(sid)).includes(q) && !norm(sp.name).includes(q)) return false;
@@ -1589,17 +1618,26 @@ function dexList(v) {
   }
   const w = mode === 'regional' ? 3 : 4;
   let total = 0;
-  const html = groups.map(([name, rows, ww]) => {
+  let html = groups.map(([name, rows, ww]) => {
     total += rows.length;
     return `${name ? `<h3 class="sh">${esc(name)}<b>${rows.length}</b></h3>` : ''}<div class="list">${rows.map(([n, s]) => {
       const m = MON.get(SP[s].forms[0]);
-      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58)}<span class="nm">${esc(spName(s))}</span>${pills(typesOf(m), 'sm')}</button>`;
+      const mk = mks[s];
+      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58)}<span class="nm">${esc(spName(s))}${mk ? `<span class="mk${mk === 2 ? ' sh' : ''}" aria-label="${esc(t(mk === 2 ? 'markShiny' : 'markCaught'))}">${mk === 2 ? '✦' : '✓'}</span>` : ''}</span>${pills(typesOf(m), 'sm')}</button>`;
     }).join('')}</div>`;
   }).join('');
   const nb = cs ? nextBoss() : -1;
+  // Living Dex progress over the regional Pokédex
+  let prog = '';
+  if (mode === 'regional' && !q && !qn && !tys.length) {
+    const all = new Set(); for (const d of G.dex) for (const [, sid] of C.dex[d[0]] || []) all.add(sid);
+    const got = [...all].filter((sid) => mks[sid]).length;
+    prog = `<div class="dexprog"><span>${esc(t('caughtOf', got, all.size))}</span><i><b style="width:${all.size ? (got / all.size) * 100 : 0}%"></b></i><button class="linkbtn" data-act="missing">${esc(t(v.state.missing ? 'showAll' : 'showMissing'))}</button></div>`;
+  }
   const others = q.length >= 2 ? searchOthers(v) : '';
   if (!total && others) { v.sc.querySelector('.dexOut').innerHTML = others; return; }
-  v.sc.querySelector('.dexOut').innerHTML = !total ? `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>` : others ? `${html}${others}` : total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${cs ? `<div class="count">${esc(nb >= 0 ? t('catchNote', total, bossName(GD.boss[nb].n)) : t('catchAll', total))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
+  if (prog) html = prog + html;
+  v.sc.querySelector('.dexOut').innerHTML = !total ? (prog || '') + `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>` : others ? `${html}${others}` : total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${cs ? `<div class="count">${esc(nb >= 0 ? t('catchNote', total, bossName(GD.boss[nb].n)) : t('catchAll', total))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
 }
 
 /* ---------------- Pokémon detail ---------------- */
@@ -1650,6 +1688,8 @@ function renderMon(v) {
     mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
     gamejump: async (b) => { await setGame(b.dataset.g); },
     catch: () => openCatch(MON.get(v.pid)),
+    mark: (b) => { const cur = marks()[sp.sid] || 0, val = +b.dataset.v; setMark(sp.sid, val === 1 ? (cur ? 0 : 1) : cur === 2 ? 1 : 2); monTab(v); },
+    speak: () => speakEntry(MON.get(v.pid)),
   };
   monTab(v);
 }
@@ -1662,9 +1702,11 @@ function monTab(v) {
 }
 function tabAbout(m) {
   const sp = SP[m.sid];
-  let h = '';
+  const mk = marks()[sp.sid] || 0;
+  let h = `<div class="markrow"><button data-act="mark" data-v="1" class="${mk ? 'on' : ''}" aria-pressed="${!!mk}">✓ ${esc(t('markCaught'))}</button><button data-act="mark" data-v="2" class="${mk === 2 ? 'on' : ''}" aria-pressed="${mk === 2}">✦ ${esc(t('markShiny'))}</button></div>`;
   const fl = flavorOf(sp.sid);
-  const entry = `<h3 class="sh">${esc(t('entry'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${fl.length ? fl.map(([mask, x]) => `<p class="entry">${verBadge(mask)}${esc(x)}</p>`).join('') : `<p class="entry" style="color:var(--ink2)">${esc(t('noEntry', spName(sp.sid), gameName(G)))}</p>`}</div>`;
+  const voice = 'speechSynthesis' in window && fl.length ? `<button class="linkbtn spk" data-act="speak">${ICON.speak}${esc(t('readAloud'))}</button>` : '';
+  const entry = `<h3 class="sh">${esc(t('entry'))}<b>${voice || esc(gameShort(G))}</b></h3><div class="card">${fl.length ? fl.map(([mask, x]) => `<p class="entry">${verBadge(mask)}${esc(x)}</p>`).join('') : `<p class="entry" style="color:var(--ink2)">${esc(t('noEntry', spName(sp.sid), gameName(G)))}</p>`}</div>`;
   const def = defense(typesOf(m));
   const groups = [4, 2, 0.5, 0.25, 0];
   h += `<h3 class="sh">${esc(t('matchups'))}<b>${esc(t('genChart', G.gen))}</b></h3><div class="card mult">${groups.map((x) => { const ts = Object.keys(def).filter((a) => def[a] === x).map(Number); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('') || `<div>${esc(t('noMatch'))}</div>`}</div>`;
@@ -2587,6 +2629,42 @@ function parseTeamText(text) {
   }
   return { mons: out, skipped };
 }
+// a team travels in the link's hash: game, name and each member's settings
+const b64e = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+function teamLink(tm) {
+  const data = { g: tm.game, n: tm.name, m: tm.mons.map((mb) => [mb.pid, mb.lv, mb.nat || '', mb.ab || 0, mb.item || 0, mb.mv, mb.iv, mb.ev]) };
+  return location.origin + location.pathname + '#t=' + b64e(JSON.stringify(data));
+}
+async function shareTeam(tm) {
+  const url = teamLink(tm);
+  if (navigator.share) { try { await navigator.share({ title: tm.name, text: t('shareText', tm.name, gameName(gameById(tm.game))), url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast(t('linkCopied')); } catch (e) { openSheet(t('shareTeam'), `<div class="pad"><textarea class="ta" rows="5" readonly>${esc(url)}</textarea></div>`); }
+}
+// a shared link opens with an offer to add the team
+function checkSharedTeam() {
+  const m = location.hash.match(/^#t=([\w-]+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let d = null;
+  try { d = JSON.parse(b64d(m[1])); } catch (e) { return; }
+  const g = d && gameById(d.g);
+  if (!g || !Array.isArray(d.m)) return;
+  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: String(nat || ''), ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), iv: (iv || []).map(Number).slice(0, 6), ev: (ev || []).map(Number).slice(0, 6) }));
+  if (!mons.length) return;
+  mons.forEach((mb) => { if (mb.iv.length !== 6) mb.iv = Array(6).fill(31); if (mb.ev.length !== 6) mb.ev = Array(6).fill(0); });
+  const name = String(d.n || t('teamName', 1)).slice(0, 40);
+  openSheet(t('sharedTitle'), `<p class="note" style="margin:0 var(--gy) 12px var(--gx);font-size:15px">${esc(t('sharedQ', name, gameName(g)))}</p><div class="card" style="padding:10px 12px">${mons.map((mb) => spr(mb.pid, 48)).join('')}</div><div class="pad" style="margin-top:14px"><button class="btn" style="width:100%" data-x="add">${esc(t('sharedAdd'))}</button></div>`, async (e) => {
+    if (!e.target.closest('[data-x]')) return;
+    const arr = teams(), tm = { id: 't' + Date.now().toString(36), name, game: g.id, mons };
+    arr.push(tm);
+    saveTeams(arr);
+    closeSheet();
+    if (g.id !== G.id) await setGame(g.id);
+    setTab('team');
+    push(viewTeam(tm.id), 'team');
+  });
+}
 async function openExport(tm) {
   try { await ensureItems(); } catch (e) { /* export without items */ }
   const txt = teamText(tm);
@@ -2696,6 +2774,7 @@ function renderTeam(v) {
   ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
   <h3 class="sh">${esc(t('teamActions'))}</h3><div class="list">
     <button class="lrow" data-act="rename"><span class="grow">${esc(t('rename'))}</span>${ICON.chev}</button>
+    ${team.length ? `<button class="lrow" data-act="share"><span class="grow">${esc(t('shareTeam'))}</span>${ICON.chev}</button>` : ''}
     ${team.length ? `<button class="lrow" data-act="export"><span class="grow">${esc(t('exportTeam'))}</span>${ICON.chev}</button>` : ''}
     ${team.length < 6 ? `<button class="lrow" data-act="importin"><span class="grow">${esc(t('importTeam'))}</span>${ICON.chev}</button>` : ''}
     <button class="lrow" data-act="del"><span class="grow" style="color:#d1373a">${esc(t('deleteTeam'))}</span></button>
@@ -2720,6 +2799,7 @@ function renderTeam(v) {
     vslv: (b) => { store.set('vslv', b.dataset.m); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     rename: () => openRename(tm, () => v.render()),
     export: () => openExport(tm),
+    share: () => shareTeam(tm),
     importin: () => openImport(tm.id),
     del: () => openDelete(tm, () => pop()),
   };
@@ -2891,6 +2971,21 @@ function openCatch(m) {
   });
 }
 const pctN = (x) => (x < 1 ? x.toFixed(1) : Math.round(x)).toLocaleString(locale());
+
+// reads the Pokédex entry aloud, like the anime's Pokédex: name, category, then the entry
+function speakEntry(m) {
+  const ss = window.speechSynthesis;
+  if (!ss) return;
+  if (ss.speaking) { ss.cancel(); return; }
+  const fl = flavorOf(m.sid);
+  if (!fl.length) return;
+  const u = new SpeechSynthesisUtterance(`${monName(m.pid)}. ${genus(m.sid)}. ${fl[0][1]}`);
+  u.lang = LANG === 'de' ? 'de-DE' : 'en-US';
+  const voice = ss.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(LANG));
+  if (voice) u.voice = voice;
+  u.rate = 0.95;
+  ss.speak(u);
+}
 
 /* damage check: one team member against one opponent, both ways */
 function dmgRange(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
@@ -3420,6 +3515,7 @@ function renderMore(v) {
   <div class="list">
     ${it('run', '#C2410C', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17V3.5M5 4h9l-2 3 2 3H5"/></svg>', t('runTitle'), t('runSub', gameName(G)))}
     ${it('areas', '#2E9E5B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2.2"/></svg>', t('locations'), t('locSub', gameName(G)))}
+    ${it('ev', '#2F6BD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 16V9M8 16V5M12 16v-6M16 16V7"/></svg>', t('evTitle'), t('evSub'))}
     ${it('items', '#0E8C8C', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M4.5 7.5h11l-1 9h-9z"/><path d="M7.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5"/></svg>', t('items'), t('itemsSub'))}
     ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
     ${it('chart', '#E3350D', '<svg viewBox="0 0 20 20" fill="#fff"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" opacity=".6"/><rect x="3" y="11" width="6" height="6" rx="1.5" opacity=".6"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>', t('chart'), t('chartSub', G.gen))}
@@ -3526,6 +3622,40 @@ function showReload() {
     if (b.dataset.u === 'later') el.remove();
     else { saveNav(); location.reload(); }
   });
+}
+function viewEv() { return View({ title: '', back: true, render: renderEv, route: ['page', 'ev'], state: { st: 5, reach: true } }); }
+const EV_METHODS = new Set([1, 8, 38, 9, 17, 5, 13, 39, 27, 2, 3, 4, 12, 10, 11, 6, 7, 22, 23, 24, 14, 15, 16]);
+const WATER = new Set([5, 13, 39, 27, 2, 3, 4, 12]); // need Surf, Dive or a rod, which come later
+function renderEv(v) {
+  v.title(t('evTitle'));
+  const S = t('statsShort'), st = v.state.st, run = runAvail(), reach = run && v.state.reach ? reachable() : null;
+  let h = `<div class="lt"><h2>${esc(t('evTitle'))}</h2>${gamePill()}</div>`;
+  const rated = G.enc && G.gen >= 3 && GD.enc.some((e) => e[6] != null);
+  if (!rated) { v.sc.innerHTML = h + `<div class="empty">${esc(t(G.gen < 3 ? 'evOld' : 'evNoRates', gameName(G)))}</div>`; v.acts = {}; return; }
+  // the expected EVs of one battle at each place and way of meeting Pokémon
+  const out = [];
+  for (const [a, es] of GD.byArea) {
+    if (reach && !reach.has(a)) continue;
+    const byM = new Map();
+    for (const e of es) { if (e[6] == null || !EV_METHODS.has(e[3]) || (reach && WATER.has(e[3]))) continue; if (!byM.has(e[3])) byM.set(e[3], []); byM.get(e[3]).push(e); }
+    for (const [mth, list] of byM) {
+      const tot = list.reduce((x, e) => x + e[6], 0);
+      if (!tot) continue;
+      const ev = list.reduce((x, e) => x + e[6] * (MON.get(e[0]).evs[st] || 0), 0) / tot;
+      if (ev > 0) out.push({ a, mth, ev, mons: [...new Set(list.filter((e) => MON.get(e[0]).evs[st]).sort((x, y) => y[6] - x[6]).map((e) => e[0]))] });
+    }
+  }
+  out.sort((x, y) => y.ev - x.ev);
+  const seenA = new Set(), best = out.filter((x) => !seenA.has(x.a) && seenA.add(x.a)); // the best way per place
+  h += `<div class="pad"><div class="seg" style="margin-top:0" role="group">${[0, 1, 2, 3, 4, 5].map((i) => `<button data-act="st" data-i="${i}" class="${st === i ? 'on' : ''}">${esc(S[i])}</button>`).join('')}</div></div>`;
+  if (run) h += `<div class="list" style="margin-top:12px"><button class="lrow" data-act="reach" role="switch" aria-checked="${!!v.state.reach}"><span class="grow">${esc(t('evReach'))}<small>${esc(nextBoss() >= 0 ? t('evReachSub', bossName(GD.boss[nextBoss()].n)) : t('storyDone'))}</small></span><span class="sw${v.state.reach ? ' on' : ''}" aria-hidden="true"></span></button></div>`;
+  h += best.length ? `<h3 class="sh">${esc(t('evBest', t('stats')[st]))}</h3><div class="list">${best.slice(0, 12).map((x) => `<button class="lrow arow" data-area="${x.a}"><span class="grow">${esc(areaName(x.a))}<small>${esc(methodName(x.mth))} · ${esc(t('evPer', num1(x.ev)))}</small><span class="minis">${x.mons.slice(0, 6).map((pid) => spr(pid, 34)).join('')}</span></span>${ICON.chev}</button>`).join('')}</div><p class="note">${esc(t('evNote'))}</p>`
+    : `<div class="empty">${esc(t('evNone'))}</div>`;
+  v.sc.innerHTML = h;
+  v.acts = {
+    st: (b) => { v.state.st = +b.dataset.i; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    reach: () => { v.state.reach = !v.state.reach; v.render(); },
+  };
 }
 function viewRun() { return View({ title: '', back: true, render: renderRun, route: ['page', 'run'], fresh: true }); }
 function renderRun(v) {
@@ -3769,7 +3899,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
   } });
 }
-const PAGES = { compare: () => viewCompare(), run: viewRun, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { compare: () => viewCompare(), run: viewRun, ev: viewEv, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
@@ -3865,6 +3995,7 @@ async function boot() {
   STACKS.dex.push(viewDex()); STACKS.moves.push(viewMoves()); STACKS.boss.push(viewBosses()); STACKS.team.push(viewTeams()); STACKS.more.push(viewMore());
   for (const k in STACKS) { const v = STACKS[k][0]; v.render(); $('#tab-' + k).appendChild(v.el); }
   restoreNav();
+  checkSharedTeam();
   bar.style.width = '100%';
   $('#splash').classList.add('done');
   setTimeout(() => $('#splash').remove(), 400);

@@ -4,6 +4,8 @@ An ad-free Pokédex for playing the main-series Pokémon games, in English and G
 
 The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (DVs in Generations 1–2), real stats, shared weaknesses, move coverage, an overview of every battle in the game grouped by place (how many opponents your team answers, and with which Pokémon), suggestions for gaps, a side-by-side comparison of two teams (from any games), and Pokémon Showdown import and export.
 
+**More → My run** tracks your progress: tick off the trainers you beat and the app shows the next battle, a Pokédex view of what you can catch so far, and folds away the places behind you. An optional Nuzlocke mode logs the first encounter of every place. The battle overview has a damage check for each opponent, every Pokémon page a catch-chance sheet and a Living Dex mark (caught, shiny), **More → EV training** ranks the places for each stat, the team page lists upcoming evolutions and moves, and teams can be shared as a link. The Pokédex search also finds moves, abilities, items, trainers and places.
+
 Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
 
 **More → Items** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3 it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
