@@ -19,11 +19,11 @@
    PICTURE: every entry opens on a full-bleed panel in the Pokémon's own type colour, artwork over a Poké Ball watermark.
    COLOUR and TYPE: Pokédex red, iOS grouped greys, the 18 type colours; SF Pro Rounded for names, SF Pro for text.
    LAYOUT: tab bar + navigation stack, large titles, grouped lists; one column, capped at 760px on big screens. */
-:root{--red:#E3350D;--accent:#C92C0A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#7D7D86;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;
+:root{--red:#E3350D;--accent:#C92C0A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#7D7D86;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;--bad:#c62f32;--good:#1a7f46;
 --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--gx:calc(16px + var(--sl));--gy:calc(16px + var(--sr));color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}}
-:root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}}
+:root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -84,8 +84,10 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px var(--gy) 2px var(--gx);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:32px;padding:0 13px;border-radius:16px;background:var(--fill);font:600 13px/32px var(--sans);white-space:nowrap}
-.chip.on{background:var(--ink);color:var(--bg)}
-.chip.t.on{background:var(--tb);color:var(--tx)}
+.chip.on{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.chip.t.on{background:var(--tb);color:var(--tx);box-shadow:none}
+.chip.tok{display:inline-flex;align-items:center;gap:5px;padding:0 10px 0 13px}
+.chip.tok svg{width:10px;height:10px;opacity:.7}
 .count{padding:12px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
 
 /* lists */
@@ -112,6 +114,10 @@ div.lrow:active{background:none}
 .empty{margin:28px var(--gy) 0 var(--gx);padding:22px 18px;border-radius:12px;background:var(--cell);color:var(--ink2);text-align:center;font-size:15px}
 .empty b{display:block;color:var(--ink);font:700 17px/1.3 var(--round);margin-bottom:4px}
 .note{margin:8px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2);line-height:1.4}
+.note.ni{display:flex;align-items:center}
+.ibtn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-14px -12px -14px -4px;color:var(--accent)}
+.ibtn svg{width:18px;height:18px}
+.ibtn:active{opacity:.55}
 
 /* sprites, pills */
 .spr,.art{display:inline-block;flex:none;background-repeat:no-repeat;vertical-align:middle;-webkit-touch-callout:none}
@@ -130,7 +136,11 @@ div.lrow:active{background:none}
 .monv .nav-back{color:var(--hx)}
 .hero{position:relative;background:var(--hc);color:var(--hx);padding:0 16px 18px;text-align:center;overflow:hidden}
 .hero .wm{position:absolute;width:290px;height:290px;left:50%;top:-4px;margin-left:-145px;opacity:.16;color:var(--hx)}
-.hero-art{position:relative;width:196px;height:196px;margin:0 auto}
+.hero-art{position:relative;width:196px;height:196px;margin:0 auto;transform-origin:50% 100%;transform:scale(calc(1 - var(--k,0) * .45));opacity:calc(1 - var(--k,0) * .85)}
+.hero h2,.hero>.tps,.hero .forms{opacity:calc(1 - var(--k,0) * 1.5)}
+.hero .hgenus{opacity:calc(.85 - var(--k,0) * 1.5)}
+.hero .hnum{opacity:calc(.8 - var(--k,0) * 2.5)}
+.hero .hstep{opacity:calc(1 - var(--k,0) * 2.5)}
 .hnum{position:relative;font:700 15px/1 var(--round);opacity:.8;display:flex;justify-content:center;gap:10px}
 .hero h2{position:relative;margin:4px 0 0;font:800 32px/1.08 var(--round);text-wrap:balance}
 .hgenus{position:relative;font-size:15px;opacity:.85;margin:3px 0 10px}
@@ -143,6 +153,9 @@ div.lrow:active{background:none}
 .forms{position:relative;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:14px}
 .forms button{min-height:32px;padding:0 13px;border-radius:16px;background:rgba(255,255,255,.22);font:600 13px/1 var(--sans);color:var(--hx)}
 .forms button.on{background:var(--hx);color:var(--hc)}
+.forms.track{display:flex;flex-wrap:nowrap;width:max-content;max-width:100%;margin:14px auto 0;gap:0;padding:2px;border-radius:10px;background:rgba(255,255,255,.2)}
+.forms.track button{border-radius:8px;background:none}
+.forms.track button.on{background:var(--hx);color:var(--hc)}
 .dtabs{position:sticky;top:0;z-index:3;display:flex;overflow-x:auto;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);scrollbar-width:none;padding:0 calc(4px + var(--sr)) 0 calc(4px + var(--sl))}
 .dtabs::-webkit-scrollbar{display:none}
 .dtabs button{flex:1 0 auto;min-height:46px;padding:0 8px;font:600 14.5px/1 var(--sans);color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
@@ -218,7 +231,7 @@ table.rng tr:last-child td{border-bottom:0}
 .alsoin button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans)}
 
 /* trainers */
-.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 12px;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 70px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:9px 12px;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 70px}
 .trow:last-child{border-bottom:0}
 .trow:active{background:var(--fill)}
 .av{width:42px;height:42px;border-radius:21px;flex:none;display:grid;place-items:center;background:var(--tb);color:var(--tx);font:800 17px/1 var(--round)}
@@ -226,8 +239,10 @@ table.rng tr:last-child td{border-bottom:0}
 .trow b{display:block;font:650 16px/1.25 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .minis{display:flex;margin-top:3px;margin-left:-4px}
-.ace{flex:none;text-align:right;font:700 15px/1.2 var(--round);font-variant-numeric:tabular-nums}
-.ace small{display:block;font:500 11.5px var(--sans);color:var(--ink2)}
+.trow .tl1{display:flex;align-items:center;gap:6px;min-width:0}
+.trow .tl1 b{min-width:0}
+.trow .tlv{flex:none;margin-left:auto;padding-left:8px;font:700 15px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.trow .minis{margin-top:2px;margin-bottom:-4px}
 .bhero{padding:6px var(--gy) 16px var(--gx);background:var(--tb);color:var(--tx)}
 .bhero h2{margin:0;font:800 30px/1.1 var(--round)}
 .bhero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -240,9 +255,12 @@ table.rng tr:last-child td{border-bottom:0}
 .mem .top .lv{font:700 15px var(--round);color:var(--ink2)}
 .mem .info{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--ink2)}
 .mem .info strong{font-weight:600;color:var(--ink)}
-.mvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
-.mvs button{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--tc) 14%,var(--cell));box-shadow:inset 3px 0 0 var(--tc);font:600 13px/1.15 var(--sans);text-align:left;overflow:hidden}
-.mvs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvl{display:flex;flex-direction:column;margin:4px 0 0 -6px}
+.mvl button{display:flex;align-items:center;gap:9px;min-height:34px;padding:0 6px;border-radius:8px;text-align:left}
+.mvl button:active{background:var(--fill)}
+.mvl button>span:not(.tp){flex:1;font:550 15px/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvl .cat{width:18px;height:18px}
+.mvl .tp{min-width:56px}
 .picks{padding:10px 14px 12px;font-size:14px;color:var(--ink2)}
 .kon{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-size:12.5px;color:var(--ink2)}
 .kon>span{font-weight:600;margin-right:2px}
@@ -326,24 +344,25 @@ table.nat tr:last-child td{border-bottom:0}
 .slot>.spr{grid-row:1/4;align-self:center}
 .slot .sn{font:650 15px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot .sl{font:600 12.5px/1.2 var(--sans);color:var(--ink2)}
-.slot.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:1.5px dashed color-mix(in srgb,var(--ink3) 60%,transparent);color:var(--accent);font:650 14px/1.2 var(--sans)}
+.slot.open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:1.5px dashed color-mix(in srgb,var(--ink3) 38%,transparent);color:color-mix(in srgb,var(--ink3) 75%,transparent);font:650 14px/1.2 var(--sans)}
+.slot.open.next{border-color:color-mix(in srgb,var(--ink3) 65%,transparent);color:var(--accent)}
 .team-minis{flex-wrap:wrap;margin-top:4px}
 .team-minis small{margin-left:4px}
 .ttb{min-height:8px}
 .deft{overflow-x:auto}
-.deft table{width:100%;border-collapse:collapse;font:700 12.5px/1 var(--round)}
-.deft th,.deft td{height:30px;padding:0;text-align:center}
+.deft table{width:100%;border-collapse:collapse;font:600 12.5px/1 var(--round);font-variant-numeric:tabular-nums}
+.deft th,.deft td{height:32px;padding:0;text-align:center}
 .deft thead th{height:42px}
 .deft tbody th{width:66px;padding-left:8px;text-align:left}
-.deft td{border:1px solid var(--cell);min-width:30px}
-.deft td.dw{background:color-mix(in srgb,#E8726A 34%,transparent)}
-.deft td.dw4{background:#E8726A;color:#26070a}
-.deft td.dr{background:color-mix(in srgb,#4FBF66 30%,transparent)}
-.deft td.dr4{background:#4FBF66;color:#05210c}
-.deft td.di{background:#2b2b2e;color:#fff}
-.deft .cnt{width:26px;min-width:26px;color:var(--ink2);font-weight:700}
-.deft td.w{color:#d1373a}.deft td.r{color:#1f9d55}
-.deft tr.hot th .tp{box-shadow:0 0 0 2px #E8726A}
+.deft td{min-width:30px}
+.deft tbody tr>*{border-top:.5px solid var(--line)}
+.deft td.dw,.deft td.dw4{color:var(--bad)}
+.deft td.dr,.deft td.dr4{color:var(--good)}
+.deft td.dw4,.deft td.dr4{font-weight:800}
+.deft td.di{color:var(--ink2);font-weight:800}
+.deft .cnt{width:32px;min-width:32px;color:var(--ink3);font-weight:700}
+.deft td.w{color:var(--bad)}.deft td.r{color:var(--good)}
+.deft tr.hot td.w b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d1373a;color:#fff}
 .covgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px}
 .covcell{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px 4px 4px;border-radius:8px;background:var(--cell2)}
 .covcell .tp{min-width:0;flex:1}
@@ -377,12 +396,26 @@ table.nat tr:last-child td{border-bottom:0}
 .mhead2{display:flex;align-items:center;gap:12px;padding:6px var(--gy) 4px var(--gx)}
 .mhead2 .ctop b{font:800 26px/1.15 var(--round)}
 .mhead2 .tps{margin-top:6px}
-.mlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.mlinks button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans);color:var(--accent)}
-.lvrow{gap:8px}
-.lvrow input{width:64px;height:38px;border:0;border-radius:9px;background:var(--fill);text-align:center;font:700 17px var(--round);color:var(--ink)}
+.dexlink{display:inline-flex;align-items:center;gap:5px;min-height:36px;margin-top:2px;color:var(--accent);font:600 14px var(--sans)}
+.dexlink .chev{color:var(--accent);width:7px;height:11px}
+.frow{display:block;width:100%;padding:11px 14px;border-bottom:.5px solid var(--line);text-align:left}
+.frow:last-child{border-bottom:0}
+button.frow:active{background:var(--fill)}
+.frow .fl{display:flex;align-items:center;gap:8px;min-height:24px}
+.frow .fk{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .fv{flex:0 1 auto;max-width:62%;font-size:16px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .fv.add{color:var(--accent)}
+.frow .fv .tag{margin-left:6px;vertical-align:1px}
+.frow small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.35;color:var(--ink2)}
+.frow.lvf{padding-top:7px;padding-bottom:7px}
+.frow.lvf input{width:58px;height:36px;border:0;border-radius:9px;background:var(--fill);text-align:center;font:700 17px var(--round);color:var(--ink)}
+.frow.lvf .stepper{height:36px}
+.frow .chev{transition:transform .2s}
+.frow[aria-expanded=true] .chev{transform:rotate(90deg)}
+.sgrid{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));padding:10px 4px 9px;border-bottom:.5px solid var(--line);text-align:center}
+.sgrid span{display:block;font-size:12px;color:var(--ink2)}
+.sgrid b{font:700 17px/1.3 var(--round);font-variant-numeric:tabular-nums}
 .stepper{width:44px;height:38px;border-radius:9px;background:var(--fill);font:700 20px/1 var(--round);text-align:center}
-.lvrow .chip{min-height:36px}
 .abpick{position:relative;padding-right:40px}
 .abpick .check{position:absolute;right:14px;top:14px}
 .mvslot{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 14px;border-bottom:.5px solid var(--line);text-align:left}
@@ -402,6 +435,7 @@ table.nat tr:last-child td{border-bottom:0}
 .srow .sv{font:700 14px var(--round);text-align:right;font-variant-numeric:tabular-nums}
 .srow .sf{font:800 17px var(--round);text-align:right;font-variant-numeric:tabular-nums}
 .srow.sfoot{display:flex;gap:6px}
+.srow.sfoot .chip{color:var(--accent)}
 .ta,.tinput{width:100%;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:15px/1.4 ui-monospace,Menlo,monospace;padding:12px}
 .tinput{font:17px var(--sans);height:46px}
 .ta{resize:vertical}
@@ -438,7 +472,7 @@ table.nat tr:last-child td{border-bottom:0}
 .cmphead{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px var(--gy) 0 var(--gx)}
 .cmpteam{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--cell);text-align:left}
 .cmpteam:active{background:var(--fill)}
-.cmpteam .cmplab{font:700 12px var(--round);color:var(--accent)}
+.cmpteam .cmplab{font:700 12px var(--round);color:var(--ink3)}
 .cmpteam b{max-width:100%;font:650 16px/1.25 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmpteam small{font-size:12.5px;color:var(--ink2)}
 .cmpminis{display:flex;flex-wrap:wrap;margin:4px 0 0 -4px}
@@ -459,20 +493,19 @@ table.nat tr:last-child td{border-bottom:0}
 .cmpgrp:last-child{border-bottom:0}
 .cmpgrp>span:first-child{flex:0 0 100%;font-size:13px;color:var(--ink2)}
 /* battle overview tiles */
-.vstiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px var(--gy) 0 var(--gx)}
-.vstile{min-height:56px;padding:9px 12px;border-radius:14px;background:var(--cell);text-align:left;min-width:0}
+.vstiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:12px var(--gy) 0 var(--gx);padding:2px;border-radius:12px;background:var(--fill)}
+.vstile{min-height:50px;padding:7px 12px;border-radius:10px;text-align:left;min-width:0}
 .vstile b{display:block;font:650 15px/1.2 var(--round)}
-.vstile small{display:block;margin-top:3px;font-size:13px;color:var(--ink2)}
-.vstile.on{background:var(--accent);color:#fff}
-.vstile.on small{color:rgba(255,255,255,.85)}
-.vstile:active{opacity:.85}
+.vstile small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.vstile.on{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.vstile:active{opacity:.75}
 .vsunder{padding:10px 14px 4px;font-size:13px;color:var(--ink2)}
 /* filter button and type sheet */
 .sbar{display:flex;gap:8px;align-items:center}
 .sbar .search{flex:1}
 .fbtn{position:relative;flex:none;display:grid;place-items:center;width:44px;height:38px;border-radius:11px;background:var(--fill);color:var(--ink2)}
 .fbtn svg{width:20px;height:20px}
-.fbtn.on{background:var(--accent);color:#fff}
+.fbtn.on{color:var(--ink)}
 .fbtn b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font:700 11px/18px var(--round)}
 .fsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px var(--gy) 0 var(--gx)}
 .fsum .chip{display:inline-flex;align-items:center;gap:5px;padding:0 10px 0 13px}
@@ -509,7 +542,9 @@ table.nat tr:last-child td{border-bottom:0}
 .irow:active{background:var(--fill)}
 .irow .grow{flex:1;min-width:0}
 .irow b{display:block;font:650 16px/1.25 var(--round)}
-.irow small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;font-size:13px;line-height:1.3;color:var(--ink2)}
+.irow small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:1px;font-size:13px;line-height:1.3;color:var(--ink2)}
+.lcount{flex:none;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.checkpad{width:20px;flex:none}
 .irow .tmno{flex:none;width:44px;font:700 13px/1 var(--round);color:var(--ink3);font-variant-numeric:tabular-nums}
 .irow .check{flex:none}
 .spot{flex:none;display:inline-flex;align-items:center;gap:3px;font:700 13px/1 var(--round);color:#0E8C8C;font-variant-numeric:tabular-nums}
@@ -527,11 +562,6 @@ table.nat tr:last-child td{border-bottom:0}
 .slot{position:relative}
 .slot .sit{position:absolute;left:38px;top:calc(50% + 6px);line-height:0}
 .lrow small.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.usechips{align-items:center}
-.usechips .chlab{flex:none;font:600 12.5px var(--sans);color:var(--ink2)}
-.usechips .chip{display:inline-flex;align-items:center;gap:4px;padding:0 11px 0 4px}
-.usechips .chip small{font-weight:600;color:var(--ink3)}
-.usechips .chip.on small{color:inherit;opacity:.75}
 @media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
 </style>
 </head>
@@ -649,13 +679,13 @@ const T = {
     importTeam: 'Import Showdown text', importSub: 'Paste a team from Pokémon Showdown', teamsOther: 'Teams for other games', teamGone: 'Team not found',
     otherGame: (g) => `This team is for ${g}.`, switchGame: (g) => `Switch to ${g}`, addPkmn: 'Add Pokémon',
     teamEmptyTip: 'Add up to six Pokémon to see shared weaknesses, move coverage, stats and how the team does against each trainer.',
-    analysis: 'Analysis', tt_def: 'Defense', tt_cov: 'Coverage', tt_stats: 'Stats', tt_vs: 'vs Trainer',
+    analysis: 'Analysis', tt_def: 'Defense', tt_cov: 'Offense', tt_stats: 'Stats', tt_vs: 'Battles',
     suggestions: 'Good additions', sugResists: 'Resists', sugHits: 'Hits',
     sugNote: 'Fully evolved Pokémon from this game that resist your shared weaknesses or hit types your moves don’t cover.',
     teamActions: 'Team', rename: 'Rename', exportTeam: 'Copy as Showdown text', deleteTeam: 'Delete team',
     confirmDelete: (n) => `Delete “${n}”? This can’t be undone.`, teamFull: 'The team already has six Pokémon.',
     weakCount: (w, r) => `${w} weak · ${r} resist`, noBigWeak: 'No type hits three or more of your Pokémon super effectively.', weakShort: 'weak', resShort: 'resist',
-    defNote: 'Rows are attacking types. 2 and 4 mean super effective against that Pokémon; ½, ¼ and 0 mean it resists or is immune. Abilities like Levitate count.',
+    defNote: 'Rows are attacking types, columns your Pokémon. 2× and 4× mean super effective against that Pokémon; ½×, ¼× and 0 mean it resists or is immune. Abilities like Levitate count. The last two columns count weak (−) and resisting (+) team members; a red count marks a weakness many of them share.',
     noMovesYet: 'Give your Pokémon moves to see what they hit.', gaps: 'Not covered', gapsTip: 'None of your moves is super effective against these types.',
     allCovered: 'Your moves hit every type super effectively.', covTitle: 'Pokémon with a super-effective move', movesOf: 'Moves',
     covNote: 'Counts damaging moves against single-type Pokémon.', speedOrder: 'Speed order', statsNote: 'Actual stats at each Pokémon’s level with its nature and training.',
@@ -669,7 +699,7 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: trainer pictures, places in story order, and comparing two teams. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: a calmer team builder with six slots, an item filter and shorter notes. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -692,12 +722,18 @@ const T = {
     cmpRules: (g) => `Both teams are measured with the rules of ${g}: types, type chart and stat formulas.`, cmpSummary: 'Summary',
     cmpWeak: 'Shared weaknesses', cmpGaps: 'Types nothing hits super effectively', cmpCover: 'Types hit super effectively', cmpRes: 'Types two or more resist',
     cmpBst: 'Average base stats', cmpSpeed: 'Fastest Pokémon (Speed)', cmpReady: (g) => `Battles fully answered in ${g}`, cmpDefTitle: 'Weaknesses and resistances by type',
-    cmpDefNote: 'Red: members weak to the type. Green: members that resist it or are immune.', cmpCovTitle: 'Super effective coverage', cmpOnly: (n) => `Only ${n}`, cmpBoth: 'Both teams', cmpNone: 'Neither team',
+    cmpDefNote: 'Red: weak to it. Green: resists it or is immune.', cmpCovTitle: 'Super effective coverage', cmpOnly: (n) => `Only ${n}`, cmpBoth: 'Both teams', cmpNone: 'Neither team',
     cmpNoMoves: 'no attacking moves yet',
     vsLvLabel: 'Calculate with', vsLvOwn: 'Your levels', vsLvMatch: "Opponent's level", vsLvNote: "Your Pokémon fight at least at the opponent's level, so the results show which types fit rather than who is stronger now.",
     vsUnder: (n) => `Your team is about ${n} levels below this trainer, so most fights are lost on levels. “Opponent's level” above shows which of your Pokémon fit by type.`,
     seButWeak: 'Super effective but too weak at this level', seButLoses: 'Super effective but still loses the 1-on-1', vsReadyShort: (a, b) => `${a} of ${b} ready`,
     filter: 'Filter', filterType: 'Filter by type', reset: 'Reset', typeHint2: 'Pick up to two types. With two, only Pokémon that have both are shown.', typeHint1: 'Pick a type.',
+    info: 'Info', moreInfo: 'More info', addShort: 'Add', notTrained: 'Not trained', training: (a, b) => `${a} and ${b}`,
+    bossNoteShort: 'Teams and levels for a first playthrough.', counterNoteShort: (lv) => `Estimated 1-on-1 fights at Lv. ${lv}.`,
+    sugNoteShort: 'Picked to cover your weak spots.', defNoteShort: 'Rows are attacking types.', vsNoteShort: 'Estimated 1-on-1 fights.',
+    vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
+    popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
+    abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
     newVersion: 'Update available', newVersionSub: 'A new version of the app is ready.', reload: 'Reload',
     vsReady: (a, b) => `Your team has an answer to every Pokémon in ${a} of ${b} battles.`, vsg_all: 'All', vsg_league: 'Elite Four & Champion',
     vsTap: 'Tap a battle to see which of your Pokémon answers each opponent.',
@@ -754,13 +790,13 @@ const T = {
     importTeam: 'Showdown-Text importieren', importSub: 'Team aus Pokémon Showdown einfügen', teamsOther: 'Teams für andere Spiele', teamGone: 'Team nicht gefunden',
     otherGame: (g) => `Dieses Team gehört zu ${g}.`, switchGame: (g) => `Zu ${g} wechseln`, addPkmn: 'Pokémon hinzufügen',
     teamEmptyTip: 'Füge bis zu sechs Pokémon hinzu, dann siehst du gemeinsame Schwächen, Attacken-Abdeckung, Werte und wie sich das Team gegen jeden Trainer schlägt.',
-    analysis: 'Analyse', tt_def: 'Abwehr', tt_cov: 'Abdeckung', tt_stats: 'Werte', tt_vs: 'Gegen Trainer',
+    analysis: 'Analyse', tt_def: 'Abwehr', tt_cov: 'Angriff', tt_stats: 'Werte', tt_vs: 'Kämpfe',
     suggestions: 'Gute Ergänzungen', sugResists: 'Resistent gegen', sugHits: 'Trifft',
     sugNote: 'Voll entwickelte Pokémon aus diesem Spiel, die gegen die gemeinsamen Schwächen deines Teams resistent sind oder Typen sehr effektiv treffen, die deine Attacken nicht abdecken.',
     teamActions: 'Team', rename: 'Umbenennen', exportTeam: 'Als Showdown-Text kopieren', deleteTeam: 'Team löschen',
     confirmDelete: (n) => `„${n}“ löschen? Das lässt sich nicht rückgängig machen.`, teamFull: 'Das Team hat schon sechs Pokémon.',
     weakCount: (w, r) => `${w} schwach · ${r} resistent`, noBigWeak: 'Kein Typ trifft drei oder mehr deiner Pokémon sehr effektiv.', weakShort: 'schwach', resShort: 'resistent',
-    defNote: 'Zeilen sind angreifende Typen. 2 und 4 heißt sehr effektiv gegen dieses Pokémon; ½, ¼ und 0 heißt resistent oder immun. Fähigkeiten wie Schwebe zählen mit.',
+    defNote: 'Zeilen sind angreifende Typen, Spalten deine Pokémon. 2× und 4× heißt sehr effektiv gegen dieses Pokémon; ½×, ¼× und 0 heißt resistent oder immun. Fähigkeiten wie Schwebe zählen mit. Die letzten beiden Spalten zählen schwache (−) und resistente (+) Teammitglieder; eine rote Zahl markiert eine Schwäche, die viele teilen.',
     noMovesYet: 'Gib deinen Pokémon Attacken, um zu sehen, was sie treffen.', gaps: 'Nicht abgedeckt', gapsTip: 'Keine deiner Attacken ist gegen diese Typen sehr effektiv.',
     allCovered: 'Deine Attacken treffen jeden Typ sehr effektiv.', covTitle: 'Pokémon mit sehr effektiver Attacke', movesOf: 'Attacken',
     covNote: 'Zählt Schadensattacken gegen Pokémon mit einem Typ.', speedOrder: 'Initiative-Reihenfolge', statsNote: 'Echte Werte auf dem Level des Pokémon mit Wesen und Training.',
@@ -774,7 +810,7 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: Trainerbilder, Fundorte im Spielverlauf und Teams vergleichen. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: ruhigerer Team-Editor mit sechs Plätzen, Item-Filter und kürzere Hinweise. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -797,12 +833,18 @@ const T = {
     cmpRules: (g) => `Beide Teams werden nach den Regeln von ${g} bewertet: Typen, Typentabelle und Werteformeln.`, cmpSummary: 'Übersicht',
     cmpWeak: 'Gemeinsame Schwächen', cmpGaps: 'Typen ohne sehr effektiven Angriff', cmpCover: 'Sehr effektiv getroffene Typen', cmpRes: 'Typen, die zwei oder mehr resistieren',
     cmpBst: 'Ø Basiswerte', cmpSpeed: 'Schnellstes Pokémon (Init.)', cmpReady: (g) => `Kämpfe mit voller Antwort in ${g}`, cmpDefTitle: 'Schwächen und Resistenzen nach Typ',
-    cmpDefNote: 'Rot: Mitglieder, die schwach gegen den Typ sind. Grün: Mitglieder, die ihn resistieren oder immun sind.', cmpCovTitle: 'Sehr effektive Abdeckung', cmpOnly: (n) => `Nur ${n}`, cmpBoth: 'Beide Teams', cmpNone: 'Keines der Teams',
+    cmpDefNote: 'Rot: schwach dagegen. Grün: resistent oder immun.', cmpCovTitle: 'Sehr effektive Abdeckung', cmpOnly: (n) => `Nur ${n}`, cmpBoth: 'Beide Teams', cmpNone: 'Keines der Teams',
     cmpNoMoves: 'noch keine Angriffe',
     vsLvLabel: 'Rechnen mit', vsLvOwn: 'Deinen Leveln', vsLvMatch: 'Gegner-Level', vsLvNote: 'Deine Pokémon kämpfen mindestens auf dem Level des Gegners. So zeigen die Ergebnisse, welche Typen passen, nicht wer gerade stärker ist.',
     vsUnder: (n) => `Dein Team liegt etwa ${n} Level unter diesem Trainer, daher gehen die meisten Kämpfe über das Level verloren. „Gegner-Level“ oben zeigt, welche deiner Pokémon typmäßig passen.`,
     seButWeak: 'Sehr effektiv, aber auf diesem Level zu schwach', seButLoses: 'Sehr effektiv, verliert aber trotzdem das 1-gegen-1', vsReadyShort: (a, b) => `${a} von ${b} bereit`,
     filter: 'Filter', filterType: 'Nach Typ filtern', reset: 'Zurücksetzen', typeHint2: 'Bis zu zwei Typen. Bei zwei werden nur Pokémon mit beiden Typen gezeigt.', typeHint1: 'Wähle einen Typ.',
+    info: 'Info', moreInfo: 'Mehr Infos', addShort: 'Hinzufügen', notTrained: 'Nicht trainiert', training: (a, b) => `${a} und ${b}`,
+    bossNoteShort: 'Teams und Level für den ersten Durchgang.', counterNoteShort: (lv) => `Geschätzte 1-gegen-1-Kämpfe auf Lv. ${lv}.`,
+    sugNoteShort: 'Ausgewählt, um deine Lücken zu schließen.', defNoteShort: 'Zeilen sind angreifende Typen.', vsNoteShort: 'Geschätzte 1-gegen-1-Kämpfe.',
+    vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
+    popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
+    abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
     newVersion: 'Update verfügbar', newVersionSub: 'Eine neue Version der App ist bereit.', reload: 'Neu laden',
     vsReady: (a, b) => `Dein Team hat in ${a} von ${b} Kämpfen eine Antwort auf jedes Pokémon.`, vsg_all: 'Alle', vsg_league: 'Top Vier & Champ',
     vsTap: 'Tippe auf einen Kampf, um zu sehen, welches deiner Pokémon gegen jeden Gegner hilft.',
@@ -845,6 +887,8 @@ const ICON = {
   down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   close: '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5.2" stroke-linecap="round"/><circle cx="10" cy="6.1" r="1.05" fill="currentColor" stroke="none"/></svg>',
+  plus: '<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>',
   check: '<svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ball: '<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><path d="M5 50h30M65 50h30" stroke="currentColor" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
   cat: {
@@ -1112,6 +1156,8 @@ const tvars = (tid) => `--tb:${TB[tid] || TB[0]};--tx:${TX[tid] || '#fff'};--tc:
 const pill = (tid, cls = '') => `<span class="tp ${cls}" style="${tvars(tid)}">${esc(tname(tid))}</span>`;
 const pills = (ts, cls = '') => `<span class="tps">${ts.map((x) => pill(x, cls)).join('')}</span>`;
 const cat = (c) => ICON.cat[c] || '';
+// one short line under a section; the full explanation opens in a sheet
+const noteI = (short, full) => `<p class="note ni"><span>${esc(short)}</span><button class="ibtn" data-info="${esc(full)}" aria-label="${esc(t('moreInfo'))}">${ICON.info}</button></p>`;
 const dots = (g) => `<span class="dots">${g.vers.map((v) => `<i style="--vc:${v[2]}"></i>`).join('')}</span>`;
 const gamePill = () => `<button class="gp" data-act="game" aria-label="${esc(t('changeGame', gameName(G)))}">${dots(G)}${esc(gameShort(G))}${ICON.down}</button>`;
 function verBadge(mask) {
@@ -1277,8 +1323,9 @@ function chrome() {
 
 /* ---------------- taps ---------------- */
 function onTap(e, v) {
-  const el = e.target.closest('[data-pid],[data-move],[data-abil],[data-boss],[data-area],[data-item],[data-act],[data-go]');
+  const el = e.target.closest('[data-pid],[data-move],[data-abil],[data-boss],[data-area],[data-item],[data-act],[data-go],[data-info]');
   if (!el) return;
+  if (el.dataset.info != null) return openSheet(t('info'), `<div class="card"><p class="txt">${esc(el.dataset.info)}</p></div>`);
   if (el.dataset.pid) return push(viewMon(+el.dataset.pid));
   if (el.dataset.move) return push(viewMove(+el.dataset.move));
   if (el.dataset.abil) return push(viewAbility(+el.dataset.abil));
@@ -1441,7 +1488,15 @@ const MTABS = ['about', 'stats', 'evo', 'moves', 'where'];
 function viewMon(pid) {
   const v = View({ title: '', back: true, cls: 'monv', render: renderMon, route: ['mon', pid] });
   v.pid = pid;
-  v.sc.addEventListener('scroll', () => v.nav.classList.toggle('show-t', v.sc.scrollTop > 250), { passive: true });
+  // the artwork shrinks into the panel while scrolling; the name moves to the bar once it has gone under it
+  let raf = 0;
+  const onScroll = () => {
+    raf = 0;
+    const hero = v.sc.firstElementChild, y = v.sc.scrollTop, h = hero ? hero.offsetHeight : 300;
+    v.nav.classList.toggle('show-t', y > h - 64);
+    if (hero && !reduced()) hero.style.setProperty('--k', Math.min(1, Math.max(0, y / h)).toFixed(3));
+  };
+  v.sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
   return v;
 }
 function renderMon(v) {
@@ -1452,7 +1507,8 @@ function renderMon(v) {
   v.el.style.setProperty('--hx', TX[t0]);
   const tab = store.get('montab', 'about');
   const rn = dexNum(sp.sid);
-  const forms = sp.forms.length > 1 ? `<div class="forms" role="group" aria-label="${esc(t('forms'))}">${sp.forms.map((f) => `<button data-act="form" data-f="${f}" class="${f === m.pid ? 'on' : ''}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div>` : '';
+  const short = sp.forms.length <= 4 && sp.forms.reduce((a, f) => a + (formLabel(f) || spName(sp.sid)).length + 3, 0) <= 34;
+  const forms = sp.forms.length > 1 ? `<div class="forms${short ? ' track' : ''}" role="group" aria-label="${esc(t('forms'))}">${sp.forms.map((f) => `<button data-act="form" data-f="${f}" class="${f === m.pid ? 'on' : ''}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div>` : '';
   v.sc.innerHTML = `<div class="hero">${ICON.ball}
     <div class="hnum"><span>#${pad(sp.sid, 4)}</span>${rn ? `<span>${esc(shortDex(rn[0]))} #${pad(rn[1], 3)}</span>` : ''}</div>
     ${sp.sid > 1 ? `<button class="hstep prev" data-act="step" data-d="-1" aria-label="${esc(t('prev'))}">${ICON.back}</button>` : ''}${sp.sid < SP.length - 1 ? `<button class="hstep next" data-act="step" data-d="1" aria-label="${esc(t('next'))}">${ICON.back}</button>` : ''}
@@ -1461,7 +1517,14 @@ function renderMon(v) {
   <div class="dtabs" role="tablist">${MTABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tab" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('t_' + k))}</button>`).join('')}</div>
   <div class="tb"></div>`;
   v.acts = {
-    tab: (b) => { store.set('montab', b.dataset.k); v.sc.querySelectorAll('.dtabs button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); monTab(v); },
+    tab: (b) => {
+      // a tab bar pinned under the title stays pinned, so the new tab starts right under it
+      const top = v.sc.firstElementChild.offsetHeight, pinned = v.sc.scrollTop >= top - 2;
+      store.set('montab', b.dataset.k);
+      v.sc.querySelectorAll('.dtabs button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      monTab(v);
+      if (pinned) v.sc.scrollTop = top;
+    },
     form: (b) => { v.pid = +b.dataset.f; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; saveNav(); },
     step: (b) => { const s = sp.sid + +b.dataset.d; if (SP[s]) { v.pid = SP[s].forms[0]; v.render(); v.sc.scrollTop = 0; saveNav(); } },
     mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
@@ -1470,8 +1533,11 @@ function renderMon(v) {
   monTab(v);
 }
 function monTab(v) {
-  const k = store.get('montab', 'about');
-  v.sc.querySelector('.tb').innerHTML = { about: tabAbout, stats: tabStats, evo: tabEvo, moves: tabMoves, where: tabWhere }[k](MON.get(v.pid));
+  const k = store.get('montab', 'about'), tb = v.sc.querySelector('.tb');
+  tb.innerHTML = { about: tabAbout, stats: tabStats, evo: tabEvo, moves: tabMoves, where: tabWhere }[k](MON.get(v.pid));
+  // tall enough that the tab bar can stay pinned even when this tab is short
+  const tabs = v.sc.querySelector('.dtabs');
+  tb.style.minHeight = v.sc.clientHeight ? Math.max(0, v.sc.clientHeight - tabs.offsetHeight - 32) + 'px' : '';
 }
 function tabAbout(m) {
   const sp = SP[m.sid];
@@ -1669,7 +1735,7 @@ function renderMove(v) {
   let tmWhere = '';
   if (tm && G.gen <= 3 && needItems(v)) {
     const rows = spotRows('m' + v.id);
-    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div><p class="note">${esc(t('locItemNote'))}</p>` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div>${noteI(t('locItemShort'), t('locItemNote'))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
   }
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
@@ -1976,12 +2042,11 @@ function renderBosses(v) {
     h += `<h3 class="sh">${esc(label)}<b>${items.length}</b></h3><div class="list">${items.map(([b, i]) => {
       const lv = Math.max(0, ...b.p.map((p) => p[1]));
       const seen = new Set(), team = b.p.filter((p) => { const k = p[0] + ':' + p[1]; if (seen.has(k)) return false; seen.add(k); return true; });
-      const n = b.p.some((p) => p[5]) ? team.filter((p) => !p[5]).length + 1 : b.p.length;
       const nm = bossName(b.n);
-      return `<button class="trow" data-boss="${i}">${trainerAv(b, 46, team)}<span class="grow"><b>${esc(nm)}</b><small>${esc([bossLoc(b.l), b.t ? tname(b.t) : ''].filter(Boolean).join(' · '))}</small><span class="minis">${team.slice(0, 6).map((p) => spr(p[0], 30)).join('')}</span></span><span class="ace">Lv. ${lv}<small>${esc(t('nPkmn', n))}</small>${verBadge(b.v)}</span></button>`;
+      return `<button class="trow" data-boss="${i}">${trainerAv(b, 52, team)}<span class="grow"><span class="tl1"><b>${esc(nm)}</b>${verBadge(b.v)}<span class="tlv">Lv. ${lv}</span></span><small>${esc([bossLoc(b.l), b.t ? tname(b.t) : ''].filter(Boolean).join(' · '))}</small><span class="minis">${team.slice(0, 6).map((p) => spr(p[0], 40)).join('')}</span></span></button>`;
     }).join('')}</div>`;
   }
-  v.sc.innerHTML = h + `<p class="note">${esc(t('bossNote'))}</p>`;
+  v.sc.innerHTML = h + noteI(t('bossNoteShort'), t('bossNote'));
 }
 function viewBoss(i) { const v = View({ title: '', back: true, render: renderBoss, route: ['boss', i] }); v.i = i; return v; }
 // notes from the trainer lists are English and often repeat the game or the trainer's name: keep only useful ones
@@ -2023,12 +2088,12 @@ function renderBoss(v) {
     const [pid, lv, moves, ab, it, , tera] = p;
     const m = MON.get(pid);
     const info = [ab ? `<span>${esc(t('ability'))} <strong>${esc(abilName(ab))}</strong></span>` : '', it ? `<span>${esc(t('item'))} <button class="itlink" data-item="${it}">${ITEMS ? itemIcon(it, 20) : ''}<strong>${esc(itemName(it))}</strong></button></span>` : '', tera ? `<span>${esc(t('tera'))} ${pill(tera, 'xs')}</span>` : ''].filter(Boolean).join('');
-    return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvs">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}" style="--tc:${TCOL[o.type] || TCOL[0]}">${cat(o.cat)}<span>${esc(o.name)}</span></button>` : ''; }).join('')}</div>` : ''}${kon(ti)}</div>`;
+    return `<div class="mem"><button data-pid="${pid}" aria-label="${esc(monName(pid))}">${spr(pid, 64)}</button><div class="top"><b>${esc(monName(pid))}</b><span class="lv">Lv. ${lv}</span>${pills(typesOf(m), 'xs')}</div>${info ? `<div class="info">${info}</div>` : ''}${moves.length ? `<div class="mvl">${moves.map((id) => { const o = mv(id); return o ? `<button data-move="${id}">${cat(o.cat)}<span>${esc(o.name)}</span>${pill(o.type, 'xs')}</button>` : ''; }).join('')}</div>` : ''}${kon(ti)}</div>`;
   }).join('')}</div>
   ${cn ? `<h3 class="sh">${esc(t('recCounters'))}<b>Lv. ${cn.A}</b></h3>
   ${canPick && !conds.length ? `<div class="pad"><div class="seg" style="margin:0 0 10px" role="group" aria-label="${esc(t('yourStarter'))}">${order.map((c) => `<button data-act="pick" data-c="${c}" class="${c === starter ? 'on' : ''}">${esc(label(c))}</button>`).join('')}</div></div>` : ''}
   ${cn.top.length ? `<div class="card">${cn.top.map((r) => counterRow(r, team.length)).join('')}</div>` : `<div class="empty" style="margin-top:0">${esc(t('noCounters'))}</div>`}
-  <p class="note">${esc(t('counterNote', cn.A))}${canPick && !conds.length && !starter ? ' ' + esc(t('pickStarter')) : ''}</p>` : ''}
+  ${noteI(t('counterNoteShort', cn.A), t('counterNote', cn.A) + (canPick && !conds.length && !starter ? ' ' + t('pickStarter') : ''))}` : ''}
   ${best.length ? `<h3 class="sh">${esc(t('goodTypes'))}<b>${esc(t('byTypeOnly'))}</b></h3><div class="card picks">${best.map((a) => `<div class="pk">${pill(a, 'sm')}<span>${esc(t('superOn', score[a], team.length))}</span></div>`).join('')}</div>` : ''}
   ${b.p.some((p) => p[2].length) ? '' : `<p class="note">${esc(t('noBossMoves'))}</p>`}`;
   v.acts = { pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
@@ -2242,6 +2307,18 @@ function pickNature(mb, done) {
   });
 }
 
+function pickAbility(mb, done) {
+  const abil = abilOf(MON.get(mb.pid));
+  const html = `<div class="list">${abil.map(({ a, h }) => `<button class="ab abpick" data-a="${a}"><b>${esc(abilName(a))}</b>${h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}${mb.ab === a ? ICON.check : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>`;
+  openSheet(t('ability'), html, (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    mb.ab = +b.dataset.a;
+    closeSheet();
+    done();
+  });
+}
+
 /* Showdown text */
 const SD_REGION = { Alolan: 'Alola', Galarian: 'Galar', Hisuian: 'Hisui', Paldean: 'Paldea' };
 const SD_STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
@@ -2412,8 +2489,12 @@ function renderTeam(v) {
   const team = tm.mons;
   const tab = TEAM_TABS.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
   if (team.some((mb) => mb.item) && canHold()) needItems(v);
-  const slots = team.map((mb, i) => `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`).join('')
-    + (team.length < 6 ? `<button class="slot empty" data-act="add"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span>${esc(t('addPkmn'))}</span></button>` : '');
+  // a party of six: filled slots first, then placeholders; the next free one carries the label
+  const slots = Array.from({ length: 6 }, (_, i) => {
+    const mb = team[i];
+    if (!mb) return `<button class="slot open${i === team.length ? ' next' : ''}" data-act="add" aria-label="${esc(t('addPkmn'))}">${ICON.plus}${i === team.length ? `<span>${esc(t('addShort'))}</span>` : ''}</button>`;
+    return `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`;
+  }).join('');
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
   else if (tab === 'vs') { needTrainerPics(v); body = teamVsHtml(tm); }
@@ -2425,7 +2506,7 @@ function renderTeam(v) {
   <div class="tgrid">${slots}</div>
   ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${TEAM_TABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
   <div class="ttb">${body}</div>
-  ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div><p class="note">${esc(t('sugNote'))}</p>` : ''}
+  ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
   <h3 class="sh">${esc(t('teamActions'))}</h3><div class="list">
     <button class="lrow" data-act="rename"><span class="grow">${esc(t('rename'))}</span>${ICON.chev}</button>
     ${team.length ? `<button class="lrow" data-act="export"><span class="grow">${esc(t('exportTeam'))}</span>${ICON.chev}</button>` : ''}
@@ -2455,14 +2536,14 @@ function renderTeam(v) {
     del: () => openDelete(tm, () => pop()),
   };
 }
-const multSym = (x) => (x === 0 ? '0' : x === 0.25 ? '¼' : x === 0.5 ? '½' : x === 1 ? '' : String(x));
+const multSym = (x) => (x === 1 ? '' : x === 0 ? '0' : multTxt(x));
 const multCls = (x) => (x === 0 ? 'di' : x >= 4 ? 'dw4' : x > 1 ? 'dw' : x <= 0.25 ? 'dr4' : x < 1 ? 'dr' : '');
 function teamDefense(team) {
   const rows = defTable(team), bad = sharedWeak(rows);
   return `${bad.length ? `<div class="card picks" style="margin-top:12px">${bad.map((r) => `<div class="pk">${pill(r.at, 'sm')}<span>${esc(t('weakCount', r.weak, r.res))}</span></div>`).join('')}</div>` : `<p class="note">${esc(t('noBigWeak'))}</p>`}
-  <div class="card deft" style="margin-top:12px"><table><thead><tr><th></th>${team.map((mb) => `<th>${spr(mb.pid, 30)}</th>`).join('')}<th class="cnt" title="${esc(t('weakShort'))}">−</th><th class="cnt" title="${esc(t('resShort'))}">+</th></tr></thead>
-  <tbody>${rows.map((r) => `<tr class="${bad.includes(r) ? 'hot' : ''}"><th>${pill(r.at, 'xs')}</th>${r.mult.map((x) => `<td class="${multCls(x)}">${multSym(x)}</td>`).join('')}<td class="cnt w">${r.weak || ''}</td><td class="cnt r">${r.res || ''}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">${esc(t('defNote'))}</p>`;
+  <div class="card deft" style="margin-top:12px"><table><thead><tr><th></th>${team.map((mb) => `<th>${spr(mb.pid, 36)}</th>`).join('')}<th class="cnt" title="${esc(t('weakShort'))}">−</th><th class="cnt" title="${esc(t('resShort'))}">+</th></tr></thead>
+  <tbody>${rows.map((r) => `<tr class="${bad.includes(r) ? 'hot' : ''}"><th>${pill(r.at, 'xs')}</th>${r.mult.map((x) => `<td class="${multCls(x)}">${multSym(x)}</td>`).join('')}<td class="cnt w">${r.weak ? `<b>${r.weak}</b>` : ''}</td><td class="cnt r">${r.res || ''}</td></tr>`).join('')}</tbody></table></div>
+  ${noteI(t('defNoteShort'), t('defNote'))}`;
 }
 function teamCoverage(team) {
   if (!team.some((mb) => memberMoves(mb).some(isAttack))) return `<p class="note">${esc(t('noMovesYet'))}</p>`;
@@ -2546,9 +2627,9 @@ function teamVsHtml(tm) {
   const tile = (g) => { const [a, n] = count(g); return `<button class="vstile${g === f ? ' on' : ''}" data-act="vsf" data-g="${g}" aria-pressed="${g === f}"><b>${esc(vsGroupName(g))}</b><small>${esc(t('vsReadyShort', a, n))}</small></button>`; };
   return `<div class="vstiles" role="group">${['all', ...groups].map(tile).join('')}</div>
   <div class="pad"><div class="seg" role="group" aria-label="${esc(t('vsLvLabel'))}"><button data-act="vslv" data-m="own" class="${match ? '' : 'on'}">${esc(t('vsLvOwn'))}</button><button data-act="vslv" data-m="match" class="${match ? 'on' : ''}">${esc(t('vsLvMatch'))}</button></div></div>
-  ${match ? `<p class="note">${esc(t('vsLvNote'))}</p>` : ''}
+  ${match ? noteI(t('vsLvNoteShort'), t('vsLvNote')) : ''}
   ${blocks.map((bl) => `<h3 class="sh">${esc(bl.loc)}</h3><div class="card">${bl.items.map(row).join('')}</div>`).join('')}
-  <p class="note">${esc(t('vsNote'))}</p>`;
+  ${noteI(t('vsNoteShort'), t('vsNote'))}`;
 }
 function vsDetail(tm, it, fights, under) {
   return `<div class="vsdet">${under ? `<p class="vsunder">${esc(t('vsUnder', under))}</p>` : ''}${it.team.map((p, k) => {
@@ -2590,33 +2671,55 @@ function renderMember(v) {
   const use = ready ? usageOf(mb.pid) : null;
   const tops = use && hold ? use[2].filter(([id]) => itemObj(id) && IG[G.id].set.has(id)) : [];
   const setRow = use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
-  const itemSec = hold ? `<h3 class="sh">${esc(t('heldItem'))}</h3><div class="list"><button class="lrow" data-act="item">${mb.item && ready ? itemIcon(mb.item, 32) : ''}<span class="grow">${mb.item ? `${esc(itemName(mb.item))}${ready ? `<small class="clamp2">${esc(itemText(mb.item))}</small>` : ''}` : `<span style="color:var(--accent)">${esc(t('addItem'))}</span>`}</span>${ICON.chev}</button></div>
-  ${tops.length ? `<div class="chips usechips" role="group" aria-label="${esc(t('mostUsed'))}"><span class="chlab">${esc(t('mostUsed'))}</span>${tops.map(([id, p]) => `<button class="chip ${mb.item === id ? 'on' : ''}" data-act="setitem" data-i="${id}">${itemIcon(id, 24)}${esc(itemName(id))}<small>${pct(p)}</small></button>`).join('')}</div>` : ''}` : '';
   const slider = (i) => {
     const isIv = set === 'iv';
     const max = isIv ? ivCap() : evCap();
     const val = isIv ? mb.iv[i] : mb.ev[i];
     const fixed = isIv && mode === 'dv' && i === 0;
     const cls = N && N[1] !== N[2] && i > 0 ? (N[1] === i + 1 ? 'up' : N[2] === i + 1 ? 'dn' : '') : '';
-    return `<div class="srow"><span class="sname ${cls}">${esc(label(i))}</span>${fixed ? `<span class="note" style="margin:0">${esc(t('hpDv'))}</span>` : `<input type="range" min="0" max="${max}" step="${!isIv && mode === 'ev' ? 4 : mode === 'dv' && !isIv ? 257 : 1}" value="${val}" data-s="${i}" aria-label="${esc(label(i))}">`}<b class="sv">${fixed ? st.hpDv : val}</b><span class="sf" data-f="${i}">${st[STAT_KEYS[i]]}</span></div>`;
+    return `<div class="srow"><span class="sname ${cls}">${esc(label(i))}</span>${fixed ? `<span class="note" style="margin:0">${esc(t('hpDv'))}</span>` : `<input type="range" min="0" max="${max}" step="${!isIv && mode === 'ev' ? 4 : mode === 'dv' && !isIv ? 257 : 1}" value="${val}" data-s="${i}" aria-label="${esc(label(i))}">`}<b class="sv">${fixed ? st.hpDv : val}</b><span class="sf" data-sf="${i}">${st[STAT_KEYS[i]]}</span></div>`;
   };
   const evSum = mb.ev.reduce((a, x) => a + x, 0);
-  v.sc.innerHTML = `<div class="mhead2">${spr(mb.pid, 72)}<div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<div class="mlinks"><button data-act="dex">${esc(t('openDex'))}</button><button data-act="swap">${esc(t('changePkmn'))}</button></div></div></div>
-  ${sp.forms.length > 1 ? `<div class="pad"><div class="chips" style="padding:4px 0 0">${sp.forms.filter((f) => GD.learn[f] || f === sp.forms[0]).map((f) => `<button class="chip ${f === mb.pid ? 'on' : ''}" data-act="form" data-f="${f}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div></div>` : ''}
+  // calm layout: the basics in one group, stats as six numbers, training folded away until asked for
+  const trainOpen = !!v.state.train;
+  const short = (i) => (mode === 'dv' && i === 3 ? t('special') : t('statsShort')[i]);
+  const upDn = (i) => (N && N[1] !== N[2] && i > 0 ? (N[1] === i + 1 ? 'up' : N[2] === i + 1 ? 'dn' : '') : '');
+  const evName = t(mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : 'evs'), ivName = t(mode === 'dv' ? 'dvs' : 'ivs');
+  const trainSum = (() => {
+    const on = statRows.filter((i) => mb.ev[i] > 0);
+    if (!on.length) return t('notTrained');
+    if (mode === 'dv') return on.length === statRows.length && on.every((i) => mb.ev[i] >= evCap()) ? t('allMax') : on.map(short).join(' · ');
+    return on.sort((x, y) => mb.ev[y] - mb.ev[x]).map((i) => `${mb.ev[i]} ${short(i)}`).join(' · ');
+  })();
+  const natFx = (() => { const n = natureOf(mb.nat), S2 = t('statsShort'); return !n || n[1] === n[2] ? esc(t('neutral')) : `<span class="up">+${esc(S2[n[1] - 1])}</span> <span class="dn">−${esc(S2[n[2] - 1])}</span>`; })();
+  const curAb = abil.find((x) => x.a === mb.ab), abTag = abil.length > 1 ? 'button' : 'div';
+  const basics = [
+    `<div class="frow lvf"><span class="fl"><span class="fk">${esc(t('level'))}</span><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button></span></div>`,
+    G.gen >= 3 ? `<button class="frow" data-act="nat"><span class="fl"><span class="fk">${esc(t('nature'))}</span><span class="fv">${esc(natureName(mb.nat))}</span>${ICON.chev}</span><small>${natFx}</small></button>` : '',
+    G.gen >= 3 && abil.length ? `<${abTag} class="frow"${abil.length > 1 ? ' data-act="abpick"' : ''}><span class="fl"><span class="fk">${esc(t('ability'))}</span><span class="fv">${curAb ? esc(abilName(curAb.a)) : '—'}${curAb && curAb.h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}</span>${abil.length > 1 ? ICON.chev : ''}</span>${curAb ? `<small>${esc(abilDesc(curAb.a))}</small>` : ''}</${abTag}>` : '',
+    hold ? `<button class="frow" data-act="item"><span class="fl"><span class="fk">${esc(t('item'))}</span>${mb.item ? `${ready ? itemIcon(mb.item, 24) : ''}<span class="fv">${esc(itemName(mb.item))}</span>` : `<span class="fv add">${esc(t('addShort'))}</span>`}${ICON.chev}</span>${mb.item ? (ready && itemText(mb.item) ? `<small>${esc(itemText(mb.item))}</small>` : '') : tops.length ? `<small>${esc(t('mostUsed'))}: ${esc(itemName(tops[0][0]))} · ${pct(tops[0][1])}</small>` : ''}</button>` : '',
+  ].join('');
+  const forms = sp.forms.filter((f) => GD.learn[f] || f === sp.forms[0]);
+  const formBtn = (f, cls) => `<button class="${cls}${f === mb.pid ? ' on' : ''}" data-act="form" data-form="${f}">${esc(formLabel(f) || spName(sp.sid))}</button>`;
+  const formsFit = forms.length <= 4 && forms.reduce((a, f) => a + (formLabel(f) || spName(sp.sid)).length + 3, 0) <= 34;
+  const formsHtml = forms.length < 2 ? '' : formsFit
+    ? `<div class="pad"><div class="seg" role="group" aria-label="${esc(t('forms'))}">${forms.map((f) => formBtn(f, '')).join('')}</div></div>`
+    : `<div class="pad"><div class="chips" style="padding:10px 0 0">${forms.map((f) => formBtn(f, 'chip')).join('')}</div></div>`;
+  v.sc.innerHTML = `<div class="mhead2">${spr(mb.pid, 72)}<div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<button class="dexlink" data-act="dex">${esc(t('openDex'))}${ICON.chev}</button></div></div>
+  ${formsHtml}
   ${setRow}
-  <h3 class="sh">${esc(t('level'))}</h3><div class="card"><div class="lrow lvrow"><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button><span class="grow"></span><button class="chip" data-act="lvset" data-l="50">50</button><button class="chip" data-act="lvset" data-l="100">100</button></div></div>
-  ${G.gen >= 3 ? `<h3 class="sh">${esc(t('nature'))}</h3><div class="list"><button class="lrow" data-act="nat"><span class="grow">${esc(natureName(mb.nat))}<small>${esc(natureEffect(mb.nat))}</small></span>${ICON.chev}</button></div>
-  ${abil.length ? `<h3 class="sh">${esc(t('ability'))}</h3>` : ''}<div class="card"${abil.length ? '' : ' hidden'}>${abil.map(({ a, h }) => `<button class="ab abpick" data-act="ab" data-a="${a}"><b>${esc(abilName(a))}</b>${h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}${mb.ab === a ? ICON.check : ''}<p>${esc(abilDesc(a))}</p></button>`).join('')}</div>` : ''}
-  ${itemSec}
-  <h3 class="sh">${esc(t('moves'))}<b><button class="linkbtn" data-act="automv">${esc(t('autoMoves'))}</button></b></h3><div class="card">${[0, 1, 2, 3].map((k) => { const id = mb.mv[k]; const o = id ? memberMoves({ ...mb, mv: [id] })[0] : null; return `<button class="mvslot" data-act="mv" data-k="${k}">${o ? `${cat(o.cat)}<span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power}` : ''}${o.acc ? ` · ${esc(t('acc'))} ${o.acc}` : ''}</small></span>${pill(o.type, 'xs')}` : `<span class="grow" style="color:var(--accent)">${esc(t('addMove'))}</span>`}${ICON.chev}</button>`; }).join('')}</div>
+  <div class="list" style="margin-top:${setRow ? 22 : 12}px">${basics}</div>
+  <h3 class="sh">${esc(t('moves'))}<b><button class="linkbtn" data-act="automv">${esc(t('autoMoves'))}</button></b></h3><div class="card">${[0, 1, 2, 3].map((k) => { const id = mb.mv[k]; const o = id ? memberMoves({ ...mb, mv: [id] })[0] : null; return `<button class="mvslot" data-act="mv" data-k="${k}">${o ? `${cat(o.cat)}<span class="grow"><b>${esc(o.name)}</b><small>${esc([o.power ? `${t('pow')} ${o.power}` : '', o.acc ? `${t('acc')} ${o.acc}` : ''].filter(Boolean).join(' · '))}</small></span>${pill(o.type, 'xs')}` : `<span class="grow" style="color:var(--accent)">${esc(t('addMove'))}</span>`}${ICON.chev}</button>`; }).join('')}</div>
   <h3 class="sh">${esc(t('statsAt', mb.lv))}<b>${esc(t('baseTotal', m.stats.reduce((a, x) => a + x, 0)))}</b></h3>
-  <div class="pad"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(t(k === 'iv' ? (mode === 'dv' ? 'dvs' : 'ivs') : mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : 'evs'))}</button>`).join('')}</div></div>
+  <div class="card"><div class="sgrid" style="--n:${statRows.length}">${statRows.map((i) => `<div><span class="${upDn(i)}">${esc(short(i))}</span><b data-sf="${i}">${st[STAT_KEYS[i]]}</b></div>`).join('')}</div>
+    <button class="frow" data-act="train" aria-expanded="${trainOpen}"><span class="fl"><span class="fk">${esc(mode === 'dv' ? 'Training' : t('training', evName, ivName))}</span><span class="fv">${esc(trainSum)}</span>${ICON.chev}</span></button></div>
+  ${trainOpen ? `<div class="pad" style="margin-top:12px"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(k === 'iv' ? ivName : evName)}</button>`).join('')}</div></div>
   <div class="card" style="margin-top:10px">${statRows.map(slider).join('')}
-    <div class="srow sfoot"><span class="note" style="margin:0">${set === 'ev' && mode === 'ev' ? esc(t('evLeft', 510 - evSum)) : ''}</span><span class="grow"></span><button class="chip" data-act="fill" data-x="max">${esc(set === 'ev' && mode === 'ev' ? t('evSpread') : t('allMax'))}</button><button class="chip" data-act="fill" data-x="zero">${esc(t('allZero'))}</button></div></div>
+    <div class="srow sfoot"><span class="note" style="margin:0">${set === 'ev' && mode === 'ev' ? esc(t('evLeft', 510 - evSum)) : ''}</span><span class="grow"></span><button class="chip" data-act="fill" data-x="max">${esc(set === 'ev' && mode === 'ev' ? t('evSpread') : t('allMax'))}</button><button class="chip" data-act="fill" data-x="zero">${esc(t('allZero'))}</button></div></div>` : ''}
   ${hp ? `<p class="note">${esc(t('hiddenPower'))}: ${pill(hp.type, 'xs')} ${hp.power}</p>` : ''}
   <h3 class="sh">${esc(t('matchups'))}</h3><div class="card mult">${[4, 2, 0.5, 0.25, 0].map((x) => { const ts = typeIds().filter((a) => effVs(a, types, memberAbil(mb)) === x); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('')}</div>
   <h3 class="sh">${esc(t('covers'))}</h3><div class="card picks">${cov.length ? `<div class="tps">${cov.map((x) => pill(x, 'xs')).join('')}</div>` : esc(t('noMovesYet'))}</div>
-  <div class="list" style="margin-top:22px"><button class="lrow" data-act="remove"><span class="grow" style="color:#d1373a">${esc(t('removePkmn'))}</span></button></div>`;
+  <div class="list" style="margin-top:22px"><button class="lrow" data-act="swap"><span class="grow">${esc(t('changePkmn'))}</span>${ICON.chev}</button><button class="lrow" data-act="remove"><span class="grow" style="color:#d1373a">${esc(t('removePkmn'))}</span></button></div>`;
   // live sliders: update numbers while dragging, save when released
   v.sc.querySelectorAll('input[type=range]').forEach((r) => {
     const i = +r.dataset.s;
@@ -2629,26 +2732,25 @@ function renderMember(v) {
       }
       r.parentElement.querySelector('.sv').textContent = val;
       const ns = memberStats(mb);
-      v.sc.querySelectorAll('[data-f]').forEach((el) => { el.textContent = ns[STAT_KEYS[+el.dataset.f]]; });
+      v.sc.querySelectorAll('[data-sf]').forEach((el) => { el.textContent = ns[STAT_KEYS[+el.dataset.sf]]; });
       const left = v.sc.querySelector('.sfoot .note');
       if (left && set === 'ev' && mode === 'ev') left.textContent = t('evLeft', 510 - mb.ev.reduce((a, x) => a + x, 0));
     });
-    r.addEventListener('change', () => { save(); if (statMode() === 'dv' || set === 'iv') rerender(); });
+    r.addEventListener('change', () => { save(); rerender(); }); // also refreshes the training summary
   });
-  const lvIn = v.sc.querySelector('.lvrow input');
+  const lvIn = v.sc.querySelector('.lvf input');
   lvIn.addEventListener('change', () => { mb.lv = clampN(lvIn.value, 1, 100); save(); rerender(); });
   v.acts = {
     dex: () => push(viewMon(mb.pid)),
     swap: () => pickPokemon((pid) => { const n = newMember(pid, mb.lv); Object.assign(mb, { pid: n.pid, ab: n.ab, mv: n.mv }); save(); rerender(); }),
-    form: (b) => { mb.pid = +b.dataset.f; if (!abilOf(MON.get(mb.pid)).some((x) => x.a === mb.ab)) mb.ab = (abilOf(MON.get(mb.pid))[0] || { a: 0 }).a; save(); rerender(); },
+    form: (b) => { mb.pid = +b.dataset.form; if (!abilOf(MON.get(mb.pid)).some((x) => x.a === mb.ab)) mb.ab = (abilOf(MON.get(mb.pid))[0] || { a: 0 }).a; save(); rerender(); },
     lv: (b) => { mb.lv = clampN(mb.lv + +b.dataset.d, 1, 100); save(); rerender(); },
-    lvset: (b) => { mb.lv = +b.dataset.l; save(); rerender(); },
     nat: () => pickNature(mb, () => { save(); rerender(); }),
-    ab: (b) => { mb.ab = +b.dataset.a; save(); rerender(); },
+    abpick: () => pickAbility(mb, () => { save(); rerender(); }),
+    train: () => { v.state.train = !v.state.train; rerender(); },
     mv: (b) => pickMove(mb, +b.dataset.k, () => { save(); rerender(); }),
     automv: () => { mb.mv = lastMoves(mb.pid, mb.lv); save(); rerender(); },
     item: () => { if (ready) pickItem(mb, () => { save(); rerender(); }); },
-    setitem: (b) => { const id = +b.dataset.i; mb.item = mb.item === id ? 0 : id; save(); rerender(); },
     useset: () => { const u = usageOf(mb.pid); if (!u) return; applySet(mb, u); save(); rerender(); toast(t('setApplied')); },
     retryItems: () => { v.itemErr = false; rerender(); },
     set: (b) => { v.state.set = b.dataset.k; rerender(); },
@@ -2793,14 +2895,16 @@ function renderItems(v) {
   const ig = IG[G.id];
   const groups = ITEM_GROUPS.filter((g) => !(g === 'hold' && (NO_HELD.has(G.id) || G.gen === 1)));
   const tms = Object.keys(GD.tm).map(Number).filter((id) => MOVE.has(id)).sort((a, b) => tmKey(a) - tmKey(b));
-  if (v.state.g && !(groups.includes(v.state.g) || (v.state.g === 'tm' && tms.length))) v.state.g = '';
-  const chip = (g, label) => `<button class="chip ${v.state.g === g ? 'on' : ''}" data-act="grp" data-g="${g}">${esc(label)}</button>`;
+  const all = [...ig.set].map(itemObj).filter((o) => o && groups.includes(grpOf(o)));
+  // groups with something in them, for the filter sheet
+  const opts = [['', t('all'), all.length + tms.length], ...groups.map((g) => [g, t('ig_' + g), all.filter((o) => grpOf(o) === g).length]), ['tm', tmLabel(), tms.length]].filter((o) => o[2] > 0);
+  if (v.state.g && !opts.some((o) => o[0] === v.state.g)) v.state.g = '';
+  const cur = opts.find((o) => o[0] === v.state.g);
   v.sc.innerHTML = `${head}
-  <div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(v.state.q)}"></label></div>
-  <div class="chips" role="group" aria-label="${esc(t('itemGroup'))}">${chip('', t('all'))}${groups.map((g) => chip(g, t('ig_' + g))).join('')}${tms.length ? chip('tm', tmLabel()) : ''}</div>
+  <div class="pad"><div class="sbar"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(v.state.q)}"></label>${filterBtn(v.state.g ? 1 : 0)}</div></div>
+  ${v.state.g ? `<div class="fsum"><button class="chip tok" data-act="clearg" aria-label="${esc(t('reset'))}: ${esc(cur[1])}">${esc(cur[1])}${ICON.x}</button></div>` : ''}
   ${NO_HELD.has(G.id) ? `<p class="note">${esc(t('itemsApprox', gameName(G)))}</p>` : ''}
   <div class="itOut"></div>`;
-  const all = [...ig.set].map(itemObj).filter((o) => o && groups.includes(grpOf(o)));
   const draw = () => {
     const q = norm(v.state.q || ''), g = v.state.g, sec = [];
     for (const gg of groups) {
@@ -2813,13 +2917,20 @@ function renderItems(v) {
       if (list.length) sec.push([tmLabel(), list.map(tmRow).join(''), list.length]);
     }
     v.sc.querySelector('.itOut').innerHTML = sec.length
-      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc ? `<p class="note">${esc(t('spotNote'))}</p>` : '')
+      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc ? noteI(t('spotNoteShort'), t('spotNote')) : '')
       : `<div class="empty"><b>${esc(t('noItems'))}</b>${esc(t('noMovesTip'))}</div>`;
   };
   const inp = v.sc.querySelector('input');
   let deb;
   inp.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => { v.state.q = inp.value; draw(); }, 90); });
-  v.acts.grp = (b) => { v.state.g = b.dataset.g; v.sc.querySelectorAll('.chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.g === v.state.g)); draw(); };
+  const setGroup = (g) => { v.state.g = g; v.render(); v.sc.scrollTop = 0; };
+  v.acts.clearg = () => setGroup('');
+  v.acts.filter = () => openSheet(t('itemGroup'), `<div class="list">${opts.map(([g, label, n]) => `<button class="lrow" data-g="${g}"><span class="grow">${esc(label)}</span><span class="lcount">${n}</span>${g === v.state.g ? ICON.check : '<span class="checkpad"></span>'}</button>`).join('')}</div>`, (e) => {
+    const b = e.target.closest('[data-g]');
+    if (!b) return;
+    closeSheet();
+    setGroup(b.dataset.g);
+  });
   draw();
 }
 const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotsOf(String(id)).length)}</button>`;
@@ -2843,7 +2954,7 @@ function renderItem(v) {
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
   if (ig.loc) {
     const rows = spotRows(key), n = spotsOf(key).length;
-    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div><p class="note">${esc(t('locItemNote'))}</p>` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${noteI(t('locItemShort'), t('locItemNote'))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
   } else if (ig.set.has(o.id)) h += `<h3 class="sh">${esc(t('whereFind'))}</h3><div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('itemLocGen'))}</p></div>`;
   const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
   if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
@@ -2852,7 +2963,7 @@ function renderItem(v) {
   const ev = evosWith(o);
   if (ev.length) h += `<h3 class="sh">${esc(t('usedEvo'))}</h3><div class="card">${ev.map(([fp, tp, m]) => `<button class="crow" data-pid="${tp}">${spr(fp, 38)}<span class="evarr" aria-hidden="true">→</span>${spr(tp, 38)}<span class="grow"><span class="ctop"><b>${esc(monName(tp))}</b></span><small>${esc(evoText(m))}</small></span>${ICON.chev}</button>`).join('')}</div>`;
   const pop = canHold() ? popularWith(o.id) : [];
-  if (pop.length) h += `<h3 class="sh">${esc(t('popular'))}<b>Showdown</b></h3><div class="card">${pop.map((r) => `<button class="crow" data-pid="${r.pid}">${spr(r.pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span><small>${esc(r.tier)}</small></span><span class="pctb">${pct(r.pct)}</span></button>`).join('')}</div><p class="note">${esc(t('popNote', usageMonth()))}</p>`;
+  if (pop.length) h += `<h3 class="sh">${esc(t('popular'))}<b>Showdown</b></h3><div class="card">${pop.map((r) => `<button class="crow" data-pid="${r.pid}">${spr(r.pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span><small>${esc(r.tier)}</small></span><span class="pctb">${pct(r.pct)}</span></button>`).join('')}</div>${noteI(t('popNoteShort', usageMonth()), t('popNote', usageMonth()))}`;
   v.sc.innerHTML = h;
 }
 
@@ -2976,7 +3087,7 @@ function renderCompare(v) {
   const rd = (x) => `${x[0]}/${x[1]}`;
   const mixed = A.game !== G.id || B.game !== G.id;
   let h = `<div class="cmphead">${card(A, 'A')}${card(B, 'B')}</div>
-  ${mixed ? `<p class="note">${esc(t('cmpRules', gameName(G)))}</p>` : ''}
+  ${mixed ? noteI(t('cmpRulesShort', gameName(G)), t('cmpRules', gameName(G))) : ''}
   <h3 class="sh">${esc(t('cmpSummary'))}</h3><div class="card">
     <div class="cmprow hd"><span></span><span>A</span><span>B</span></div>
     ${line(t('cmpWeak'), ma.weak, mb.weak, 'lo')}
@@ -3235,7 +3346,7 @@ function viewAbilities() { return View({ title: '', back: true, render: renderAb
 function renderAbilities(v) {
   v.title(t('abilities'));
   const list = [...ABIL.values()].filter((a) => a.gen <= Math.max(G.gen, 3)).sort((a, b) => abilName(a.id).localeCompare(abilName(b.id), locale()));
-  v.sc.innerHTML = `<div class="lt"><h2>${esc(t('abilities'))}</h2></div>${G.gen < 3 ? `<p class="note" style="margin-top:0">${esc(t('abilNoGen', gameName(G)))}</p>` : ''}<div class="pad" style="margin-top:8px"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchAbil'))}" aria-label="${esc(t('searchAbil'))}" autocomplete="off" value="${esc(v.state.q)}"></label></div><div class="abOut"></div>`;
+  v.sc.innerHTML = `<div class="lt"><h2>${esc(t('abilities'))}</h2></div>${G.gen < 3 ? noteI(t('abilNoGenShort', gameName(G)), t('abilNoGen', gameName(G))) : ''}<div class="pad" style="margin-top:8px"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchAbil'))}" aria-label="${esc(t('searchAbil'))}" autocomplete="off" value="${esc(v.state.q)}"></label></div><div class="abOut"></div>`;
   const draw = () => {
     const q = norm(v.state.q);
     const rows = list.filter((a) => !q || norm(abilName(a.id)).includes(q) || norm(a.name).includes(q));
