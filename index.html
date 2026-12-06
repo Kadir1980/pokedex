@@ -107,6 +107,44 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .arow .dupe{opacity:.35}
 .rdate{flex:none;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 
+/* quiz */
+.qtop{display:flex;justify-content:space-between;gap:8px;padding:6px var(--gy) 0 var(--gx);font-size:14px;color:var(--ink2)}
+.qtop b{color:var(--ink);font:800 17px/1 var(--round);font-variant-numeric:tabular-nums}
+.qstage{position:relative;height:min(52vw,230px);margin:10px var(--gy) 0 var(--gx);border-radius:20px;background:radial-gradient(circle at 50% 55%,#fff 0,#FFF3C4 45%,#F6C949 100%);overflow:hidden}
+.qstage .art{position:absolute;top:6%;left:50%;height:88%;width:auto;aspect-ratio:1;transform:translateX(-50%);transition:filter .5s ease}
+.qstage .art.sil{filter:brightness(0)}
+.qstage.open{background:radial-gradient(circle at 50% 55%,#fff 0,#E4F4FF 50%,#9CCBF0 100%)}
+.qtime{height:8px;margin:12px var(--gy) 0 var(--gx);border-radius:4px;background:var(--fill);overflow:hidden}
+.qtime i{display:block;height:100%;border-radius:4px;background:var(--good);transition:width .2s linear}
+.qtime.low i{background:var(--bad)}
+.qsec{display:flex;justify-content:space-between;padding:5px var(--gy) 0 var(--gx);font:700 14px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.qsec .qnext{font:500 13px/1.2 var(--sans);color:var(--ink2)}
+.qguess{margin-top:10px}
+.qsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qsug:empty{display:none}
+.qsug .chip{min-height:36px;line-height:36px;font-size:14px}
+.qwrong{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:14px;color:var(--bad)}
+.card.qhints{margin-top:14px}
+.qh{display:flex;gap:12px;align-items:baseline;padding:10px 14px;border-bottom:.5px solid var(--line)}
+.qh:last-of-type{border-bottom:0}
+.qh>span{flex:none;width:96px;font-size:13px;color:var(--ink2)}
+.qh>div{flex:1;min-width:0;font-size:15px;line-height:1.35}
+.qh.new{animation:qin .35s ease}
+.qlet{font:700 17px/1 var(--round);letter-spacing:.06em}
+.qwait{margin:0;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.qres{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:12px;text-align:center}
+.qres b{font:700 15px/1.2 var(--sans);color:var(--ink2)}
+.qres.ok b{color:var(--good)}
+.qres .qnm{font:800 28px/1.15 var(--round)}
+.qres .qpts{font:700 15px/1.2 var(--round);color:var(--good)}
+.qbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.search.shake{animation:qshake .35s ease}
+.qtile .spr{filter:brightness(0) invert(1);opacity:.92}
+@keyframes qin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.qh.new,.search.shake{animation:none}.qstage .art{transition:none}}
+
 /* views */
 .tab{position:absolute;inset:0 0 calc(50px + var(--sb)) 0}
 .tab[hidden]{display:none}
@@ -831,14 +869,14 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: a start page with every tool, settings behind the gear, and a run overview with level cap, box and graveyard. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: the “Who’s that Pokémon?” mini game, item locations for Platinum and HeartGold & SoulSilver, and trainers in story order. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
     pickStarter: 'Pick your starter above to leave out the other two.',
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
-    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
+    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
     offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
     install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
@@ -863,7 +901,7 @@ const T = {
     info: 'Info', moreInfo: 'More info', addShort: 'Add', notTrained: 'Not trained', training: (a, b) => `${a} and ${b}`,
     bossNoteShort: 'Teams and levels for a first playthrough.', counterNoteShort: (lv) => `Estimated 1-on-1 fights at Lv. ${lv}.`,
     sugNoteShort: 'Picked to cover your weak spots.', defNoteShort: 'Rows are attacking types.', vsNoteShort: 'Estimated 1-on-1 fights.',
-    vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
+    vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.', locBallShort: 'Item balls on the map.', locBallNote: 'For HeartGold & SoulSilver only the item balls are known so far, not the hidden items.',
     popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
     abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
     markCaught: 'Caught', markShiny: 'Shiny', caughtOf: (a, b) => `${a} of ${b} caught`, showMissing: 'Show missing', showAll: 'Show all', readAloud: 'Read aloud',
@@ -901,8 +939,8 @@ const T = {
     itemsApprox: (g) => `${g} has its own, smaller set of items. This list shows the items of its generation.`,
     price: 'Price', notSold: "Can't be bought", fling: 'Fling', itemNotIn: (g) => `Not available in ${g}.`, unknownItem: 'Unknown item', gameText: 'In-game text',
     whereFind: 'Where to find it', nSpots: (n) => (n === 1 ? '1 spot' : `${n} spots`), hiddenSpot: 'hidden',
-    locItemNote: "Item balls and hidden items on the map, read from the game's code (pret disassemblies). Gifts, shops and prizes aren't included.",
-    noItemLoc: 'No item ball or hidden spot for it: you get it from shops, people, prizes or other events.', itemLocGen: 'Item locations are available for Generations 1–3 so far.',
+    locItemNote: "Item balls and hidden items on the map, read from the game's code (pret disassemblies and decompilations). Gifts, shops and prizes aren't included.",
+    noItemLoc: 'No item ball or hidden spot for it: you get it from shops, people, prizes or other events.', itemLocGen: 'Item locations are available for Generations 1–3, Platinum and HeartGold & SoulSilver so far.',
     spotNote: 'The pin counts the spots where an item lies on the map, in item balls or hidden.',
     heldWild: 'Held by wild Pokémon', heldTrainers: 'Held by trainers', usedEvo: 'Used for evolution', popular: 'Popular in competitive',
     popNote: (m) => `Share of each Pokémon's teams that use it, from Pokémon Showdown's public usage stats (${m}).`,
@@ -912,7 +950,7 @@ const T = {
     aboutText: [
       'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, items, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder with item suggestions. Your game, language, teams and last screen are remembered.',
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
-      'Item locations for Generations 1–3 are read from the <a href="https://github.com/pret">pret</a> disassemblies of the games. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
+      'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
       'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
       'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
@@ -969,14 +1007,14 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: Startseite mit allen Funktionen, Einstellungen hinter dem Zahnrad und eine Durchlauf-Übersicht mit Level-Grenze, Box und Friedhof. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: das Minispiel „Wer ist das Pokémon?“, Fundorte von Items für Platin und HeartGold & SoulSilver und Trainer in Story-Reihenfolge. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
     pickStarter: 'Wähle oben deinen Starter, dann fallen die anderen beiden weg.',
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
-    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
+    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
     offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
@@ -1001,7 +1039,7 @@ const T = {
     info: 'Info', moreInfo: 'Mehr Infos', addShort: 'Hinzufügen', notTrained: 'Nicht trainiert', training: (a, b) => `${a} und ${b}`,
     bossNoteShort: 'Teams und Level für den ersten Durchgang.', counterNoteShort: (lv) => `Geschätzte 1-gegen-1-Kämpfe auf Lv. ${lv}.`,
     sugNoteShort: 'Ausgewählt, um deine Lücken zu schließen.', defNoteShort: 'Zeilen sind angreifende Typen.', vsNoteShort: 'Geschätzte 1-gegen-1-Kämpfe.',
-    vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
+    vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.', locBallShort: 'Items in Pokébällen auf der Karte.', locBallNote: 'Für HeartGold & SoulSilver sind bisher nur die Items in Pokébällen bekannt, nicht die versteckten.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
     abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
     markCaught: 'Gefangen', markShiny: 'Shiny', caughtOf: (a, b) => `${a} von ${b} gefangen`, showMissing: 'Fehlende zeigen', showAll: 'Alle zeigen', readAloud: 'Vorlesen',
@@ -1039,8 +1077,8 @@ const T = {
     itemsApprox: (g) => `${g} hat eigene, weniger Items. Die Liste zeigt die Items seiner Generation.`,
     price: 'Preis', notSold: 'Nicht käuflich', fling: 'Schleuder', itemNotIn: (g) => `In ${g} nicht erhältlich.`, unknownItem: 'Unbekanntes Item', gameText: 'Text im Spiel',
     whereFind: 'Fundorte', nSpots: (n) => (n === 1 ? '1 Fundort' : `${n} Fundorte`), hiddenSpot: 'versteckt',
-    locItemNote: 'Items in Pokébällen und versteckte Items auf der Karte, ausgelesen aus dem Spielcode (pret-Disassemblies). Geschenke, Läden und Preise sind nicht enthalten.',
-    noItemLoc: 'Kein Pokéball und keine versteckte Stelle: Du bekommst es in Läden, von Personen, als Preis oder bei anderen Ereignissen.', itemLocGen: 'Fundorte von Items gibt es bisher für Generation 1–3.',
+    locItemNote: 'Items in Pokébällen und versteckte Items auf der Karte, ausgelesen aus dem Spielcode (pret-Disassemblies und -Dekompilierungen). Geschenke, Läden und Preise sind nicht enthalten.',
+    noItemLoc: 'Kein Pokéball und keine versteckte Stelle: Du bekommst es in Läden, von Personen, als Preis oder bei anderen Ereignissen.', itemLocGen: 'Fundorte von Items gibt es bisher für Generation 1–3, Platin und HeartGold & SoulSilver.',
     spotNote: 'Die Nadel zählt die Stellen, an denen ein Item auf der Karte liegt, im Pokéball oder versteckt.',
     heldWild: 'Von wilden Pokémon getragen', heldTrainers: 'Von Trainern getragen', usedEvo: 'Für Entwicklungen', popular: 'Beliebt im Wettkampf',
     popNote: (m) => `Anteil der Teams, in denen das Pokémon dieses Item trägt, aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (${m}).`,
@@ -1050,7 +1088,7 @@ const T = {
     aboutText: [
       'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Items, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder mit Item-Tipps. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
-      'Fundorte von Items in Generation 1–3 stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies der Spiele. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
+      'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
       'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
       'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
@@ -1624,6 +1662,7 @@ function renderHub(v) {
     ['chart', 1, '#383D45', '#fff', t('chart'), t('genN', G.gen), `<span class="tymini">${grid}</span>`],
     G.enc ? ['areas', 2, '#2C7A4B', '#fff', t('locations'), t('nPlaces', GD.byArea.size), route] : null,
     G.enc ? ['ev', 1, '#A84A0C', '#fff', t('evTitle'), '', `<span class="tbars">${bars}</span>`] : null,
+    ['quiz', 1, '#704170', '#fff', t('quiz'), t('quizSub'), `<span class="qtile">${spr(SP[quizPool()[Math.floor(Math.random() * quizPool().length)] || 25].forms[0], 64)}</span>`],
   ].filter(Boolean);
   const cells = ts.reduce((n, x) => n + x[1], 0);
   const tiles = ts.map((x, k) => tile(x[0], x[1] === 2 ? ' tall' : cells % 2 && k === ts.length - 1 ? ' wide' : '', x[2], x[3], x[4], x[5], x[6])).join('');
@@ -1636,6 +1675,141 @@ function renderHub(v) {
     ${teams().length >= 2 ? it('compare', '#2F6BD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v12M13 4v12M3 8l4-4 4 4M9 12l4 4 4-4"/></svg>', t('compare'), t('cmpSub')) : ''}
   </div>`;
   v.acts = {};
+}
+
+/* ---------------- who's that Pokémon? ---------------- */
+// 30 seconds per Pokémon, a new hint every 5 seconds; the faster the answer, the more points
+const QUIZ_MS = 30000, HINT_MS = 5000;
+const GEN_END = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+const genOf = (sid) => { const k = GEN_END.findIndex((n) => sid <= n); return k < 0 ? 9 : k + 1; };
+function quizPool() {
+  const out = new Set();
+  if (store.get('quizpool', 'game') === 'game') for (const d of G.dex) for (const [, sid] of C.dex[d[0]] || []) if (SP[sid]) out.add(sid);
+  if (!out.size) for (let sid = 1; sid < SP.length; sid++) if (SP[sid] && SP[sid].forms && SP[sid].forms.length) out.add(sid);
+  return [...out];
+}
+function quizArt(pid, hidden) {
+  const m = MON.get(pid), [sh, x, y] = apos(m.idx, ARP, ARC);
+  return `<i class="art a${sh}${hidden ? ' sil' : ''}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(hidden ? t('quizHidden') : monName(pid))}"></i>`;
+}
+function quizHints(pid) {
+  const m = MON.get(pid), sid = m.sid, nm = monName(pid);
+  const names = [nm, SP[sid].name, spName(sid)].filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const fl = flavorOf(sid), entry = fl.length ? fl[0][1].replace(new RegExp(names.join('|'), 'gi'), '???') : '';
+  const letters = [...nm].map((ch, k) => (k === 0 ? ch : /[\s.-]/.test(ch) ? ch : '_')).join(' ');
+  return [
+    [t('quizType'), pills(typesOf(m), 'sm')],
+    [t('quizGen'), esc(`${genOf(sid)} · ${t('regions')[genOf(sid) - 1]}`)],
+    [t('quizCat'), esc(`${genus(sid)} · ${num1(m.h / 10)} m · ${num1(m.w / 10)} kg`)],
+    [t('quizName'), `<span class="qlet">${esc(letters)}</span> <small>${esc(t('quizLetters', [...nm].filter((ch) => /\S/.test(ch)).length))}</small>`],
+    entry ? [t('quizEntry'), esc(entry)] : [t('ability'), esc(abilOf(m).map((x) => abilName(x.a)).join(', '))],
+  ];
+}
+function viewQuiz() { return View({ title: '', back: true, render: renderQuiz, route: ['page', 'quiz'], state: { phase: 'intro', score: 0, streak: 0, recent: [] } }); }
+function renderQuiz(v) {
+  const st = v.state;
+  v.title(t('quiz'));
+  clearInterval(v.timer);
+  const best = store.get('quizbest', 0);
+  const top = `<div class="qtop"><span>${esc(t('quizScore'))} <b>${st.score}</b></span><span>${esc(t('quizStreak'))} <b>${st.streak}</b></span><span>${esc(t('quizBest'))} <b>${best}</b></span></div>`;
+  const pool = store.get('quizpool', 'game');
+  if (st.phase === 'intro') {
+    v.sc.innerHTML = `<div class="lt"><h2 style="font-size:30px">${esc(t('quiz'))}</h2></div><p class="note" style="margin-top:0">${esc(t('quizIntro'))}</p>
+      <div class="pad"><div class="seg" role="group" aria-label="${esc(t('quizPool'))}"><button data-act="pool" data-p="game" class="${pool === 'game' ? 'on' : ''}">${esc(t('quizPoolGame', gameShort(G)))}</button><button data-act="pool" data-p="all" class="${pool === 'all' ? 'on' : ''}">${esc(t('quizPoolAll'))}</button></div>
+      <button class="btn" style="width:100%;margin-top:16px" data-act="go">${esc(t('quizStart'))}</button></div>${best ? `<p class="note">${esc(t('quizBestNote', best))}</p>` : ''}`;
+    v.acts = {
+      pool: (b) => { store.set('quizpool', b.dataset.p); v.render(); },
+      go: () => quizNext(v),
+    };
+    return;
+  }
+  const pid = st.pid, hints = quizHints(pid), done = st.phase === 'done';
+  const left = Math.max(0, QUIZ_MS - st.t);
+  v.sc.innerHTML = `${top}<div class="qstage${done ? ' open' : ''}">${quizArt(pid, !done)}</div>
+    ${done ? `<div class="qres ${st.result}"><b>${esc(st.result === 'ok' ? t('quizRight') : st.result === 'time' ? t('quizTimeUp') : t('quizWas'))}</b><span class="qnm">${esc(monName(pid))}</span>${st.result === 'ok' ? `<span class="qpts">${esc(t('quizPts', st.pts))}</span>` : ''}</div>
+      <div class="pad qbtns"><button class="btn" data-act="next">${esc(t('quizNext'))}</button><button class="btn sec" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`
+    : `<div class="qtime" role="timer" aria-label="${esc(t('quizLeft', Math.ceil(left / 1000)))}"><i style="width:${(left / QUIZ_MS) * 100}%"></i></div><div class="qsec"><span>${Math.ceil(left / 1000)} s</span><span class="qnext"></span></div>
+      <div class="pad qguess"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('quizGuess'))}" aria-label="${esc(t('quizGuess'))}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label><div class="qsug"></div>${st.wrong.length ? `<div class="qwrong">${st.wrong.map((x) => `<s>${esc(spName(x))}</s>`).join('')}</div>` : ''}</div>`}
+    <div class="card qhints">${hints.map(([k, val], i) => `<div class="qh"${done || st.t >= (i + 1) * HINT_MS ? '' : ' hidden'}><span>${esc(k)}</span><div>${val}</div></div>`).join('')}${done ? '' : `<p class="qwait"${st.t >= HINT_MS ? ' hidden' : ''}>${esc(t('quizFirstHint'))}</p>`}</div>
+    ${done ? '' : `<div class="pad" style="margin-top:12px"><button class="btn sec" style="width:100%" data-act="giveup">${esc(t('quizGiveUp'))}</button></div>`}`;
+  v.acts = {
+    next: () => quizNext(v),
+    giveup: () => quizEnd(v, 'gave'),
+    guess: (b) => quizGuess(v, +b.dataset.s),
+  };
+  if (done) return;
+  // name search: every species, so the list does not give away which ones can come up
+  const inp = v.sc.querySelector('.qguess input'), sug = v.sc.querySelector('.qsug');
+  const match = (q) => {
+    const n = norm(q);
+    if (!n) return [];
+    const hit = [];
+    for (let sid = 1; sid < SP.length && hit.length < 30; sid++) {
+      if (!SP[sid]) continue;
+      const a = norm(spName(sid)), b = norm(SP[sid].name);
+      if (a.startsWith(n) || b.startsWith(n)) hit.push([0, sid]);
+      else if (n.length > 2 && (a.includes(n) || b.includes(n))) hit.push([1, sid]);
+    }
+    return hit.sort((x, y) => x[0] - y[0] || spName(x[1]).localeCompare(spName(y[1]), locale())).slice(0, 5).map((x) => x[1]);
+  };
+  inp.addEventListener('input', () => { sug.innerHTML = match(inp.value).map((sid) => `<button class="chip" data-act="guess" data-s="${sid}">${esc(spName(sid))}</button>`).join(''); });
+  inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const m2 = match(inp.value); if (m2.length) quizGuess(v, m2[0]); });
+  // the clock only runs while this page is on screen
+  let last = performance.now();
+  const tabOf = () => Object.keys(STACKS).find((k) => STACKS[k].includes(v));
+  v.timer = setInterval(() => {
+    const now = performance.now(), dt = now - last;
+    last = now;
+    if (!v.el.isConnected || st.phase !== 'play') { clearInterval(v.timer); return; }
+    if (document.hidden || tabOf() !== TAB || STACKS[TAB][STACKS[TAB].length - 1] !== v) return;
+    st.t += dt;
+    const rest = Math.max(0, QUIZ_MS - st.t);
+    const bar = v.sc.querySelector('.qtime i');
+    if (bar) { bar.style.width = (rest / QUIZ_MS) * 100 + '%'; bar.parentNode.classList.toggle('low', rest < 10000); }
+    const sec = v.sc.querySelector('.qsec span');
+    if (sec) sec.textContent = Math.ceil(rest / 1000) + ' s';
+    const nx = v.sc.querySelector('.qnext'), k = Math.floor(st.t / HINT_MS);
+    if (nx) nx.textContent = k < 5 ? t('quizHintIn', Math.ceil(((k + 1) * HINT_MS - st.t) / 1000)) : '';
+    v.sc.querySelectorAll('.qh').forEach((el, i) => { if (el.hidden && st.t >= (i + 1) * HINT_MS) { el.hidden = false; el.classList.add('new'); } });
+    const w = v.sc.querySelector('.qwait');
+    if (w && st.t >= HINT_MS) w.hidden = true;
+    if (rest <= 0) quizEnd(v, 'time');
+  }, 200);
+}
+function quizNext(v) {
+  const st = v.state, pool = quizPool().filter((x) => !st.recent.includes(x));
+  const sid = pool[Math.floor(Math.random() * pool.length)] || 25;
+  st.recent = [sid, ...st.recent].slice(0, 30);
+  Object.assign(st, { phase: 'play', pid: SP[sid].forms[0], t: 0, wrong: [], result: '', pts: 0 });
+  v.render();
+  v.sc.scrollTop = 0;
+}
+function quizGuess(v, sid) {
+  const st = v.state;
+  if (st.phase !== 'play') return;
+  if (sid === MON.get(st.pid).sid) {
+    st.pts = Math.max(1, Math.ceil((QUIZ_MS - st.t) / 1000));
+    st.score += st.pts;
+    st.streak++;
+    if (st.streak > store.get('quizbest', 0)) store.set('quizbest', st.streak);
+    quizEnd(v, 'ok');
+    return;
+  }
+  if (!st.wrong.includes(sid)) st.wrong.push(sid);
+  toast(t('quizNot', spName(sid)), 1200);
+  v.render();
+  const inp = v.sc.querySelector('.qguess input');
+  if (inp) { inp.focus(); inp.closest('.search').classList.add('shake'); }
+}
+function quizEnd(v, result) {
+  const st = v.state;
+  if (st.phase !== 'play') return;
+  clearInterval(v.timer);
+  if (result !== 'ok') st.streak = 0;
+  st.phase = 'done';
+  st.result = result;
+  if (document.activeElement) document.activeElement.blur();
+  v.render();
 }
 
 /* ---------------- Pokédex list ---------------- */
@@ -2024,9 +2198,9 @@ function renderMove(v) {
   const sec = (title, arr, fn) => (arr.length ? `<h3 class="sh">${esc(title)}<b>${arr.length}</b></h3><div class="card grid">${arr.map(fn).join('')}</div>` : '');
   const mk = tm ? machine(tm).replace(/\d+$/, '') : 'TM';
   let tmWhere = '';
-  if (tm && G.gen <= 3 && needItems(v)) {
+  if (tm && ITEM_LOC_GAMES.has(G.id) && needItems(v)) {
     const rows = spotRows('m' + v.id);
-    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div>${noteI(t('locItemShort'), t('locItemNote'))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div>${noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
   }
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
@@ -3316,7 +3490,7 @@ function renderMember(v) {
 }
 
 /* ---------------- items ---------------- */
-// Items: effects (PokéAPI), where they lie on the map in Generations 1-3 (pret disassemblies), who holds them,
+// Items: effects (PokéAPI), where they lie on the map in Generations 1-3, Platinum and HGSS (pret disassemblies and decompilations), who holds them,
 // and competitive usage from Pokémon Showdown's public stats (most used items and sets per Pokémon).
 let ITEMS = null;
 const IG = {}, USAGE = {};
@@ -3393,6 +3567,8 @@ function usageOf(pid) {
 }
 const tmKey = (id) => { const m = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return m ? ({ TM: 0, TR: 1, HM: 2 }[m[1]] ?? 3) * 1000 + +m[2] : 9999; };
 const tmLabel = () => (G.id === 'swsh' ? t('ig_tmtr') : G.gen >= 8 || G.id === 'lgpe' ? 'TMs' : t('ig_tm'));
+// games whose item balls and hidden items are known (from the pret disassemblies and decompilations)
+const ITEM_LOC_GAMES = new Set(['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'pt', 'hgss']);
 const spotsOf = (key) => { const ig = IG[G.id]; return (ig && ig.w && ig.w[key]) || []; };
 function spotRows(key) {
   const ig = IG[G.id], by = new Map();
@@ -3502,7 +3678,7 @@ function renderItem(v) {
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
   if (ig.loc) {
     const rows = spotRows(key), n = spotsOf(key).length;
-    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${noteI(t('locItemShort'), t('locItemNote'))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
+    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
   } else if (ig.set.has(o.id)) h += `<p class="note">${esc(t('itemLocGen'))}</p>`;
   const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
   if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
@@ -4160,7 +4336,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
   } });
 }
-const PAGES = { compare: () => viewCompare(), run: viewRun, ev: viewEv, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.

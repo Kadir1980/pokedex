@@ -10,7 +10,9 @@ The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (
 
 The trainer list follows the story: every battle in the order you meet it, grouped by place (the Elite Four and the Champion share one group). Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
 
-**Home → Items & TMs** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3 it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
+**Home → Items & TMs** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3, Platinum and HeartGold & SoulSilver it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
+
+**Home → Who's that Pokémon?** is a mini game: guess the silhouette within 30 seconds, with a new hint every 5 seconds (type, generation, category, the letters of the name, the Pokédex entry).
 
 ## Install on an iPhone
 
@@ -23,7 +25,7 @@ The trainer list follows the story: every battle in the order you meet it, group
 - Pokédex data, sprites and artwork: [PokéAPI](https://pokeapi.co) (pokeapi/pokeapi and pokeapi/sprites).
 - Boss teams: [nuzlocke.data](https://github.com/domtronn/nuzlocke.data), checked against [diballesteros/nuzlocke](https://github.com/diballesteros/nuzlocke) and PokémonDB.
 - Trainer pictures: the in-game sprites of Generations 1–5 from the [Smogon sprite repository](https://github.com/smogon/sprites) (canonical sprites only; property of Nintendo / Game Freak / The Pokémon Company).
-- Items and icons: PokéAPI. Item locations for Generations 1–3: the [pret](https://github.com/pret) disassemblies (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered).
+- Items and icons: PokéAPI. Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver: the [pret](https://github.com/pret) disassemblies and decompilations (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered, pokeplatinum, pokeheartgold).
 - Most used items and sets: Pokémon Showdown's public usage stats via [pkmn/smogon](https://github.com/pkmn/smogon); which items Sword & Shield and Scarlet & Violet still have: [@pkmn/dex](https://github.com/pkmn/ps) (MIT).
 
 Pokémon and all related names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.
