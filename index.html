@@ -295,15 +295,16 @@ table.rng tr:last-child td{border-bottom:0}
 .gcell:active{background:var(--fill)}
 .gcell span{font:600 12.5px/1.2 var(--round);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcell small{font:600 11px/1 var(--sans);color:var(--ink2)}
-.tchart{overflow-x:auto;margin:0 var(--gy) 0 var(--gx);border-radius:12px;background:var(--cell)}
-.tchart table{border-collapse:collapse;font:700 11px/1 var(--round)}
-.tchart th,.tchart td{width:30px;min-width:30px;height:30px;text-align:center;padding:0}
-.tchart th.r{position:sticky;left:0;z-index:1;min-width:64px;padding:0 4px;background:var(--cell)}
-.tchart thead th{height:64px;vertical-align:bottom;padding-bottom:6px}
-.tchart td{border:1px solid var(--cell)}
-.tchart tbody .tp{min-width:58px}
-.tchart thead .tp{min-width:0;width:22px}
-.e0{background:#2b2b2e;color:#fff}.e5{background:#E8726A;color:#26070a}.e2{background:#4FBF66;color:#05210c}
+.tchart{margin:0 var(--gy) 0 var(--gx);padding:6px 6px 6px 4px;border-radius:12px;background:var(--cell)}
+.tchart table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:1px;font:700 10px/1 var(--round)}
+.tchart th,.tchart td{height:19px;padding:0;text-align:center;border-radius:3px}
+.tchart th.r{width:34px}
+.tchart thead th{height:34px;vertical-align:bottom}
+.tchart .tp{min-width:0;padding:0;font-size:9px;border-radius:3px}
+.tchart thead .tp{width:100%;height:30px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.tchart tbody .tp{width:32px;height:17px}
+.e0{background:color-mix(in srgb,var(--ink) 72%,transparent);color:var(--cell)}.e5{background:color-mix(in srgb,#E8726A 30%,transparent);color:var(--bad)}.e2{background:color-mix(in srgb,#4FBF66 30%,transparent);color:var(--good)}
+.tcpick .grow .tps{display:inline-flex}
 table.nat{width:100%;border-collapse:collapse;font-size:14.5px}
 table.nat th,table.nat td{padding:10px 12px;border-bottom:.5px solid var(--line);text-align:left;white-space:nowrap}
 table.nat th{font-size:12.5px;color:var(--ink2);font-weight:600}
@@ -368,7 +369,8 @@ table.nat tr:last-child td{border-bottom:0}
 .covcell .tp{min-width:0;flex:1}
 .covcell b{font:800 13px var(--round);font-variant-numeric:tabular-nums}
 .covcell.gap{box-shadow:inset 0 0 0 1.5px #E8726A}
-.tstats td,.tstats th{padding:6px 8px;text-align:center}
+table.rng.tstats th,table.rng.tstats td{padding:7px 2px;text-align:center;font-size:14px}
+table.rng.tstats th:first-child,table.rng.tstats td:first-child{width:62px;padding-left:8px}
 .tstats td:first-child{display:flex;align-items:center;gap:2px;text-align:left}
 .tstats .lvs{font:700 11px var(--round);color:var(--ink3)}
 .sugrow{padding:0;gap:0}
@@ -713,7 +715,7 @@ const T = {
     areasIn: (n) => `${n} areas in`, searchAreas: 'Search areas', noAreas: 'No areas found', locationsIn: 'Locations in',
     abilNoGen: (g) => `Abilities arrived in Generation III, so ${g} has none. Showing Generation III abilities.`, searchAbil: 'Search abilities', noAbil: 'No abilities found', introduced: (n) => `Introduced in Generation ${n}`,
     pkmnIn: (g) => `Pokémon in ${g}`, asHidden: 'As a Hidden Ability', noAbilMon: (g) => `No Pokémon in ${g}`, noAbilMonTip: (a) => `No Pokémon available in this game has ${a}.`,
-    chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. Green 2×, red ½×, black no effect.',
+    chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. 2 = super effective, ½ = not very effective, 0 = no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
     areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Until ${n}`, afterStory: 'After the main story', otherPlaces: 'Other places',
@@ -734,6 +736,8 @@ const T = {
     vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
     popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
     abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
+    tcHint2: 'Up to two types, like a Pokémon with two types.', tcTitle: 'Quick check', tcDef: 'Defending', tcAtk: 'Attacking', tcChoose2: 'Choose one or two types', tcChoose1: 'Choose a type', chartAll: 'All types',
+    tcPick2: 'Pick one or two types to see which attacks hit them hard and which barely scratch them.', tcPick1: 'Pick an attacking type to see what it hits hard.',
     newVersion: 'Update available', newVersionSub: 'A new version of the app is ready.', reload: 'Reload',
     vsReady: (a, b) => `Your team has an answer to every Pokémon in ${a} of ${b} battles.`, vsg_all: 'All', vsg_league: 'Elite Four & Champion',
     vsTap: 'Tap a battle to see which of your Pokémon answers each opponent.',
@@ -824,7 +828,7 @@ const T = {
     areasIn: (n) => `${n} Gebiete in`, searchAreas: 'Gebiete suchen', noAreas: 'Keine Gebiete gefunden', locationsIn: 'Fundorte in',
     abilNoGen: (g) => `Fähigkeiten gibt es erst ab Generation III, ${g} hat keine. Angezeigt werden die Fähigkeiten aus Generation III.`, searchAbil: 'Fähigkeiten suchen', noAbil: 'Keine Fähigkeiten gefunden', introduced: (n) => `Eingeführt in Generation ${n}`,
     pkmnIn: (g) => `Pokémon in ${g}`, asHidden: 'Als versteckte Fähigkeit', noAbilMon: (g) => `Kein Pokémon in ${g}`, noAbilMonTip: (a) => `Kein Pokémon in diesem Spiel hat ${a}.`,
-    chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. Grün 2×, Rot ½×, Schwarz wirkungslos.',
+    chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. 2 = sehr effektiv, ½ = nicht sehr effektiv, 0 = wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
     areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Bis ${n}`, afterStory: 'Nach der Hauptgeschichte', otherPlaces: 'Weitere Orte',
@@ -845,6 +849,8 @@ const T = {
     vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
     abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
+    tcHint2: 'Bis zu zwei Typen, wie bei einem Pokémon mit zwei Typen.', tcTitle: 'Schnellcheck', tcDef: 'Verteidigung', tcAtk: 'Angriff', tcChoose2: 'Ein oder zwei Typen wählen', tcChoose1: 'Typ wählen', chartAll: 'Alle Typen',
+    tcPick2: 'Wähle ein oder zwei Typen und sieh, welche Angriffe sie hart treffen und welche kaum.', tcPick1: 'Wähle einen Angriffstyp und sieh, was er hart trifft.',
     newVersion: 'Update verfügbar', newVersionSub: 'Eine neue Version der App ist bereit.', reload: 'Neu laden',
     vsReady: (a, b) => `Dein Team hat in ${a} von ${b} Kämpfen eine Antwort auf jedes Pokémon.`, vsg_all: 'Alle', vsg_league: 'Top Vier & Champ',
     vsTap: 'Tippe auf einen Kampf, um zu sehen, welches deiner Pokémon gegen jeden Gegner hilft.',
@@ -1395,11 +1401,11 @@ function viewDex() { return View({ title: 'Pokédex', large: true, render: rende
 // filter button next to a search field, and the chosen types under it
 const filterBtn = (n) => `<button class="fbtn${n ? ' on' : ''}" data-act="filter" aria-label="${esc(t('filter'))}${n ? ` (${n})` : ''}">${ICON.filter}${n ? `<b>${n}</b>` : ''}</button>`;
 const filterSum = (types) => (types.length ? `${types.map((x) => `<button class="chip t on" style="${tvars(x)}" data-act="untype" data-t="${x}" aria-label="${esc(t('reset'))}: ${esc(tname(x))}">${esc(tname(x))}${ICON.x}</button>`).join('')}<button class="linkbtn" data-act="clearf">${esc(t('reset'))}</button>` : '');
-function openTypeFilter(selected, max, onChange) {
-  const body = () => `<p class="note" style="margin:0 var(--gy) 12px var(--gx)">${esc(max > 1 ? t('typeHint2') : t('typeHint1'))}</p>
+function openTypeFilter(selected, max, onChange, title, hint) {
+  const body = () => `<p class="note" style="margin:0 var(--gy) 12px var(--gx)">${esc(hint || (max > 1 ? t('typeHint2') : t('typeHint1')))}</p>
   <div class="tgridf">${typeIds().map((x) => `<button class="tbtn${selected.includes(x) ? ' on' : ''}" style="${tvars(x)}" data-t="${x}" aria-pressed="${selected.includes(x)}">${esc(tname(x))}</button>`).join('')}</div>
   <div class="pad" style="margin-top:16px"><button class="btn ghost" style="width:100%" data-x="reset"${selected.length ? '' : ' disabled'}>${esc(t('reset'))}</button></div>`;
-  openSheet(t('filterType'), body(), (e) => {
+  openSheet(title || t('filterType'), body(), (e) => {
     const b = e.target.closest('[data-t],[data-x]');
     if (!b) return;
     if (b.dataset.x === 'reset') selected.splice(0);
@@ -1507,8 +1513,9 @@ function renderMon(v) {
   v.el.style.setProperty('--hx', TX[t0]);
   const tab = store.get('montab', 'about');
   const rn = dexNum(sp.sid);
-  const short = sp.forms.length <= 4 && sp.forms.reduce((a, f) => a + (formLabel(f) || spName(sp.sid)).length + 3, 0) <= 34;
-  const forms = sp.forms.length > 1 ? `<div class="forms${short ? ' track' : ''}" role="group" aria-label="${esc(t('forms'))}">${sp.forms.map((f) => `<button data-act="form" data-f="${f}" class="${f === m.pid ? 'on' : ''}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div>` : '';
+  const fl = sp.forms.filter((f) => f === sp.forms[0] || f === m.pid || GD.learn[f]); // forms that exist in this game
+  const short = fl.length <= 4 && fl.reduce((a, f) => a + (formLabel(f) || spName(sp.sid)).length + 3, 0) <= 34;
+  const forms = fl.length > 1 ? `<div class="forms${short ? ' track' : ''}" role="group" aria-label="${esc(t('forms'))}">${fl.map((f) => `<button data-act="form" data-f="${f}" class="${f === m.pid ? 'on' : ''}">${esc(formLabel(f) || spName(sp.sid))}</button>`).join('')}</div>` : '';
   v.sc.innerHTML = `<div class="hero">${ICON.ball}
     <div class="hnum"><span>#${pad(sp.sid, 4)}</span>${rn ? `<span>${esc(shortDex(rn[0]))} #${pad(rn[1], 3)}</span>` : ''}</div>
     ${sp.sid > 1 ? `<button class="hstep prev" data-act="step" data-d="-1" aria-label="${esc(t('prev'))}">${ICON.back}</button>` : ''}${sp.sid < SP.length - 1 ? `<button class="hstep next" data-act="step" data-d="1" aria-label="${esc(t('next'))}">${ICON.back}</button>` : ''}
@@ -2636,11 +2643,14 @@ function vsDetail(tm, it, fights, under) {
     const foe = it.foes[k], res = fights(foe);
     const best = res.filter((x) => x.r.win).sort((a, c) => byAnswer(a.r, c.r)).slice(0, 2);
     let hint = '';
-    if (!best.some((x) => x.r.eff >= 2)) {
-      // members that do have a super effective move, but don't win the 1-on-1
-      const se = tm.mons.map((mb, i) => ({ i, o: memberMoves(mb).filter(isAttack).find((o) => effVs(o.type, foe.types, foe.ab) >= 2) })).filter((x) => x.o && !best.some((y) => y.i === x.i));
+    if (!best.some((x) => x.r.eff >= 2) && (!best.length || best[0].r.left < 0.4)) {
+      // only when the fight is hard: members that lose although one of their usable moves is super effective
+      const match = store.get('vslv', 'own') === 'match';
+      const lvOf = (i) => (match ? Math.max(clampN(tm.mons[i].lv, 1, 100), foe.lv) : clampN(tm.mons[i].lv, 1, 100));
+      const se = res.filter((x) => !x.r.win).map(({ i }) => ({ i, o: memberMoves(tm.mons[i]).find((o) => o.power && o.cat !== 1 && o.flag !== 1 && isAttack(o) && effVs(o.type, foe.types, foe.ab) >= 2) })).filter((x) => x.o);
       const weak = typeIds().filter((x) => effVs(x, foe.types, foe.ab) >= 2);
-      if (se.length) hint = `<div class="vshint">${esc(t(store.get('vslv', 'own') === 'match' ? 'seButLoses' : 'seButWeak'))}: ${se.slice(0, 3).map((x) => `${esc(monName(tm.mons[x.i].pid))} (${esc(x.o.name)})`).join(', ')}</div>`;
+      const line = (key, xs) => (xs.length ? `<div class="vshint">${esc(t(key))}: ${xs.slice(0, 3).map((x) => `${esc(monName(tm.mons[x.i].pid))} (${esc(x.o.name)})`).join(', ')}</div>` : '');
+      if (se.length) hint = line('seButWeak', se.filter((x) => lvOf(x.i) < foe.lv)) + line('seButLoses', se.filter((x) => lvOf(x.i) >= foe.lv));
       else if (weak.length) hint = `<div class="vshint">${esc(t('seWould'))} ${pills(weak, 'xs')}</div>`;
     }
     return `<div class="crow vsrow"><button class="vsfoe" data-pid="${p[0]}">${spr(p[0], 46)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span>${pills(typesOf(MON.get(p[0])), 'xs')}</span></button>
@@ -3375,10 +3385,29 @@ function renderAbility(v) {
 function viewChart() { return View({ title: '', back: true, render: renderChart, route: ['page', 'chart'] }); }
 function renderChart(v) {
   v.title(t('chart'));
-  const ids = typeIds(), ch = chart();
+  const ids = typeIds(), ch = chart(), st = v.state;
+  st.mode = st.mode === 'atk' ? 'atk' : 'def';
+  // keep the same array: the type sheet edits it in place while it is open
+  if (!Array.isArray(st.types)) st.types = [];
+  for (let i = st.types.length - 1; i >= 0; i--) if (!ids.includes(st.types[i])) st.types.splice(i, 1);
+  while (st.types.length > (st.mode === 'def' ? 2 : 1)) st.types.shift();
+  // quick check: what hits the chosen types, or what the chosen type hits
+  const rows = (pairs, order) => order.map((x) => { const ts = pairs.filter((p) => p[1] === x).map((p) => p[0]); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('');
+  let res = '';
+  if (!st.types.length) res = `<p class="txt" style="color:var(--ink2);font-size:15px">${esc(t(st.mode === 'def' ? 'tcPick2' : 'tcPick1'))}</p>`;
+  else if (st.mode === 'def') res = `<div class="mult">${rows(ids.map((a) => [a, st.types.reduce((x, d) => x * ch[a][d], 1)]), [4, 2, 0.5, 0.25, 0])}</div>`;
+  else res = `<div class="mult">${rows(ids.map((d) => [d, ch[st.types[0]][d]]), [2, 0.5, 0])}</div>`;
   v.sc.innerHTML = `<div class="subbar"><span>${esc(t('chartFor', G.gen))}</span>${gamePill()}</div>
-  <p class="note">${esc(t('chartNote'))}</p>
-  <div class="tchart" style="margin-top:10px"><table><thead><tr><th class="r"></th>${ids.map((x) => `<th><span class="tp xs" style="${tvars(x)};writing-mode:vertical-rl;transform:rotate(180deg);height:auto;padding:5px 2px">${esc(tname(x).slice(0, 3))}</span></th>`).join('')}</tr></thead><tbody>${ids.map((a) => `<tr><th class="r">${pill(a, 'xs')}</th>${ids.map((d) => { const x = ch[a][d]; return `<td class="${x === 0 ? 'e0' : x < 1 ? 'e5' : x > 1 ? 'e2' : ''}" title="${esc(tname(a))} → ${esc(tname(d))}: ${multTxt(x)}">${x === 1 ? '' : x === 0 ? '0' : x < 1 ? '½' : '2'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <h3 class="sh">${esc(t('tcTitle'))}</h3>
+  <div class="pad"><div class="seg" style="margin-top:0" role="group">${['def', 'atk'].map((k) => `<button data-act="tcmode" data-m="${k}" class="${st.mode === k ? 'on' : ''}">${esc(t(k === 'def' ? 'tcDef' : 'tcAtk'))}</button>`).join('')}</div></div>
+  <div class="card" style="margin-top:10px"><button class="lrow tcpick" data-act="tcpick"><span class="grow">${st.types.length ? pills(st.types, 'sm') : `<span style="color:var(--accent)">${esc(t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'))}</span>`}</span>${ICON.chev}</button>${res}</div>
+  <h3 class="sh">${esc(t('chartAll'))}</h3>
+  <div class="tchart"><table><thead><tr><th class="r"></th>${ids.map((x) => `<th><span class="tp" style="${tvars(x)}">${esc(tname(x).slice(0, 3))}</span></th>`).join('')}</tr></thead><tbody>${ids.map((a) => `<tr><th class="r"><span class="tp" style="${tvars(a)}">${esc(tname(a).slice(0, 3))}</span></th>${ids.map((d) => { const x = ch[a][d]; return `<td class="${x === 0 ? 'e0' : x < 1 ? 'e5' : x > 1 ? 'e2' : ''}" title="${esc(tname(a))} → ${esc(tname(d))}: ${multTxt(x)}">${x === 1 ? '' : x === 0 ? '0' : x < 1 ? '½' : '2'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="note">${esc(t('chartNote'))}</p>`;
+  v.acts = {
+    tcmode: (b) => { st.mode = b.dataset.m; st.types = st.types.slice(0, st.mode === 'def' ? 2 : 1); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
+  };
 }
 function viewNatures() {
   return View({ title: '', back: true, route: ['page', 'natures'], render: (v) => {
