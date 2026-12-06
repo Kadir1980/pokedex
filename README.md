@@ -2,19 +2,21 @@
 
 An ad-free Pokédex for playing the main-series Pokémon games, in English and German. Pick your game and everything follows it: regional Pokédex, types and stats for that generation, moves, locations, Pokédex entries and the teams of Gym Leaders, the Elite Four and Champions.
 
+Three tabs: **Home** shows your next battle on top and opens every tool (trainers, moves, items and TMs, locations, type chart, EV training, abilities, natures), **Pokédex** in the middle, **Team** on the right. Settings (language, game, offline use, Living Dex) sit behind the gear in the top corner.
+
 The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (DVs in Generations 1–2), real stats, shared weaknesses, move coverage, an overview of every battle in the game grouped by place (how many opponents your team answers, and with which Pokémon), suggestions for gaps, a side-by-side comparison of two teams (from any games), and Pokémon Showdown import and export.
 
-**More → My run** tracks your progress: tick off the trainers you beat and the app shows the next battle, a Pokédex view of what you can catch so far, and folds away the places behind you. An optional Nuzlocke mode logs the first encounter of every place. The battle overview has a damage check for each opponent, every Pokémon page a catch-chance sheet and a Living Dex mark (caught, shiny), **More → EV training** ranks the places for each stat, the team page lists upcoming evolutions and moves, and teams can be shared as a link. The Pokédex search also finds moves, abilities, items, trainers and places.
+**Home → My run** is an overview of your playthrough: the next battle with its level cap and how your team does against it, your team with members above the cap, a box and a graveyard for Nuzlocke runs, the places still open before the next battle, the battles you won with the day, and rules (dupes clause, shiny clause, gifts as extras, level cap). Tick off the trainers you beat and the app also shows a Pokédex view of what you can catch so far and folds away the places behind you. The battle overview has a damage check for each opponent, every Pokémon page a catch-chance sheet, the Living Dex (switched on in the settings) marks caught and shiny Pokémon, **Home → EV training** ranks the places for each stat, the team page lists upcoming evolutions and moves, and teams can be shared as a link. The Pokédex search also finds moves, abilities, items, trainers and places.
 
 Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
 
-**More → Items** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3 it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
+**Home → Items & TMs** lists the items of your game with their effect, price, who holds them (wild Pokémon and trainers), which evolutions need them and which Pokémon use them most in competitive play. For Generations 1–3 it also shows where each item and TM lies on the map. In the team builder every Pokémon can hold an item: the most used items on Pokémon Showdown come first, and one tap applies the most common set (item, ability, moves, nature, EVs).
 
 ## Install on an iPhone
 
 1. Open https://kadir1980.github.io/pokedex/ in Safari.
 2. Tap Share, then **Add to Home Screen**.
-3. Open it from the new icon. It runs full screen, remembers your game, language and last screen, and works offline once you tap **More → Save for offline use**. While it's open it checks for new versions and offers to reload.
+3. Open it from the new icon. It runs full screen, remembers your game, language and last screen, and works offline once you tap **Settings → Save for offline use**. While it's open it checks for new versions and offers to reload.
 
 ## Data
 
