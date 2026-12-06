@@ -365,7 +365,15 @@ table.nat tr:last-child td{border-bottom:0}
 .ans{display:flex;align-items:center;gap:6px;min-width:0}
 .ans b{display:block;font:650 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ans small{display:block;font-size:12px;color:var(--ink2);margin:0}
+.crow .ans small{white-space:normal;overflow:visible}
 .noans{font:650 13.5px var(--sans);color:#d1373a}
+.effx,.resx{display:inline-block;padding:0 5px;border-radius:5px;font:700 11.5px/16px var(--round);vertical-align:1px}
+.effx{background:color-mix(in srgb,#1f9d55 20%,transparent);color:#1a7f46}
+.resx{background:color-mix(in srgb,#2F6BD6 18%,transparent);color:#2457b3}
+:root[data-theme=dark] .effx{color:#4ade80}:root[data-theme=dark] .resx{color:#93b4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .effx{color:#4ade80}:root:not([data-theme=light]) .resx{color:#93b4ff}}
+.vshint{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:2px 0 2px 54px;font-size:12.5px;color:var(--ink2)}
+.vshint .tps{display:inline-flex;gap:4px}
 .mhead2{display:flex;align-items:center;gap:12px;padding:6px var(--gy) 4px var(--gx)}
 .mhead2 .ctop b{font:800 26px/1.15 var(--round)}
 .mhead2 .tps{margin-top:6px}
@@ -597,7 +605,8 @@ const T = {
     allCovered: 'Your moves hit every type super effectively.', covTitle: 'Pokémon with a super-effective move', movesOf: 'Moves',
     covNote: 'Counts damaging moves against single-type Pokémon.', speedOrder: 'Speed order', statsNote: 'Actual stats at each Pokémon’s level with its nature and training.',
     vsAgainst: 'Opponent', pickTrainer: 'Choose a trainer', vsResult: (a, b) => `Your team has an answer to ${a} of ${b}`, noAnswer: 'No answer in your team',
-    safe: 'safe', close: 'close', vsNote: 'Estimated 1-on-1 fights with your levels, natures, training and moves.',
+    safe: 'safe', close: 'close', vsNote: 'Estimated 1-on-1 fights with your levels, natures, training and moves. Answers with a super effective move come first, then those that resist the opponent’s attacks, then the ones that simply hit hardest.',
+    hpLeft: (p) => `${p} HP left`, seWould: 'Super effective would be', resists: 'resists',
     openDex: 'Pokédex entry', changePkmn: 'Change Pokémon', removePkmn: 'Remove from team', nature: 'Nature', neutral: 'neutral',
     pickMove: 'Choose a move', noMove: 'No move', addMove: 'Add move', autoMoves: 'Level-up moves', statsAt: (lv) => `Stats at Lv. ${lv}`, baseTotal: (n) => `Base ${n}`,
     ivs: 'IVs', evs: 'EVs', dvs: 'DVs', statExp: 'Stat Exp', avs: 'AVs', evLeft: (n) => `${n} EVs left`, allMax: 'Max', allZero: '0', evSpread: '252 / 252 / 4',
@@ -690,7 +699,8 @@ const T = {
     allCovered: 'Deine Attacken treffen jeden Typ sehr effektiv.', covTitle: 'Pokémon mit sehr effektiver Attacke', movesOf: 'Attacken',
     covNote: 'Zählt Schadensattacken gegen Pokémon mit einem Typ.', speedOrder: 'Initiative-Reihenfolge', statsNote: 'Echte Werte auf dem Level des Pokémon mit Wesen und Training.',
     vsAgainst: 'Gegner', pickTrainer: 'Trainer wählen', vsResult: (a, b) => `Dein Team hat eine Antwort auf ${a} von ${b}`, noAnswer: 'Keine Antwort im Team',
-    safe: 'sicher', close: 'knapp', vsNote: 'Geschätzte 1-gegen-1-Kämpfe mit deinen Leveln, Wesen, Training und Attacken.',
+    safe: 'sicher', close: 'knapp', vsNote: 'Geschätzte 1-gegen-1-Kämpfe mit deinen Leveln, Wesen, Training und Attacken. Zuerst kommen Antworten mit sehr effektiver Attacke, dann solche, die die Angriffe des Gegners kaum spüren, dann die, die einfach am stärksten zuschlagen.',
+    hpLeft: (p) => `${p} KP übrig`, seWould: 'Sehr effektiv wäre', resists: 'resistent',
     openDex: 'Pokédex-Eintrag', changePkmn: 'Pokémon wechseln', removePkmn: 'Aus dem Team entfernen', nature: 'Wesen', neutral: 'neutral',
     pickMove: 'Attacke wählen', noMove: 'Keine Attacke', addMove: 'Attacke hinzufügen', autoMoves: 'Level-Attacken', statsAt: (lv) => `Werte auf Lv. ${lv}`, baseTotal: (n) => `Basis ${n}`,
     ivs: 'IS', evs: 'FP', dvs: 'DVs', statExp: 'Statuswert-Punkte', avs: 'EW', evLeft: (n) => `${n} FP übrig`, allMax: 'Max', allZero: '0', evSpread: '252 / 252 / 4',
@@ -1749,13 +1759,17 @@ function fighter(pid, lv, st, moves, ab) {
 function duel(a, b) {
   let dOut = 0, bm = null;
   for (const o of a.moves) { const d = hitDmg(o, a.st, a.lv, a.types, b.st, b.types, b.ab); if (d > dOut) { dOut = d; bm = o; } }
-  let dIn = 0;
-  for (const o of b.moves) dIn = Math.max(dIn, hitDmg(o, b.st, b.lv, b.types, a.st, a.types, a.ab));
+  let dIn = 0, im = null;
+  for (const o of b.moves) { const d = hitDmg(o, b.st, b.lv, b.types, a.st, a.types, a.ab); if (d > dIn) { dIn = d; im = o; } }
   const nOut = dOut > 0 ? Math.ceil(b.st.hp / dOut) : 99;
   const faster = a.st.spe > b.st.spe;
   const left = nOut >= 99 ? -1 : 1 - (dIn / a.st.hp) * (faster ? nOut - 1 : nOut);
-  return { win: left > 0, left, nOut, mv: bm ? bm.id : 0, margin: left > 0 ? left + 0.6 / nOut : Math.max(-1, left) };
+  const eff = bm ? effVs(bm.type, b.types, b.ab) : 0, inEff = im ? effVs(im.type, a.types, a.ab) : 0;
+  // type advantage counts: a super effective hit, or taking little from the opponent's best attack
+  const tier = left > 0 ? (eff >= 2 ? 2 : inEff <= 0.5 ? 1 : 0) : -1;
+  return { win: left > 0, left, nOut, mv: bm ? bm.id : 0, mo: bm, eff, inEff, tier, margin: left > 0 ? left + 0.6 / nOut : Math.max(-1, left) };
 }
+const byAnswer = (a, c) => c.tier - a.tier || c.margin - a.margin;
 function counters(bi, team, starter) {
   const A = Math.max(1, ...team.map((p) => p[1]));
   const key = G.id + ':' + bi + ':' + starter + ':' + team.map((p) => p[0]).join(',');
@@ -1771,20 +1785,20 @@ function counters(bi, team, starter) {
     const seen = new Set();
     const me = fighter(pid, A, lvStats(m, A), lf.L[0].filter((x) => x[0] <= A).map((x) => mv(x[1])).filter((o) => o && !seen.has(o.id) && seen.add(o.id)), sureAbil(m));
     if (!me.moves.length) continue;
-    let wins = 0, score = 0;
+    let wins = 0, score = 0, adv = 0;
     const per = [], used = new Map();
     for (const f of foes) {
       const r = duel(me, f);
-      if (r.win) { wins++; used.set(r.mv, (used.get(r.mv) || 0) + 1); }
+      if (r.win) { wins++; used.set(r.mv, (used.get(r.mv) || 0) + 1); if (r.tier > 0) adv += r.tier; }
       score += r.margin;
       per.push(r);
     }
     if (!wins) continue;
     const bst = m.stats.reduce((a, x) => a + x, 0);
-    rows.push({ pid, info, wins, score: score - (info.trade ? 1.5 : 0), per, bst, moves: [...used].sort((a, c) => c[1] - a[1]).map((x) => x[0]).slice(0, 2) });
+    rows.push({ pid, info, wins, adv, score: score - (info.trade ? 1.5 : 0), per, bst, moves: [...used].sort((a, c) => c[1] - a[1]).map((x) => x[0]).slice(0, 2) });
   }
   const eff = (r) => r.wins - (r.info.trade ? 1 : 0);
-  rows.sort((a, c) => eff(c) - eff(a) || c.score - a.score || c.bst - a.bst);
+  rows.sort((a, c) => eff(c) - eff(a) || c.adv - a.adv || c.score - a.score || c.bst - a.bst);
   // one entry per evolution family
   const fam = new Set(), top = [];
   for (const r of rows) {
@@ -1795,7 +1809,7 @@ function counters(bi, team, starter) {
   }
   const perFoe = foes.map((f, i) => {
     const famF = new Set();
-    return rows.filter((r) => r.per[i].win).sort((a, c) => c.per[i].margin - a.per[i].margin || a.per[i].nOut - c.per[i].nOut || c.bst - a.bst)
+    return rows.filter((r) => r.per[i].win).sort((a, c) => byAnswer(a.per[i], c.per[i]) || a.per[i].nOut - c.per[i].nOut || c.bst - a.bst)
       .filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (famF.has(ch)) return false; famF.add(ch); return true; }).slice(0, 3);
   });
   const out = { A, top: top.slice(0, 8), perFoe };
@@ -2389,10 +2403,12 @@ function teamVsHtml(tm) {
 }
 function vsDetail(tm, mine, it) {
   return `<div class="vsdet">${it.team.map((p, k) => {
-    const res = mine.map((me, i) => ({ i, r: duel(me, it.foes[k]) })).sort((a, c) => c.r.margin - a.r.margin);
-    const best = res.filter((x) => x.r.win).slice(0, 2);
+    const foe = it.foes[k];
+    const best = mine.map((me, i) => ({ i, r: duel(me, foe) })).filter((x) => x.r.win).sort((a, c) => byAnswer(a.r, c.r)).slice(0, 2);
+    const weak = typeIds().filter((x) => effVs(x, foe.types, foe.ab) >= 2);
+    const hint = best.some((x) => x.r.eff >= 2) || !weak.length ? '' : `<div class="vshint">${esc(t('seWould'))} ${pills(weak, 'xs')}</div>`;
     return `<div class="crow vsrow"><button class="vsfoe" data-pid="${p[0]}">${spr(p[0], 46)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span>${pills(typesOf(MON.get(p[0])), 'xs')}</span></button>
-      <span class="vsans">${best.length ? best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(moveName(r.mv))} · ${esc(r.left > 0.5 ? t('safe') : t('close'))}</small></span></span>`).join('') : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span></div>`;
+      <span class="vsans">${best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(r.mo ? r.mo.name : moveName(r.mv))}${r.eff >= 2 ? ` <span class="effx">${multTxt(r.eff)}</span>` : r.inEff <= 0.5 ? ` <span class="resx">${esc(t('resists'))}</span>` : ''} · ${esc(t('hpLeft', pct(Math.max(1, Math.round(r.left * 100)))))}</small></span></span>`).join('')}${best.length ? '' : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span>${hint}</div>`;
   }).join('')}</div>`;
 }
 function viewMember(id, i) { const v = View({ title: '', back: true, render: renderMember, route: ['member', id + ':' + i], state: { set: 'ev' } }); v.id = id; v.i = i; return v; }
