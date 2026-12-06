@@ -2,7 +2,7 @@
 
 An ad-free Pokédex for playing the main-series Pokémon games, in English and German. Pick your game and everything follows it: regional Pokédex, types and stats for that generation, moves, locations, Pokédex entries and the teams of Gym Leaders, the Elite Four and Champions.
 
-The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (DVs in Generations 1–2), real stats, shared weaknesses, move coverage, an overview of every battle in the game grouped by place (how many opponents your team answers, and with which Pokémon), suggestions for gaps, and Pokémon Showdown import and export.
+The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (DVs in Generations 1–2), real stats, shared weaknesses, move coverage, an overview of every battle in the game grouped by place (how many opponents your team answers, and with which Pokémon), suggestions for gaps, a side-by-side comparison of two teams (from any games), and Pokémon Showdown import and export.
 
 Every trainer page also suggests counters: Pokémon you can catch before that battle in your game, ranked by an estimated 1-on-1 fight against each member of the opponent's team.
 
@@ -18,6 +18,7 @@ Every trainer page also suggests counters: Pokémon you can catch before that ba
 
 - Pokédex data, sprites and artwork: [PokéAPI](https://pokeapi.co) (pokeapi/pokeapi and pokeapi/sprites).
 - Boss teams: [nuzlocke.data](https://github.com/domtronn/nuzlocke.data), checked against [diballesteros/nuzlocke](https://github.com/diballesteros/nuzlocke) and PokémonDB.
+- Trainer pictures: the in-game sprites of Generations 1–5 from the [Smogon sprite repository](https://github.com/smogon/sprites) (canonical sprites only; property of Nintendo / Game Freak / The Pokémon Company).
 - Items and icons: PokéAPI. Item locations for Generations 1–3: the [pret](https://github.com/pret) disassemblies (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered).
 - Most used items and sets: Pokémon Showdown's public usage stats via [pkmn/smogon](https://github.com/pkmn/smogon); which items Sword & Shield and Scarlet & Violet still have: [@pkmn/dex](https://github.com/pkmn/ps) (MIT).
 
