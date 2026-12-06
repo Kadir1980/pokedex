@@ -414,6 +414,8 @@ table.rng.tstats th:first-child,table.rng.tstats td:first-child{width:62px;paddi
 .resx{background:color-mix(in srgb,#2F6BD6 18%,transparent);color:#2457b3}
 :root[data-theme=dark] .effx{color:#4ade80}:root[data-theme=dark] .resx{color:#93b4ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .effx{color:#4ade80}:root:not([data-theme=light]) .resx{color:#93b4ff}}
+.lvline{padding:6px 0;gap:10px;border:0}
+.lvval{min-width:36px;text-align:center;font:700 18px var(--round);font-variant-numeric:tabular-nums}
 .calcbtn{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:auto;border-radius:20px;background:var(--fill);color:var(--accent)}
 .calcbtn svg{width:20px;height:20px}
 .calcpick{display:flex;gap:6px;overflow-x:auto;padding:0 var(--gy) 4px var(--gx);scrollbar-width:none}
@@ -792,6 +794,12 @@ const T = {
     vsLvNoteShort: "Everyone fights at least at the opponent's level.", locItemShort: 'Item balls and hidden items on the map.',
     popNoteShort: (m) => `Pokémon Showdown usage, ${m}.`, spotNoteShort: 'The pin counts spots on the map.',
     abilNoGenShort: (g) => `${g} has no abilities.`, cmpRulesShort: (g) => `Measured with the rules of ${g}.`,
+    catchTitle: 'Catch chance', catchSub: (r) => `Catch rate ${r} · per ball, HP and status`, hpFull: 'Full', hpHalf: 'Half', hpRed: 'Red', hp1: '1 HP',
+    stNone: 'No status', stSleep: 'Sleep/Freeze', stPar: 'Par/Psn/Brn', perBall: 'Chance per ball', sureCatch: 'always works', ballsFor90: (n) => (n === 1 ? 'usually one ball' : `about ${n} balls for 90%`),
+    ball_poke: 'Poké Ball', ball_great: 'Great Ball', ball_ultra: 'Ultra Ball', ball_net: 'Net Ball', ball_nest: 'Nest Ball', ball_quick: 'Quick Ball', ball_dusk: 'Dusk Ball', ball_timer: 'Timer Ball',
+    netCond: 'Water and Bug', nestCond: 'low levels', quickCond: 'first turn', duskCond: 'at night and in caves', timerCond: 'from turn 10',
+    catchNote: 'An estimate without critical captures and without bonuses from O-Powers, Pokédex progress or dark grass.',
+    comingUp: 'Coming up', evoAt: (n, l) => `${n} at Lv. ${l}`, evoNow: (n) => `can evolve into ${n} now`,
     calcTitle: 'Damage check', yourMoves: 'Your moves', foeMoves: "Opponent's moves", noDmgMoves: 'No damaging moves', noKO: 'no KO',
     hitsKO: (a, b) => (a === b ? `${a} hit${a > 1 ? 's' : ''} to KO` : `${a}–${b} hits to KO`), youFirst: (a, b) => `You move first (Speed ${a} vs ${b})`,
     foeFirst: (a, b) => `The opponent moves first (Speed ${b} vs ${a})`, speedTie: 'Same Speed: either side can move first', assumed: 'estimated by type',
@@ -917,6 +925,12 @@ const T = {
     vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
     abilNoGenShort: (g) => `${g} hat keine Fähigkeiten.`, cmpRulesShort: (g) => `Bewertet nach den Regeln von ${g}.`,
+    catchTitle: 'Fangchance', catchSub: (r) => `Fangrate ${r} · je Ball, KP und Status`, hpFull: 'Voll', hpHalf: 'Halb', hpRed: 'Rot', hp1: '1 KP',
+    stNone: 'Kein Status', stSleep: 'Schlaf/Eis', stPar: 'Para/Gift/Brand', perBall: 'Chance je Ball', sureCatch: 'klappt immer', ballsFor90: (n) => (n === 1 ? 'meist reicht einer' : `etwa ${n} Bälle für 90 %`),
+    ball_poke: 'Pokéball', ball_great: 'Superball', ball_ultra: 'Hyperball', ball_net: 'Netzball', ball_nest: 'Nestball', ball_quick: 'Flottball', ball_dusk: 'Finsterball', ball_timer: 'Timerball',
+    netCond: 'Wasser und Käfer', nestCond: 'niedriges Level', quickCond: 'erste Runde', duskCond: 'nachts und in Höhlen', timerCond: 'ab Runde 10',
+    catchNote: 'Eine Schätzung ohne kritischen Fang und ohne Boni durch O-Kräfte, Pokédex-Fortschritt oder dunkles Gras.',
+    comingUp: 'Demnächst', evoAt: (n, l) => `${n} ab Lv. ${l}`, evoNow: (n) => `kann sich jetzt zu ${n} entwickeln`,
     calcTitle: 'Schadensrechner', yourMoves: 'Deine Attacken', foeMoves: 'Attacken des Gegners', noDmgMoves: 'Keine Schadensattacken', noKO: 'kein K.O.',
     hitsKO: (a, b) => (a === b ? `${a} Treffer bis K.O.` : `${a}–${b} Treffer bis K.O.`), youFirst: (a, b) => `Du ziehst zuerst (Initiative ${a} gegen ${b})`,
     foeFirst: (a, b) => `Der Gegner zieht zuerst (Initiative ${b} gegen ${a})`, speedTie: 'Gleich schnell: Zufall, wer zuerst zieht', assumed: 'nach Typ geschätzt',
@@ -976,6 +990,7 @@ const ICON = {
   info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5.2" stroke-linecap="round"/><circle cx="10" cy="6.1" r="1.05" fill="currentColor" stroke="none"/></svg>',
   plus: '<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>',
   calc: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2.5"/><path d="M7 6.5h6M7.5 10.5h.01M10 10.5h.01M12.5 10.5h.01M7.5 13.5h.01M10 13.5h.01M12.5 13.5h.01"/></svg>',
+  ballw: '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h4.6M12.6 10h4.6"/><circle cx="10" cy="10" r="2.4"/></svg>',
   check: '<svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ball: '<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><path d="M5 50h30M65 50h30" stroke="currentColor" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
   cat: {
@@ -1528,6 +1543,18 @@ function renderDex(v) {
   };
   dexList(v);
 }
+function searchOthers(v) {
+  const q = norm(v.state.q || ''), lim = 5, out = [];
+  const add = (title, rows) => { if (rows.length) out.push(`<h3 class="sh">${esc(title)}<b>${rows.length > lim ? `${lim} / ${rows.length}` : rows.length}</b></h3><div class="list">${rows.slice(0, lim).join('')}</div>`); };
+  const hit = (...names) => names.some((n) => n && norm(n).includes(q));
+  add(t('moves'), [...GD.moveSet].map(mv).filter((o) => o && hit(o.name, MOVE.get(o.id).name)).sort((a, b) => a.name.localeCompare(b.name, locale())).map((o) => `<button class="lrow" data-move="${o.id}">${cat(o.cat)}<span class="grow">${esc(o.name)}</span>${pill(o.type, 'xs')}${ICON.chev}</button>`));
+  if (gameHasAbil()) add(t('abilities'), [...ABIL.values()].filter((a) => a.gen <= G.gen && hit(abilName(a.id), a.name)).map((a) => `<button class="lrow" data-abil="${a.id}"><span class="grow">${esc(abilName(a.id))}<small class="clamp2">${esc(abilDesc(a.id))}</small></span>${ICON.chev}</button>`));
+  if (itemsReady()) add(t('items'), [...IG[G.id].set].map(itemObj).filter((o) => o && hit(itemName(o.id), o.en)).map((o) => `<button class="lrow" data-item="${o.id}">${itemIcon(o.id, 28)}<span class="grow">${esc(itemName(o.id))}</span>${ICON.chev}</button>`));
+  else if (!v.searchItems) { v.searchItems = true; ensureItems().then(() => { if (v.el.isConnected) dexList(v); }).catch(() => {}); }
+  add(t('trainers'), GD.boss.map((b, i) => i).filter((i) => hit(bossName(GD.boss[i].n), GD.boss[i].n)).map((i) => `<button class="lrow" data-boss="${i}"><span class="grow">${esc(bossName(GD.boss[i].n))}<small>${esc(bossLoc(GD.boss[i].l))}</small></span>${ICON.chev}</button>`));
+  if (GD.byArea) add(t('locations'), [...GD.byArea.keys()].filter((a) => hit(areaName(a), GD.areas[a])).map((a) => `<button class="lrow" data-area="${a}"><span class="grow">${esc(areaName(a))}</span>${ICON.chev}</button>`));
+  return out.join('');
+}
 function dexList(v) {
   let mode = store.get('mode', 'regional');
   if (mode === 'catch' && !(runAvail() && G.enc)) mode = 'regional';
@@ -1570,7 +1597,9 @@ function dexList(v) {
     }).join('')}</div>`;
   }).join('');
   const nb = cs ? nextBoss() : -1;
-  v.sc.querySelector('.dexOut').innerHTML = total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${cs ? `<div class="count">${esc(nb >= 0 ? t('catchNote', total, bossName(GD.boss[nb].n)) : t('catchAll', total))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
+  const others = q.length >= 2 ? searchOthers(v) : '';
+  if (!total && others) { v.sc.querySelector('.dexOut').innerHTML = others; return; }
+  v.sc.querySelector('.dexOut').innerHTML = !total ? `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>` : others ? `${html}${others}` : total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${cs ? `<div class="count">${esc(nb >= 0 ? t('catchNote', total, bossName(GD.boss[nb].n)) : t('catchAll', total))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
 }
 
 /* ---------------- Pokémon detail ---------------- */
@@ -1620,6 +1649,7 @@ function renderMon(v) {
     step: (b) => { const s = sp.sid + +b.dataset.d; if (SP[s]) { v.pid = SP[s].forms[0]; v.render(); v.sc.scrollTop = 0; saveNav(); } },
     mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
     gamejump: async (b) => { await setGame(b.dataset.g); },
+    catch: () => openCatch(MON.get(v.pid)),
   };
   monTab(v);
 }
@@ -1656,6 +1686,7 @@ function tabAbout(m) {
     <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b></div>
     <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
     ${G.gen >= 3 ? `<div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div>` : ''}</div>`;
+  if (sp.capture) h += `<div class="list" style="margin-top:12px"><button class="lrow" data-act="catch"><span class="ic" style="background:#E3350D">${ICON.ballw}</span><span class="grow">${esc(t('catchTitle'))}<small>${esc(t('catchSub', sp.capture))}</small></span>${ICON.chev}</button></div>`;
   const held = GD.held[m.pid] || [];
   if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<button class="lrow" data-item="${it}">${ITEMS ? itemIcon(it, 28) : ''}<span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b>${ICON.chev}</button>`).join('')}</div>`;
   return h;
@@ -2661,6 +2692,7 @@ function renderTeam(v) {
   <div class="tgrid">${slots}</div>
   ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${TEAM_TABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
   <div class="ttb">${body}</div>
+  ${team.length ? timelineHtml(team) : ''}
   ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
   <h3 class="sh">${esc(t('teamActions'))}</h3><div class="list">
     <button class="lrow" data-act="rename"><span class="grow">${esc(t('rename'))}</span>${ICON.chev}</button>
@@ -2691,6 +2723,17 @@ function renderTeam(v) {
     importin: () => openImport(tm.id),
     del: () => openDelete(tm, () => pop()),
   };
+}
+// what each member gets next: evolutions that are possible in this game, and the next level-up moves
+function timelineHtml(team) {
+  const rows = team.map((mb) => {
+    const ok = (m) => m[1] <= G.vgo && (!m[2].length || m[2].some((r) => G.regions.includes(r)));
+    const evo = (EVO_FROM.get(mb.pid) || []).filter(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid)).map(([tp, ms]) => { const m = ms.find(ok); return m ? (m[5] ? (m[5] > mb.lv ? t('evoAt', monName(tp), m[5]) : t('evoNow', monName(tp))) : `${monName(tp)}: ${evoText(m)}`) : ''; }).filter(Boolean);
+    const lf = learnFor(MON.get(mb.pid)), next = lf ? lf.L[0].filter(([l, id]) => l > mb.lv && MOVE.has(id)).sort((a, b) => a[0] - b[0]).slice(0, 3) : [];
+    if (!evo.length && !next.length) return '';
+    return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${evo.length ? `<div class="meta">${esc(evo.join(' · '))}</div>` : ''}${next.length ? `<div class="meta">${next.map(([l, id]) => `<span class="tag">Lv. ${l}</span><span>${esc(mv(id).name)}</span>`).join('')}</div>` : ''}</div></div>`;
+  }).join('');
+  return rows ? `<h3 class="sh">${esc(t('comingUp'))}</h3><div class="card">${rows}</div>` : '';
 }
 const multSym = (x) => (x === 1 ? '' : x === 0 ? '0' : multTxt(x));
 const multCls = (x) => (x === 0 ? 'di' : x >= 4 ? 'dw4' : x > 1 ? 'dw' : x <= 0.25 ? 'dr4' : x < 1 ? 'dr' : '');
@@ -2806,6 +2849,49 @@ function vsDetail(tm, it, fights, under) {
       <span class="vsans">${best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(r.mo ? r.mo.name : moveName(r.mv))}${r.eff >= 2 ? ` <span class="effx">${multTxt(r.eff)}</span>` : r.inEff <= 0.5 ? ` <span class="resx">${esc(t('resists'))}</span>` : ''} · ${esc(t('hpLeft', pct(Math.max(1, Math.round(r.left * 100)))))}</small></span></span>`).join('')}${best.length ? '' : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span>${hint}</div>`;
   }).join('')}</div>`;
 }
+/* catch chance per ball, from the catch rate, HP left and status (Generation 3+ formula; 1-2 approximated) */
+const BALLS = [
+  ['poke', () => 1, 1], ['great', () => 1.5, 1], ['ultra', () => 2, 1],
+  ['net', (c) => (c.types.includes(11) || c.types.includes(7) ? (G.gen >= 7 ? 3.5 : 3) : 0), 3, 'netCond'],
+  ['nest', (c) => ((G.gen >= 5 ? 41 : 40) - c.lv) / 10, 3, 'nestCond'],
+  ['quick', () => (G.gen >= 5 ? 5 : 4), 4, 'quickCond'],
+  ['dusk', () => (G.gen >= 7 ? 3 : 3.5), 4, 'duskCond'],
+  ['timer', () => 4, 3, 'timerCond'],
+];
+function catchP(rate, hpMax, hpCur, ball, status) {
+  const a = Math.floor(((3 * hpMax - 2 * hpCur) * rate * ball) / (3 * hpMax)) * status;
+  if (a >= 255) return 1;
+  if (a <= 0) return 0;
+  const b = G.gen >= 5 ? 65536 / Math.pow(255 / a, 3 / 16) : 1048560 / Math.sqrt(Math.sqrt(16711680 / a));
+  return Math.min(1, Math.pow(b / 65536, 4));
+}
+function openCatch(m) {
+  const sp = SP[m.sid], es = GD.byPid.get(m.pid) || [], lvs = es.map((e) => e[4]).filter((x) => x != null).sort((a, b) => a - b);
+  const c = { lv: lvs.length ? lvs[Math.floor(lvs.length / 2)] : 20, hp: 'full', st: 'none', types: typesOf(m) };
+  const body = () => {
+    const hpMax = lvStats(m, c.lv).hp, hpCur = { full: hpMax, half: Math.ceil(hpMax / 2), red: Math.max(1, Math.floor(hpMax * 0.15)), one: 1 }[c.hp];
+    const status = { none: 1, sleep: G.gen >= 5 ? 2.5 : 2, par: 1.5 }[c.st];
+    const rows = BALLS.filter(([, f, gen]) => G.gen >= gen && f(c) > 1 || gen === 1).filter(([k, f, gen]) => gen === 1 || f(c) > 1).map(([k, f, , cond]) => {
+      const p = catchP(sp.capture, hpMax, hpCur, Math.max(1, f(c)), status), n = p >= 1 ? 1 : p > 0 ? Math.ceil(Math.log(0.1) / Math.log(1 - p)) : 0;
+      return `<div class="calcrow"><span class="grow"><b>${esc(t('ball_' + k))}</b><small>${cond ? esc(t(cond)) + ' · ' : ''}${esc(p >= 1 ? t('sureCatch') : n ? t('ballsFor90', n) : '—')}</small></span><b class="calcpct${p >= 0.5 ? ' ko' : ''}">${p >= 1 ? '100' : pctN(p * 100)} %</b></div>`;
+    }).join('');
+    const seg = (key, opts) => `<div class="seg" style="margin-top:8px" role="group">${opts.map(([k, l]) => `<button data-c="${key}" data-v="${k}" class="${c[key] === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+    return `<div class="calcvs" style="grid-template-columns:auto 1fr;text-align:left"><div>${spr(m.pid, 56)}</div><div style="align-items:flex-start"><b>${esc(monName(m.pid))}</b><small>${esc(t('catchRate'))} ${sp.capture}</small></div></div>
+    <div class="pad"><div class="lrow lvline"><span class="grow">${esc(t('level'))}</span><button class="stepper" data-c="lv" data-v="-1" aria-label="−">−</button><b class="lvval">${c.lv}</b><button class="stepper" data-c="lv" data-v="1" aria-label="+">+</button></div>
+    ${seg('hp', [['full', t('hpFull')], ['half', t('hpHalf')], ['red', t('hpRed')], ['one', t('hp1')]])}
+    ${seg('st', [['none', t('stNone')], ['sleep', t('stSleep')], ['par', t('stPar')]])}</div>
+    <h3 class="sh">${esc(t('perBall'))}</h3><div class="card">${rows}</div><p class="note">${esc(t('catchNote'))}</p>`;
+  };
+  openSheet(t('catchTitle'), body(), (e) => {
+    const btn = e.target.closest('[data-c]');
+    if (!btn) return;
+    if (btn.dataset.c === 'lv') c.lv = clampN(c.lv + +btn.dataset.v, 1, 100);
+    else c[btn.dataset.c] = btn.dataset.v;
+    $('#sheetBody').innerHTML = body();
+  });
+}
+const pctN = (x) => (x < 1 ? x.toFixed(1) : Math.round(x)).toLocaleString(locale());
+
 /* damage check: one team member against one opponent, both ways */
 function dmgRange(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
   const phys = o.cat === 2;
