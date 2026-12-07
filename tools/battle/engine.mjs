@@ -7,7 +7,8 @@ import {Battle as ClientBattle} from '@pkmn/client';
 import {Protocol} from '@pkmn/protocol';
 import {LogFormatter} from '@pkmn/view';
 
-const gens = new Generations(Dex);
+// every Pokémon, move and item the engine knows, also those from other generations: a Gen 5 team can fight Red
+const gens = new Generations(Dex, (d) => !!d.exists && !(d.kind === 'Ability' && d.id === 'noability'));
 const MAX_TURNS = 300;
 
 /* ---------------- teams ---------------- */
@@ -45,6 +46,7 @@ function toSet(dex, m) {
     ivs: m.ivs,
     evs: m.evs,
     gender: '',
+    teraType: dex.gen >= 9 && m.tera ? m.tera : undefined,
   };
 }
 
@@ -98,10 +100,11 @@ function estimate(battle, me, foe, move) {
 // knock-outs are preferred (strong), a few setups and status moves get a bonus when they make sense
 // (expert). They only switch when a Pokémon faints, and then send the next one in team order.
 class GameAI extends BattleStreams.BattlePlayer {
-  constructor(stream, battleStream, slot) {
+  constructor(stream, battleStream, slot, teraAces) {
     super(stream);
     this.bs = battleStream;
     this.slot = slot;
+    this.teraAces = new Set(teraAces || []); // Pokémon that carry a Tera Type in the game's data
   }
 
   receiveError() {
@@ -169,13 +172,26 @@ class GameAI extends BattleStreams.BattlePlayer {
       o.score = s;
     }
     opts.sort((a, b) => b.score - a.score);
-    return `move ${opts[0].n}`;
+    const pick = opts[0], act = req.active[0];
+    const last = req.side.pokemon.filter((p) => !p.condition.endsWith(' fnt')).length === 1;
+    let choice = `move ${pick.n}`;
+    // like the games: Mega Evolution right away, a Z-Move with the attack it boosts, Dynamax and Tera for the last Pokémon or the ace
+    if (act.canMegaEvo) choice += ' mega';
+    else if (act.canZMove && act.canZMove[pick.n - 1] && pick.dmg > 0) choice += ' zmove';
+    else if (act.canDynamax && last) choice += ' dynamax';
+    else if (act.canTerastallize && (me.set.teraType && this.teraAces.has(me.set.species) || last)) choice += ' terastallize';
+    return choice;
   }
 }
 
 /* ---------------- what the page sees ---------------- */
 
-const mon = (p) => p && {species: p.speciesForme, name: p.name, level: p.level, hp: p.hp, maxhp: p.maxhp, status: p.status || '', fainted: !!p.fainted, boosts: {...p.boosts}};
+const VOLS = ['substitute', 'confusion', 'dynamax', 'leechseed', 'taunt', 'encore', 'perishsong', 'yawn', 'curse', 'attract'];
+const mon = (p) => p && {
+  species: p.speciesForme, name: p.name, level: p.level, hp: p.hp, maxhp: p.maxhp, status: p.status || '', fainted: !!p.fainted,
+  boosts: {...p.boosts}, types: p.types, ability: p.ability || '', item: p.item || '', moves: p.moveSlots.map((m) => m.id), tera: p.terastallized || '',
+  vol: Object.keys(p.volatiles || {}).filter((k) => VOLS.includes(k)),
+};
 const side = (s) => ({name: s.name, active: mon(s.active[0]), team: s.team.map(mon), total: s.totalPokemon});
 const snapshot = (b) => ({turn: b.turn, weather: b.field.weather || '', p1: side(b.p1), p2: side(b.p2)});
 // '(Samurott lost ||−260/260||100%|| of its health!)' -> '(Samurott lost 100% of its health!)'
@@ -188,7 +204,7 @@ function createEngine(post) {
     stop();
     const bs = new BattleStreams.BattleStream();
     const streams = BattleStreams.getPlayerStreams(bs);
-    const ai = new GameAI(streams.p2, bs, 'p2');
+    const ai = new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form)));
     void ai.start();
     const client = new ClientBattle(gens);
     const fmt = new LogFormatter('p1', client);
@@ -220,7 +236,9 @@ function createEngine(post) {
           try {
             client.add(args, kwArgs);
           } catch (e) { /* keep going: the log is only for show */ }
-          items.push({k: key, a: args.slice(1, 3), text, snap: snapshot(client)});
+          const kw = {};
+          for (const k of ['from', 'of', 'miss', 'still', 'upkeep', 'notarget', 'spread', 'silent']) if (kwArgs[k] !== undefined) kw[k] = kwArgs[k] === true ? 1 : String(kwArgs[k]);
+          items.push({k: key, a: args.slice(1), kw, text, snap: snapshot(client)});
           if (key === 'turn' && +args[1] > MAX_TURNS) void bs.write('>forcetie');
         }
         if (request) {
@@ -251,7 +269,7 @@ function createEngine(post) {
       const bs = new BattleStreams.BattleStream();
       const streams = BattleStreams.getPlayerStreams(bs);
       void new GameAI(streams.p1, bs, 'p1').start();
-      void new GameAI(streams.p2, bs, 'p2').start();
+      void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form))).start();
       let winner = null, turn = 0, hitter = ''; // hitter: the Pokémon of your team that attacked last
       const cmd = startCommand(msg);
       const done = (async () => {
