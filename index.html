@@ -2073,8 +2073,8 @@ function sndCtx() {
 // master volume, then a limiter so sounds that play together don't distort
 function sndChain(c) {
   const out = c.createGain(), lim = c.createDynamicsCompressor();
-  out.gain.value = 0.9;
-  lim.threshold.value = -3;
+  out.gain.value = 1.5;
+  lim.threshold.value = -2;
   lim.knee.value = 0;
   lim.ratio.value = 20;
   lim.attack.value = 0.002;
