@@ -145,6 +145,75 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 @keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.qh.new,.search.shake{animation:none}.qstage .art{transition:none}}
 
+/* battle */
+.bban{position:relative;display:flex;align-items:center;gap:8px;width:auto;min-height:92px;margin:12px var(--gy) 0 var(--gx);padding:12px 12px 12px 16px;border-radius:18px;background:linear-gradient(112deg,#C7362B 0 56%,#26386E 56% 100%);color:#fff;text-align:left;overflow:hidden}
+.bban:active{filter:brightness(.93)}
+.bbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bbt b{font:800 22px/1.1 var(--round)}
+.bbt small{font:600 13px/1.25 var(--sans);opacity:.9}
+.bbvs{flex:none;display:flex;align-items:center;gap:2px}
+.bbvs em{font:900 italic 17px/1 var(--round);letter-spacing:-.02em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.flip{display:inline-flex;transform:scaleX(-1)}
+.bgo{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.card.bsim{margin-top:14px;padding:14px 16px}
+.bsim b{font:700 17px/1.3 var(--round)}
+.bsim p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.bsbar{height:8px;margin-top:10px;border-radius:4px;background:var(--fill);overflow:hidden}
+.bsbar i{display:block;height:100%;border-radius:4px;background:var(--good);transition:width .3s}
+.bsbar.run i{background:var(--accent)}
+.ssh{margin:16px var(--gy) 6px var(--gx);font:600 13px/1.2 var(--sans);color:var(--ink2)}
+.bt{display:flex;flex-direction:column;min-height:100%}
+.bfield{position:relative;display:grid;grid-template-rows:1fr 1fr;gap:4px;height:min(78vw,330px);margin:4px var(--gy) 0 var(--gx);padding:10px 8px;border-radius:20px;background:linear-gradient(180deg,#E3F1FF 0,#EEF7E6 58%,#D9EDC9 100%);overflow:hidden}
+:root[data-theme=dark] .bfield{background:linear-gradient(180deg,#1C2836 0,#1E2A22 58%,#20301F 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bfield{background:linear-gradient(180deg,#1C2836 0,#1E2A22 58%,#20301F 100%)}}
+.bfoe,.bme{display:flex;align-items:center;gap:6px;min-height:0}
+.binfo{flex:1;min-width:0}
+.bpic{position:relative;flex:none;width:44%;max-width:150px;aspect-ratio:1;transition:opacity .4s,transform .4s}
+.bpic::after{content:"";position:absolute;left:8%;right:8%;bottom:4%;height:16%;border-radius:50%;background:rgba(40,70,30,.16);z-index:-1}
+.bme .bpic{width:48%;max-width:165px}
+.bpic.flip{transform:scaleX(-1)}
+.bpic.out{opacity:0;transform:translateY(18px)}
+.bpic.flip.out{transform:scaleX(-1) translateY(18px)}
+.bpic.hit{animation:bhit .45s ease}
+.bpic.flip.hit{animation:bhitf .45s ease}
+@keyframes bhit{0%,100%{opacity:1}20%,60%{opacity:.25}40%,80%{opacity:1}}
+@keyframes bhitf{0%,100%{opacity:1;transform:scaleX(-1)}20%,60%{opacity:.25;transform:scaleX(-1)}40%,80%{opacity:1;transform:scaleX(-1)}}
+.bbox{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--cell) 88%,transparent);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bnm{display:flex;align-items:baseline;gap:6px;min-width:0}
+.bnm b{min-width:0;font:700 15px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnm span{flex:none;font-size:12.5px;color:var(--ink2)}
+.bnm em{flex:none;padding:1px 5px;border-radius:4px;font:800 10px/1.3 var(--sans);font-style:normal;color:#fff}
+.bhp{height:7px;margin-top:6px;border-radius:4px;background:var(--fill);overflow:hidden}
+.bhp i{display:block;height:100%;border-radius:4px;transition:width .6s ease,background-color .6s}
+.bmeta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font:600 12px/1 var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.bballs{display:flex;gap:3px}
+.bballs i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.bballs i.on{background:var(--accent);box-shadow:none}
+.bballs i.out{background:var(--ink3);box-shadow:none;opacity:.5}
+.btext{margin:10px var(--gy) 0 var(--gx);padding:12px 14px;min-height:50px;border-radius:14px;background:var(--cell)}
+.btext p{margin:0;font-size:15.5px;line-height:1.35}
+.bctl{margin:10px var(--gy) 0 var(--gx)}
+.bctl .list{margin:0}
+.bmoves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bmoves button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:60px;padding:8px 12px;border-radius:14px;background:var(--tb);color:var(--tx);text-align:left}
+.bmoves button b{font:700 15px/1.2 var(--round)}
+.bmoves button small{margin-top:3px;font:600 12px/1 var(--round);opacity:.85;font-variant-numeric:tabular-nums}
+.bmoves button:disabled{opacity:.35}
+.bmoves button:active{filter:brightness(.92)}
+.brow{display:flex;gap:8px;margin-top:8px}
+.brow .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px;font-size:15px}
+.btn.bq{flex:0 0 auto;color:var(--bad)}
+.bwait{min-height:60px;margin:0}
+.bres{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0}
+.bres b{font:800 26px/1.2 var(--round)}
+.bres.win b{color:var(--good)}
+.bres.loss b{color:var(--bad)}
+.bres span{font-size:14px;color:var(--ink2)}
+.blog{padding:0 var(--gy) 20px var(--gx)}
+.blog p{margin:0;padding:4px 0;font-size:14.5px;line-height:1.35}
+.blog h5{margin:12px 0 2px;font:700 13px/1.2 var(--sans);color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.bpic,.bhp i{transition:none}}
+
 /* views */
 .tab{position:absolute;inset:0 0 calc(50px + var(--sb)) 0}
 .tab[hidden]{display:none}
@@ -869,14 +938,14 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: the “Who’s that Pokémon?” mini game, item locations for Platinum and HeartGold & SoulSilver, and trainers in story order. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: battles against any trainer on Pokémon Showdown’s engine, with classic fights like Red on Mt. Silver. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
     pickStarter: 'Pick your starter above to leave out the other two.',
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
-    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
+    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', battle: 'Battle', battleSub: 'Test your team against any trainer', battleYou: 'Your team', battleFoe: 'Opponent', battleNoTeam: 'Build a team first', battleNoTeamSub: 'The Team tab is where your teams live', battleStart: 'Start battle', battleSim: (n) => `Simulate ${n} battles`, battleSimming: (a, n) => `Simulating ${n} battles…`, battleSimProg: (a, n) => `${a} of ${n} battles played`, battleSimRes: (w, n) => `Your team won ${w} of ${n} battles`, battleSimTurns: (n) => `About ${n} turns per battle.`, battleSimTop: (m, n) => `Top scorer: ${m} with ${n} knock-outs.`, battleNoteShort: 'Runs on Pokémon Showdown’s battle engine. Battle text is in English.', battleNote: 'The battles run on the battle engine of Pokémon Showdown, so the rules of the opponent’s game apply. Trainers pick their moves the way they do in the games and only switch when a Pokémon faints. Items from the bag are not used, and the IVs and natures of their Pokémon are estimated. The simulation lets the same AI play your team.', battleClassics: 'Classic battles', battleThisGame: (g) => `Trainers in ${g}`, battleNoEngine: 'The battle engine could not start.', battleLoading: 'Loading…', battleFainted: 'Fainted', battleActive: 'In battle', battlePickNext: 'Choose your next Pokémon.', battleWhat: (n) => `What will ${n} do?`, battleSwitch: 'Pokémon', battleLog: 'Log', battleQuit: 'Give up', battleQuitYes: 'Give up this battle', battleTurn: (n) => `Turn ${n}`, battleWon: 'You won!', battleLost: 'You lost', battleTie: 'Draw', battleTurns: (n) => `${n} turns`, battleAgain: 'Rematch', battleOther: 'New battle', battlePP: 'PP', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
     offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
     install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
@@ -950,7 +1019,7 @@ const T = {
     aboutText: [
       'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, items, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder with item suggestions. Your game, language, teams and last screen are remembered.',
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
-      'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
+      'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Battles run on the battle engine of <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT licence), packaged by <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
       'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
       'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
@@ -1007,14 +1076,14 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: das Minispiel „Wer ist das Pokémon?“, Fundorte von Items für Platin und HeartGold & SoulSilver und Trainer in Story-Reihenfolge. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: Kämpfe gegen jeden Trainer mit der Engine von Pokémon Showdown, dazu legendäre Kämpfe wie Rot auf dem Silberberg. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
     pickStarter: 'Wähle oben deinen Starter, dann fallen die anderen beiden weg.',
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
-    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
+    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.-o.s.`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown. Kampftexte sind auf Englisch.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Trainer wählen ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
     offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
@@ -1088,7 +1157,7 @@ const T = {
     aboutText: [
       'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Items, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder mit Item-Tipps. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
-      'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
+      'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Kämpfe laufen mit der Kampf-Engine von <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT-Lizenz), verpackt von <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>).',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
       'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
       'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
@@ -1668,6 +1737,7 @@ function renderHub(v) {
   const tiles = ts.map((x, k) => tile(x[0], x[1] === 2 ? ' tall' : cells % 2 && k === ts.length - 1 ? ' wide' : '', x[2], x[3], x[4], x[5], x[6])).join('');
   v.sc.innerHTML = `<div class="lt"><h2>${esc(t('tab_hub'))}</h2>${gamePill()}</div>
   ${hubHero(v)}
+  ${battleBanner()}
   <div class="bento">${tiles}</div>
   <div class="list" style="margin-top:22px">
     ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
@@ -1675,6 +1745,334 @@ function renderHub(v) {
     ${teams().length >= 2 ? it('compare', '#2F6BD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v12M13 4v12M3 8l4-4 4 4M9 12l4 4 4-4"/></svg>', t('compare'), t('cmpSub')) : ''}
   </div>`;
   v.acts = {};
+}
+
+/* ---------------- battle simulator ---------------- */
+// Pokémon Showdown's battle engine (MIT) in battle-engine.js, run in a worker; the opponent picks its moves
+// like the games' trainers. One page for the whole feature, opened from the banner on the start page.
+const CLASSICS = [
+  ['hgss', 'red'], ['c', 'red'], ['rb', 'c'], ['c', 'c'], ['rs', 'c'], ['e', 'c1'], ['pt', 'c'], ['bw', 'gh'], ['bw', 'cc'],
+  ['b2w2', 'cn'], ['xy', 'c1'], ['oras', 'c'], ['sm', 'c'], ['swsh', 'ca'], ['sv', 'ec'], ['lgpe', 'red'],
+];
+const BSTAT = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const BATTLE_ME = 'You'; // battle text is English
+const bid = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+const six = (v) => Object.fromEntries(BSTAT.map((k) => [k, v]));
+const OTHER_GAMES = new Map(); // game id -> its data, for classic battles from other games
+async function gameData(gid) {
+  if (GAMES[gid]) { if (gid !== G.id) GAMES[gid].boss.forEach((b) => { b.g = gid; }); return GAMES[gid]; }
+  if (!OTHER_GAMES.has(gid)) OTHER_GAMES.set(gid, getJSON(vq(`data/game-${gid}.json`)).then((d) => { d.boss.forEach((b) => { b.g = gid; }); return d; }));
+  return OTHER_GAMES.get(gid);
+}
+const battleFormat = (gid) => `gen${gameById(gid).gen}customgame`;
+// the set of a team member, for the engine
+function memberSet(mb, gid) {
+  const m = MON.get(mb.pid), gen = gameById(gid).gen, dv = gen <= 2, av = gid === 'lgpe';
+  const ivs = {}, evs = {};
+  BSTAT.forEach((k, i) => {
+    const iv = mb.iv[dv && i === 4 ? 3 : i], ev = mb.ev[dv && i === 4 ? 3 : i] || 0;
+    ivs[k] = dv ? Math.min(31, iv * 2 + 1) : iv;
+    evs[k] = dv ? Math.min(252, Math.ceil(Math.sqrt(ev))) : av ? 0 : ev;
+  });
+  return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: mb.lv, moves: mb.mv.filter(Boolean).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: (ABIL.get(mb.ab) || {}).name || '', item: mb.item ? INF.items[mb.item] || '' : '', nature: mb.nat || '', ivs, evs };
+}
+// a trainer's Pokémon: moves, ability and item from the game; IVs estimated by how strong the trainer is
+function bossSet(p, b, gd) {
+  const m = MON.get(p[0]), gen = gameById(b.g || G.id).gen;
+  let mv = p[2] || [];
+  if (!mv.length) {
+    const row = gd.learn[p[0]] || gd.learn[SP[m.sid].forms[0]];
+    const out = [];
+    for (const [l, id] of row ? row[0].slice().sort((a, c) => a[0] - c[0]) : []) { if (l > p[1]) break; const i = out.indexOf(id); if (i >= 0) out.splice(i, 1); out.push(id); }
+    mv = out.slice(-4);
+  }
+  const iv = b.c === 'champ' || b.c === 'e4' || b.id === 'red' ? 31 : b.c === 'gym' ? 20 : 15;
+  return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: p[1], moves: mv.map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: p[3] ? (ABIL.get(p[3]) || {}).name || '' : '', item: p[4] ? INF.items[p[4]] || '' : '', nature: 'Serious', ivs: gen <= 2 ? { hp: 16, atk: 18, def: 16, spa: 16, spd: 16, spe: 16 } : six(iv), evs: six(0) };
+}
+let BENGINE = null;
+// one engine for the app: a worker, or the same script on the page when workers are not allowed
+function battleEngine() {
+  if (BENGINE) return BENGINE;
+  const subs = new Set(), queue = [];
+  let send = null;
+  const deliver = (m) => subs.forEach((f) => f(m));
+  const onPage = () => {
+    const sc = document.createElement('script');
+    sc.src = vq('battle-engine.js');
+    sc.onload = () => { const eng = self.PdxBattle.create(deliver); send = (m) => setTimeout(() => eng.handle(m)); queue.splice(0).forEach(send); };
+    sc.onerror = () => deliver({ t: 'error', msg: t('battleNoEngine') });
+    document.head.appendChild(sc);
+  };
+  try {
+    const w = new Worker(vq('battle-engine.js'));
+    let ready = false;
+    w.onmessage = (e) => {
+      if (e.data.t === 'ready') { ready = true; send = (m) => w.postMessage(m); queue.splice(0).forEach(send); } else deliver(e.data);
+    };
+    w.onerror = () => { if (!ready) { w.terminate(); onPage(); } else deliver({ t: 'error', msg: t('battleNoEngine') }); };
+  } catch (e) { onPage(); }
+  BENGINE = { send: (m) => (send ? send(m) : queue.push(m)), on: (f) => { subs.add(f); return () => subs.delete(f); } };
+  return BENGINE;
+}
+// the opponent the page starts with: the next battle of the run, else Red on Mt. Silver
+function defaultFoe() {
+  if (runAvail()) { const i = nextBoss(runOf()); if (i >= 0) return [G.id, GD.boss[i].id]; }
+  return ['hgss', 'red'];
+}
+function battleTeams() {
+  const all = teams().filter((x) => x.mons.length);
+  return [...all.filter((x) => x.game === G.id), ...all.filter((x) => x.game !== G.id)];
+}
+function battleBanner() {
+  const tm = battleTeams()[0], lead = tm ? tm.mons[0].pid : 25;
+  let foe = 25;
+  const [g, id] = defaultFoe(), b = g === G.id ? GD.boss.find((x) => x.id === id) : null;
+  if (b) { const p = bossTeam(b); if (p.length) foe = p.reduce((a, x) => (x[1] >= a[1] ? x : a), p[0])[0]; }
+  return `<button class="bban" data-go="battle"><span class="bbt"><b>${esc(t('battle'))}</b><small>${esc(t('battleSub'))}</small></span><span class="bbvs" aria-hidden="true"><span class="flip">${spr(lead, 60)}</span><em>VS</em>${spr(foe, 60)}</span></button>`;
+}
+function viewBattle() { return View({ title: '', back: true, large: true, render: renderBattle, route: ['page', 'battle'], state: { phase: 'setup' } }); }
+function renderBattle(v) {
+  const st = v.state;
+  v.title(t('battle'));
+  if (!st.foe) st.foe = defaultFoe();
+  if (st.phase !== 'setup') return renderFight(v);
+  needTrainerPics(v);
+  const list = battleTeams(), tm = list.find((x) => x.id === st.team) || list[0];
+  if (tm) st.team = tm.id;
+  const [fg, fid] = st.foe;
+  if (!st.foeB || st.foeB.id !== fid || (st.foeB.g || G.id) !== fg) {
+    st.foeB = null;
+    gameData(fg).then((d) => { st.foeB = d.boss.find((x) => x.id === fid) || null; st.foeD = d; if (v.el.isConnected && st.phase === 'setup') v.render(); }).catch(() => toast(t('loadFail')));
+  }
+  const b = st.foeB;
+  const foeRow = b ? `<button class="lrow" data-act="bfoe">${trainerAv(b, 44)}<span class="grow">${esc(bossName(b.n))}<small>${esc([gameName(gameById(fg)), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span><span class="lvb">Lv. ${Math.max(...bossTeam(b).map((p) => p[1]))}</span>${ICON.chev}</button>` : `<div class="lrow"><span class="grow">…</span></div>`;
+  let h = `<div class="lt"><h2>${esc(t('battle'))}</h2></div>`;
+  h += `<h3 class="sh">${esc(t('battleYou'))}</h3>`;
+  h += list.length ? `<div class="list">${list.slice(0, st.allTeams ? 99 : 4).map((x) => `<button class="lrow" data-act="bteam" data-id="${x.id}" aria-pressed="${x.id === st.team}"><span class="grow">${esc(x.name)}${x.game !== G.id ? ` <small style="display:inline">· ${esc(gameShort(gameById(x.game)))}</small>` : ''}<span class="minis team-minis">${x.mons.map((mb) => spr(mb.pid, 30)).join('')}</span></span>${x.id === st.team ? ICON.check : ''}</button>`).join('')}${list.length > 4 && !st.allTeams ? `<button class="lrow" data-act="ballteams"><span class="grow" style="color:var(--accent)">${esc(t('showAllN', list.length))}</span></button>` : ''}</div>`
+    : `<div class="list"><button class="lrow" data-act="bnoteam"><span class="grow">${esc(t('battleNoTeam'))}<small>${esc(t('battleNoTeamSub'))}</small></span>${ICON.chev}</button></div>`;
+  h += `<h3 class="sh">${esc(t('battleFoe'))}</h3><div class="list">${foeRow}</div>`;
+  const busy = !!st.sim && !st.sim.done;
+  h += `<div class="pad bgo"><button class="btn" data-act="bstart"${tm && b && !busy ? '' : ' disabled'}>${esc(t('battleStart'))}</button><button class="btn sec" data-act="bsim"${tm && b && !busy ? '' : ' disabled'}>${esc(busy ? t('battleSimming', st.sim.done ? 0 : st.sim.n, st.sim.n) : t('battleSim', 100))}</button></div>`;
+  if (st.sim) {
+    const r = st.sim;
+    h += r.done ? `<div class="card bsim"><b>${esc(t('battleSimRes', r.wins, r.n))}</b><div class="bsbar"><i style="width:${(r.wins / r.n) * 100}%"></i></div><p>${esc(t('battleSimTurns', Math.round(r.turns)))}${r.top ? ' ' + esc(t('battleSimTop', r.top[0], r.top[1])) : ''}</p></div>`
+      : `<div class="card bsim"><b>${esc(t('battleSimProg', r.prog || 0, r.n))}</b><div class="bsbar run"><i style="width:${((r.prog || 0) / r.n) * 100}%"></i></div></div>`;
+  }
+  v.sc.innerHTML = h + noteI(t('battleNoteShort'), t('battleNote'));
+  v.acts = {
+    bteam: (x) => { st.team = x.dataset.id; st.sim = null; v.render(); },
+    ballteams: () => { st.allTeams = true; v.render(); },
+    bnoteam: () => setTab('team'),
+    bfoe: () => openFoePicker(v),
+    bstart: () => startFight(v),
+    bsim: () => startSim(v),
+  };
+}
+function openFoePicker(v) {
+  const st = v.state;
+  const row = (b, g, sub) => `<button class="lrow" data-g="${g}" data-id="${esc(b.id)}">${trainerAv(b, 40)}<span class="grow">${esc(bossName(b.n))}<small>${esc(sub)}</small></span><span class="lvb">Lv. ${Math.max(0, ...b.p.map((p) => p[1]))}</span></button>`;
+  const body = (classic) => `<h4 class="ssh">${esc(t('battleClassics'))}</h4><div class="list">${classic.map(([g, b]) => row(b, g, gameName(gameById(g)))).join('')}</div>
+    <h4 class="ssh">${esc(t('battleThisGame', gameName(G)))}</h4><div class="list">${GD.boss.map((b) => row(b, G.id, [bossKind(b), bossLoc(b.l)].filter(Boolean).join(' · '))).join('')}</div>`;
+  const pick = (e) => {
+    const x = e.target.closest('[data-g]');
+    if (!x) return;
+    st.foe = [x.dataset.g, x.dataset.id];
+    st.sim = null;
+    closeSheet();
+    v.render();
+  };
+  openSheet(t('battleFoe'), `<p class="note">${esc(t('battleLoading'))}</p>`, pick);
+  Promise.all(CLASSICS.filter(([g]) => C.games.some((x) => x.id === g)).map(([g, id]) => gameData(g).then((d) => [g, d.boss.find((b) => b.id === id)]).catch(() => null)))
+    .then((rows) => { const el = $('#sheetBody'); if (el) el.innerHTML = body(rows.filter((x) => x && x[1])); });
+}
+function battleMsg(v) {
+  const st = v.state, tm = teamById(st.team), b = st.foeB, gd = st.foeD || GD;
+  if (!tm || !b) return null;
+  const fg = b.g || G.id;
+  const p2 = bossTeam(b).map((p) => ({ ...bossSet(p, b, gd), pid: p[0] }));
+  const p1 = tm.mons.map((mb) => ({ ...memberSet(mb, fg), pid: mb.pid }));
+  return { format: battleFormat(fg), p1: { name: BATTLE_ME, team: p1 }, p2: { name: bossName(b.n), team: p2 } };
+}
+function startSim(v) {
+  const st = v.state, msg = battleMsg(v);
+  if (!msg) return;
+  const id = 's' + Date.now();
+  st.sim = { id, n: 100, prog: 0, done: false };
+  const eng = battleEngine();
+  const off = eng.on((m) => {
+    if (m.id !== id) return;
+    if (m.t === 'progress') st.sim.prog = m.done;
+    else if (m.t === 'autoDone') {
+      const top = Object.entries(m.koBy).sort((a, c) => c[1] - a[1])[0];
+      const who = top && msg.p1.team.find((x) => bid(top[0]).startsWith(bid(x.species)));
+      Object.assign(st.sim, { done: true, wins: m.wins, turns: m.turns, top: top ? [who ? monName(who.pid) : top[0], top[1]] : null });
+      off();
+    } else if (m.t === 'error') { off(); st.sim = null; toast(m.msg || t('battleNoEngine')); }
+    if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+  });
+  eng.send({ t: 'auto', id, n: 100, ...msg });
+  v.render();
+}
+/* the fight itself */
+function startFight(v) {
+  const st = v.state, msg = battleMsg(v);
+  if (!msg) return;
+  const id = 'b' + Date.now();
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, snap: null, over: '', playing: false, fast: false, pids: { p1: [], p2: [] }, last: msg });
+  st.pids.p1 = msg.p1.team.map((x) => x.pid);
+  st.pids.p2 = msg.p2.team.map((x) => x.pid);
+  const eng = battleEngine();
+  if (st.off) st.off();
+  st.off = eng.on((m) => {
+    if (m.id !== st.id) return;
+    if (m.t === 'started') { st.names = { p1: m.p1.map(bid), p2: m.p2.map(bid) }; return; }
+    if (m.t === 'error') { toast(m.msg || t('battleNoEngine')); return; }
+    if (m.t !== 'log') return;
+    for (const it of m.items) {
+      if (it.k === 'win' || it.k === 'tie') st.queue.push({ ...it, end: it.k === 'tie' ? 'tie' : it.a[0] === BATTLE_ME ? 'win' : 'loss' });
+      else if (it.text.length) it.text.forEach((x, i) => st.queue.push({ ...it, text: x, snap: i === it.text.length - 1 ? it.snap : null }));
+      else st.queue.push({ ...it, text: '' });
+    }
+    if (m.request) st.req = m.request;
+    bPlay(v);
+  });
+  eng.send({ t: 'start', id, ...msg });
+  v.render();
+}
+// the Pokémon of the app behind a name in the battle
+function bPid(st, side, species) {
+  const ids = st.names ? st.names[side] : [], key = bid(species);
+  let k = ids.indexOf(key);
+  if (k < 0) k = ids.findIndex((x) => key.startsWith(x) || x.startsWith(key.split('mega')[0]));
+  return st.pids[side][k >= 0 ? k : 0];
+}
+function bPlay(v) {
+  const st = v.state;
+  if (st.playing) return;
+  st.playing = true;
+  const step = () => {
+    if (!v.el.isConnected || st.phase !== 'fight') { st.playing = false; return; }
+    let it;
+    while ((it = st.queue.shift())) {
+      if (it.snap) { st.snap = it.snap; bField(v); }
+      if (it.k === 'turn') { st.log.push({ turn: +it.a[0] }); continue; }
+      if (it.end) { st.over = it.end; break; }
+      if (it.text) {
+        st.log.push(it.text);
+        bSay(v, it.text);
+        const fx = it.k === '-damage' || it.k === 'faint' ? it.a[0] : '';
+        if (fx) bHit(v, fx.startsWith('p1') ? 'me' : 'foe', it.k);
+        return setTimeout(step, st.fast ? 140 : Math.min(1500, 650 + it.text.length * 14));
+      }
+    }
+    st.playing = false;
+    if (st.over) { bEnd(v); return; }
+    bControls(v);
+  };
+  bControls(v, true);
+  step();
+}
+const BST = { par: ['PAR', '#C9A227'], slp: ['SLP', '#7C8490'], psn: ['PSN', '#9B4FB0'], tox: ['TOX', '#7B2F91'], brn: ['BRN', '#D2522B'], frz: ['FRZ', '#3E9BC9'] };
+function bBox(st, side, mon, total) {
+  if (!mon) return '';
+  const pct = Math.max(0, Math.min(100, (mon.hp / (mon.maxhp || 1)) * 100)), pid = bPid(st, side, mon.species);
+  const col = pct > 50 ? 'var(--good)' : pct > 20 ? '#E8A21B' : 'var(--bad)';
+  const team = st.snap ? st.snap[side].team : [];
+  const balls = Array.from({ length: total || team.length }, (_, i) => `<i class="${team[i] && team[i].fainted ? 'out' : team[i] ? 'on' : ''}"></i>`).join('');
+  const s = BST[mon.status];
+  return `<div class="bbox"><div class="bnm"><b>${esc(monName(pid))}</b><span>Lv. ${mon.level}</span>${s ? `<em style="background:${s[1]}">${s[0]}</em>` : ''}</div>
+    <div class="bhp" role="img" aria-label="${Math.round(pct)}%"><i style="width:${pct}%;background:${col}"></i></div>
+    <div class="bmeta"><span class="bballs">${balls}</span><span>${side === 'p1' ? `${mon.hp}/${mon.maxhp}` : `${Math.round(pct)}%`}</span></div></div>`;
+}
+function bField(v) {
+  const st = v.state, sn = st.snap, f = v.sc.querySelector('.bfield');
+  if (!sn || !f) return;
+  for (const [side, cls] of [['p2', 'foe'], ['p1', 'me']]) {
+    const mon = sn[side].active, el = f.querySelector('.b' + cls);
+    if (!el) continue;
+    el.querySelector('.binfo').innerHTML = bBox(st, side, mon, side === 'p2' ? sn.p2.total : sn.p1.total);
+    const pic = el.querySelector('.bpic'), pid = mon ? bPid(st, side, mon.species) : 0;
+    if (+pic.dataset.pid !== pid) { pic.dataset.pid = pid; pic.innerHTML = pid ? art(pid) : ''; }
+    pic.classList.toggle('out', !mon || mon.fainted);
+  }
+}
+function bSay(v, text) { const el = v.sc.querySelector('.btext p'); if (el) el.textContent = text; }
+function bHit(v, who, kind) {
+  const el = v.sc.querySelector(`.b${who} .bpic`);
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  if (kind === '-damage') el.classList.add('hit');
+}
+function bControls(v, wait) {
+  const st = v.state, el = v.sc.querySelector('.bctl');
+  if (!el) return;
+  const req = st.req;
+  if (wait || !req || req.wait || st.over) { el.innerHTML = `<p class="bwait">${wait ? '' : '…'}</p>`; return; }
+  const mons = req.side.pokemon;
+  const swRow = (p, i) => {
+    const [hp, mx] = p.condition.split(' ')[0].split('/').map(Number), fnt = p.condition.endsWith(' fnt'), pid = bPid(st, 'p1', p.details.split(',')[0]);
+    return `<button class="lrow" data-act="bsw" data-i="${i + 1}"${fnt || p.active ? ' disabled' : ''}>${spr(pid, 40)}<span class="grow">${esc(monName(pid))}<small>${fnt ? esc(t('battleFainted')) : `${hp || 0}/${mx || hp || 0}`}</small></span></button>`;
+  };
+  if (req.forceSwitch) {
+    bSay(v, t('battlePickNext'));
+    el.innerHTML = `<div class="list">${mons.map(swRow).join('')}</div>`;
+  } else {
+    const a = req.active[0], cur = mons.find((p) => p.active);
+    bSay(v, t('battleWhat', cur ? monName(bPid(st, 'p1', cur.details.split(',')[0])) : ''));
+    const byName = new Map([...MOVE.values()].map((m) => [bid(m.name), m]));
+    el.innerHTML = `<div class="bmoves">${a.moves.map((m, i) => { const mv = byName.get(m.id) || byName.get(bid(m.move)) || {}, off = m.disabled || m.pp === 0; return `<button data-act="bmove" data-i="${i + 1}"${off ? ' disabled' : ''} style="${tvars(mv.type || 1)}"><b>${esc(mv.id ? moveName(mv.id) : m.move)}</b><small>${m.maxpp ? `${esc(t('battlePP'))} ${m.pp}/${m.maxpp}` : ''}</small></button>`; }).join('')}</div>
+      <div class="brow"><button class="btn sec" data-act="bswitch"${a.trapped || mons.filter((p) => !p.active && !p.condition.endsWith(' fnt')).length === 0 ? ' disabled' : ''}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
+  }
+}
+function bChoose(v, choice) {
+  const st = v.state;
+  st.req = null;
+  bControls(v, true);
+  battleEngine().send({ t: 'choose', id: st.id, choice });
+}
+function bLogSheet(v) {
+  const st = v.state;
+  openSheet(t('battleLog'), `<div class="blog">${st.log.map((x) => (typeof x === 'string' ? `<p>${esc(x)}</p>` : `<h5>${esc(t('battleTurn', x.turn))}</h5>`)).join('')}</div>`, () => {});
+  const el = $('#sheetBody');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+function bEnd(v) {
+  const st = v.state, el = v.sc.querySelector('.bctl');
+  if (el) el.innerHTML = `<div class="bres ${st.over}"><b>${esc(st.over === 'win' ? t('battleWon') : st.over === 'loss' ? t('battleLost') : t('battleTie'))}</b><span>${esc(t('battleTurns', st.snap ? st.snap.turn : 0))}</span></div>
+    <div class="brow"><button class="btn" data-act="bagain">${esc(t('battleAgain'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec" data-act="bsetup">${esc(t('battleOther'))}</button></div>`;
+}
+function renderFight(v) {
+  const st = v.state;
+  v.sc.innerHTML = `<div class="bt"><div class="bfield"><div class="bfoe"><div class="binfo"></div><div class="bpic" data-pid="0"></div></div><div class="bme"><div class="bpic flip" data-pid="0"></div><div class="binfo"></div></div></div>
+    <div class="btext" aria-live="polite"><p>${esc(t('battleLoading'))}</p></div><div class="bctl"></div></div>`;
+  bField(v);
+  if (!st.playing) { if (st.over) bEnd(v); else bControls(v, !st.req); }
+  v.acts = {
+    bmove: (x) => bChoose(v, `move ${x.dataset.i}`),
+    bsw: (x) => { closeSheet(); bChoose(v, `switch ${x.dataset.i}`); },
+    bswitch: () => {
+      const req = st.req;
+      if (!req) return;
+      openSheet(t('battleSwitch'), `<div class="list">${req.side.pokemon.map((p, i) => { const fnt = p.condition.endsWith(' fnt'), pid = bPid(st, 'p1', p.details.split(',')[0]); const [hp, mx] = p.condition.split(' ')[0].split('/'); return `<button class="lrow" data-i="${i + 1}"${fnt || p.active ? ' disabled' : ''}>${spr(pid, 40)}<span class="grow">${esc(monName(pid))}<small>${fnt ? esc(t('battleFainted')) : p.active ? esc(t('battleActive')) : `${hp}/${mx}`}</small></span></button>`; }).join('')}</div>`, (e) => {
+        const b = e.target.closest('[data-i]');
+        if (!b || b.disabled) return;
+        closeSheet();
+        bChoose(v, `switch ${b.dataset.i}`);
+      });
+    },
+    blog: () => bLogSheet(v),
+    bquit: () => openSheet(t('battleQuit'), `<div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
+      if (!e.target.closest('[data-x]')) return;
+      closeSheet();
+      battleEngine().send({ t: 'forfeit', id: st.id });
+    }),
+    bagain: () => startFight(v),
+    bsetup: () => { battleEngine().send({ t: 'stop' }); if (st.off) st.off(); st.phase = 'setup'; v.render(); v.sc.scrollTop = 0; },
+  };
+  // a tap on the field or the text box speeds up the replay
+  v.sc.querySelector('.bfield').addEventListener('click', () => { st.fast = true; });
+  v.sc.querySelector('.btext').addEventListener('click', () => { st.fast = true; });
 }
 
 /* ---------------- who's that Pokémon? ---------------- */
@@ -2532,9 +2930,9 @@ function needTrainerPics(v) {
   ensureTrainerPics().then(() => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }).catch(() => { /* letters stay */ }).finally(() => { v.tpWait = false; });
 }
 function picIndex(b, starter) {
-  const g = TPICS && TPICS.g[G.id], list = g && g[b.n];
+  const g = TPICS && TPICS.g[b.g || G.id], list = g && g[b.n];
   if (!list || !list.length) return -1;
-  if (list.length === 3) { const k = ['grass', 'fire', 'water'].indexOf(starter || store.get('starter.' + G.id, 'grass')); return list[k >= 0 ? k : 0]; }
+  if (list.length === 3) { const k = ['grass', 'fire', 'water'].indexOf(starter || store.get('starter.' + (b.g || G.id), 'grass')); return list[k >= 0 ? k : 0]; }
   return list[0];
 }
 const picCell = (i) => [(i % TPICS.cols) * TPICS.cell, Math.floor(i / TPICS.cols) * TPICS.cell];
@@ -2741,7 +3139,7 @@ const memberTypes = (mb) => typesOf(MON.get(mb.pid));
 function bossTeam(b, starter) {
   const order = ['grass', 'fire', 'water'];
   const conds = [...new Set(b.p.map((p) => p[5]).filter(Boolean))].sort((a, c) => order.indexOf(a) - order.indexOf(c));
-  let pick = starter || store.get('starter.' + G.id, 'grass');
+  let pick = starter || store.get('starter.' + (b.g || G.id), 'grass');
   if (conds.length && !conds.includes(pick)) pick = conds[0];
   return b.p.filter((p) => !p[5] || p[5] === pick);
 }
@@ -4336,7 +4734,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
   } });
 }
-const PAGES = { compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, battle: viewBattle, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
