@@ -399,6 +399,8 @@ def seasons_from_bulbapedia():
         reg = re.search(r'Regulation Set M-([A-Z])', p)
         dates = DATE.findall(p[:1500])
         if not reg or len(dates) < 2:
+            if len(p) > 60:  # not just a name in passing: worth a look in the log
+                log(f'bulbapedia: no dates for M-{m.group(1)}:', re.sub(r'\s+', ' ', p[:300]))
             continue
         (m1, d1, y1, h1, n1), (m2, d2, y2, h2, n2) = dates[0], dates[1]
         start = iso(y1, MONTHS.index(m1.lower()) + 1, d1, h1 or None, n1 or None)
@@ -437,7 +439,7 @@ def merge_schedule(old):
     found = []
     try:
         found = seasons_from_bulbapedia()
-        log(f'bulbapedia: {len(found)} seasons')
+        log(f'bulbapedia: {len(found)} seasons:', ', '.join(f"{x['id']} {x['reg']} {x['start']}–{x['end']}" for x in found))
     except Exception as e:
         log('bulbapedia unavailable:', e)
     if not found:
