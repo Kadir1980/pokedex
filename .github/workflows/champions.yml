@@ -1,0 +1,39 @@
+name: Champions data
+
+# Keeps data/champions.json current for the app's Pokémon Champions page: season and regulation
+# dates, new Pokémon, Megas, items and moves, balance changes and the meta builds.
+# Runs every six hours; start it by hand from the Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: champions-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build data/champions.json
+        run: python3 -I tools/champions/build.py --out data/champions.json
+
+      - name: Commit and publish when something changed
+        run: |
+          if git diff --quiet -- data/champions.json tools/champions/state.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/champions.json tools/champions/state.json
+          git commit -m "Champions data $(date -u +%Y-%m-%d)"
+          git push origin HEAD:main
+          git push origin HEAD:gh-pages
