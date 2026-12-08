@@ -38,5 +38,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/champions.json data/champions-game.json tools/champions/state.json tools/champions/replays.json
           git commit -m "Champions data $(date -u +%Y-%m-%d)"
-          git push origin HEAD:main
-          git push origin HEAD:gh-pages
+          # someone may have pushed while this ran: replay this commit on top, then publish
+          for attempt in 1 2 3; do
+            git pull --rebase -q origin main && git push origin HEAD:main && break
+            sleep 10
+          done
+          git push origin HEAD:gh-pages  # gh-pages mirrors main, so this is a fast-forward
