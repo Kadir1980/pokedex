@@ -506,6 +506,16 @@ div.lrow:active{background:none}
 .hgenus{position:relative;font-size:15px;opacity:.85;margin:3px 0 10px}
 .hero .tps{position:relative;justify-content:center}
 .hero .tp{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.mshiny{position:relative;flex:none;border-radius:16px}
+.mshiny>span{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--cell);color:var(--ink3);box-shadow:0 0 0 1px var(--line)}
+.mshiny>span svg{width:15px;height:15px}
+.mshiny.on>span{color:#C98A0C;background:#FFF4D6;box-shadow:0 0 0 1px #F0C760}
+.hcry{position:absolute;z-index:2;top:2px;left:12px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--hx);background:rgba(255,255,255,.18);opacity:calc(1 - var(--k,0) * 2.5)}
+.hcry svg{width:22px;height:22px}
+.hcry:active{background:rgba(255,255,255,.34)}
+.hshiny{position:absolute;z-index:2;top:2px;right:12px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--hx);background:rgba(255,255,255,.18);opacity:calc(1 - var(--k,0) * 2.5)}
+.hshiny svg{width:22px;height:22px}
+.hshiny.on{background:#fff;color:#C98A0C;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .hstep{position:absolute;top:84px;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--hx);background:rgba(255,255,255,.18)}
 .hstep:active{background:rgba(255,255,255,.32)}
 .hstep svg{width:10px;height:17px}
@@ -598,19 +608,29 @@ table.rng tr:last-child td{border-bottom:0}
 .erb{width:100%;align-items:center;text-align:left}
 .erb:active{background:var(--fill)}
 .erb .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.card .trow{display:block;padding:10px 14px 8px;border-bottom:.5px solid var(--line)}
-.card .trow:last-child{border-bottom:0}
-.trh{display:flex;align-items:center;gap:8px}
-.trh b{font:650 15.5px/1.3 var(--sans)}
-.trh b span{font-weight:500;color:var(--ink2)}
-.trp{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:4px}
-.trm{display:flex;flex-direction:column;align-items:center;width:52px;padding:2px 0;border-radius:10px}
-.trm:active{background:var(--fill)}
-.trm small{font:600 11.5px/1.2 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
+.trd{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:.5px solid var(--line)}
+.trd:last-child{border-bottom:0}
+.trdp{display:flex;align-items:center;gap:2px;flex:none}
+.trdp>span{color:var(--ink3);font-weight:700}
+.trd b{display:block;font:650 15.5px/1.3 var(--sans)}
+.trd small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.trd .linkbtn{margin-top:4px;font-size:14px}
+.rtr{padding:10px 14px 8px;border-bottom:.5px solid var(--line)}
+.rtr:last-child{border-bottom:0}
+.rth{display:flex;align-items:center;gap:8px}
+.rth b{font:650 15.5px/1.3 var(--sans)}
+.rth b span{font-weight:500;color:var(--ink2)}
+.rtp{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:4px}
+.rtm{display:flex;flex-direction:column;align-items:center;width:52px;padding:2px 0;border-radius:10px}
+.rtm:active{background:var(--fill)}
+.rtm small{font:600 11.5px/1.2 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
 .dirk{flex:none;min-width:58px;font:600 13px/1.2 var(--sans);color:var(--ink2)}
 .lrow .grow small{display:block;font-size:12.5px;color:var(--ink2)}
 .mdkv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid var(--line);font-size:15px}
 .mdkv span{color:var(--ink2)}
+.mdlink{width:100%;text-align:left}
+.mdlink b{flex:1;color:var(--accent)}
+.mdlink svg{flex:none;margin-left:-6px}
 .mdkv b{font:650 15px/1.3 var(--sans);text-align:right}
 .mdkv:has(+.mdnote){border-bottom:0;padding-bottom:3px}
 .mdnote{margin:0;padding:0 14px 11px;border-bottom:.5px solid var(--line);font-size:13px;color:var(--ink2)}
@@ -1190,7 +1210,7 @@ const T = {
     chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. 2 = super effective, ½ = not very effective, 0 = no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
-    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Before ${n}`, lvAfterHof: (l) => `Lv. ${l} after the Hall of Fame`, itemsHere: 'Items here', itemsHereShort: 'Item balls and hidden items on the map.', trainersHere: 'Trainers', doubleBattle: 'Double Battle', leadsTo: 'Leads to', dirs: { n: 'North', s: 'South', w: 'West', e: 'East', in: 'Entrance', dive: 'Dive', emerge: 'Surface' }, mdHow: 'How it hits', mdTarget: 'Target', mdContact: 'Makes contact', mdProtect: 'Blocked by Protect', yes: 'Yes', no: 'No',
+    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Before ${n}`, lvAfterHof: (l) => `Lv. ${l} after the Hall of Fame`, shinyWord: 'Shiny', inGameTrade: 'In-game trade', inGameTradesHere: 'In-game trades', tradeFor: (g, r) => `Give ${g}, get ${r}`, nicknamed: (n) => `nicknamed ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `holds ${n}`, tradeLv: 'Same level as the Pokémon you give', playCry: 'Play its cry', noCry: 'No cry for this Pokémon', badge: 'Badge', obeyUpTo: 'Obedience', obeyLv: (n) => `Pokémon up to Lv. ${n} obey`, obeyAll: 'All Pokémon obey', tmReward: 'Reward', prizeMoney: 'Prize money', gymInfo: 'Gym', battleInfo: 'Battle', eraSprites: 'Game sprites', eraSpritesSub: 'Each game’s own pixel sprites, from Red & Blue to Black 2 & White 2', shinyMember: 'Shiny: tap to switch', shinyShow: 'Show the shiny colours', shinyOn: 'Shiny colours on', shinyOff: 'Shiny colours off', itemsHere: 'Items here', itemsHereShort: 'Item balls and hidden items on the map.', trainersHere: 'Trainers', doubleBattle: 'Double Battle', leadsTo: 'Leads to', dirs: { n: 'North', s: 'South', w: 'West', e: 'East', in: 'Entrance', dive: 'Dive', emerge: 'Surface' }, mdHow: 'How it hits', mdTarget: 'Target', mdContact: 'Makes contact', mdProtect: 'Blocked by Protect', yes: 'Yes', no: 'No',
     mdSpread: 'In Double Battles each target takes 75% damage when it hits more than one.',
     tg: { normal: 'One Pokémon next to the user', self: 'The user', adjacentAlly: 'An ally next to the user', adjacentAllyOrSelf: 'The user or an ally', adjacentFoe: 'One opponent next to the user', allAdjacentFoes: 'Both opponents', allAdjacent: 'Everyone next to the user, its ally too', all: 'The whole field', allySide: 'The user’s side of the field', foeSide: 'The opponents’ side of the field', allies: 'The user and its allies', allyTeam: 'The user’s whole team', any: 'Any Pokémon, even one far away', randomNormal: 'A random opponent', scripted: 'Whoever last hit the user' },
     mf: { contact: ['Contact move', 'Triggers Static, Rough Skin, Rocky Helmet and the like; Tough Claws boosts it'], sound: ['Sound move', 'Soundproof blocks it'], punch: ['Punching move', 'Iron Fist boosts it by 20%'], bite: ['Biting move', 'Strong Jaw boosts it by 50%'], pulse: ['Aura and pulse move', 'Mega Launcher boosts it by 50%'], slicing: ['Slicing move', 'Sharpness boosts it by 50%'], wind: ['Wind move', 'Triggers Wind Rider and Wind Power'], bullet: ['Ball and bomb move', 'Bulletproof blocks it'], powder: ['Powder move', 'Grass types, Overcoat and Safety Goggles are immune'], dance: ['Dance move', 'Dancer copies it'], reflectable: ['Reflectable', 'Magic Coat and Magic Bounce send it back'], snatch: ['Snatchable', 'Snatch steals it'], bypasssub: ['Ignores Substitute', 'Hits through a Substitute'], defrost: ['Thaws the user', 'Using it thaws the user out if it is frozen'], gravity: ['Blocked by Gravity', 'Can’t be used while Gravity is active'], heal: ['Healing move', 'Heal Block stops it'] },
@@ -1335,7 +1355,7 @@ const T = {
     chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. 2 = sehr effektiv, ½ = nicht sehr effektiv, 0 = wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
-    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Vor ${n}`, lvAfterHof: (l) => `Lv. ${l} nach der Ruhmeshalle`, itemsHere: 'Items hier', itemsHereShort: 'Itembälle und versteckte Items auf der Karte.', trainersHere: 'Trainer', doubleBattle: 'Doppelkampf', leadsTo: 'Führt zu', dirs: { n: 'Norden', s: 'Süden', w: 'Westen', e: 'Osten', in: 'Eingang', dive: 'Tauchen', emerge: 'Auftauchen' }, mdHow: 'So trifft sie', mdTarget: 'Ziel', mdContact: 'Kontakt', mdProtect: 'Von Schutzschild geblockt', yes: 'Ja', no: 'Nein',
+    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Vor ${n}`, lvAfterHof: (l) => `Lv. ${l} nach der Ruhmeshalle`, shinyWord: 'Schillernd', inGameTrade: 'Tausch im Spiel', inGameTradesHere: 'Tausch im Spiel', tradeFor: (g, r) => `${g} geben, ${r} bekommen`, nicknamed: (n) => `Spitzname ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `trägt ${n}`, tradeLv: 'Gleiches Level wie das Pokémon, das du gibst', playCry: 'Ruf abspielen', noCry: 'Kein Ruf für dieses Pokémon', badge: 'Orden', obeyUpTo: 'Gehorsam', obeyLv: (n) => `Pokémon bis Lv. ${n} gehorchen`, obeyAll: 'Alle Pokémon gehorchen', tmReward: 'Belohnung', prizeMoney: 'Preisgeld', gymInfo: 'Arena', battleInfo: 'Kampf', eraSprites: 'Spiel-Sprites', eraSpritesSub: 'Die Pixel-Sprites des jeweiligen Spiels, von Rot & Blau bis Schwarz 2 & Weiß 2', shinyMember: 'Schillernd: zum Umschalten tippen', shinyShow: 'Schillernde Farben zeigen', shinyOn: 'Schillernde Farben an', shinyOff: 'Schillernde Farben aus', itemsHere: 'Items hier', itemsHereShort: 'Itembälle und versteckte Items auf der Karte.', trainersHere: 'Trainer', doubleBattle: 'Doppelkampf', leadsTo: 'Führt zu', dirs: { n: 'Norden', s: 'Süden', w: 'Westen', e: 'Osten', in: 'Eingang', dive: 'Tauchen', emerge: 'Auftauchen' }, mdHow: 'So trifft sie', mdTarget: 'Ziel', mdContact: 'Kontakt', mdProtect: 'Von Schutzschild geblockt', yes: 'Ja', no: 'Nein',
     mdSpread: 'In Doppelkämpfen erleidet jedes Ziel 75 % Schaden, wenn mehr als eins getroffen wird.',
     tg: { normal: 'Ein Pokémon neben dem Anwender', self: 'Der Anwender', adjacentAlly: 'Ein Partner neben dem Anwender', adjacentAllyOrSelf: 'Der Anwender oder ein Partner', adjacentFoe: 'Ein Gegner neben dem Anwender', allAdjacentFoes: 'Beide Gegner', allAdjacent: 'Alle neben dem Anwender, auch der Partner', all: 'Das ganze Feld', allySide: 'Die eigene Feldseite', foeSide: 'Die gegnerische Feldseite', allies: 'Der Anwender und seine Partner', allyTeam: 'Das ganze eigene Team', any: 'Jedes Pokémon, auch ein weit entferntes', randomNormal: 'Ein zufälliger Gegner', scripted: 'Wer den Anwender zuletzt getroffen hat' },
     mf: { contact: ['Kontaktattacke', 'Löst Statik, Rauhaut, Beulenhelm und Ähnliches aus; Krallenwucht verstärkt sie'], sound: ['Lautattacke', 'Lärmschutz blockt sie'], punch: ['Schlagattacke', 'Eisenfaust verstärkt sie um 20 %'], bite: ['Beißattacke', 'Titankiefer verstärkt sie um 50 %'], pulse: ['Aura- und Pulsattacke', 'Megawumme verstärkt sie um 50 %'], slicing: ['Schneideattacke', 'Scharfkantig verstärkt sie um 50 %'], wind: ['Windattacke', 'Löst Windreiter und Windkraft aus'], bullet: ['Ball- und Bombenattacke', 'Kugelsicher blockt sie'], powder: ['Pulverattacke', 'Pflanzen-Pokémon, Wetterfest und Schutzbrille sind immun'], dance: ['Tanzattacke', 'Tänzer kopiert sie'], reflectable: ['Reflektierbar', 'Magiemantel und Magiespiegel werfen sie zurück'], snatch: ['Stehlbar', 'Übernahme stiehlt sie'], bypasssub: ['Ignoriert den Delegator', 'Trifft durch einen Delegator'], defrost: ['Taut auf', 'Taut den Anwender auf, wenn er eingefroren ist'], gravity: ['Von Erdanziehung geblockt', 'Unter Erdanziehung nicht einsetzbar'], heal: ['Heilattacke', 'Heilblockade verhindert sie'] },
@@ -1423,6 +1443,7 @@ const ICON = {
   filter: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h8.5M15.5 6H17M3 14h1.5M8.5 14H17"/><circle cx="13.5" cy="6" r="2"/><circle cx="6.5" cy="14" r="2"/></svg>',
   x: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>',
   pin: '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15.2s4.6-4.7 4.6-8.6A4.6 4.6 0 0 0 1.4 6.6c0 3.9 4.6 8.6 4.6 8.6z" fill="currentColor"/><circle cx="6" cy="6.4" r="1.7" style="fill:var(--cell)"/></svg>',
+  shiny: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z"/><path d="M18.5 2.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".85"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" opacity=".7"/></svg>',
   star: '<svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><path d="M10 2.4l2.3 4.8 5.2.7-3.8 3.7.9 5.2L10 14.3l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   down: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1517,6 +1538,9 @@ function indexData() {
   let css = '';
   for (let s = 0; s * SPP < NMON; s++) css += `.s${s}{background-image:url(${vq(`img/spr-${s}.png`)});background-size:${SPC * 100}% ${Math.ceil(Math.min(SPP, NMON - s * SPP) / SPC) * 100}%}`;
   for (let s = 0; s * ARP < NMON; s++) css += `.a${s}{background-image:url(${vq(`img/art-${s}.webp`)});background-size:${ARC * 100}% ${Math.ceil(Math.min(ARP, NMON - s * ARP) / ARC) * 100}%}`;
+  // shiny pictures sit in the same cells of their own sheets; the browser only fetches a sheet once a shiny shows up
+  for (let s = 0; s * SPP < NMON; s++) css += `.spr.sh.s${s}{background-image:url(${vq(`img/sps-${s}.png`)})}`;
+  for (let s = 0; s * ARP < NMON; s++) css += `.art.sh.a${s}{background-image:url(${vq(`img/ars-${s}.webp`)})}`;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -1608,7 +1632,12 @@ const dexName = (d) => (isDE() && DE.dex[d[0]]) || d[1];
 const shortDex = (n) => n.replace(/^(Original|Updated|Extended|New|Erweitertes|Aktualisiertes|Neue)\s+/, '');
 const areaName = (i) => (isDE() && DEG[G.id] && DEG[G.id].areas[i]) || GD.areas[i];
 const flavorOf = (sid) => (isDE() && DEG[G.id] ? DEG[G.id].flavor[sid] : GD.flavor[sid]) || [];
-const bossName = (n) => (isDE() && DE.boss[n]) || n;
+const bossName = (n) => {
+  if (!isDE()) return n;
+  if (DE.boss[n]) return DE.boss[n];
+  const m = n.match(/^(.*) \(rematch\)$/);
+  return m ? `${DE.boss[m[1]] || m[1]} (Revanche)` : n;
+};
 const bossLoc = (l) => (isDE() && DE.bossLoc[l]) || l;
 const machine = (s) => (LANG === 'de' ? String(s).replace(/^HM/, 'VM').replace(/^TR/, 'TP') : s);
 const evoText = (m) => (LANG === 'de' && m[3] ? m[3] : m[0]);
@@ -1699,15 +1728,59 @@ function apos(i, per, cols) {
   const c = n % cols, r = Math.floor(n / cols);
   return [s, ((c * 100) / (cols - 1)).toFixed(3), rows > 1 ? ((r * 100) / (rows - 1)).toFixed(3) : '0'];
 }
-function spr(pid, size = 54) {
+/* "game sprites": each Generation 1-5 game's own sprites, one sheet per game (data/era.json, img/era-<game>.png) */
+let ERA = null, ERA_P = null, ERA_POS = null;
+const eraOn = () => !!store.get('eraSprites', false);
+function eraLoad() {
+  if (ERA || ERA_P) return ERA_P;
+  ERA_P = getJSON(vq('data/era.json')).then((d) => {
+    ERA = d;
+    let css = '';
+    for (const [g, e] of Object.entries(d)) if (Array.isArray(e)) css += `.spr.era.eg-${g}{background-image:url(${vq(`img/era-${g}.png`)});background-size:${e[1] * 100}% ${e[2] * 100}%}`;
+    const st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+    rerenderAll();
+  }, () => { ERA_P = null; });
+  return ERA_P;
+}
+function eraPos(pid) {
+  if (!ERA || !eraOn()) return null;
+  const gid = typeof ERA[G.id] === 'string' ? ERA[G.id] : G.id, e = ERA[gid];
+  if (!Array.isArray(e)) return null;
+  if (!ERA_POS || ERA_POS.gid !== gid) { ERA_POS = new Map(e[3].map((p, i) => [p, i])); ERA_POS.gid = gid; }
+  const i = ERA_POS.get(pid);
+  if (i == null) return null;
+  const [, cols, rows] = e;
+  return [gid, (((i % cols) * 100) / (cols - 1)).toFixed(3), rows > 1 ? ((Math.floor(i / cols) * 100) / (rows - 1)).toFixed(3) : 0];
+}
+function spr(pid, size = 54, shiny = false) {
+  const ep = !shiny && eraPos(pid);
+  if (ep) return `<i class="spr era px eg-${ep[0]}" style="width:${size}px;height:${size}px;background-position:${ep[1]}% ${ep[2]}%" aria-hidden="true"></i>`;
   const m = MON.get(pid) || MON.get(1);
   const [s, x, y] = apos(m.idx, SPP, SPC);
-  return `<i class="spr s${s}${m.px ? ' px' : ''}" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%" aria-hidden="true"></i>`;
+  return `<i class="spr s${s}${m.px ? ' px' : ''}${shiny ? ' sh' : ''}" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%" aria-hidden="true"></i>`;
 }
-function art(pid) {
+function art(pid, shiny = false) {
   const m = MON.get(pid);
   const [s, x, y] = apos(m.idx, ARP, ARC);
-  return `<i class="art a${s}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid))}"></i>`;
+  return `<i class="art a${s}${shiny ? ' sh' : ''}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid) + (shiny ? ' · ' + t('shinyWord') : ''))}"></i>`;
+}
+const shinyArt = () => !!store.get('shinyArt', false);
+// cries from the PokéAPI cries collection: the old 8-bit cry in Generation 1-5 games, today's cry elsewhere
+let CRY = null;
+function playCry(pid) {
+  const m = MON.get(pid), base = SP[m.sid].forms[0], old = G.gen <= 5 && G.id !== CHAMP;
+  const urls = [...(old ? [`snd/cryo/${pid}.mp3`, `snd/cryo/${base}.mp3`] : []), `snd/cry/${pid}.mp3`, `snd/cry/${base}.mp3`].filter((u, i, a) => a.indexOf(u) === i);
+  if (CRY) { try { CRY.pause(); } catch (e) { /* already stopped */ } }
+  const at = (i) => {
+    if (i >= urls.length) { toast(t('noCry')); return; }
+    const a = new Audio(vq(urls[i]));
+    a.addEventListener('error', () => { if (CRY === a) at(i + 1); }, { once: true });
+    CRY = a;
+    a.play().catch(() => { /* the error handler moves on */ });
+  };
+  at(0);
 }
 const tvars = (tid) => `--tb:${TB[tid] || TB[0]};--tx:${TX[tid] || '#fff'};--tc:${TCOL[tid] || TCOL[0]}`;
 const pill = (tid, cls = '') => `<span class="tp ${cls}" style="${tvars(tid)}">${esc(tname(tid))}</span>`;
@@ -2677,7 +2750,7 @@ function champAddBuild(name, b) {
     };
     const fresh = () => { const arr = teams(); const tm = { id: 't' + Date.now().toString(36), name: t('teamName', arr.filter((x) => x.game === CHAMP).length + 1), game: CHAMP, mons: [] }; arr.push(tm); saveTeams(arr); put(tm); };
     if (!mine.length) { fresh(); return; }
-    openSheet(t('chAddTo'), `<div class="list">${mine.map((tm) => `<button class="lrow" data-t="${tm.id}"><span class="grow">${esc(tm.name)}<span class="minis team-minis">${tm.mons.map((x) => spr(x.pid, 40)).join('')}</span></span>${ICON.chev}</button>`).join('')}<button class="lrow" data-t="new"><span class="grow" style="color:var(--accent)">${esc(t('chAddNew'))}</span></button></div>`, (e) => {
+    openSheet(t('chAddTo'), `<div class="list">${mine.map((tm) => `<button class="lrow" data-t="${tm.id}"><span class="grow">${esc(tm.name)}<span class="minis team-minis">${tm.mons.map((x) => spr(x.pid, 40, x.shiny)).join('')}</span></span>${ICON.chev}</button>`).join('')}<button class="lrow" data-t="new"><span class="grow" style="color:var(--accent)">${esc(t('chAddNew'))}</span></button></div>`, (e) => {
       const el = e.target.closest('[data-t]');
       if (!el) return;
       if (el.dataset.t === 'new') fresh(); else put(mine.find((x) => x.id === el.dataset.t));
@@ -2826,7 +2899,7 @@ function renderBattle(v) {
   }
   const b = st.foeB, bt = b ? bossTeam(b) : [], top = bt.length ? Math.max(...bt.map((p) => p[1])) : 0;
   const lvl = store.get('blevels', 'own');
-  const teamCard = (x) => `<button class="bcard${x.id === st.team ? ' on' : ''}" data-act="bteam" data-id="${x.id}" aria-pressed="${x.id === st.team}"><span class="bch"><span class="grow"><b>${esc(x.name)}</b><small>${esc([x.game !== G.id ? gameShort(gameById(x.game)) : '', levelRange(x.mons.map((mb) => mb.lv || 50))].filter(Boolean).join(' · '))}</small></span>${x.id === st.team ? ICON.check : ''}</span><span class="bcm">${x.mons.map((mb) => spr(mb.pid, 40)).join('')}</span></button>`;
+  const teamCard = (x) => `<button class="bcard${x.id === st.team ? ' on' : ''}" data-act="bteam" data-id="${x.id}" aria-pressed="${x.id === st.team}"><span class="bch"><span class="grow"><b>${esc(x.name)}</b><small>${esc([x.game !== G.id ? gameShort(gameById(x.game)) : '', levelRange(x.mons.map((mb) => mb.lv || 50))].filter(Boolean).join(' · '))}</small></span>${x.id === st.team ? ICON.check : ''}</span><span class="bcm">${x.mons.map((mb) => spr(mb.pid, 40, mb.shiny)).join('')}</span></button>`;
   let h = `<div class="lt"><h2>${esc(t('battle'))}</h2></div>`;
   h += `<h3 class="sh">${esc(t('battleYou'))}</h3>`;
   h += list.length ? `<div class="bcards">${list.slice(0, st.allTeams ? 99 : 3).map(teamCard).join('')}${list.length > 3 && !st.allTeams ? `<button class="bmore" data-act="ballteams">${esc(t('showAllN', list.length))}</button>` : ''}</div>`
@@ -3989,7 +4062,7 @@ function dexList(v) {
     return `${name ? `<h3 class="sh">${esc(name)}<b>${rows.length}</b></h3>` : ''}<div class="list">${rows.map(([n, s]) => {
       const m = MON.get(SP[s].forms[0]);
       const mk = mks[s];
-      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58)}<span class="nm">${esc(spName(s))}${mk ? `<span class="mk${mk === 2 ? ' sh' : ''}" aria-label="${esc(t(mk === 2 ? 'markShiny' : 'markCaught'))}">${mk === 2 ? '✦' : '✓'}</span>` : ''}</span>${pills(typesOf(m), 'sm')}</button>`;
+      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58, mk === 2)}<span class="nm">${esc(spName(s))}${mk ? `<span class="mk${mk === 2 ? ' sh' : ''}" aria-label="${esc(t(mk === 2 ? 'markShiny' : 'markCaught'))}">${mk === 2 ? '✦' : '✓'}</span>` : ''}</span>${pills(typesOf(m), 'sm')}</button>`;
     }).join('')}</div>`;
   }).join('');
   const nb = cs ? nextBoss() : -1;
@@ -4036,7 +4109,9 @@ function renderMon(v) {
   v.sc.innerHTML = `<div class="hero">${ICON.ball}
     <div class="hnum"><span>#${pad(sp.sid, 4)}</span>${rn ? `<span>${esc(shortDex(rn[0]))} #${pad(rn[1], 3)}</span>` : ''}</div>
     ${sp.sid > 1 ? `<button class="hstep prev" data-act="step" data-d="-1" aria-label="${esc(t('prev'))}">${ICON.back}</button>` : ''}${sp.sid < SP.length - 1 ? `<button class="hstep next" data-act="step" data-d="1" aria-label="${esc(t('next'))}">${ICON.back}</button>` : ''}
-    <div class="hero-art">${art(m.pid)}</div>
+    <button class="hcry" data-act="cry" aria-label="${esc(t('playCry'))}">${ICON.speak}</button>
+    <button class="hshiny${shinyArt() ? ' on' : ''}" data-act="shiny" aria-pressed="${shinyArt()}" aria-label="${esc(t('shinyShow'))}">${ICON.shiny}</button>
+    <div class="hero-art">${art(m.pid, shinyArt())}</div>
     <h2>${esc(monName(m.pid))}</h2><div class="hgenus">${esc(genus(sp.sid))}</div>${pills(types)}${forms}</div>
   <div class="dtabs" role="tablist">${MTABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tab" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('t_' + k))}</button>`).join('')}</div>
   <div class="tb"></div>`;
@@ -4050,6 +4125,16 @@ function renderMon(v) {
       if (pinned) v.sc.scrollTop = top;
     },
     form: (b) => { v.pid = +b.dataset.f; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; saveNav(); },
+    cry: () => playCry(v.pid),
+    shiny: (b) => {
+      const on = !shinyArt();
+      store.set('shinyArt', on);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      const a = v.sc.querySelector('.hero-art');
+      if (a) a.innerHTML = art(v.pid, on);
+      toast(t(on ? 'shinyOn' : 'shinyOff'), 1200);
+    },
     step: (b) => { const s = sp.sid + +b.dataset.d; if (SP[s]) { v.pid = SP[s].forms[0]; v.render(); v.sc.scrollTop = 0; saveNav(); } },
     mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
     gamejump: async (b) => { await setGame(b.dataset.g); },
@@ -4205,7 +4290,27 @@ function verChips(mask) {
 }
 const ENC_COL_DE = { 4: 'Tags', 17: 'Frühl.' }; // column heads must fit 46px
 const encColName = (c) => (isDE() && ENC_COL_DE[c]) || condName(c);
-const lvTxt = (lo, hi) => (lo == null ? '' : lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`);
+// PokéAPI writes "1-100" when the level is not fixed (gifts and trades take the level of what you give)
+const lvTxt = (lo, hi) => (lo == null || (lo <= 1 && hi >= 100) ? '' : lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`);
+/* in-game trades from the decompilations (data/trades.json): what you give, nickname, OT, item, place */
+const TRADE_GAMES = new Set(['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg']);
+let TRADES = null, TRADES_P = null;
+function tradesReady() {
+  if (!TRADE_GAMES.has(G.id)) return false;
+  if (TRADES) return true;
+  if (!TRADES_P) TRADES_P = getJSON(vq('data/trades.json')).then((d) => { TRADES = d; rerenderAll(); }, () => { TRADES_P = null; });
+  return false;
+}
+function tradeRow(x) {
+  const [give, get, ne, nd, oe, od, it, mask, pe, pd, a, ivs] = x, nick = isDE() ? nd : ne, ot = isDE() ? od : oe, pl = a >= 0 ? areaName(a) : isDE() ? pd : pe;
+  const bits = [nick && t('nicknamed', nick), ot && t('otIs', ot), it && t('holds', itemName(it)), ivs && `${t('ivs')} ${ivs.join('/')}`].filter(Boolean);
+  const vs = mask ? verBadge(mask) : '';
+  return `<div class="trd"><div class="trdp"><button data-pid="${give}" aria-label="${esc(monName(give))}">${spr(give, 44)}</button><span aria-hidden="true">→</span><button data-pid="${get}" aria-label="${esc(monName(get))}">${spr(get, 44)}</button></div>
+    <div class="grow"><b>${esc(t('tradeFor', monName(give), monName(get)))}</b>${vs ? `<div class="meta">${vs}</div>` : ''}<small>${esc(bits.join(' · '))}</small><small>${esc(t('tradeLv'))}</small>${pl ? (a >= 0 ? `<button class="linkbtn" data-area="${a}">${esc(pl)}</button>` : `<small>${esc(pl)}</small>`) : ''}</div></div>`;
+}
+function tradesFor(test) {
+  return tradesReady() ? (TRADES[G.id] || []).filter(test) : [];
+}
 function encMerge(es, wx) {
   const nv = Math.max(1, G.vers.length), all = (1 << nv) - 1;
   if (wx) es = es.filter((e) => !e[7].some((c) => ENC_WX.has(c)) || e[7].includes(wx));
@@ -4307,12 +4412,14 @@ function encTable(es, wx, hofAll) {
 }
 function tabWhere(m) {
   const sp = SP[m.sid];
-  const list = GD.byPid.get(m.pid) || [];
-  const head = `<div class="subbar"><span>${esc(t('whereIn'))}</span>${gamePill()}</div>`;
+  const trades = tradesFor((x) => x[1] === m.pid);
+  // the decompilation's trade card replaces PokéAPI's bare "in-game trade" lines
+  const list = (GD.byPid.get(m.pid) || []).filter((e) => !(trades.length && e[3] === 36));
+  const head = `<div class="subbar"><span>${esc(t('whereIn'))}</span>${gamePill()}</div>` + (trades.length ? `<h3 class="sh">${esc(t('inGameTrade'))}</h3><div class="card">${trades.map(tradeRow).join('')}</div>` : '');
   if (!G.enc) return head + `<div class="empty"><b>${esc(t('noLocTitle'))}</b>${esc(t('noLocTip', gameName(G)))}</div>`;
   const others = (C.encIn[m.pid] || []).map((i) => C.games[i]).filter((g) => g.id !== G.id).reverse();
   if (!list.length) {
-    const pre = (INF.evo[sp.chain] || []).find((e) => e[1] === m.pid);
+    const pre = (INF.evo[sp.chain] || []).find((e) => e[1] === m.pid && MON.has(e[0]) && inGame(MON.get(e[0]).sid)); // only a pre-evolution this game has
     return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0])) : t('notWildOther', monName(m.pid), gameName(G)))}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
   }
   const byArea = new Map();
@@ -4856,6 +4963,71 @@ function bossNote(b) {
   if (!isDE()) return x;
   return DE.bossLoc && DE.bossLoc[x] && DE.bossLoc[x] !== x ? DE.bossLoc[x] : '';
 }
+/* gym details: badge, obedience, TM reward and prize money (decompilations for Gen 1-3; well-known lists for later games) */
+const BADGES = {
+  kanto: [['Boulder', 'Felsorden'], ['Cascade', 'Quellorden'], ['Thunder', 'Donnerorden'], ['Rainbow', 'Farborden'], ['Soul', 'Seelenorden'], ['Marsh', 'Sumpforden'], ['Volcano', 'Vulkanorden'], ['Earth', 'Erdorden']],
+  johto: [['Zephyr', 'Flügelorden'], ['Hive', 'Insektorden'], ['Plain', 'Basisorden'], ['Fog', 'Phantomorden'], ['Storm', 'Faustorden'], ['Mineral', 'Stahlorden'], ['Glacier', 'Eisorden'], ['Rising', 'Drachenorden']],
+  hoenn: [['Stone', 'Steinorden'], ['Knuckle', 'Knöchelorden'], ['Dynamo', 'Dynamo-Orden'], ['Heat', 'Hitzeorden'], ['Balance', 'Balanceorden'], ['Feather', 'Federorden'], ['Mind', 'Mentalorden'], ['Rain', 'Schauerorden']],
+  sinnoh: [['Coal', 'Kohleorden'], ['Forest', 'Waldorden'], ['Cobble', 'Bergorden'], ['Fen', 'Fennorden'], ['Relic'], ['Mine', 'Minenorden'], ['Icicle'], ['Beacon', 'Lichtorden']],
+  unova: [['Trio'], ['Basic'], ['Insect'], ['Bolt'], ['Quake', 'Seismo-Orden'], ['Jet'], ['Freeze', 'Eiszapforden'], ['Legend', 'Legendenorden'], ['Toxic'], ['Wave']],
+  kalos: [['Bug'], ['Cliff'], ['Rumble'], ['Plant'], ['Voltage'], ['Fairy'], ['Psychic'], ['Iceberg']],
+  galar: [['Grass'], ['Water'], ['Fire'], ['Fighting'], ['Ghost'], ['Fairy'], ['Rock'], ['Ice', 'Eis-Orden'], ['Dark'], ['Dragon']],
+};
+// per game: leader -> [region, badge index, obedience level after it (0: none, 100: all), TM move]
+const KANTO8 = ['Brock', 'Misty', 'Lt. Surge', 'Erika', 'Koga', 'Sabrina', 'Blaine', 'Giovanni'];
+const GYMS = (() => {
+  const g = {}, put = (gid, region, names, obey, tms) => { g[gid] = {}; names.forEach((n, i) => { if (n) g[gid][n] = [region, i, obey[i] || 0, tms[i] || '']; }); };
+  const RB_TM = ['Bide', 'Bubble Beam', 'Thunderbolt', 'Mega Drain', 'Toxic', 'Psywave', 'Fire Blast', 'Fissure'], KOBEY = [0, 30, 0, 50, 0, 70, 0, 100];
+  put('rb', 'kanto', KANTO8, KOBEY, RB_TM); put('y', 'kanto', KANTO8, KOBEY, RB_TM);
+  put('frlg', 'kanto', KANTO8, KOBEY, ['Rock Tomb', 'Water Pulse', 'Shock Wave', 'Giga Drain', 'Toxic', 'Calm Mind', 'Fire Blast', 'Earthquake']);
+  put('lgpe', 'kanto', KANTO8, [], []);
+  const J8 = ['Falkner', 'Bugsy', 'Whitney', 'Morty', 'Chuck', 'Jasmine', 'Pryce', 'Clair'], K8 = ['Brock', 'Misty', 'Lt. Surge', 'Erika', 'Janine', 'Sabrina', 'Blaine', 'Blue'];
+  for (const gid of ['gs', 'c']) {
+    put(gid, 'johto', J8, [0, 30, 0, 50, 70, 0, 0, 100], ['Mud-Slap', 'Fury Cutter', 'Attract', 'Shadow Ball', 'Dynamic Punch', 'Iron Tail', 'Icy Wind', 'Dragon Breath']);
+    K8.forEach((n, i) => { g[gid][n] = ['kanto', i, 0, n === 'Erika' ? 'Giga Drain' : n === 'Janine' ? 'Toxic' : '']; });
+  }
+  put('hgss', 'johto', J8, [20, 30, 40, 50, 60, 70, 80, 100], ['Roost', 'U-turn', 'Attract', 'Shadow Ball', 'Focus Punch', 'Iron Tail', 'Hail', 'Dragon Pulse']);
+  ['Rock Slide', 'Water Pulse', 'Shock Wave', 'Giga Drain', 'Poison Jab', 'Skill Swap', 'Overheat', 'Trick Room'].forEach((m, i) => { g.hgss[K8[i]] = ['kanto', i, 0, m]; });
+  const H8 = ['Roxanne', 'Brawly', 'Wattson', 'Flannery', 'Norman', 'Winona', 'Tate & Liza', 'Wallace'], HTM = ['Rock Tomb', 'Bulk Up', 'Shock Wave', 'Overheat', 'Facade', 'Aerial Ace', 'Calm Mind', 'Water Pulse'];
+  put('rs', 'hoenn', H8, [0, 30, 0, 50, 0, 70, 0, 100], HTM);
+  put('e', 'hoenn', [...H8.slice(0, 7), 'Juan'], [0, 30, 0, 50, 0, 70, 0, 100], HTM);
+  put('oras', 'hoenn', H8, [], ['Rock Tomb', 'Bulk Up', 'Volt Switch', 'Overheat', 'Retaliate', 'Roost', 'Calm Mind', '']);
+  // Sinnoh: obedience follows how many badges you hold, so it depends on the order the story gives them
+  const S8 = ['Roark', 'Gardenia', 'Maylene', 'Crasher Wake', 'Fantina', 'Byron', 'Candice', 'Volkner'], STM = ['Stealth Rock', 'Grass Knot', 'Drain Punch', 'Brine', 'Shadow Claw', 'Flash Cannon', 'Avalanche', 'Charge Beam'];
+  put('dp', 'sinnoh', S8, [20, 30, 40, 50, 60, 70, 80, 100], STM); put('bdsp', 'sinnoh', S8, [20, 30, 40, 50, 60, 70, 80, 100], STM);
+  put('pt', 'sinnoh', S8, [20, 30, 50, 60, 40, 70, 80, 100], STM);
+  put('bw', 'unova', ['Chili, Cress or Cilan', 'Lenora', 'Burgh', 'Elesa', 'Clay', 'Skyla', 'Brycen', 'Drayden'], [20, 30, 40, 50, 60, 70, 80, 100], ['Work Up', 'Retaliate', 'Struggle Bug', 'Volt Switch', 'Bulldoze', 'Acrobatics', 'Frost Breath', 'Dragon Tail']);
+  g.bw.Iris = ['unova', 7, 100, 'Dragon Tail'];
+  g.b2w2 = { Cheren: ['unova', 1, 20, 'Work Up'], Roxie: ['unova', 8, 30, 'Venoshock'], Burgh: ['unova', 2, 40, 'Struggle Bug'], Elesa: ['unova', 3, 50, 'Volt Switch'], Clay: ['unova', 4, 60, 'Bulldoze'], Skyla: ['unova', 5, 70, 'Acrobatics'], Drayden: ['unova', 7, 80, 'Dragon Tail'], Marlon: ['unova', 9, 100, 'Scald'] };
+  put('xy', 'kalos', ['Viola', 'Grant', 'Korrina', 'Ramos', 'Clemont', 'Valerie', 'Olympia', 'Wulfric'], [], ['Infestation', 'Rock Tomb', 'Power-Up Punch', 'Grass Knot', 'Thunderbolt', 'Dazzling Gleam', 'Calm Mind', 'Ice Beam']);
+  put('swsh', 'galar', ['Milo', 'Nessa', 'Kabu', 'Bea', 'Allister', 'Opal', 'Gordie', 'Melony', 'Piers', 'Raihan'], [], ['Magical Leaf', 'Whirlpool', 'Will-O-Wisp', 'Revenge', 'Hex', 'Charm', 'Rock Tomb', 'Icy Wind', 'Snarl', 'Breaking Swipe']);
+  g.swsh.Allister[1] = 4; g.swsh.Gordie[1] = 6; g.swsh.Melony[1] = 7; g.swsh.Piers[1] = 8; g.swsh.Raihan[1] = 9;
+  return g;
+})();
+const SV_BADGE = { Katy: 7, Brassius: 12, Iono: 13, Kofu: 11, Larry: 1, Ryme: 8, Tulip: 14, Grusha: 15 }; // badge named after the Gym's type
+// prize money, where the formula and the class base are confirmed from the game code
+function bossPrize(b, team) {
+  const last = team.length ? team[team.length - 1][1] : 0;
+  if (!last) return 0;
+  if (G.id === 'rb' || G.id === 'y') return ['gym', 'e4', 'champ'].includes(b.c) ? 99 * last : 0;
+  if (G.id === 'e') return b.c === 'gym' || b.c === 'e4' ? 100 * last : b.c === 'champ' ? 200 * last : 0;
+  if (G.id === 'frlg') return ['gym', 'e4', 'champ'].includes(b.c) ? 100 * last : 0;
+  return 0;
+}
+function gymCard(b, team) {
+  const rows = [], kv = (k, val, extra = '') => `<div class="mdkv"><span>${esc(k)}</span><b>${val}</b></div>${extra}`;
+  const info = b.c === 'gym' && (GYMS[G.id] || {})[b.n];
+  if (info) {
+    const [region, bi, obey, tm] = info, nm = BADGES[region][bi], badge = isDE() && nm[1] ? nm[1] : `${nm[0]} Badge`;
+    rows.push(kv(t('badge'), esc(badge)));
+    if (obey) rows.push(kv(t('obeyUpTo'), esc(obey >= 100 ? t('obeyAll') : t('obeyLv', obey))));
+    const mid = tm && moveIdByName(tm);
+    if (mid) { const mk = GD.tm[mid] ? machine(GD.tm[mid]) + ' · ' : ''; rows.push(`<button class="mdkv mdlink" data-move="${mid}"><span>${esc(t('tmReward'))}</span><b>${esc(mk + moveName(mid))}</b>${ICON.chev}</button>`); }
+  } else if (G.id === 'sv' && b.c === 'gym' && SV_BADGE[b.n]) rows.push(kv(t('badge'), esc(isDE() ? `${tname(SV_BADGE[b.n])}-Arenaorden` : `${tname(SV_BADGE[b.n])} Badge`)));
+  const money = bossPrize(b, team);
+  if (money) rows.push(kv(t('prizeMoney'), esc('₽' + money.toLocaleString(locale()))));
+  return rows.length ? `<h3 class="sh">${esc(t(b.c === 'gym' ? 'gymInfo' : 'battleInfo'))}</h3><div class="card mdcard">${rows.join('')}</div>` : '';
+}
 function renderBoss(v) {
   const b = GD.boss[v.i];
   if (!b) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('notInGameTrainer'))}</b></div>`; return; }
@@ -4885,6 +5057,7 @@ function renderBoss(v) {
   const beaten = runAvail() && isBeaten(v.i);
   v.sc.innerHTML = `<div class="bhero${full ? ' pic' : ''}" style="${tvars(b.t || 0)}"><div class="bht"><h2>${esc(nm)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>${full}</div>
   ${runAvail() ? `<div class="pad" style="margin-top:12px"><button class="beatbtn${beaten ? ' on' : ''}" data-act="beat" aria-pressed="${beaten}">${beaten ? `✓ ${esc(t('beaten'))}` : esc(t('markBeaten'))}</button></div>` : ''}
+  ${gymCard(b, team)}
   ${conds.length ? `<h3 class="sh">${esc(G.id === 'y' ? t('eeveeBecomes') : t('yourStarter'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group">${conds.map((c) => `<button data-act="pick" data-c="${c}" class="${c === pick ? 'on' : ''}">${esc(label(c))}</button>`).join('')}</div></div>` : ''}
   <h3 class="sh">${esc(t('team'))}<b>${esc(t('nPkmn', team.length))}</b></h3><div class="card">${team.map((p, ti) => {
     const [pid, lv, moves, ab, it, , tera] = p;
@@ -5156,6 +5329,7 @@ function teamText(tm) {
     const out = [sdName(mb.pid) + (it ? ' @ ' + it.en.replace(/’/g, "'") : '')];
     if (memberAbil(mb) && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
     if (mb.lv !== 100) out.push('Level: ' + mb.lv);
+    if (mb.shiny) out.push('Shiny: Yes');
     if (statMode() === 'ev' || statMode() === 'sp') {
       const ev = SD_STATS.map((n, i) => (mb.ev[i] ? `${mb.ev[i]} ${n}` : '')).filter(Boolean);
       if (ev.length) out.push('EVs: ' + ev.join(' / '));
@@ -5212,6 +5386,7 @@ function parseTeamText(text) {
       let m;
       if ((m = l.match(/^Ability:\s*(.+)$/i))) mb.ab = K.ab.get(norm(m[1])) || mb.ab;
       else if ((m = l.match(/^Level:\s*(\d+)/i))) { mb.lv = clampN(m[1], 1, 100); lvSet = true; }
+      else if (/^Shiny:\s*Yes/i.test(l)) mb.shiny = true;
       else if ((m = l.match(/^EVs:\s*(.+)$/i))) {
         if (statMode() === 'ev') spread(m[1], mb.ev, evCap());
         else if (statMode() === 'sp') { const a = Array(6).fill(0); spread(m[1], a, 252); mb.ev = spFit(a.some((x) => x > SP_MAX) ? a.map(evToSp) : a); } // EVs from other formats become stat points
@@ -5232,7 +5407,7 @@ function parseTeamText(text) {
 const b64e = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
 function teamLink(tm) {
-  const data = { g: tm.game, n: tm.name, m: tm.mons.map((mb) => [mb.pid, mb.lv, mb.nat || '', mb.ab || 0, mb.item || 0, mb.mv, mb.iv, mb.ev]) };
+  const data = { g: tm.game, n: tm.name, m: tm.mons.map((mb) => [mb.pid, mb.lv, mb.nat || '', mb.ab || 0, mb.item || 0, mb.mv, mb.iv, mb.ev, mb.shiny ? 1 : 0]) };
   return location.origin + location.pathname + '#t=' + b64e(JSON.stringify(data));
 }
 async function shareTeam(tm) {
@@ -5249,11 +5424,11 @@ function checkSharedTeam() {
   try { d = JSON.parse(b64d(m[1])); } catch (e) { return; }
   const g = d && gameById(d.g);
   if (!g || !Array.isArray(d.m)) return;
-  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: String(nat || ''), ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), iv: (iv || []).map(Number).slice(0, 6), ev: (ev || []).map(Number).slice(0, 6) }));
+  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev, shiny]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: String(nat || ''), ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), iv: (iv || []).map(Number).slice(0, 6), ev: (ev || []).map(Number).slice(0, 6), ...(shiny ? { shiny: true } : {}) }));
   if (!mons.length) return;
   mons.forEach((mb) => { if (mb.iv.length !== 6) mb.iv = Array(6).fill(31); if (mb.ev.length !== 6) mb.ev = Array(6).fill(0); });
   const name = String(d.n || t('teamName', 1)).slice(0, 40);
-  openSheet(t('sharedTitle'), `<p class="note" style="margin:0 var(--gy) 12px var(--gx);font-size:15px">${esc(t('sharedQ', name, gameName(g)))}</p><div class="card" style="padding:10px 12px">${mons.map((mb) => spr(mb.pid, 48)).join('')}</div><div class="pad" style="margin-top:14px"><button class="btn" style="width:100%" data-x="add">${esc(t('sharedAdd'))}</button></div>`, async (e) => {
+  openSheet(t('sharedTitle'), `<p class="note" style="margin:0 var(--gy) 12px var(--gx);font-size:15px">${esc(t('sharedQ', name, gameName(g)))}</p><div class="card" style="padding:10px 12px">${mons.map((mb) => spr(mb.pid, 48, mb.shiny)).join('')}</div><div class="pad" style="margin-top:14px"><button class="btn" style="width:100%" data-x="add">${esc(t('sharedAdd'))}</button></div>`, async (e) => {
     if (!e.target.closest('[data-x]')) return;
     const arr = teams(), tm = { id: 't' + Date.now().toString(36), name, game: g.id, mons };
     arr.push(tm);
@@ -5316,7 +5491,7 @@ function renderTeams(v) {
   v.title(t('tab_team'));
   const all = teams(), mine = all.filter((x) => x.game === G.id), other = all.filter((x) => x.game !== G.id);
   const plus = '<span class="ic" style="background:var(--accent)"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span>';
-  const row = (tm, act) => `<button class="lrow" data-act="${act}" data-id="${tm.id}"><span class="grow">${esc(tm.name)}${act === 'switch' ? `<small>${esc(gameName(gameById(tm.game)))}</small>` : ''}<span class="minis team-minis">${tm.mons.map((mb) => spr(mb.pid, 44)).join('') || `<small>${esc(t('noMembers'))}</small>`}</span></span>${ICON.chev}</button>`;
+  const row = (tm, act) => `<button class="lrow" data-act="${act}" data-id="${tm.id}"><span class="grow">${esc(tm.name)}${act === 'switch' ? `<small>${esc(gameName(gameById(tm.game)))}</small>` : ''}<span class="minis team-minis">${tm.mons.map((mb) => spr(mb.pid, 44, mb.shiny)).join('') || `<small>${esc(t('noMembers'))}</small>`}</span></span>${ICON.chev}</button>`;
   v.sc.innerHTML = `<div class="lt"><div><h2>${esc(t('tab_team'))}</h2><p>${esc(t('teamSub'))}</p></div>${gamePill()}</div>
   ${mine.length ? `<div class="list">${mine.map((tm) => row(tm, 'open')).join('')}<button class="lrow" data-act="new">${plus}<span class="grow">${esc(t('newTeam'))}</span></button></div>`
     : `<div class="empty"><b>${esc(t('emptyTeams'))}</b>${esc(t('emptyTeamsTip', gameName(G)))}<div style="margin-top:14px"><button class="btn" data-act="new">${esc(t('newTeam'))}</button></div></div>`}
@@ -5359,7 +5534,7 @@ function renderTeam(v) {
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
     if (!mb) return `<button class="slot open${i === team.length ? ' next' : ''}" data-act="add" aria-label="${esc(t('addPkmn'))}">${ICON.plus}${i === team.length ? `<span>${esc(t('addShort'))}</span>` : ''}</button>`;
-    return `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`;
+    return `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56, mb.shiny)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`;
   }).join('');
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
@@ -5423,7 +5598,7 @@ function timelineHtml(team) {
     const evo = (EVO_FROM.get(mb.pid) || []).filter(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid)).map(([tp, ms]) => { const m = ms.find(ok); return m ? (m[5] ? (m[5] > mb.lv ? t('evoAt', monName(tp), m[5]) : t('evoNow', monName(tp))) : `${monName(tp)}: ${evoText(m)}`) : ''; }).filter(Boolean);
     const lf = learnFor(MON.get(mb.pid)), next = lf ? lf.L[0].filter(([l, id]) => l > mb.lv && MOVE.has(id)).sort((a, b) => a[0] - b[0]).slice(0, 3) : [];
     if (!evo.length && !next.length) return '';
-    return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${evo.length ? `<div class="meta">${esc(evo.join(' · '))}</div>` : ''}${next.length ? `<div class="meta">${next.map(([l, id]) => `<span class="tag">Lv. ${l}</span><span>${esc(mv(id).name)}</span>`).join('')}</div>` : ''}</div></div>`;
+    return `<div class="erow">${spr(mb.pid, 40, mb.shiny)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${evo.length ? `<div class="meta">${esc(evo.join(' · '))}</div>` : ''}${next.length ? `<div class="meta">${next.map(([l, id]) => `<span class="tag">Lv. ${l}</span><span>${esc(mv(id).name)}</span>`).join('')}</div>` : ''}</div></div>`;
   }).join('');
   return rows ? `<h3 class="sh">${esc(t('comingUp'))}</h3><div class="card">${rows}</div>` : '';
 }
@@ -5432,7 +5607,7 @@ const multCls = (x) => (x === 0 ? 'di' : x >= 4 ? 'dw4' : x > 1 ? 'dw' : x <= 0.
 function teamDefense(team) {
   const rows = defTable(team), bad = sharedWeak(rows);
   return `${bad.length ? `<div class="card picks" style="margin-top:12px">${bad.map((r) => `<div class="pk">${pill(r.at, 'sm')}<span>${esc(t('weakCount', r.weak, r.res))}</span></div>`).join('')}</div>` : `<p class="note">${esc(t('noBigWeak'))}</p>`}
-  <div class="card deft" style="margin-top:12px"><table><thead><tr><th></th>${team.map((mb) => `<th>${spr(mb.pid, 36)}</th>`).join('')}<th class="cnt" title="${esc(t('weakShort'))}">−</th><th class="cnt" title="${esc(t('resShort'))}">+</th></tr></thead>
+  <div class="card deft" style="margin-top:12px"><table><thead><tr><th></th>${team.map((mb) => `<th>${spr(mb.pid, 36, mb.shiny)}</th>`).join('')}<th class="cnt" title="${esc(t('weakShort'))}">−</th><th class="cnt" title="${esc(t('resShort'))}">+</th></tr></thead>
   <tbody>${rows.map((r) => `<tr class="${bad.includes(r) ? 'hot' : ''}"><th>${pill(r.at, 'xs')}</th>${r.mult.map((x) => `<td class="${multCls(x)}">${multSym(x)}</td>`).join('')}<td class="cnt w">${r.weak ? `<b>${r.weak}</b>` : ''}</td><td class="cnt r">${r.res || ''}</td></tr>`).join('')}</tbody></table></div>
   ${noteI(t('defNoteShort'), t('defNote'))}`;
 }
@@ -5441,7 +5616,7 @@ function teamCoverage(team) {
   const cov = coverage(team), gaps = cov.filter((c) => c.best < 2);
   return `${gaps.length ? `<h3 class="sh">${esc(t('gaps'))}</h3><div class="card picks"><div class="tps">${gaps.map((c) => pill(c.dt, 'sm')).join('')}</div><p style="margin:8px 0 0">${esc(t('gapsTip'))}</p></div>` : `<p class="note">${esc(t('allCovered'))}</p>`}
   <h3 class="sh">${esc(t('covTitle'))}</h3><div class="card covgrid">${cov.map((c) => `<div class="covcell${c.best < 2 ? ' gap' : ''}">${pill(c.dt, 'xs')}<b>${c.n || '–'}</b></div>`).join('')}</div>
-  <h3 class="sh">${esc(t('movesOf'))}</h3><div class="card">${team.map((mb) => { const ms = memberMoves(mb); return `<div class="erow">${spr(mb.pid, 40)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${ms.length ? `<div class="mv2">${ms.map((o) => `<button data-move="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span></button>`).join('')}</div>` : `<div class="meta">${esc(t('none'))}</div>`}</div></div>`; }).join('')}</div>
+  <h3 class="sh">${esc(t('movesOf'))}</h3><div class="card">${team.map((mb) => { const ms = memberMoves(mb); return `<div class="erow">${spr(mb.pid, 40, mb.shiny)}<div class="grow"><b>${esc(monName(mb.pid))}</b>${ms.length ? `<div class="mv2">${ms.map((o) => `<button data-move="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span></button>`).join('')}</div>` : `<div class="meta">${esc(t('none'))}</div>`}</div></div>`; }).join('')}</div>
   <p class="note">${esc(t('covNote'))}</p>`;
 }
 function teamStatsHtml(team) {
@@ -5450,8 +5625,8 @@ function teamStatsHtml(team) {
   const scarf = (mb) => mb.item === SCARF && G.gen >= 4 && canHold();
   rows.forEach((r) => { r.spe = scarf(r.mb) ? Math.floor(r.st.spe * 1.5) : r.st.spe; });
   const order = rows.slice().sort((a, c) => c.spe - a.spe);
-  return `<div class="card" style="margin-top:12px;overflow-x:auto"><table class="rng tstats"><thead><tr><th></th>${S.map((s) => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ mb, st }) => `<tr><td>${spr(mb.pid, 34)}<span class="lvs">${mb.lv}</span></td>${STAT_KEYS.map((k) => `<td>${st[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, spe }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34)}<span class="grow">${esc(monName(mb.pid))}${scarf(mb) ? ` <span class="tag">${esc(t('scarf'))} ×1.5</span>` : ''}</span><b>${spe}</b></div>`).join('')}</div>
+  return `<div class="card" style="margin-top:12px;overflow-x:auto"><table class="rng tstats"><thead><tr><th></th>${S.map((s) => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ mb, st }) => `<tr><td>${spr(mb.pid, 34, mb.shiny)}<span class="lvs">${mb.lv}</span></td>${STAT_KEYS.map((k) => `<td>${st[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h3 class="sh">${esc(t('speedOrder'))}</h3><div class="card">${order.map(({ mb, spe }, i) => `<div class="lrow"><span class="num" style="width:22px;color:var(--ink3);font:700 14px var(--round)">${i + 1}</span>${spr(mb.pid, 34, mb.shiny)}<span class="grow">${esc(monName(mb.pid))}${scarf(mb) ? ` <span class="tag">${esc(t('scarf'))} ×1.5</span>` : ''}</span><b>${spe}</b></div>`).join('')}</div>
   <p class="note">${esc(t('statsNote'))}</p>`;
 }
 // every battle of the game, grouped by place in story order, with how many opponents your team answers
@@ -5538,7 +5713,7 @@ function vsDetail(tm, it, fights, under) {
       else if (weak.length) hint = `<div class="vshint">${esc(t('seWould'))} ${pills(weak, 'xs')}</div>`;
     }
     return `<div class="crow vsrow"><button class="vsfoe" data-pid="${p[0]}">${spr(p[0], 46)}<span class="grow"><span class="ctop"><b>${esc(monName(p[0]))}</b><span class="lv">Lv. ${p[1]}</span></span>${pills(typesOf(MON.get(p[0])), 'xs')}</span></button><button class="calcbtn" data-act="calc" data-b="${it.i}" data-k="${k}" aria-label="${esc(t('calcTitle'))}: ${esc(monName(p[0]))}">${ICON.calc}</button>
-      <span class="vsans">${best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(r.mo ? r.mo.name : moveName(r.mv))}${r.eff >= 2 ? ` <span class="effx">${multTxt(r.eff)}</span>` : r.inEff <= 0.5 ? ` <span class="resx">${esc(t('resists'))}</span>` : ''} · ${esc(t('hpLeft', pct(Math.max(1, Math.round(r.left * 100)))))}</small></span></span>`).join('')}${best.length ? '' : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span>${hint}</div>`;
+      <span class="vsans">${best.map(({ i, r }) => `<span class="ans">${spr(tm.mons[i].pid, 30, tm.mons[i].shiny)}<span><b>${esc(monName(tm.mons[i].pid))}</b><small>${esc(r.mo ? r.mo.name : moveName(r.mv))}${r.eff >= 2 ? ` <span class="effx">${multTxt(r.eff)}</span>` : r.inEff <= 0.5 ? ` <span class="resx">${esc(t('resists'))}</span>` : ''} · ${esc(t('hpLeft', pct(Math.max(1, Math.round(r.left * 100)))))}</small></span></span>`).join('')}${best.length ? '' : `<span class="noans">${esc(t('noAnswer'))}</span>`}</span>${hint}</div>`;
   }).join('')}</div>`;
 }
 /* catch chance per ball, from the catch rate, HP left and status (Generation 3+ formula; 1-2 approximated) */
@@ -5626,8 +5801,8 @@ function openCalc(tm, bi, k) {
     const st = memberStats({ ...mb, lv }), types = memberTypes(mb), ab = memberAbil(mb);
     const spe = mb.item === SCARF && G.gen >= 4 && canHold() ? Math.floor(st.spe * 1.5) : st.spe;
     const speed = spe > foe.st.spe ? t('youFirst', spe, foe.st.spe) : spe < foe.st.spe ? t('foeFirst', spe, foe.st.spe) : t('speedTie');
-    return `<div class="calcpick">${tm.mons.map((m, i) => `<button data-m="${i}" class="${i === cur ? 'on' : ''}" aria-pressed="${i === cur}" aria-label="${esc(monName(m.pid))}">${spr(m.pid, 40)}</button>`).join('')}</div>
-    <div class="calcvs"><div>${spr(mb.pid, 56)}<b>${esc(monName(mb.pid))}</b><small>Lv. ${lv} · ${esc(t('statsShort')[0])} ${st.hp}</small></div><span>vs</span><div>${spr(p[0], 56)}<b>${esc(monName(p[0]))}</b><small>Lv. ${p[1]} · ${esc(t('statsShort')[0])} ${foe.st.hp}</small></div></div>
+    return `<div class="calcpick">${tm.mons.map((m, i) => `<button data-m="${i}" class="${i === cur ? 'on' : ''}" aria-pressed="${i === cur}" aria-label="${esc(monName(m.pid))}">${spr(m.pid, 40, m.shiny)}</button>`).join('')}</div>
+    <div class="calcvs"><div>${spr(mb.pid, 56, mb.shiny)}<b>${esc(monName(mb.pid))}</b><small>Lv. ${lv} · ${esc(t('statsShort')[0])} ${st.hp}</small></div><span>vs</span><div>${spr(p[0], 56)}<b>${esc(monName(p[0]))}</b><small>Lv. ${p[1]} · ${esc(t('statsShort')[0])} ${foe.st.hp}</small></div></div>
     <p class="note" style="margin-top:4px">${esc(speed)}</p>
     <h3 class="sh">${esc(t('yourMoves'))}</h3><div class="card">${rowsFor(memberMoves(mb), st, lv, types, foe.st, foe.types, foe.ab)}</div>
     <h3 class="sh">${esc(t('foeMoves'))}${real ? '' : `<b>${esc(t('assumed'))}</b>`}</h3><div class="card">${rowsFor(foe.moves, foe.st, p[1], foe.types, st, types, ab)}</div>
@@ -5704,7 +5879,7 @@ function renderMember(v) {
   const formsHtml = forms.length < 2 ? '' : formsFit
     ? `<div class="pad"><div class="seg" role="group" aria-label="${esc(t('forms'))}">${forms.map((f) => formBtn(f, '')).join('')}</div></div>`
     : `<div class="pad"><div class="chips" style="padding:10px 0 0">${forms.map((f) => formBtn(f, 'chip')).join('')}</div></div>`;
-  v.sc.innerHTML = `<div class="mhead2">${spr(mb.pid, 72)}<div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<button class="dexlink" data-act="dex">${esc(t('openDex'))}${ICON.chev}</button></div></div>
+  v.sc.innerHTML = `<div class="mhead2"><button class="mshiny${mb.shiny ? ' on' : ''}" data-act="mshiny" aria-pressed="${!!mb.shiny}" aria-label="${esc(t('shinyMember'))}">${spr(mb.pid, 72, mb.shiny)}<span>${ICON.shiny}</span></button><div class="grow"><div class="ctop"><b>${esc(monName(mb.pid))}</b></div>${pills(types, 'xs')}<button class="dexlink" data-act="dex">${esc(t('openDex'))}${ICON.chev}</button></div></div>
   ${formsHtml}
   ${setRow}
   <div class="list" style="margin-top:${setRow ? 22 : 12}px">${basics}</div>
@@ -5744,6 +5919,7 @@ function renderMember(v) {
   if (lvIn) lvIn.addEventListener('change', () => { mb.lv = clampN(lvIn.value, 1, 100); save(); rerender(); });
   v.acts = {
     dex: () => push(viewMon(mb.pid)),
+    mshiny: () => { mb.shiny = !mb.shiny; if (!mb.shiny) delete mb.shiny; save(); rerender(); toast(t(mb.shiny ? 'shinyOn' : 'shinyOff'), 1200); },
     swap: () => pickPokemon((pid) => {
       if (champ && tm.mons.some((x, k) => k !== v.i && MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; }
       const n = newMember(pid, mb.lv); Object.assign(mb, { pid: n.pid, ab: n.ab, mv: n.mv }); save(); rerender();
@@ -6132,7 +6308,7 @@ function renderCompare(v) {
   if (!teamById(ib) || ib === ia) ib = (all.find((x) => x.id !== ia && x.game === G.id) || all.find((x) => x.id !== ia)).id;
   store.set('cmp', [ia, ib]);
   const A = teamById(ia), B = teamById(ib), ma = teamMetrics(A), mb = teamMetrics(B);
-  const card = (tm, side) => { const g = gameById(tm.game); return `<button class="cmpteam" data-act="pick" data-s="${side}"><span class="cmplab">${side}</span><b>${esc(tm.name)}</b><small>${esc(g ? gameShort(g) : '')} · ${esc(t('nPkmn', tm.mons.length))}</small><span class="cmpminis">${tm.mons.map((x) => spr(x.pid, 30)).join('')}</span></button>`; };
+  const card = (tm, side) => { const g = gameById(tm.game); return `<button class="cmpteam" data-act="pick" data-s="${side}"><span class="cmplab">${side}</span><b>${esc(tm.name)}</b><small>${esc(g ? gameShort(g) : '')} · ${esc(t('nPkmn', tm.mons.length))}</small><span class="cmpminis">${tm.mons.map((x) => spr(x.pid, 30, x.shiny)).join('')}</span></button>`; };
   const line = (label, va, vb, better, fmt = (x) => x) => {
     let wa = '', wb = '';
     if (va != null && vb != null && va !== vb && better) { const aw = better === 'hi' ? va > vb : va < vb; wa = aw ? ' win' : ''; wb = aw ? '' : ' win'; }
@@ -6164,7 +6340,7 @@ function renderCompare(v) {
     pick: (btn) => {
       const side = btn.dataset.s, other = side === 'A' ? ib : ia;
       const list = teams().filter((x) => x.id !== other);
-      openSheet(t('pickTeam'), `<div class="list" style="margin-top:4px">${list.map((x) => { const g = gameById(x.game); return `<button class="lrow" data-tid="${x.id}"><span class="grow">${esc(x.name)}<small>${esc(g ? gameName(g) : '')}</small><span class="minis team-minis">${x.mons.map((m) => spr(m.pid, 30)).join('')}</span></span>${x.id === (side === 'A' ? ia : ib) ? ICON.check : ''}</button>`; }).join('')}</div>`, (e) => {
+      openSheet(t('pickTeam'), `<div class="list" style="margin-top:4px">${list.map((x) => { const g = gameById(x.game); return `<button class="lrow" data-tid="${x.id}"><span class="grow">${esc(x.name)}<small>${esc(g ? gameName(g) : '')}</small><span class="minis team-minis">${x.mons.map((m) => spr(m.pid, 30, m.shiny)).join('')}</span></span>${x.id === (side === 'A' ? ia : ib) ? ICON.check : ''}</button>`; }).join('')}</div>`, (e) => {
         const r = e.target.closest('[data-tid]');
         if (!r) return;
         store.set('cmp', side === 'A' ? [r.dataset.tid, ib] : [ia, r.dataset.tid]);
@@ -6192,12 +6368,14 @@ function renderSettings(v) {
     ${!standalone() && !IN_CLAUDE ? `<div class="lrow"><span class="ic" style="background:#636366"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M5 9H4v8h12V9h-1"/></svg></span><span class="grow">${esc(t('install'))}<small>${esc(t('installSub'))}</small></span></div>` : ''}
     <button class="lrow" data-act="runon" role="switch" aria-checked="${runOn()}"><span class="ic" style="background:#C2410C"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17V3.5M5 4h9l-2 3 2 3H5"/></svg></span><span class="grow">${esc(t('runTitle'))}<small>${esc(t('runOnSub'))}</small></span><span class="sw${runOn() ? ' on' : ''}" aria-hidden="true"></span></button>
     <button class="lrow" data-act="livedex" role="switch" aria-checked="${liveDex()}"><span class="ic" style="background:#1f9d55"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.5"/></svg></span><span class="grow">${esc(t('liveDex'))}<small>${esc(t('liveDexSub'))}</small></span><span class="sw${liveDex() ? ' on' : ''}" aria-hidden="true"></span></button>
+    <button class="lrow" data-act="era" role="switch" aria-checked="${eraOn()}"><span class="ic" style="background:#6D5BD0"><svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><path d="M4 4h4v4H4zM8 8h4v4H8zM12 4h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4z"/></svg></span><span class="grow">${esc(t('eraSprites'))}<small>${esc(t('eraSpritesSub'))}</small></span><span class="sw${eraOn() ? ' on' : ''}" aria-hidden="true"></span></button>
     <button class="lrow" data-act="bsound" role="switch" aria-checked="${sndOn()}"><span class="ic" style="background:#E5345C"><svg viewBox="0 0 20 20" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" stroke="none"/><path d="M13 7a4 4 0 010 6M15.2 5a7 7 0 010 10" fill="none"/></svg></span><span class="grow">${esc(t('bSound'))}<small>${esc(t('bSoundSub'))}</small></span><span class="sw${sndOn() ? ' on' : ''}" aria-hidden="true"></span></button>
     ${it('about', '#636366', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>', t('about'), t('aboutSub'))}
   </div>`;
   v.acts = {
     lang: (b) => setLang(b.dataset.l),
     livedex: () => { store.set('livedex', !liveDex()); rerenderAll(); },
+    era: () => { const on = !eraOn(); store.set('eraSprites', on); if (on) eraLoad(); rerenderAll(); },
     runon: () => { store.set('runon', !runOn()); rerenderAll(); },
     bsound: () => { const on = !sndOn(); store.set('bsound', on); if (on) { sndInit(); sfx('toggle', { on: true }); } v.render(); },
     offline: (row) => {
@@ -6206,10 +6384,22 @@ function renderSettings(v) {
     },
   };
 }
+// what "save for offline" keeps: everything except pictures and sounds of features that are switched off
+// (shiny sheets, other games' own sprites and the cries are fetched the first time they are needed)
+function offlinePaths() {
+  return Object.keys(FILES.f).filter((p) => {
+    if (p === 'index.html' || p === 'sw.js') return false;
+    if (/^img\/(sps|ars)-/.test(p)) return shinyArt();
+    const era = p.match(/^img\/era-(\w+)\.png$/);
+    if (era) return eraOn() && (era[1] === G.id || (ERA && ERA[G.id] === era[1]));
+    if (/^snd\/cry/.test(p)) return false;
+    return true;
+  });
+}
 async function saveOffline(onProg) {
   if (offlineBusy || !FILES) return false;
   offlineBusy = true;
-  const paths = Object.keys(FILES.f).filter((p) => p !== 'index.html' && p !== 'sw.js');
+  const paths = offlinePaths();
   let done = 0, failed = 0;
   const q = paths.slice();
   const show = () => { if (onProg) onProg(done, paths.length); };
@@ -6244,9 +6434,8 @@ async function updateNotice() {
   let bytes = 0;
   try {
     const c = await caches.open('pdx-files');
-    for (const [p, h] of Object.entries(FILES.f)) {
-      if (p === 'index.html' || p === 'sw.js') continue;
-      if (!(await c.match(new URL(`${p}?v=${h}`, location.href).href))) bytes += (FILES.s && FILES.s[p]) || 1;
+    for (const p of offlinePaths()) {
+      if (!(await c.match(new URL(`${p}?v=${FILES.f[p]}`, location.href).href))) bytes += (FILES.s && FILES.s[p]) || 1;
     }
   } catch (e) { return; }
   if (!bytes) { store.set('offline', FILES.v); return; }
@@ -6358,7 +6547,7 @@ function renderRun(v) {
   h += `<h3 class="sh">${esc(t('runParty'))}${tm ? `<b><button class="linkbtn" data-act="link">${esc(t('change'))}</button></b>` : ''}</h3>`;
   if (tm) {
     const cap = nb >= 0 && r.rules.cap ? capOf(nb) : 0;
-    h += `<div class="list">${tm.mons.map((mb, i) => `<button class="lrow prow" data-act="mem" data-i="${i}">${spr(mb.pid, 44)}<span class="grow">${esc(monName(mb.pid))}${pills(typesOf(MON.get(mb.pid)), 'xs')}</span>${cap && mb.lv > cap ? `<span class="nzt nz-dead">${esc(t('aboveCap'))}</span>` : ''}<span class="lvb">Lv. ${mb.lv}</span>${ICON.chev}</button>`).join('')}
+    h += `<div class="list">${tm.mons.map((mb, i) => `<button class="lrow prow" data-act="mem" data-i="${i}">${spr(mb.pid, 44, mb.shiny)}<span class="grow">${esc(monName(mb.pid))}${pills(typesOf(MON.get(mb.pid)), 'xs')}</span>${cap && mb.lv > cap ? `<span class="nzt nz-dead">${esc(t('aboveCap'))}</span>` : ''}<span class="lvb">Lv. ${mb.lv}</span>${ICON.chev}</button>`).join('')}
       ${tm.mons.length < 6 ? `<button class="lrow" data-act="team"><span class="grow" style="color:var(--accent)">${esc(tm.mons.length ? t('editTeam') : t('noMembers'))}</span>${ICON.chev}</button>` : ''}</div>`;
   } else h += `<div class="list"><button class="lrow" data-act="link"><span class="grow">${esc(t('linkTeam'))}<small>${esc(t('linkTeamSub'))}</small></span>${ICON.chev}</button></div>`;
   if (r.nuz) {
@@ -6410,7 +6599,7 @@ function renderRun(v) {
     vs: (b) => { const x = runTeam(runOf()); if (!x) return; x.vsKey = vsKey(GD.boss[+b.dataset.b]); delete x.vs; saveTeams(); store.set('teamtab', 'vs'); push(viewTeam(x.id)); },
     link: () => {
       const mine = teams().filter((x) => x.game === G.id), cur = (runTeam(runOf()) || {}).id;
-      openSheet(t('linkTeam'), `<div class="list">${mine.map((x) => `<button class="lrow" data-id="${x.id}"><span class="grow">${esc(x.name)}<span class="minis team-minis">${x.mons.map((mb) => spr(mb.pid, 30)).join('')}</span></span>${x.id === cur ? ICON.check : ''}</button>`).join('')}<button class="lrow" data-id="new"><span class="grow" style="color:var(--accent)">${esc(t('newTeam'))}</span></button></div>`, (e) => {
+      openSheet(t('linkTeam'), `<div class="list">${mine.map((x) => `<button class="lrow" data-id="${x.id}"><span class="grow">${esc(x.name)}<span class="minis team-minis">${x.mons.map((mb) => spr(mb.pid, 30, mb.shiny)).join('')}</span></span>${x.id === cur ? ICON.check : ''}</button>`).join('')}<button class="lrow" data-id="new"><span class="grow" style="color:var(--accent)">${esc(t('newTeam'))}</span></button></div>`, (e) => {
         const btn = e.target.closest('[data-id]');
         if (!btn) return;
         let id = btn.dataset.id;
@@ -6559,12 +6748,14 @@ function areaItems(i) {
 }
 function areaExtras(v) {
   let h = '';
+  const tr = tradesFor((x) => x[10] === v.i);
+  if (tr.length) h += `<h3 class="sh">${esc(t('inGameTradesHere'))}</h3><div class="card">${tr.map(tradeRow).join('')}</div>`;
   if (ITEM_LOC_GAMES.has(G.id) && needItems(v)) h += areaItems(v.i);
   const r = needRoutes(v) && RT[G.id], e = r && r.a[v.i];
   if (e && e.t) {
     h += `<h3 class="sh">${esc(t('trainersHere'))}<b>${e.t.length}</b></h3><div class="card">${e.t.map((k) => {
       const [ce, cd, ne, nd, dbl, party] = r.t[k], cls = isDE() ? cd : ce, nm = isDE() ? nd : ne;
-      return `<div class="trow"><div class="trh"><b>${esc(cls)}${nm ? ` <span>${esc(nm)}</span>` : ''}</b>${dbl ? `<span class="tag">${esc(t('doubleBattle'))}</span>` : ''}</div><div class="trp">${party.map(([p, lv]) => `<button class="trm" data-pid="${p}" aria-label="${esc(monName(p))}, Lv. ${lv}">${spr(p, 40)}<small>Lv. ${lv}</small></button>`).join('')}</div></div>`;
+      return `<div class="rtr"><div class="rth"><b>${esc(cls)}${nm ? ` <span>${esc(nm)}</span>` : ''}</b>${dbl ? `<span class="tag">${esc(t('doubleBattle'))}</span>` : ''}</div><div class="rtp">${party.map(([p, lv]) => `<button class="rtm" data-pid="${p}" aria-label="${esc(monName(p))}, Lv. ${lv}">${spr(p, 40)}<small>Lv. ${lv}</small></button>`).join('')}</div></div>`;
     }).join('')}</div>`;
   }
   if (e && e.c) {
@@ -6807,6 +6998,7 @@ async function boot() {
     [C, INF] = await Promise.all([getJSON(vq('data/core.json'), (n) => { tot.a = n; upd(); }), getJSON(vq('data/info.json'), (n) => { tot.b = n; upd(); })]);
     indexData();
     addChampGame();
+    if (eraOn()) eraLoad();
     if (remoteP) {
       // settings saved on the Claude page: use them for the first screen if they come quickly
       early = await Promise.race([remoteP, new Promise((res) => setTimeout(() => res(undefined), 1500))]);
