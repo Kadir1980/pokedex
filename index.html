@@ -217,6 +217,39 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .cgrid .cmon{width:auto}
 .croster{margin-top:10px}
 .cnone{margin-top:12px}
+/* Champions builds, rules and teams */
+.bstrip{display:flex;gap:10px;overflow-x:auto;padding:0 var(--gy) 4px var(--gx);scroll-padding:0 var(--gx);scroll-snap-type:x mandatory;scrollbar-width:none}
+.bstrip::-webkit-scrollbar{display:none}
+.bcard2{flex:none;display:flex;flex-direction:column;gap:7px;width:min(78vw,300px);padding:12px 14px 14px;border-radius:14px;background:var(--cell);scroll-snap-align:start}
+.bcard2 .bc-src{font:600 12px/1.3 var(--sans);color:var(--ink2)}
+.bcard2 .bc-it{display:flex;align-items:center;gap:8px;min-height:28px}
+.bcard2 .bc-it b{font:700 17px/1.2 var(--round)}
+.bcard2 .bc-l{font-size:14px;line-height:1.35}
+.bcard2 .bc-sp{font:600 13px/1.3 var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums}
+.bcard2 .bc-mv{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bcard2 .bc-mv span{display:flex;align-items:center;gap:6px;min-width:0;padding:6px 8px;border-radius:9px;background:var(--fill);font:600 13px/1.2 var(--sans);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bcard2 .bc-mv i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.bcard2 .btn{margin-top:4px;align-self:flex-start}
+.bcard2 .up{color:var(--good)}
+.bcard2 .dn{color:var(--bad)}
+.crule{margin:10px var(--gy) 0 var(--gx);padding:10px 14px;border-radius:12px;background:var(--cell);font-size:14px;line-height:1.4}
+.crule p{margin:0;padding-left:20px;position:relative}
+.crule p+p{margin-top:5px}
+.crule p::before{content:'';position:absolute;left:2px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.crule p.bad::before{background:var(--bad)}
+.crule p.info::before{background:#C2900B}
+.cmega{display:flex;align-items:center;gap:10px;padding:8px 14px 4px}
+.cmega .grow{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.cmega b{font:700 16px/1.2 var(--round)}
+.cmega small{font-size:13px;color:var(--ink2)}
+.ctms{display:flex;flex-direction:column;gap:10px;padding:0 var(--gy) 0 var(--gx)}
+.ctms .bcard2{width:auto}
+.bcard2 .bc-head{display:flex;align-items:center;gap:8px;margin:-4px 0 2px -4px}
+.bcard2 .bc-head b{flex:1;min-width:0;font:800 18px/1.15 var(--round)}
+.bcard2 .bc-head .tps{flex:none}
+.cteam .minis{margin-top:0}
+.cteam small{margin-top:2px}
+.irow.taken{opacity:.5}
 .bbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bbt b{font:800 22px/1.1 var(--round)}
 .bbt small{font:600 13px/1.25 var(--sans);opacity:.9}
@@ -1176,7 +1209,7 @@ const T = {
     aboutText: [
       'An ad-free Pokédex for playing the main series games. Pick your game and everything follows it: regional dex, types and stats for that generation, moves, items, locations, Pokédex entries, boss teams with counters you can catch by then, and a team builder with item suggestions. Your game, language, teams and last screen are remembered.',
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
-      'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Battles run on the battle engine of <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT licence), packaged by <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Battle sounds are CC0 sound effects by <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog and rubberduck, most of them from the <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> collection on OpenGameArt. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). The Champions page reads the regulation, roster, items and moves from Pokémon Showdown\'s Champions data, its meta builds from Smogon\'s monthly usage statistics and its season dates from <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; a GitHub Action refreshes them several times a day.',
+      'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Battles run on the battle engine of <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT licence), packaged by <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Battle sounds are CC0 sound effects by <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog and rubberduck, most of them from the <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> collection on OpenGameArt. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). The Champions page reads the regulation, roster, items and moves from Pokémon Showdown\'s Champions data, its meta builds from Smogon\'s monthly usage statistics and its season dates from <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; complete builds and teams come from the open team sheets of high-rated <a href="https://replay.pokemonshowdown.com">Pokémon Showdown replays</a>. A GitHub Action refreshes all of it several times a day.',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
       'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
       'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
@@ -1314,7 +1347,7 @@ const T = {
     aboutText: [
       'Ein werbefreier Pokédex zum Spielen der Hauptreihe. Wähle dein Spiel und alles passt sich an: regionaler Pokédex, Typen und Werte dieser Generation, Attacken, Items, Fundorte, Pokédex-Einträge, Boss-Teams mit Kontern, die du bis dahin fangen kannst, und ein Team-Builder mit Item-Tipps. Spiel, Sprache, Teams und letzter Bildschirm werden gespeichert.',
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
-      'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Kämpfe laufen mit der Kampf-Engine von <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT-Lizenz), verpackt von <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Die Kampfsounds sind CC0-Soundeffekte von <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog und rubberduck, die meisten aus der Sammlung <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> auf OpenGameArt. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). Die Champions-Seite liest Regelset, Pokémon, Items und Attacken aus den Champions-Daten von Pokémon Showdown, die Meta-Builds aus den monatlichen Nutzungsstatistiken von Smogon und die Saisontermine von <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; eine GitHub Action aktualisiert sie mehrmals täglich.',
+      'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Kämpfe laufen mit der Kampf-Engine von <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT-Lizenz), verpackt von <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Die Kampfsounds sind CC0-Soundeffekte von <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog und rubberduck, die meisten aus der Sammlung <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> auf OpenGameArt. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). Die Champions-Seite liest Regelset, Pokémon, Items und Attacken aus den Champions-Daten von Pokémon Showdown, die Meta-Builds aus den monatlichen Nutzungsstatistiken von Smogon und die Saisontermine von <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; komplette Builds und Teams stammen aus den offenen Teamlisten hoch bewerteter <a href="https://replay.pokemonshowdown.com">Pokémon-Showdown-Replays</a>. Eine GitHub Action aktualisiert alles mehrmals täglich.',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
       'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
       'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
@@ -1455,9 +1488,15 @@ const gameById = (id) => C.games.find((g) => g.id === id) || C.games.find((g) =>
 async function loadGame(id, onBytes) {
   const g = gameById(id);
   if (!GAMES[g.id]) {
-    const d = await getJSON(vq(`data/game-${g.id}.json`), onBytes);
-    prepGame(d);
-    GAMES[g.id] = d;
+    if (g.id === CHAMP) {
+      const d = await cgdReady();
+      if (!d) throw new Error('Pokémon Champions data unavailable');
+      GAMES[g.id] = champPrep(d);
+    } else {
+      const d = await getJSON(vq(`data/game-${g.id}.json`), onBytes);
+      prepGame(d);
+      GAMES[g.id] = d;
+    }
   }
   G = g;
   GD = GAMES[g.id];
@@ -1471,7 +1510,7 @@ async function loadGame(id, onBytes) {
 async function ensureDE(onBytes) {
   if (LANG !== 'de') return;
   if (!DE) DE = await getJSON(vq('data/de.json'), onBytes);
-  if (G && !DEG[G.id]) DEG[G.id] = await getJSON(vq(`data/de-game-${G.id}.json`), onBytes);
+  if (G && !DEG[G.id]) DEG[G.id] = G.id === CHAMP ? { areas: [], flavor: {} } : await getJSON(vq(`data/de-game-${G.id}.json`), onBytes);
 }
 const inGame = (sid) => !!(AV[sid >> 3] & (1 << (sid & 7)));
 const isDE = () => LANG === 'de' && !!DE;
@@ -1556,6 +1595,10 @@ function mv(id) {
       for (const r of rows) if (r[0] > G.vgo && r[i + 1] != null && (!best || r[0] < best[0])) best = r;
       if (best) o[f] = best[i + 1];
     });
+  }
+  if (G.id === CHAMP) {
+    const r = CHMV.get(id);
+    if (r) { o.type = typeIdOf(r[1]) || o.type; o.cat = CH_CAT[r[2]] || o.cat; o.power = r[3] || null; o.acc = r[4] || null; o.pp = r[5] || o.pp; o.prio = r[6] || 0; if (!o.eff && r[7]) o.eff = r[7]; }
   }
   if (G.gen <= 3 && o.cat !== 1) o.cat = o.type === 10001 ? 1 : PHYS.has(o.type) ? 2 : 3;
   MC.set(id, o);
@@ -1797,7 +1840,7 @@ function openGames() {
   const body = $('#sheetBody');
   const gens = [...new Set(C.games.map((g) => g.gen))];
   $('#sheetTitle').textContent = t('yourGame');
-  body.innerHTML = gens.map((gen) => `<h3 class="sh">${t('gen', gen)}</h3><div class="list">${C.games.filter((g) => g.gen === gen).map((g) => `<button class="lrow" data-g="${g.id}">${dots(g)}<span class="grow">${esc(gameName(g))}<small>${esc(g.dex.map((d) => shortDex(dexName(d))).join(', '))}${g.enc ? '' : ' · ' + t('noLoc')}${g.boss ? '' : ' · ' + t('noGyms')}</small></span>${g.id === G.id ? ICON.check : ''}</button>`).join('')}</div>`).join('');
+  body.innerHTML = gens.map((gen) => `<h3 class="sh">${t('gen', gen)}</h3><div class="list">${C.games.filter((g) => g.gen === gen).map((g) => `<button class="lrow" data-g="${g.id}">${dots(g)}<span class="grow">${esc(gameName(g))}<small>${g.champ ? esc(t('chGameSub')) : `${esc(g.dex.map((d) => shortDex(dexName(d))).join(', '))}${g.enc ? '' : ' · ' + t('noLoc')}${g.boss ? '' : ' · ' + t('noGyms')}`}</small></span>${g.id === G.id ? ICON.check : ''}</button>`).join('')}</div>`).join('');
   $('#sheet').hidden = false;
   const cur = body.querySelector(`[data-g="${G.id}"]`);
   if (cur) cur.scrollIntoView({ block: 'center' });
@@ -1884,7 +1927,7 @@ function renderHub(v) {
   const ts = [
     GD.boss.length ? ['trainers', 2, '#B8322A', '#fff', t('trainers'), t('nBattles', GD.boss.length), `<span class="tavs">${[lead.slice(0, 3), lead.slice(3)].filter((x) => x.length).map((row) => `<span>${row.map((i) => trainerAv(GD.boss[i], 50)).join('')}</span>`).join('')}</span>`] : null,
     ['moves', 1, '#FAC000', '#16161a', t('moves'), t('nMoves', GD.moveSet.size), [2, 3, 1].map(cat).join('')],
-    ['items', 1, '#1F64B5', '#fff', t('hubItems'), '', items ? HUB_ITEMS.map((id) => itemIcon(id, 34)).join('') : ''],
+    ['items', 1, '#1F64B5', '#fff', G.id === CHAMP ? t('chItemsL') : t('hubItems'), '', items ? HUB_ITEMS.map((id) => itemIcon(id, 34)).join('') : ''],
     ['chart', 1, '#383D45', '#fff', t('chart'), t('genN', G.gen), `<span class="tymini">${grid}</span>`],
     G.enc ? ['areas', 2, '#2C7A4B', '#fff', t('locations'), t('nPlaces', GD.byArea.size), route] : null,
     G.enc ? ['ev', 1, '#A84A0C', '#fff', t('evTitle'), '', `<span class="tbars">${bars}</span>`] : null,
@@ -2152,19 +2195,27 @@ function champUpdSheet(ch, u) {
   openSheet(champUpdTitle(u), `<div class="csh">${intro}${champUpdateHtml(ch, u)}</div>`, champSheetTap);
 }
 // one Pokémon's build from the usage statistics
-function champBuild(ch, p) {
+function champBuild(ch, p, fmt) {
   const m = chMon(p.n), S = t('statsShort');
+  const mega = CGD ? Object.values(CGD.pk).find((e) => e.length > 3 && e[0] === p.n) : null;
+  const base = mega ? mega[3] : p.n;
+  const full = CGD ? ((CGD.builds[base] || {})[fmt] || []).filter((b) => !mega || b.i === mega[4]) : [];
   const bar = (label, x, sub) => `<div class="cbar"><span class="grow"><span>${label}</span>${sub ? `<small>${esc(sub)}</small>` : ''}<span class="tr"><i style="width:${Math.min(100, x).toFixed(1)}%"></i></span></span><b>${esc(pct(x))}</b></div>`;
   const pts = (s) => s.split('/').map((x, i) => (+x ? `${x} ${S[i]}` : '')).filter(Boolean).join(' · ');
   const tys = chTypes(ch, p.n);
   let h = `<div class="cbh">${chSpr(m.pid, 72)}<div class="grow"><b>${esc(t('chUsedOn', pct(p.u)))}</b>${tys.length ? pills(tys, 'sm') : ''}</div></div>`;
+  if (full.length) h += `<h3 class="sh">${esc(t('chBuilds'))}</h3><div class="bstrip">${full.map((b, k) => champBuildCard(b, k, 'cadd')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}`;
   h += `<h3 class="sh">${esc(t('chBMoves'))}</h3><div class="card">${p.mv.map(([k, x]) => { const mv = moveOf(k); return bar(`<em class="cdot" style="--tc:${TCOL[mv ? mv.type : 0]}"></em>${esc(mv ? moveName(mv.id) : k)}`, x); }).join('')}</div>`;
   if (p.it.length) h += `<h3 class="sh">${esc(t('chBItems'))}</h3><div class="card">${p.it.map(([k, x]) => bar(esc(itemShown(k)), x)).join('')}</div>`;
   if (p.ab.length) h += `<h3 class="sh">${esc(t('chBAbil'))}</h3><div class="card">${p.ab.map(([k, x]) => bar(esc(abilShown(k)), x)).join('')}</div>`;
   if (p.sp.length) h += `<h3 class="sh">${esc(t('chBSpread'))}</h3><div class="card">${p.sp.map(([nat, s, x]) => bar(esc(natureName(nat) === '—' ? nat : natureName(nat)), x, pts(s))).join('')}</div><p class="note">${esc(t('chSpNote'))}</p>`;
   if (p.tm.length) h += `<h3 class="sh">${esc(t('chMates'))}</h3><div class="cgrid">${p.tm.map(([n, x]) => { const q = chMon(n); return `<button class="cmon"${q.pid ? ` data-pid="${q.pid}"` : ''}>${chSpr(q.pid, 50)}<span>${esc(q.label)}</span><small>${esc(pct(x))}</small></button>`; }).join('')}</div>`;
   if (m.pid) h += `<div class="pad cbtn"><button class="btn sec" data-pid="${m.pid}">${esc(t('chOpenDex'))}</button></div>`;
-  openSheet(m.label, `<div class="csh">${h}</div>`, champSheetTap);
+  openSheet(m.label, `<div class="csh">${h}</div>`, (e) => {
+    const add = e.target.closest('[data-act=cadd]');
+    if (add) { const b = full[+add.dataset.b]; if (b) champAddBuild(base, b); return; }
+    champSheetTap(e);
+  });
 }
 // every usable Pokémon, Mega Evolution or item, with a search field
 function champRoster(ch, kind) {
@@ -2239,6 +2290,11 @@ function renderChamp(v) {
     if (!v.state.all && f.top.length > shown.length) h += `<div class="pad cbtn"><button class="btn sm ghost" data-act="call">${esc(t('chShowAll', f.top.length))}</button></div>`;
   }
 
+  // teams from open team sheets, and the way into the team builder
+  if (!CGD && !v.state.cgd) { v.state.cgd = true; cgdReady().then((d) => { if (d && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (CGD && CGD.teams.length) h += `<h3 class="sh">${esc(t('chTeams'))}<b>${esc(t('chDoubles'))}</b></h3><div class="list">${CGD.teams.slice(0, v.state.tall ? 24 : 6).map(champTeamRow).join('')}</div>${CGD.teams.length > 6 && !v.state.tall ? `<div class="pad cbtn"><button class="btn sm ghost" data-act="tall">${esc(t('chShowAll', CGD.teams.length))}</button></div>` : ''}<p class="note">${esc(t('chTeamsSub', CGD.teams.length))}</p>`;
+  h += `<div class="list" style="margin-top:14px"><button class="lrow" data-act="cplay"><span class="ic" style="background:#1B5659"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span><span class="grow">${esc(t('chPlayAs'))}<small>${esc(t('chGameSub'))}</small></span>${ICON.chev}</button></div>`;
+
   // seasons, newest first
   const now = w.now, seasons = [...w.S].reverse(), sShown = v.state.sall ? seasons : seasons.slice(0, 5);
   h += `<h3 class="sh">${esc(t('chSeasons'))}</h3><div class="list">${sShown.map((s) => {
@@ -2269,11 +2325,312 @@ function renderChamp(v) {
     cfmt: (el) => { v.state.fmt = el.dataset.f; v.state.all = false; v.render(); },
     call: keep(() => { v.state.all = true; }),
     sall: keep(() => { v.state.sall = true; }),
-    cbuild: (el) => champBuild(ch, M[fmt].top[+el.dataset.i]),
+    tall: keep(() => { v.state.tall = true; }),
+    cbuild: (el) => champBuild(ch, M[fmt].top[+el.dataset.i], fmt),
+    cteam: (el) => champTeamSheet(CGD.teams[+el.dataset.k]),
+    cplay: () => champToTeams(() => setTab('team')),
     cupd: (el) => champUpdSheet(ch, ch.updates.find((u) => u.id === el.dataset.u)),
     croster: (el) => champRoster(ch, el.dataset.k),
   };
 }
+
+/* ---------------- Pokémon Champions as a game ---------------- */
+// Champions can be picked like any game: the Pokédex shows the usable Pokémon, moves carry Champions'
+// own numbers, and teams follow its rules (level 50, stat points instead of EVs, one of each Pokémon
+// and item, Mega Evolution). data/champions-game.json is rebuilt by the same GitHub Action as the
+// Champions page, so balance changes reach the app without an app update.
+const CHAMP = 'champions';
+const CGD_URL = 'https://raw.githubusercontent.com/Kadir1980/pokedex/main/data/champions-game.json';
+const CGD_KEY = 'pdxc.cgame';
+const CH_CAT = { Physical: 2, Special: 3, Status: 1 };
+const SP_MAX = 32, SP_TOTAL = 66;
+let CGD = null, CGD_LOAD = null, CGD_AT = 0;
+let CHMV = new Map(); // app move id -> Champions' numbers
+let CHPID = new Map(), CHNAME = new Map(); // Showdown species name <-> app Pokémon
+const isChamp = () => !!(G && G.id === CHAMP);
+Object.assign(T.en, {
+  chGameSub: 'Usable Pokémon, Champions moves and team rules', chMovesNote: (n) => `${n} moves it can learn, with Champions’ current power, accuracy and PP.`, chLearnable: 'Learnable', chSp: 'Stat points', chSpLeft: (n) => `${n} stat points left`,
+  chSpSpread: 'Attacker spread', chLvFixed: 'Everyone battles at level 50', chBuilds: 'Builds', chBuildUse: 'Use this build', chBuildUsed: 'Build applied',
+  chFromSheets: (c, n) => `${c} of ${n} team sheets`, chFromUsage: (p) => `Usage stats · ${p} use this item`, chFromUsage0: 'Usage stats',
+  chBuildsNote: 'Team sheets come from high-rated Showdown replays with open team sheets, which show everything except the stat points; those come from the usage statistics.',
+  chBuildsNone: 'No builds for this Pokémon yet.', chRulesOk: 'Follows the Champions rules', chDupSpecies: (n) => `${n} is on the team twice (one of each Pokémon)`,
+  chDupItem: (n) => `${n} is held twice (one of each item)`, chMegaN: (n) => `${n} Mega Stones: only one Pokémon can Mega Evolve per battle`,
+  chSpeciesTaken: (n) => `${n} is already on this team`, chMega: 'Mega Evolution', chMegaSub: 'Stats once it Mega Evolves', chTeams: 'Teams from team sheets',
+  chTeamsSub: (n) => `${n} teams from high-rated Showdown replays`, chTeamCopy: 'Copy to my teams', chTeamCopied: (n) => `Saved as ${n}`, chTeamName: (n) => `Meta team ${n}`,
+  chHeldBy: (n) => `Held by ${n}`, chRating: (r) => `Rating ${r}`, chWatch: 'Watch the replay', chAddTo: 'Add to a team', chAddNew: 'New team', chAdded: (n) => `Added to ${n}`, chImportMeta: 'Import a team from team sheets',
+  chBuildsShort: 'From Showdown team sheets and usage stats', chGameLoading: 'Loading Pokémon Champions…', chGameFail: 'Pokémon Champions could not be loaded. Check your connection.', chPlayAs: 'Build a team for Champions',
+});
+Object.assign(T.de, {
+  chGameSub: 'Nutzbare Pokémon, Champions-Attacken und Teamregeln', chMovesNote: (n) => `${n} erlernbare Attacken, mit Stärke, Genauigkeit und AP, wie sie in Champions gerade gelten.`, chLearnable: 'Erlernbar', chSp: 'Statuspunkte', chSpLeft: (n) => `Noch ${n} Statuspunkte`,
+  chSpSpread: 'Angreifer-Verteilung', chLvFixed: 'Alle kämpfen auf Level 50', chBuilds: 'Builds', chBuildUse: 'Diesen Build nehmen', chBuildUsed: 'Build übernommen',
+  chFromSheets: (c, n) => `${c} von ${n} Teamlisten`, chFromUsage: (p) => `Nutzungsstatistik · ${p} tragen dieses Item`, chFromUsage0: 'Nutzungsstatistik',
+  chBuildsNote: 'Teamlisten stammen aus hoch bewerteten Showdown-Replays mit offenen Teamlisten. Sie zeigen alles außer den Statuspunkten; die kommen aus der Nutzungsstatistik.',
+  chBuildsNone: 'Für dieses Pokémon gibt es noch keine Builds.', chRulesOk: 'Hält die Champions-Regeln ein', chDupSpecies: (n) => `${n} ist zweimal im Team (jedes Pokémon nur einmal)`,
+  chDupItem: (n) => `${n} wird zweimal getragen (jedes Item nur einmal)`, chMegaN: (n) => `${n} Mega-Steine: Pro Kampf kann nur ein Pokémon mega-entwickeln`,
+  chSpeciesTaken: (n) => `${n} ist schon in diesem Team`, chMega: 'Mega-Entwicklung', chMegaSub: 'Werte nach der Mega-Entwicklung', chTeams: 'Teams aus Teamlisten',
+  chTeamsSub: (n) => `${n} Teams aus hoch bewerteten Showdown-Replays`, chTeamCopy: 'In meine Teams kopieren', chTeamCopied: (n) => `Als ${n} gespeichert`, chTeamName: (n) => `Meta-Team ${n}`,
+  chHeldBy: (n) => `Trägt schon ${n}`, chRating: (r) => `Wertung ${r}`, chWatch: 'Replay ansehen', chAddTo: 'Zu einem Team hinzufügen', chAddNew: 'Neues Team', chAdded: (n) => `Zu ${n} hinzugefügt`, chImportMeta: 'Team aus Teamlisten importieren',
+  chBuildsShort: 'Aus Showdown-Teamlisten und Nutzungsstatistik', chGameLoading: 'Pokémon Champions wird geladen…', chGameFail: 'Pokémon Champions konnte nicht geladen werden. Prüfe deine Verbindung.', chPlayAs: 'Team für Champions bauen',
+});
+
+// Champions joins the game list (generation 9, after Legends: Z-A)
+function addChampGame() {
+  if (C.games.some((g) => g.id === CHAMP)) return;
+  C.games.push({ id: CHAMP, name: 'Pokémon Champions', short: 'Champions', vg: 99, vgo: 31, gen: 9, vers: [[99, 'Champions', '#1B5659']], dex: [[99, 'Champions']], regions: [], enc: '', boss: 0, avail: '', champ: true });
+  C.dex[99] = C.dex[99] || [];
+}
+function cgdCached() {
+  if (!CGD) {
+    try { const d = JSON.parse(localStorage.getItem(CGD_KEY) || 'null'); if (d && d.v === 1 && d.learn) CGD = d; } catch (e) { /* nothing kept yet */ }
+  }
+  return CGD;
+}
+// the newest copy (GitHub, then the one that came with the app); resolves with the data or null
+function cgdLoad() {
+  if (CGD_LOAD) return CGD_LOAD;
+  CGD_LOAD = (async () => {
+    for (const url of IN_CLAUDE ? ['data/champions-game.json'] : [CGD_URL, 'data/champions-game.json']) {
+      try {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
+        const r = await fetch(url, { cache: 'no-cache', signal: ctl.signal });
+        clearTimeout(timer);
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (!d || d.v !== 1 || !d.learn) continue;
+        if (!CGD || d.built >= CGD.built) {
+          CGD = d;
+          try { localStorage.setItem(CGD_KEY, JSON.stringify(d)); } catch (e) { /* storage full: still used this time */ }
+        }
+        CGD_AT = Date.now();
+        return CGD;
+      } catch (e) { /* try the next copy */ }
+    }
+    return CGD;
+  })().finally(() => { CGD_LOAD = null; });
+  return CGD_LOAD;
+}
+async function cgdReady() {
+  if (cgdCached()) { if (Date.now() - CGD_AT > CH_FRESH) cgdRefresh(); return CGD; }
+  return cgdLoad();
+}
+// a newer file while Champions is open: rebuild the game and redraw
+function cgdRefresh() {
+  const before = CGD && CGD.built;
+  return cgdLoad().then((d) => {
+    if (!d || d.built === before) return;
+    if (GAMES[CHAMP]) { delete GAMES[CHAMP]; delete IG[CHAMP]; delete USAGE[CHAMP]; }
+    if (isChamp()) loadGame(CHAMP).then(() => rerenderAll()).catch(() => { /* keep the old data */ });
+  });
+}
+
+// the game data the rest of the app expects, built from the file
+function champPrep(d) {
+  CHMV = new Map();
+  const ids = d.moves.map((r, i) => {
+    let m = moveOf(r[0]);
+    if (!m) { // a move the app has no entry for yet
+      const id = 90000 + i;
+      MOVE.set(id, { id, name: r[0], type: typeIdOf(r[1]) || 1, cat: CH_CAT[r[2]] || 1, power: r[3] || null, acc: r[4] || null, pp: r[5], prio: r[6], gen: 9, eff: r[7], hits: 1, flag: 0 });
+      MVID = null;
+      m = MOVE.get(id);
+    }
+    CHMV.set(m.id, r);
+    return m.id;
+  });
+  CHPID = new Map();
+  CHNAME = new Map();
+  const learn = {}, sids = new Set();
+  for (const k in d.learn) {
+    const e = d.pk[k];
+    if (!e) continue;
+    const pid = chMon(e[0]).pid;
+    if (!pid || !MON.has(pid)) continue;
+    CHPID.set(e[0], pid);
+    if (!CHNAME.has(pid)) CHNAME.set(pid, e[0]);
+    const L = d.learn[k].map((i) => ids[i]).filter(Boolean);
+    learn[pid] = learn[pid] ? [[], [...new Set([...learn[pid][1], ...L])], [], [], []] : [[], L, [], [], []];
+    sids.add(MON.get(pid).sid);
+  }
+  for (const k in d.pk) if (d.pk[k].length > 3) { const p = chMon(d.pk[k][0]).pid; if (p && !CHNAME.has(p)) CHNAME.set(p, d.pk[k][0]); } // Megas
+  const gd = { id: CHAMP, learn, tm: {}, enc: [], areas: [], flavor: {}, held: {}, boss: [] };
+  prepGame(gd);
+  C.dex[99] = [...sids].sort((a, b) => a - b).map((sid) => [sid, sid]);
+  const bytes = new Uint8Array(Math.ceil((SP.length + 8) / 8));
+  for (const sid of sids) bytes[sid >> 3] |= 1 << (sid & 7);
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  gameById(CHAMP).avail = btoa(s);
+  return gd;
+}
+// a team-sheet species name for one of the app's Pokémon ('Floette-Eternal', 'Indeedee-F')
+const champName = (pid) => CHNAME.get(pid) || (MON.get(pid) ? sdName(pid) : '');
+// Champions' items in the app's terms; items the app doesn't know get an entry of their own
+function champItems() {
+  const ids = [], f = {};
+  CGD.items.forEach(([name, desc], i) => {
+    let id = chItemId(name);
+    if (!id) {
+      id = 90000 + i;
+      ITEMS.byId.set(id, { id, en: name, de: name, g: 'hold', cost: 0, fling: 0, ic: -1, eff: desc });
+      if (CH_ITID) CH_ITID.set(bid(name), id);
+      SDKEYS = null;
+    }
+    ids.push(id);
+    if (desc) f[id] = desc;
+  });
+  return { a: ids, set: new Set(ids), f, d: {} };
+}
+// usage numbers per Pokémon in the shape the team builder already reads
+function champUsage() {
+  const u = (CGD.usage || {}).vgc;
+  if (!u) return { m: '', p: {} };
+  const p = {};
+  for (const [name, e] of Object.entries(u.p)) {
+    const pid = CHPID.get(name) || chMon(name).pid;
+    if (!pid || p[pid]) continue;
+    const mvIds = e[3].map(([n, x]) => [moveOf(n) ? moveOf(n).id : 0, x]).filter((r) => r[0]);
+    const sp = e[4][0];
+    p[pid] = ['VGC', e[0], e[1].map(([n, x]) => [chItemId(n), x]).filter((r) => r[0]), e[2].map(([n, x]) => [abilIdOf(n), x]).filter((r) => r[0]), mvIds, sp ? [sp[0], spArr(sp[1])] : null, []];
+  }
+  return { m: u.month || '', p };
+}
+function moveIdByName(n) { const m = moveOf(n); return m ? m.id : 0; }
+const spArr = (s) => { const a = String(s || '').split('/').map((x) => clampN(x, 0, SP_MAX)); return a.length === 6 ? a : Array(6).fill(0); };
+const spText = (arr) => arr.map((x, i) => (x ? `${x} ${t('statsShort')[i]}` : '')).filter(Boolean).join(' · ');
+// stat points to EVs (what the battle engine and other games understand) and back
+const spToEv = (x) => (x ? Math.min(252, x * 8 - 4) : 0);
+const evToSp = (x) => (x ? Math.min(SP_MAX, Math.round((x + 4) / 8)) : 0);
+function spFit(arr) { // keep within 66 in total, trimming the smallest first
+  const a = arr.map((x) => clampN(x, 0, SP_MAX));
+  let over = a.reduce((s, x) => s + x, 0) - SP_TOTAL;
+  while (over > 0) { const i = a.reduce((b, x, k) => (x && (a[b] === 0 || x < a[b]) ? k : b), 0); const d = Math.min(a[i], over); a[i] -= d; over -= d; }
+  return a;
+}
+
+// the builds of one Pokémon for Doubles ('vgc') or Singles ('bss')
+function champBuildsOf(pid, fmt) {
+  if (!CGD) return [];
+  const m = MON.get(pid), names = [champName(pid), m ? SP[m.sid].name : ''].filter(Boolean);
+  for (const n of names) { const b = (CGD.builds[n] || {})[fmt]; if (b && b.length) return b; }
+  return [];
+}
+function champBuildCard(b, k, act, head) {
+  const iid = b.i ? chItemId(b.i) : 0, aid = b.a ? abilIdOf(b.a) : 0, n = natureOf(b.n), S = t('statsShort');
+  const nat = b.n ? `${natureName(b.n)}${n && n[1] !== n[2] ? ` <span class="up">+${esc(S[n[1] - 1])}</span> <span class="dn">−${esc(S[n[2] - 1])}</span>` : ''}` : '';
+  const src = !b.src ? '' : b.src === 'ots' ? t('chFromSheets', b.c, b.t) : b.p != null && b.i ? t('chFromUsage', pct(b.p)) : t('chFromUsage0');
+  const moves = b.m.map((x) => { const o = moveOf(x), mo = o ? mv(o.id) : null; return `<span style="--tc:${TCOL[mo ? mo.type : 0]}"><i></i>${esc(mo ? mo.name : x)}</span>`; }).join('');
+  return `<div class="bcard2">${head || ''}${src ? `<div class="bc-src">${esc(src)}</div>` : ''}
+    <div class="bc-it">${b.i ? `${itemIcon(iid, 28)}<b>${esc(iid ? itemName(iid) : b.i)}</b>` : '<b>—</b>'}</div>
+    <div class="bc-l">${esc(aid ? abilName(aid) : b.a)}${nat ? ` · ${nat}` : ''}</div>
+    ${b.sp ? `<div class="bc-sp">${esc(spText(spArr(b.sp)))}</div>` : ''}
+    <div class="bc-mv">${moves}</div>
+    ${act ? `<button class="btn sm" data-act="${act}" data-b="${k}">${esc(t('chBuildUse'))}</button>` : ''}</div>`;
+}
+// a build onto a team member: what is usable stays, the rest is left as it was
+function applyChampBuild(mb, b) {
+  if (b.i) { const id = chItemId(b.i); if (id && (!IG[CHAMP] || IG[CHAMP].set.has(id))) mb.item = id; }
+  const legal = abilOf(MON.get(mb.pid)).map((x) => x.a), aid = abilIdOf(b.a);
+  if (aid && legal.includes(aid)) mb.ab = aid;
+  const can = learnable(mb.pid), ms = b.m.map((x) => (moveOf(x) || {}).id).filter((id) => id && can.has(id)).slice(0, 4);
+  if (ms.length) mb.mv = ms;
+  if (natureOf(b.n)) mb.nat = b.n;
+  if (b.sp) mb.ev = spFit(spArr(b.sp));
+  mb.lv = 50;
+  mb.iv = Array(6).fill(31);
+}
+function champMemberFromSet(s) {
+  const pid = CHPID.get(s.s) || chMon(s.s).pid;
+  if (!pid || !MON.has(pid)) return null;
+  const mb = newMember(pid, 50);
+  applyChampBuild(mb, { i: s.i, a: s.a, n: s.n, sp: s.sp, m: s.m });
+  return mb;
+}
+// the rules a Champions team has to keep
+function champRules(team) {
+  const out = [], seen = new Map(), items = new Map();
+  for (const mb of team) {
+    const sid = MON.get(mb.pid).sid;
+    if (seen.has(sid)) out.push(['bad', t('chDupSpecies', spName(sid))]);
+    seen.set(sid, 1);
+    if (mb.item) { if (items.has(mb.item)) out.push(['bad', t('chDupItem', itemName(mb.item))]); items.set(mb.item, 1); }
+  }
+  const megas = team.filter((mb) => champMegaOf(mb)).length;
+  if (megas > 1) out.push(['info', t('chMegaN', megas)]);
+  return out;
+}
+// the Mega Evolution a member's held item unlocks: [mega entry, its app Pokémon or 0]
+function champMegaOf(mb) {
+  if (!CGD || !mb.item) return null;
+  const it = itemObj(mb.item), name = it ? it.en : '', base = SP[MON.get(mb.pid).sid].name;
+  for (const k in CGD.pk) {
+    const e = CGD.pk[k];
+    if (e.length > 3 && e[4] === name && (e[3] === base || bid(e[3]) === bid(base))) return [e, chMon(e[0]).pid];
+  }
+  return null;
+}
+function champMegaStats(mb, e) {
+  const n = natureOf(mb.nat), s = e[5];
+  const mod = (i, x) => (n && n[1] !== n[2] ? (n[1] === i + 1 ? Math.floor((x * 110) / 100) : n[2] === i + 1 ? Math.floor((x * 90) / 100) : x) : x);
+  return { hp: s[0] + mb.ev[0] + 75, atk: mod(1, s[1] + mb.ev[1] + 20), def: mod(2, s[2] + mb.ev[2] + 20), spa: mod(3, s[3] + mb.ev[3] + 20), spd: mod(4, s[4] + mb.ev[4] + 20), spe: mod(5, s[5] + mb.ev[5] + 20) };
+}
+function champMegaHtml(mb) {
+  const mg = champMegaOf(mb);
+  if (!mg) return '';
+  const [e, pid] = mg, st = champMegaStats(mb, e), S = t('statsShort'), tys = e[2].map(typeIdOf).filter(Boolean), aid = abilIdOf(e[6]);
+  return `<h3 class="sh">${esc(t('chMega'))}<b>${esc(t('chMegaSub'))}</b></h3><div class="card"><div class="cmega">${chSpr(pid || mb.pid, 56)}<div class="grow"><b>${esc(chMon(e[0]).label)}</b>${pills(tys, 'xs')}${aid ? `<small>${esc(abilName(aid))}</small>` : e[6] ? `<small>${esc(e[6])}</small>` : ''}</div></div>
+    <div class="sgrid" style="--n:6">${STAT_KEYS.map((k, i) => `<div><span>${esc(S[i])}</span><b>${st[k]}</b></div>`).join('')}</div></div>`;
+}
+// a meta team or build into the team builder: switches to Champions first
+async function champToTeams(make) {
+  if (!isChamp()) await setGame(CHAMP);
+  if (!isChamp()) return;
+  make();
+}
+function champCopyTeam(tm0) {
+  champToTeams(() => {
+    const arr = teams(), mons = tm0.sets.map(champMemberFromSet).filter(Boolean);
+    const tm = { id: 't' + Date.now().toString(36), name: t('chTeamName', arr.filter((x) => x.game === CHAMP).length + 1), game: CHAMP, mons };
+    arr.push(tm);
+    saveTeams(arr);
+    closeSheet();
+    setTab('team');
+    push(viewTeam(tm.id));
+    toast(t('chTeamCopied', tm.name));
+  });
+}
+function champAddBuild(name, b) {
+  champToTeams(() => {
+    const mb0 = champMemberFromSet({ s: name, i: b.i, a: b.a, n: b.n, sp: b.sp, m: b.m });
+    if (!mb0) return;
+    const mine = teams().filter((x) => x.game === CHAMP && x.mons.length < 6);
+    const put = (tm) => {
+      const arr = teams(), t2 = arr.find((x) => x.id === tm.id);
+      if (t2.mons.some((x) => MON.get(x.pid).sid === MON.get(mb0.pid).sid)) { toast(t('chSpeciesTaken', monName(mb0.pid))); return; }
+      t2.mons.push(mb0);
+      saveTeams(arr);
+      closeSheet();
+      setTab('team');
+      push(viewTeam(t2.id));
+      toast(t('chAdded', t2.name));
+    };
+    const fresh = () => { const arr = teams(); const tm = { id: 't' + Date.now().toString(36), name: t('teamName', arr.filter((x) => x.game === CHAMP).length + 1), game: CHAMP, mons: [] }; arr.push(tm); saveTeams(arr); put(tm); };
+    if (!mine.length) { fresh(); return; }
+    openSheet(t('chAddTo'), `<div class="list">${mine.map((tm) => `<button class="lrow" data-t="${tm.id}"><span class="grow">${esc(tm.name)}<span class="minis team-minis">${tm.mons.map((x) => spr(x.pid, 40)).join('')}</span></span>${ICON.chev}</button>`).join('')}<button class="lrow" data-t="new"><span class="grow" style="color:var(--accent)">${esc(t('chAddNew'))}</span></button></div>`, (e) => {
+      const el = e.target.closest('[data-t]');
+      if (!el) return;
+      if (el.dataset.t === 'new') fresh(); else put(mine.find((x) => x.id === el.dataset.t));
+    });
+  });
+}
+// one meta team: its six builds, a link to the replay, and a copy for the team builder
+function champTeamSheet(tm0) {
+  const cards = tm0.sets.map((s, k) => { const m = chMon(s.s); return champBuildCard(s, k, '', `<div class="bc-head">${chSpr(m.pid, 44)}<b>${esc(m.label)}</b>${pills(chTypes(CH || { pokemon: {} }, s.s), 'xs')}</div>`); }).join('');
+  openSheet(t('chRating', tm0.r), `<div class="csh"><p class="note" style="margin-top:0">${esc(chDayY(chT(tm0.d + 'T00:00Z')))}</p><div class="ctms">${cards}</div>
+    <div class="pad cbtn"><button class="btn" data-act="copy">${esc(t('chTeamCopy'))}</button> <a class="btn sec" href="https://replay.pokemonshowdown.com/${esc(tm0.id)}" target="_blank" rel="noopener">${esc(t('chWatch'))}</a></div></div>`, (e) => {
+    if (e.target.closest('[data-act=copy]')) champCopyTeam(tm0);
+  });
+}
+const champTeamRow = (tm0, k) => `<button class="lrow cteam" data-act="cteam" data-k="${k}"><span class="grow"><span class="minis team-minis">${tm0.sets.map((s) => chSpr(chMon(s.s).pid, 40)).join('')}</span><small>${esc(t('chRating', tm0.r))} · ${esc(chDay(chT(tm0.d + 'T00:00Z')))}</small></span>${ICON.chev}</button>`;
 
 /* ---------------- battle simulator ---------------- */
 // Pokémon Showdown's battle engine (MIT) in battle-engine.js, run in a worker; the opponent picks its moves
@@ -2466,7 +2823,7 @@ function battleMsg(v) {
   if (!tm || !b) return null;
   const fg = b.g || G.id;
   const p2 = bossTeam(b).map((p) => ({ ...bossSet(p, b, gd), pid: p[0] }));
-  const p1 = tm.mons.map((mb) => ({ ...memberSet(mb, fg), pid: mb.pid }));
+  const p1 = tm.mons.map((mb) => ({ ...memberSet(tm.game === CHAMP ? { ...mb, ev: mb.ev.map(spToEv) } : mb, fg), pid: mb.pid })); // stat points as EVs
   if (store.get('blevels', 'own') === 'match') { const top = Math.max(...p2.map((x) => x.level)); p1.forEach((x) => { x.level = top; }); }
   return { format: battleFormat(fg), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
 }
@@ -3745,7 +4102,7 @@ function tabMoves(m) {
   }
   const [L, M, E, Tt, O] = lf.L;
   const k = store.get('movetab', 'lv');
-  const seg = [['lv', t('level'), L.length], ['tm', G.id === 'swsh' ? t('tmtr') : t('tm'), M.length], ['egg', t('egg'), E.length], ['tutor', t('tutor'), Tt.length]];
+  const seg = [['lv', t('level'), L.length], ['tm', G.id === CHAMP ? t('chLearnable') : G.id === 'swsh' ? t('tmtr') : t('tm'), M.length], ['egg', t('egg'), E.length], ['tutor', t('tutor'), Tt.length]];
   if (O.length) seg.push(['other', t('other'), O.length]);
   const cur = seg.find((s) => s[0] === k && s[2]) ? k : (seg.find((s) => s[2]) || seg[0])[0];
   let body = '';
@@ -3753,6 +4110,8 @@ function tabMoves(m) {
     const hasEnh = L.some((x) => x.length > 2);
     body = MHEAD(t('lv')) + L.map((x) => moveRow(x[1], x[0] === 0 ? t('evoLv') : x[0], x.length > 2 && x[2] != null ? (G.id === 'pla' ? `M${x[2]}` : `+${x[2]}`) : '')).join('');
     if (hasEnh) body += `<p class="note" style="margin:0;padding:10px 14px">${esc(G.id === 'pla' ? t('mastery') : t('plus'))}</p>`;
+  } else if (cur === 'tm' && G.id === CHAMP) {
+    body = MHEAD('') + M.slice().sort((a, b) => (mv(a) ? mv(a).name : '').localeCompare(mv(b) ? mv(b).name : '', locale())).map((id) => moveRow(id)).join('');
   } else if (cur === 'tm') {
     const tmn = (id) => GD.tm[id] || 'zz';
     const sorted = M.slice().sort((a, b) => tmn(a).localeCompare(tmn(b), 'en', { numeric: true }));
@@ -3761,7 +4120,7 @@ function tabMoves(m) {
   else if (cur === 'tutor') body = MHEAD('') + Tt.map((id) => moveRow(id)).join('');
   else body = MHEAD('') + O.map(([, id]) => moveRow(id)).join('');
   return `<div class="subbar"><span>${lf.own ? '' : esc(t('baseMoves'))}${esc(t('movesIn'))}</span>${gamePill()}</div>
-  <div class="pad"><div class="seg" role="group" aria-label="${esc(t('howLearned'))}">${seg.map(([kk, l, n]) => `<button data-act="mt" data-k="${kk}" class="${kk === cur ? 'on' : ''}" ${n ? '' : 'disabled style="opacity:.4"'}>${esc(l)}<small>${n}</small></button>`).join('')}</div></div>
+  ${G.id === CHAMP ? `<p class="note">${esc(t('chMovesNote', M.length))}</p>` : `<div class="pad"><div class="seg" role="group" aria-label="${esc(t('howLearned'))}">${seg.map(([kk, l, n]) => `<button data-act="mt" data-k="${kk}" class="${kk === cur ? 'on' : ''}" ${n ? '' : 'disabled style="opacity:.4"'}>${esc(l)}<small>${n}</small></button>`).join('')}</div></div>`}
   <div class="card" style="margin-top:10px">${body || `<p class="txt" style="color:var(--ink2)">${esc(t('none'))}</p>`}</div>`;
 }
 function encMeta(e, noMeth) {
@@ -4318,9 +4677,9 @@ const HP_TYPES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const teams = () => store.get('teams', []);
 const saveTeams = (arr) => store.set('teams', arr || teams());
 const teamById = (id) => teams().find((x) => x.id === id);
-const statMode = () => (G.gen <= 2 ? 'dv' : G.id === 'lgpe' ? 'av' : 'ev');
+const statMode = () => (G.id === CHAMP ? 'sp' : G.gen <= 2 ? 'dv' : G.id === 'lgpe' ? 'av' : 'ev');
 const ivCap = () => (statMode() === 'dv' ? 15 : 31);
-const evCap = () => (statMode() === 'dv' ? 65535 : statMode() === 'av' ? 200 : G.gen >= 6 ? 252 : 255);
+const evCap = () => (statMode() === 'dv' ? 65535 : statMode() === 'av' ? 200 : statMode() === 'sp' ? SP_MAX : G.gen >= 6 ? 252 : 255);
 const clampN = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x || 0)));
 const natureOf = (name) => INF.natures.find((n) => n[0] === name) || null;
 function natureName(name) {
@@ -4346,7 +4705,13 @@ function lastMoves(pid, lv) {
 }
 function newMember(pid, lv = 50) {
   const ab = abilOf(MON.get(pid))[0];
-  return { pid, lv, nat: G.gen >= 3 ? 'Hardy' : '', ab: ab ? ab.a : 0, item: 0, mv: lastMoves(pid, lv), iv: Array(6).fill(ivCap()), ev: Array(6).fill(0) };
+  const mb = { pid, lv, nat: G.gen >= 3 ? 'Hardy' : '', ab: ab ? ab.a : 0, item: 0, mv: lastMoves(pid, lv), iv: Array(6).fill(ivCap()), ev: Array(6).fill(0) };
+  if (isChamp()) {
+    mb.lv = 50;
+    const u = CGD && ((CGD.usage || {}).vgc || {}).p, e = u && u[champName(pid)], can = learnable(pid);
+    if (e) mb.mv = e[3].map(([n]) => (moveOf(n) || {}).id).filter((id) => id && can.has(id)).slice(0, 4);
+  }
+  return mb;
 }
 function memberStats(mb) {
   const m = MON.get(mb.pid);
@@ -4359,6 +4724,11 @@ function memberStats(mb) {
     return { hp: f(s[0], hpDv, ev[0]) + L + 10, atk: f(s[1], iv[1], ev[1]) + 5, def: f(s[2], iv[2], ev[2]) + 5, spa, spd: G.gen === 1 ? spa : f(s[4], iv[3], ev[3]) + 5, spe: f(s[5], iv[5], ev[5]) + 5, hpDv };
   }
   const n = natureOf(mb.nat);
+  if (statMode() === 'sp') { // Champions at level 50: HP = base + points + 75, the rest base + points + 20, then the nature
+    const nm = (i, x) => (n && n[1] !== n[2] ? (n[1] === i + 1 ? Math.floor((x * 110) / 100) : n[2] === i + 1 ? Math.floor((x * 90) / 100) : x) : x);
+    const sp = (i) => s[i] + clampN(ev[i], 0, SP_MAX) + 20;
+    return { hp: m.sid === 292 ? 1 : s[0] + clampN(ev[0], 0, SP_MAX) + 75, atk: nm(1, sp(1)), def: nm(2, sp(2)), spa: nm(3, sp(3)), spd: nm(4, sp(4)), spe: nm(5, sp(5)) };
+  }
   const mod = (i) => (n && n[1] !== n[2] ? (n[1] === i + 1 ? 1.1 : n[2] === i + 1 ? 0.9 : 1) : 1);
   const av = statMode() === 'av';
   const core = (i) => Math.floor(((2 * s[i] + iv[i] + (av ? 0 : Math.floor(ev[i] / 4))) * L) / 100);
@@ -4551,7 +4921,7 @@ function teamText(tm) {
     const out = [sdName(mb.pid) + (it ? ' @ ' + it.en.replace(/’/g, "'") : '')];
     if (memberAbil(mb) && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
     if (mb.lv !== 100) out.push('Level: ' + mb.lv);
-    if (statMode() === 'ev') {
+    if (statMode() === 'ev' || statMode() === 'sp') {
       const ev = SD_STATS.map((n, i) => (mb.ev[i] ? `${mb.ev[i]} ${n}` : '')).filter(Boolean);
       if (ev.length) out.push('EVs: ' + ev.join(' / '));
     }
@@ -4607,13 +4977,17 @@ function parseTeamText(text) {
       let m;
       if ((m = l.match(/^Ability:\s*(.+)$/i))) mb.ab = K.ab.get(norm(m[1])) || mb.ab;
       else if ((m = l.match(/^Level:\s*(\d+)/i))) { mb.lv = clampN(m[1], 1, 100); lvSet = true; }
-      else if ((m = l.match(/^EVs:\s*(.+)$/i))) { if (statMode() === 'ev') spread(m[1], mb.ev, evCap()); }
+      else if ((m = l.match(/^EVs:\s*(.+)$/i))) {
+        if (statMode() === 'ev') spread(m[1], mb.ev, evCap());
+        else if (statMode() === 'sp') { const a = Array(6).fill(0); spread(m[1], a, 252); mb.ev = spFit(a.some((x) => x > SP_MAX) ? a.map(evToSp) : a); } // EVs from other formats become stat points
+      }
       else if ((m = l.match(/^IVs:\s*(.+)$/i))) { if (statMode() === 'ev') spread(m[1], mb.iv, 31); }
       else if ((m = l.match(/^(\w+)\s+Nature/i))) { const n = INF.natures.find((x) => x[0].toLowerCase() === m[1].toLowerCase()); if (n && G.gen >= 3) mb.nat = n[0]; }
       else if ((m = l.match(/^[-~]\s*(.+)$/))) { const id = K.mv.get(norm(m[1].replace(/\[.*\]/, ''))); if (id && !moves.includes(id)) moves.push(id); }
     }
     if (moves.length) mb.mv = moves.slice(0, 4);
     else if (!lvSet) mb.mv = lastMoves(pid, mb.lv);
+    if (statMode() === 'sp') { mb.lv = 50; if (out.some((x) => MON.get(x.pid).sid === pm.sid)) { skipped++; continue; } } // one of each Pokémon
     out.push(mb);
     if (out.length === 6) break;
   }
@@ -4741,7 +5115,10 @@ function renderTeam(v) {
     return;
   }
   const team = tm.mons;
-  const tab = TEAM_TABS.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
+  const tabs = isChamp() ? TEAM_TABS.filter((k) => k !== 'vs') : TEAM_TABS; // Champions has no trainers to face
+  const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
+  if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
+  const rules = isChamp() && team.length ? champRules(team) : [];
   if (team.some((mb) => mb.item) && canHold()) needItems(v);
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
@@ -4758,7 +5135,8 @@ function renderTeam(v) {
   const sug = team.length && team.length < 6 ? teamSuggestions(team) : [];
   v.sc.innerHTML = `<div class="subbar"><span>${esc(t('nPkmn', team.length))} · ${esc(gameShort(G))}</span><span></span></div>
   <div class="tgrid">${slots}</div>
-  ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${TEAM_TABS.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
+  ${isChamp() && team.length ? `<div class="crule">${rules.length ? rules.map(([k, x]) => `<p class="${k}">${esc(x)}</p>`).join('') : `<p class="ok">${esc(t('chRulesOk'))}</p>`}</div>` : ''}
+  ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${tabs.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
   <div class="ttb">${body}</div>
   ${team.length ? timelineHtml(team) : ''}
   ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
@@ -4767,9 +5145,14 @@ function renderTeam(v) {
     ${team.length ? `<button class="lrow" data-act="share"><span class="grow">${esc(t('shareTeam'))}</span>${ICON.chev}</button>` : ''}
     ${team.length ? `<button class="lrow" data-act="export"><span class="grow">${esc(t('exportTeam'))}</span>${ICON.chev}</button>` : ''}
     ${team.length < 6 ? `<button class="lrow" data-act="importin"><span class="grow">${esc(t('importTeam'))}</span>${ICON.chev}</button>` : ''}
+    ${isChamp() && CGD && CGD.teams.length ? `<button class="lrow" data-act="metateams"><span class="grow">${esc(t('chImportMeta'))}</span>${ICON.chev}</button>` : ''}
     <button class="lrow" data-act="del"><span class="grow" style="color:#d1373a">${esc(t('deleteTeam'))}</span></button>
   </div>`;
-  const add = (pid) => { if (tm.mons.length >= 6) { toast(t('teamFull')); return; } tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const add = (pid) => {
+    if (tm.mons.length >= 6) { toast(t('teamFull')); return; }
+    if (isChamp() && tm.mons.some((x) => MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; } // one of each Pokémon
+    tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y;
+  };
   v.acts = {
     tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     add: () => pickPokemon(add),
@@ -4791,6 +5174,10 @@ function renderTeam(v) {
     export: () => openExport(tm),
     share: () => shareTeam(tm),
     importin: () => openImport(tm.id),
+    metateams: () => openSheet(t('chTeams'), `<p class="note" style="margin-top:0">${esc(t('chTeamsSub', CGD.teams.length))}</p><div class="list">${CGD.teams.map(champTeamRow).join('')}</div>`, (e) => {
+      const el = e.target.closest('[data-act=cteam]');
+      if (el) champTeamSheet(CGD.teams[+el.dataset.k]);
+    }),
     del: () => openDelete(tm, () => pop()),
   };
 }
@@ -5042,9 +5429,13 @@ function renderMember(v) {
   const ready = needItems(v, true); // renders again once items and usage stats are loaded
   const use = ready ? usageOf(mb.pid) : null;
   const tops = use && hold ? use[2].filter(([id]) => itemObj(id) && IG[G.id].set.has(id)) : [];
-  const setRow = use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
+  const champ = mode === 'sp';
+  const bf = v.state.bf === 'bss' ? 'bss' : 'vgc', builds = champ ? champBuildsOf(mb.pid, bf) : [];
+  const setRow = champ ? `<h3 class="sh">${esc(t('chBuilds'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group" aria-label="${esc(t('chBuilds'))}">${['vgc', 'bss'].map((k) => `<button data-act="bf" data-f="${k}" class="${k === bf ? 'on' : ''}" aria-pressed="${k === bf}">${esc(t(k === 'vgc' ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div>
+    ${builds.length ? `<div class="bstrip">${builds.map((b, k) => champBuildCard(b, k, 'cbuild')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}` : `<p class="note">${esc(t('chBuildsNone'))}</p>`}`
+    : use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
   const slider = (i) => {
-    const isIv = set === 'iv';
+    const isIv = set === 'iv' && mode !== 'sp';
     const max = isIv ? ivCap() : evCap();
     const val = isIv ? mb.iv[i] : mb.ev[i];
     const fixed = isIv && mode === 'dv' && i === 0;
@@ -5056,7 +5447,7 @@ function renderMember(v) {
   const trainOpen = !!v.state.train;
   const short = (i) => (mode === 'dv' && i === 3 ? t('special') : t('statsShort')[i]);
   const upDn = (i) => (N && N[1] !== N[2] && i > 0 ? (N[1] === i + 1 ? 'up' : N[2] === i + 1 ? 'dn' : '') : '');
-  const evName = t(mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : 'evs'), ivName = t(mode === 'dv' ? 'dvs' : 'ivs');
+  const evName = t(mode === 'dv' ? 'statExp' : mode === 'av' ? 'avs' : mode === 'sp' ? 'chSp' : 'evs'), ivName = t(mode === 'dv' ? 'dvs' : 'ivs');
   const trainSum = (() => {
     const on = statRows.filter((i) => mb.ev[i] > 0);
     if (!on.length) return t('notTrained');
@@ -5066,7 +5457,8 @@ function renderMember(v) {
   const natFx = (() => { const n = natureOf(mb.nat), S2 = t('statsShort'); return !n || n[1] === n[2] ? esc(t('neutral')) : `<span class="up">+${esc(S2[n[1] - 1])}</span> <span class="dn">−${esc(S2[n[2] - 1])}</span>`; })();
   const curAb = abil.find((x) => x.a === mb.ab), abTag = abil.length > 1 ? 'button' : 'div';
   const basics = [
-    `<div class="frow lvf"><span class="fl"><span class="fk">${esc(t('level'))}</span><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button></span></div>`,
+    champ ? `<div class="frow"><span class="fl"><span class="fk">${esc(t('level'))}</span><span class="fv">50</span></span><small>${esc(t('chLvFixed'))}</small></div>`
+      : `<div class="frow lvf"><span class="fl"><span class="fk">${esc(t('level'))}</span><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button></span></div>`,
     G.gen >= 3 ? `<button class="frow" data-act="nat"><span class="fl"><span class="fk">${esc(t('nature'))}</span><span class="fv">${esc(natureName(mb.nat))}</span>${ICON.chev}</span><small>${natFx}</small></button>` : '',
     G.gen >= 3 && abil.length ? `<${abTag} class="frow"${abil.length > 1 ? ' data-act="abpick"' : ''}><span class="fl"><span class="fk">${esc(t('ability'))}</span><span class="fv">${curAb ? esc(abilName(curAb.a)) : '—'}${curAb && curAb.h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}</span>${abil.length > 1 ? ICON.chev : ''}</span>${curAb ? `<small>${esc(abilDesc(curAb.a))}</small>` : ''}</${abTag}>` : '',
     hold ? `<button class="frow" data-act="item"><span class="fl"><span class="fk">${esc(t('item'))}</span>${mb.item ? `${ready ? itemIcon(mb.item, 24) : ''}<span class="fv">${esc(itemName(mb.item))}</span>` : `<span class="fv add">${esc(t('addShort'))}</span>`}${ICON.chev}</span>${mb.item ? (ready && itemText(mb.item) ? `<small>${esc(itemText(mb.item))}</small>` : '') : tops.length ? `<small>${esc(t('mostUsed'))}: ${esc(itemName(tops[0][0]))} · ${pct(tops[0][1])}</small>` : ''}</button>` : '',
@@ -5084,10 +5476,11 @@ function renderMember(v) {
   <h3 class="sh">${esc(t('moves'))}<b><button class="linkbtn" data-act="automv">${esc(t('autoMoves'))}</button></b></h3><div class="card">${[0, 1, 2, 3].map((k) => { const id = mb.mv[k]; const o = id ? memberMoves({ ...mb, mv: [id] })[0] : null; return `<button class="mvslot" data-act="mv" data-k="${k}">${o ? `${cat(o.cat)}<span class="grow"><b>${esc(o.name)}</b><small>${esc([o.power ? `${t('pow')} ${o.power}` : '', o.acc ? `${t('acc')} ${o.acc}` : ''].filter(Boolean).join(' · '))}</small></span>${pill(o.type, 'xs')}` : `<span class="grow" style="color:var(--accent)">${esc(t('addMove'))}</span>`}${ICON.chev}</button>`; }).join('')}</div>
   <h3 class="sh">${esc(t('statsAt', mb.lv))}<b>${esc(t('baseTotal', m.stats.reduce((a, x) => a + x, 0)))}</b></h3>
   <div class="card"><div class="sgrid" style="--n:${statRows.length}">${statRows.map((i) => `<div><span class="${upDn(i)}">${esc(short(i))}</span><b data-sf="${i}">${st[STAT_KEYS[i]]}</b></div>`).join('')}</div>
-    <button class="frow" data-act="train" aria-expanded="${trainOpen}"><span class="fl"><span class="fk">${esc(mode === 'dv' ? 'Training' : t('training', evName, ivName))}</span><span class="fv">${esc(trainSum)}</span>${ICON.chev}</span></button></div>
-  ${trainOpen ? `<div class="pad" style="margin-top:12px"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(k === 'iv' ? ivName : evName)}</button>`).join('')}</div></div>
+    <button class="frow" data-act="train" aria-expanded="${trainOpen}"><span class="fl"><span class="fk">${esc(mode === 'dv' ? 'Training' : mode === 'sp' ? evName : t('training', evName, ivName))}</span><span class="fv">${esc(trainSum)}</span>${ICON.chev}</span></button></div>
+  ${trainOpen ? `${mode === 'sp' ? '' : `<div class="pad" style="margin-top:12px"><div class="seg" style="margin-top:0" role="tablist">${['ev', 'iv'].map((k) => `<button role="tab" data-act="set" data-k="${k}" class="${set === k ? 'on' : ''}">${esc(k === 'iv' ? ivName : evName)}</button>`).join('')}</div></div>`}
   <div class="card" style="margin-top:10px">${statRows.map(slider).join('')}
-    <div class="srow sfoot"><span class="note" style="margin:0">${set === 'ev' && mode === 'ev' ? esc(t('evLeft', 510 - evSum)) : ''}</span><span class="grow"></span><button class="chip" data-act="fill" data-x="max">${esc(set === 'ev' && mode === 'ev' ? t('evSpread') : t('allMax'))}</button><button class="chip" data-act="fill" data-x="zero">${esc(t('allZero'))}</button></div></div>` : ''}
+    <div class="srow sfoot"><span class="note" style="margin:0">${set === 'ev' && mode === 'ev' ? esc(t('evLeft', 510 - evSum)) : mode === 'sp' ? esc(t('chSpLeft', SP_TOTAL - evSum)) : ''}</span><span class="grow"></span><button class="chip" data-act="fill" data-x="max">${esc(mode === 'sp' ? t('chSpSpread') : set === 'ev' && mode === 'ev' ? t('evSpread') : t('allMax'))}</button><button class="chip" data-act="fill" data-x="zero">${esc(t('allZero'))}</button></div></div>` : ''}
+  ${champ ? champMegaHtml(mb) : ''}
   ${hp ? `<p class="note">${esc(t('hiddenPower'))}: ${pill(hp.type, 'xs')} ${hp.power}</p>` : ''}
   <h3 class="sh">${esc(t('matchups'))}</h3><div class="card mult">${[4, 2, 0.5, 0.25, 0].map((x) => { const ts = typeIds().filter((a) => effVs(a, types, memberAbil(mb)) === x); return ts.length ? `<div><span class="x">${multTxt(x)}</span>${pills(ts, 'xs')}</div>` : ''; }).join('')}</div>
   <h3 class="sh">${esc(t('covers'))}</h3><div class="card picks">${cov.length ? `<div class="tps">${cov.map((x) => pill(x, 'xs')).join('')}</div>` : esc(t('noMovesYet'))}</div>
@@ -5097,9 +5490,10 @@ function renderMember(v) {
     const i = +r.dataset.s;
     r.addEventListener('input', () => {
       let val = +r.value;
-      if (set === 'iv') mb.iv[i] = val;
+      if (set === 'iv' && mode !== 'sp') mb.iv[i] = val;
       else {
         if (mode === 'ev') { const other = mb.ev.reduce((a, x, k) => a + (k === i ? 0 : x), 0); val = Math.min(val, Math.max(0, 510 - other) - (Math.max(0, 510 - other) % 4)); r.value = val; }
+        if (mode === 'sp') { const other = mb.ev.reduce((a, x, k) => a + (k === i ? 0 : x), 0); val = Math.min(val, Math.max(0, SP_TOTAL - other)); r.value = val; }
         mb.ev[i] = val;
       }
       r.parentElement.querySelector('.sv').textContent = val;
@@ -5107,14 +5501,18 @@ function renderMember(v) {
       v.sc.querySelectorAll('[data-sf]').forEach((el) => { el.textContent = ns[STAT_KEYS[+el.dataset.sf]]; });
       const left = v.sc.querySelector('.sfoot .note');
       if (left && set === 'ev' && mode === 'ev') left.textContent = t('evLeft', 510 - mb.ev.reduce((a, x) => a + x, 0));
+      if (left && mode === 'sp') left.textContent = t('chSpLeft', SP_TOTAL - mb.ev.reduce((a, x) => a + x, 0));
     });
     r.addEventListener('change', () => { save(); rerender(); }); // also refreshes the training summary
   });
-  const lvIn = v.sc.querySelector('.lvf input');
-  lvIn.addEventListener('change', () => { mb.lv = clampN(lvIn.value, 1, 100); save(); rerender(); });
+  const lvIn = v.sc.querySelector('.lvf input'); // Champions has no level field
+  if (lvIn) lvIn.addEventListener('change', () => { mb.lv = clampN(lvIn.value, 1, 100); save(); rerender(); });
   v.acts = {
     dex: () => push(viewMon(mb.pid)),
-    swap: () => pickPokemon((pid) => { const n = newMember(pid, mb.lv); Object.assign(mb, { pid: n.pid, ab: n.ab, mv: n.mv }); save(); rerender(); }),
+    swap: () => pickPokemon((pid) => {
+      if (champ && tm.mons.some((x, k) => k !== v.i && MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; }
+      const n = newMember(pid, mb.lv); Object.assign(mb, { pid: n.pid, ab: n.ab, mv: n.mv }); save(); rerender();
+    }),
     form: (b) => { mb.pid = +b.dataset.form; if (!abilOf(MON.get(mb.pid)).some((x) => x.a === mb.ab)) mb.ab = (abilOf(MON.get(mb.pid))[0] || { a: 0 }).a; save(); rerender(); },
     lv: (b) => { mb.lv = clampN(mb.lv + +b.dataset.d, 1, 100); save(); rerender(); },
     nat: () => pickNature(mb, () => { save(); rerender(); }),
@@ -5122,13 +5520,18 @@ function renderMember(v) {
     train: () => { v.state.train = !v.state.train; rerender(); },
     mv: (b) => pickMove(mb, +b.dataset.k, () => { save(); rerender(); }),
     automv: () => { mb.mv = lastMoves(mb.pid, mb.lv); save(); rerender(); },
-    item: () => { if (ready) pickItem(mb, () => { save(); rerender(); }); },
+    item: () => { if (ready) pickItem(mb, () => { save(); rerender(); }, champ ? new Map(tm.mons.filter((x, k) => k !== v.i && x.item).map((x) => [x.item, monName(x.pid)])) : null); },
+    bf: (b) => { v.state.bf = b.dataset.f; rerender(); },
+    cbuild: (b) => { const bl = champBuildsOf(mb.pid, bf)[+b.dataset.b]; if (!bl) return; applyChampBuild(mb, bl); save(); rerender(); toast(t('chBuildUsed')); },
     useset: () => { const u = usageOf(mb.pid); if (!u) return; applySet(mb, u); save(); rerender(); toast(t('setApplied')); },
     retryItems: () => { v.itemErr = false; rerender(); },
     set: (b) => { v.state.set = b.dataset.k; rerender(); },
     fill: (b) => {
       const max = b.dataset.x === 'max';
-      if (set === 'iv') mb.iv = Array(6).fill(max ? ivCap() : 0);
+      if (mode === 'sp') {
+        mb.ev = Array(6).fill(0);
+        if (max) { const s0 = memberStats(mb); mb.ev[s0.atk >= s0.spa ? 1 : 3] = SP_MAX; mb.ev[5] = SP_MAX; mb.ev[0] = SP_TOTAL - 2 * SP_MAX; } // the usual attacker spread
+      } else if (set === 'iv') mb.iv = Array(6).fill(max ? ivCap() : 0);
       else if (mode === 'ev') {
         mb.ev = Array(6).fill(0);
         if (max) { const s0 = memberStats(mb); mb.ev[s0.atk >= s0.spa ? 1 : 3] = 252; mb.ev[5] = 252; mb.ev[0] = 4; } // the usual attacker spread
@@ -5150,7 +5553,7 @@ const NO_HELD = new Set(['lgpe', 'pla']); // no held items in these games
 const SCARF = 264;
 const canHold = () => G.gen >= 2 && !NO_HELD.has(G.id);
 const grpOf = (o) => (G.gen === 1 && o.g === 'hold' ? 'other' : o.g); // nothing is held in Generation 1
-const usageKey = () => (G.id === 'lgpe' ? 'lgpe' : G.id === 'bdsp' ? 'bdsp' : G.id === 'pla' || G.id === 'za' ? '' : 'g' + G.gen);
+const usageKey = () => (G.id === CHAMP ? CHAMP : G.id === 'lgpe' ? 'lgpe' : G.id === 'bdsp' ? 'bdsp' : G.id === 'pla' || G.id === 'za' ? '' : 'g' + G.gen);
 async function ensureItems() {
   if (!ITEMS) {
     const d = await getJSON(vq('data/items.json'));
@@ -5164,6 +5567,7 @@ async function ensureItems() {
     SDKEYS = null;
   }
   const gid = G.id;
+  if (!IG[gid] && gid === CHAMP && CGD) IG[gid] = champItems();
   if (!IG[gid]) {
     const d = await getJSON(vq(`data/items-${gid}.json`));
     d.set = new Set(d.a);
@@ -5172,6 +5576,7 @@ async function ensureItems() {
 }
 async function ensureUsage() {
   const k = usageKey();
+  if (k === CHAMP) { if (!USAGE[k] && CGD) { await ensureItems(); USAGE[k] = champUsage(); } return; }
   if (k && !USAGE[k]) USAGE[k] = await getJSON(vq(`data/usage-${k}.json`));
 }
 const itemsReady = (usage) => !!(ITEMS && IG[G.id] && (!usage || !usageKey() || USAGE[usageKey()]));
@@ -5342,10 +5747,11 @@ function renderItem(v) {
 }
 
 /* item slot in the team builder */
-function pickItem(mb, done) {
+function pickItem(mb, done, taken) {
   const ig = IG[G.id], u = usageOf(mb.pid);
+  taken = taken || new Map(); // item -> the teammate holding it (Champions: one of each item)
   const top = u ? u[2].filter(([id]) => itemObj(id) && ig.set.has(id)) : [];
-  const row = (id, extra) => `<button class="irow" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
+  const row = (id, extra) => `<button class="irow${taken.has(id) ? ' taken' : ''}" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(taken.has(id) ? t('chHeldBy', taken.get(id)) : itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
   const all = [...ig.set].map(itemObj).filter((o) => o && HOLDABLE.includes(o.g)).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
   const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
   ${mb.item ? `<div class="list" style="margin-top:10px"><button class="lrow" data-i="0"><span class="grow" style="color:var(--accent)">${esc(t('noItem'))}</span></button></div>` : ''}
@@ -5355,6 +5761,7 @@ function pickItem(mb, done) {
   openSheet(t('pickItem'), html, (e) => {
     const b = e.target.closest('[data-i]');
     if (!b) return;
+    if (taken.has(+b.dataset.i)) { toast(t('chDupItem', itemName(+b.dataset.i))); return; }
     mb.item = +b.dataset.i || 0;
     closeSheet();
     done();
@@ -5377,6 +5784,7 @@ function learnable(pid) {
 }
 // the most common item, ability, moves, nature and spread on Showdown, where this game allows them
 function applySet(mb, u) {
+  if (isChamp()) { const b = champBuildsOf(mb.pid, 'vgc')[0]; if (b) { applyChampBuild(mb, b); return; } }
   const [, , its, abs, mvs, spread] = u;
   if (canHold()) { const it = its.find(([id]) => itemObj(id) && IG[G.id].set.has(id)); if (it) mb.item = it[0]; }
   const legal = abilOf(MON.get(mb.pid)).map((x) => x.a);
@@ -5398,20 +5806,24 @@ function setParts() {
   out.push(p.moves);
   if (G.gen >= 3) out.push(p.nature);
   if (statMode() === 'ev') out.push(p.evs);
+  if (statMode() === 'sp') out.push(t('chSp').toLowerCase());
   const s = out.join(', ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /* ---------------- compare two teams ---------------- */
-const modeOf = (g) => (!g ? statMode() : g.gen <= 2 ? 'dv' : g.id === 'lgpe' ? 'av' : 'ev');
+const modeOf = (g) => (!g ? statMode() : g.id === CHAMP ? 'sp' : g.gen <= 2 ? 'dv' : g.id === 'lgpe' ? 'av' : 'ev');
 // a member measured in the current game's stat system (teams can come from any game)
 function cmpMember(mb, gameId) {
   const from = modeOf(gameById(gameId)), to = statMode();
   if (from === to) return mb;
   let ev = Array(6).fill(0);
-  if (to === 'ev' && from === 'dv') ev = mb.ev.map((x) => Math.round(Math.min(252, (Math.sqrt(x) * 252) / 256)));
-  if (to === 'dv' && from === 'ev') ev = mb.ev.map((x) => Math.min(65535, Math.round(((x / 252) * 256) ** 2)));
-  return { ...mb, iv: Array(6).fill(ivCap()), ev };
+  const src = from === 'sp' ? mb.ev.map(spToEv) : mb.ev, f2 = from === 'sp' ? 'ev' : from; // stat points read as EVs
+  if (to === 'ev' && f2 === 'ev') ev = src.slice();
+  if (to === 'ev' && f2 === 'dv') ev = src.map((x) => Math.round(Math.min(252, (Math.sqrt(x) * 252) / 256)));
+  if (to === 'dv' && f2 === 'ev') ev = src.map((x) => Math.min(65535, Math.round(((x / 252) * 256) ** 2)));
+  if (to === 'sp') ev = spFit((f2 === 'dv' ? src.map((x) => Math.round(Math.min(252, (Math.sqrt(x) * 252) / 256))) : f2 === 'ev' ? src : Array(6).fill(0)).map(evToSp));
+  return { ...mb, lv: to === 'sp' ? 50 : mb.lv, iv: Array(6).fill(ivCap()), ev };
 }
 function teamMetrics(tm) {
   const team = tm.mons.filter((mb) => MON.has(mb.pid)).map((mb) => cmpMember(mb, tm.game));
@@ -6060,6 +6472,7 @@ async function boot() {
     }
     [C, INF] = await Promise.all([getJSON(vq('data/core.json'), (n) => { tot.a = n; upd(); }), getJSON(vq('data/info.json'), (n) => { tot.b = n; upd(); })]);
     indexData();
+    addChampGame();
     if (remoteP) {
       // settings saved on the Claude page: use them for the first screen if they come quickly
       early = await Promise.race([remoteP, new Promise((res) => setTimeout(() => res(undefined), 1500))]);
@@ -6071,7 +6484,7 @@ async function boot() {
         chrome();
       }
     }
-    await loadGame(store.get('game', 'sv'), (n) => { tot.c = n; upd(); });
+    await loadGame(store.get('game', 'sv'), (n) => { tot.c = n; upd(); }).catch((e) => { if (store.get('game', 'sv') !== CHAMP) throw e; return loadGame('sv'); });
     await ensureDE((n) => { tot.d = n; upd(); });
   } catch (err) {
     msg.textContent = t('loadFail');
