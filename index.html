@@ -628,6 +628,28 @@ table.rng tr:last-child td{border-bottom:0}
 .lrow .grow small{display:block;font-size:12.5px;color:var(--ink2)}
 .mdkv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid var(--line);font-size:15px}
 .mdkv span{color:var(--ink2)}
+.stars{color:#E0A000;letter-spacing:1px}
+.stars i{font-style:normal;color:var(--ink3);opacity:.45}
+.shk span{flex:1}
+.shk b{flex:none;max-width:56%}
+.shk b i{font-style:normal;white-space:nowrap}
+.shk b small{display:block;margin-top:2px;font:500 12.5px/1.3 var(--sans);color:var(--ink2)}
+.ivn{width:72px;height:36px;padding:0 8px;border:.5px solid var(--line);border-radius:8px;background:var(--fill);color:var(--ink);font:600 16px/1 var(--round);text-align:right;font-variant-numeric:tabular-nums}
+.ivsel{max-width:55%;height:36px;border:.5px solid var(--line);border-radius:8px;background:var(--fill);color:var(--ink);font:500 16px/1 var(--sans);padding:0 8px}
+.ivt{margin-top:14px}
+.ivh span{text-align:right}
+.ivh,.ivr{display:grid;grid-template-columns:1fr 76px 76px 96px;gap:6px;align-items:center;padding:8px 12px;border-bottom:.5px solid var(--line)}
+.ivh{font:600 12px/1.2 var(--sans);color:var(--ink2)}
+.ivr:last-child{border-bottom:0}
+.ivr b{font:600 15px/1.2 var(--sans)}
+.ivo{text-align:right}
+.ivo b{display:block;font:700 16px/1.2 var(--round)}
+.ivo small{display:block;font-size:12px;color:var(--ink2)}
+.ivo i{font-style:normal;color:var(--ink3)}
+.ivo i.bad{color:#C0392B;font-size:12.5px}
+.brl{margin:0;padding:12px 16px 12px 32px;font-size:15px;line-height:1.45}
+.brl li{margin:0 0 8px}
+.brl li:last-child{margin:0}
 .mdlink{width:100%;text-align:left}
 .mdlink b{flex:1;color:var(--accent)}
 .mdlink svg{flex:none;margin-left:-6px}
@@ -1210,7 +1232,21 @@ const T = {
     chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. 2 = super effective, ½ = not very effective, 0 = no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
-    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Before ${n}`, lvAfterHof: (l) => `Lv. ${l} after the Hall of Fame`, shinyWord: 'Shiny', svNote: 'Levels, forms and wild Tera Pokémon come from PKHeX’s Scarlet & Violet data. Wild Pokémon here have no fixed encounter rates.', teraPokemon: 'Tera Pokémon', teraOf: (x) => `Tera type ${x}`, srcShop: 'Shop', srcGift: 'Gift', srcPrize: 'Game Corner prize', coins: (n) => `${n} coins`, inGameTrade: 'In-game trade', inGameTradesHere: 'In-game trades', tradeFor: (g, r) => `Give ${g}, get ${r}`, nicknamed: (n) => `nicknamed ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `holds ${n}`, tradeLv: 'Same level as the Pokémon you give', playCry: 'Play its cry', noCry: 'No cry for this Pokémon', badge: 'Badge', obeyUpTo: 'Obedience', obeyLv: (n) => `Pokémon up to Lv. ${n} obey`, obeyAll: 'All Pokémon obey', tmReward: 'Reward', prizeMoney: 'Prize money', gymInfo: 'Gym', battleInfo: 'Battle', eraSprites: 'Game sprites', eraSpritesSub: 'Each game’s own pixel sprites, from Red & Blue to Black 2 & White 2', shinyMember: 'Shiny: tap to switch', shinyShow: 'Show the shiny colours', shinyOn: 'Shiny colours on', shinyOff: 'Shiny colours off', itemsHere: 'Items here', itemsHereShort: 'Item balls and hidden items on the map.', trainersHere: 'Trainers', doubleBattle: 'Double Battle', leadsTo: 'Leads to', dirs: { n: 'North', s: 'South', w: 'West', e: 'East', in: 'Entrance', dive: 'Dive', emerge: 'Surface' }, mdHow: 'How it hits', mdTarget: 'Target', mdContact: 'Makes contact', mdProtect: 'Blocked by Protect', yes: 'Yes', no: 'No',
+    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Before ${n}`, lvAfterHof: (l) => `Lv. ${l} after the Hall of Fame`, shinyWord: 'Shiny', zExclusive: 'Exclusive Z-Move', zFrom: (m, i) => `from ${m}${i ? ' · holding ' + i : ''}`, gmaxTitle: 'Gigantamax', gmaxNote: 'Its Gigantamax form turns moves of this type into this G-Max Move. Power follows the base move.', athTitle: 'Pokéathlon', athNote: 'Stars: its base performance, faded stars are what Aprijuice can add.',
+    ctTitle: 'Contests', ctType: 'Condition', ctAppeal: 'Appeal', ctJam: 'Jam',
+    exclTitle: 'Version exclusives', exclSub: 'Pokémon only one version has', exclNone: (g) => `No version exclusives found for ${g}.`, exclNote: 'From the wild encounter data; evolutions count for the version of their pre-evolution.',
+    ivTitle: 'IV calculator', ivSub: 'Work out IVs from the stats you see', ivNo: (g) => `The IV calculator works for games from Ruby & Sapphire on, except ${g}.`, ivPick: 'Choose a Pokémon', ivEv: 'EVs', ivStat: 'Stat', ivNone: 'doesn’t fit', ivNote: 'Enter the stats from the summary screen. Each new level narrows the range.', judge: ['Best', 'Fantastic', 'Very good', 'Pretty good', 'Decent', 'No good'],
+    shTitle: (g) => `Shiny hunting in ${g}`, shSub: 'Odds by method and what can’t be shiny', oneIn: (n) => `1 in ${n}`, withCharm: (x) => `${x} with the Shiny Charm`, shStatic: 'Gift or fixed encounter',
+    shLockedTitle: 'Fixed encounters that can’t be shiny', shLockedMine: (n, w) => `${n} can’t be shiny when you get it here: ${w}.`,
+    sh: { base: 'Any encounter', charm: 'With the Shiny Charm', masuda: 'Masuda Method', shinyParent: 'Breeding with a shiny parent', radar: 'Poké Radar, chain of 40', safari: 'Friend Safari', sos: 'SOS chain of 31 or more', dynamax: 'Dynamax Adventures', battled: '500+ of the species battled', sparkling: 'Sparkling Power Lv. 3', outbreak: 'Outbreak, 60+ defeated', allSv: 'Sparkling Power, outbreak and Shiny Charm' },
+    breeding: 'Breeding', breedsWith: 'Breeds with', hatchesAfter: 'Hatches after', breedDitto: 'Any Pokémon that can breed, except another Ditto', breedEvolveFirst: 'Can’t breed until it evolves', breedNever: 'Can’t breed', breedOnlyDitto: 'Only with Ditto',
+    hatchSteps: (n, c) => `${n} steps (${c} egg cycles)`, hatchCycles: (c) => `${c} egg cycles`, flameBody: 'Half as long with Flame Body or Magma Armor in the party', breedRules: (g) => `Breeding in ${g}`, breedRulesSub: 'Natures, IVs, Hidden Abilities and egg moves',
+    eggFrom: (x) => `from ${x}`, eggChain: 'chain breed', partnersTitle: (n) => `Partners for ${n}`, partnersNote: (g, n) => `${g} · ${n} Pokémon in this game, Ditto first.`,
+    br: { dcRoute34: 'Day-Care: Route 34.', dcRoute117: 'Day-Care: Route 117.', dcFour: 'Day-Care: Four Island.', dcSolaceon: 'Day-Care: Solaceon Town.', dcRoute3: 'Day-Care: Route 3.', dcRoute7: 'Day-Care: Route 7.', dcPaniola: 'Nursery: Paniola Ranch.', dcGalar: 'Nurseries: Route 5 and the Bridge Field in the Wild Area.', picnic: 'Eggs come from picnics: put two compatible Pokémon in your party.',
+      species: 'The Egg is the mother’s species, or the other parent’s when breeding with Ditto.', eggFather: 'Egg moves come from the father.', eggBoth: 'Egg moves come from either parent.', tmFather: 'The father also passes TM moves the baby can learn.', ivs3: 'Three random IVs come from the parents.', knot: 'A parent holding a Destiny Knot passes 5 IVs instead of 3.', power: 'A parent holding a Power item passes that stat’s IV.',
+      everHalf: 'A parent holding an Everstone passes its nature half the time.', everAll: 'A parent holding an Everstone always passes its nature.', haBw: 'A mother with a Hidden Ability passes it 60% of the time (not with Ditto).', haNew: 'A Hidden Ability passes from the mother 60% of the time, or from a father bred with Ditto.',
+      ball6: 'The baby comes in the mother’s Poké Ball.', ball7: 'The baby comes in the mother’s Poké Ball, or either parent’s when both are the same species.', nursery: 'Two Pokémon of the same species at a Nursery share their egg moves.', mirror: 'A Pokémon holding a Mirror Herb picks up egg moves from another one at the picnic.', flame: 'Flame Body or Magma Armor in the party halves the hatching time.', masuda: 'Masuda Method: parents from games in different languages raise the shiny odds.' },
+    svNote: 'Levels, forms and wild Tera Pokémon come from PKHeX’s Scarlet & Violet data. Wild Pokémon here have no fixed encounter rates.', teraPokemon: 'Tera Pokémon', teraOf: (x) => `Tera type ${x}`, srcShop: 'Shop', srcGift: 'Gift', srcPrize: 'Game Corner prize', coins: (n) => `${n} coins`, inGameTrade: 'In-game trade', inGameTradesHere: 'In-game trades', tradeFor: (g, r) => `Give ${g}, get ${r}`, nicknamed: (n) => `nicknamed ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `holds ${n}`, tradeLv: 'Same level as the Pokémon you give', playCry: 'Play its cry', noCry: 'No cry for this Pokémon', badge: 'Badge', obeyUpTo: 'Obedience', obeyLv: (n) => `Pokémon up to Lv. ${n} obey`, obeyAll: 'All Pokémon obey', tmReward: 'Reward', prizeMoney: 'Prize money', gymInfo: 'Gym', battleInfo: 'Battle', eraSprites: 'Game sprites', eraSpritesSub: 'Each game’s own pixel sprites, from Red & Blue to Black 2 & White 2', shinyMember: 'Shiny: tap to switch', shinyShow: 'Show the shiny colours', shinyOn: 'Shiny colours on', shinyOff: 'Shiny colours off', itemsHere: 'Items here', itemsHereShort: 'Item balls and hidden items on the map.', trainersHere: 'Trainers', doubleBattle: 'Double Battle', leadsTo: 'Leads to', dirs: { n: 'North', s: 'South', w: 'West', e: 'East', in: 'Entrance', dive: 'Dive', emerge: 'Surface' }, mdHow: 'How it hits', mdTarget: 'Target', mdContact: 'Makes contact', mdProtect: 'Blocked by Protect', yes: 'Yes', no: 'No',
     mdSpread: 'In Double Battles each target takes 75% damage when it hits more than one.',
     tg: { normal: 'One Pokémon next to the user', self: 'The user', adjacentAlly: 'An ally next to the user', adjacentAllyOrSelf: 'The user or an ally', adjacentFoe: 'One opponent next to the user', allAdjacentFoes: 'Both opponents', allAdjacent: 'Everyone next to the user, its ally too', all: 'The whole field', allySide: 'The user’s side of the field', foeSide: 'The opponents’ side of the field', allies: 'The user and its allies', allyTeam: 'The user’s whole team', any: 'Any Pokémon, even one far away', randomNormal: 'A random opponent', scripted: 'Whoever last hit the user' },
     mf: { contact: ['Contact move', 'Triggers Static, Rough Skin, Rocky Helmet and the like; Tough Claws boosts it'], sound: ['Sound move', 'Soundproof blocks it'], punch: ['Punching move', 'Iron Fist boosts it by 20%'], bite: ['Biting move', 'Strong Jaw boosts it by 50%'], pulse: ['Aura and pulse move', 'Mega Launcher boosts it by 50%'], slicing: ['Slicing move', 'Sharpness boosts it by 50%'], wind: ['Wind move', 'Triggers Wind Rider and Wind Power'], bullet: ['Ball and bomb move', 'Bulletproof blocks it'], powder: ['Powder move', 'Grass types, Overcoat and Safety Goggles are immune'], dance: ['Dance move', 'Dancer copies it'], reflectable: ['Reflectable', 'Magic Coat and Magic Bounce send it back'], snatch: ['Snatchable', 'Snatch steals it'], bypasssub: ['Ignores Substitute', 'Hits through a Substitute'], defrost: ['Thaws the user', 'Using it thaws the user out if it is frozen'], gravity: ['Blocked by Gravity', 'Can’t be used while Gravity is active'], heal: ['Healing move', 'Heal Block stops it'] },
@@ -1283,7 +1319,10 @@ const T = {
       'Pokédex data, sprites and artwork come from <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi and pokeapi/sprites on GitHub).',
       'Item locations for Generations 1–3, Platinum and HeartGold & SoulSilver are read from the <a href="https://github.com/pret">pret</a> disassemblies and decompilations of the games. Battles run on the battle engine of <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT licence), packaged by <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Battle sounds are CC0 sound effects by <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog and rubberduck, most of them from the <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> collection on OpenGameArt. Most used items and sets come from Pokémon Showdown\'s public usage stats (via <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). The Champions page reads the regulation, roster, items and moves from Pokémon Showdown\'s Champions data, its meta builds from Smogon\'s monthly usage statistics and its season dates from <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; complete builds and teams come from the open team sheets of high-rated <a href="https://replay.pokemonshowdown.com">Pokémon Showdown replays</a>. A GitHub Action refreshes all of it several times a day.',
       'Gym Leader, Elite Four, Champion, rival and villain teams come from <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, checked against <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; disagreements were settled with PokémonDB. Let\'s Go teams come from PokémonDB. German trainer names follow the German games and PokéWiki; a few stay in English.',
-      'Scarlet & Violet, Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
+      'Route trainers and connections, in-game trades, shops, gifts, Game Corner prizes, Gym TM rewards and the HeartGold & SoulSilver rematches also come from the pret projects (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered, pokeheartgold).',
+      'Scarlet & Violet levels, forms and wild Tera Pokémon, and the list of encounters that can’t be shiny, come from <a href="https://github.com/kwsch/PKHeX">PKHeX</a>’s legality data. Move flags, targets, exclusive Z-Moves and G-Max Moves come from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a>’s data.',
+      'Shiny and game sprites come from <a href="https://github.com/PokeAPI/sprites">PokéAPI sprites</a>. Cries come from <a href="https://github.com/PokeAPI/cries">PokéAPI cries</a>; the cries are © The Pokémon Company.',
+      'Brilliant Diamond & Shining Pearl and part of Omega Ruby & Alpha Sapphire locations are area lists without levels or rates. Legends: Arceus and Legends: Z-A have no location data yet.',
       'Pokémon and all names are trademarks of Nintendo, Creatures and Game Freak. This is a personal fan reference.',
     ],
   },
@@ -1355,7 +1394,21 @@ const T = {
     chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. 2 = sehr effektiv, ½ = nicht sehr effektiv, 0 = wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
-    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Vor ${n}`, lvAfterHof: (l) => `Lv. ${l} nach der Ruhmeshalle`, shinyWord: 'Schillernd', svNote: 'Level, Formen und wilde Tera-Pokémon stammen aus den Karmesin-&-Purpur-Daten von PKHeX. Wilde Pokémon haben hier keine festen Begegnungsraten.', teraPokemon: 'Tera-Pokémon', teraOf: (x) => `Tera-Typ ${x}`, srcShop: 'Laden', srcGift: 'Geschenk', srcPrize: 'Spielhallen-Preis', coins: (n) => `${n} Münzen`, inGameTrade: 'Tausch im Spiel', inGameTradesHere: 'Tausch im Spiel', tradeFor: (g, r) => `${g} geben, ${r} bekommen`, nicknamed: (n) => `Spitzname ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `trägt ${n}`, tradeLv: 'Gleiches Level wie das Pokémon, das du gibst', playCry: 'Ruf abspielen', noCry: 'Kein Ruf für dieses Pokémon', badge: 'Orden', obeyUpTo: 'Gehorsam', obeyLv: (n) => `Pokémon bis Lv. ${n} gehorchen`, obeyAll: 'Alle Pokémon gehorchen', tmReward: 'Belohnung', prizeMoney: 'Preisgeld', gymInfo: 'Arena', battleInfo: 'Kampf', eraSprites: 'Spiel-Sprites', eraSpritesSub: 'Die Pixel-Sprites des jeweiligen Spiels, von Rot & Blau bis Schwarz 2 & Weiß 2', shinyMember: 'Schillernd: zum Umschalten tippen', shinyShow: 'Schillernde Farben zeigen', shinyOn: 'Schillernde Farben an', shinyOff: 'Schillernde Farben aus', itemsHere: 'Items hier', itemsHereShort: 'Itembälle und versteckte Items auf der Karte.', trainersHere: 'Trainer', doubleBattle: 'Doppelkampf', leadsTo: 'Führt zu', dirs: { n: 'Norden', s: 'Süden', w: 'Westen', e: 'Osten', in: 'Eingang', dive: 'Tauchen', emerge: 'Auftauchen' }, mdHow: 'So trifft sie', mdTarget: 'Ziel', mdContact: 'Kontakt', mdProtect: 'Von Schutzschild geblockt', yes: 'Ja', no: 'Nein',
+    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Vor ${n}`, lvAfterHof: (l) => `Lv. ${l} nach der Ruhmeshalle`, shinyWord: 'Schillernd', zExclusive: 'Exklusive Z-Attacke', zFrom: (m, i) => `aus ${m}${i ? ' · mit ' + i : ''}`, gmaxTitle: 'Gigadynamax', gmaxNote: 'In seiner Gigadynamax-Form werden Attacken dieses Typs zu dieser Giga-Attacke. Die Stärke richtet sich nach der Grundattacke.', athTitle: 'Pokéathlon', athNote: 'Sterne: die Grundleistung, blasse Sterne kann Aprikokosaft noch hinzufügen.',
+    ctTitle: 'Wettbewerbe', ctType: 'Kategorie', ctAppeal: 'Appell', ctJam: 'Störung',
+    exclTitle: 'Editionsexklusive Pokémon', exclSub: 'Pokémon, die nur eine Edition hat', exclNone: (g) => `Keine editionsexklusiven Pokémon für ${g} gefunden.`, exclNote: 'Aus den Begegnungsdaten; Entwicklungen zählen zur Edition ihrer Vorstufe.',
+    ivTitle: 'IS-Rechner', ivSub: 'IS aus den Werten im Statusbildschirm berechnen', ivNo: (g) => `Der IS-Rechner gilt ab Rubin & Saphir, aber nicht für ${g}.`, ivPick: 'Pokémon wählen', ivEv: 'FP', ivStat: 'Wert', ivNone: 'passt nicht', ivNote: 'Trag die Werte aus dem Statusbildschirm ein. Jedes neue Level grenzt den Bereich weiter ein.', judge: ['Perfekt', 'Fast perfekt', 'Sehr gut', 'Gut', 'Mäßig', 'Null'],
+    shTitle: (g) => `Shiny-Jagd in ${g}`, shSub: 'Chancen je Methode und was nicht schillern kann', oneIn: (n) => `1 zu ${n}`, withCharm: (x) => `${x} mit dem Schillerpin`, shStatic: 'Geschenk oder feste Begegnung',
+    shLockedTitle: 'Feste Begegnungen, die nicht schillern', shLockedMine: (n, w) => `${n} kann nicht schillern, wenn du es hier bekommst: ${w}.`,
+    sh: { base: 'Jede Begegnung', charm: 'Mit dem Schillerpin', masuda: 'Masuda-Methode', shinyParent: 'Zucht mit schillerndem Elternteil', radar: 'Pokéradar, Kette von 40', safari: 'Kontaktsafari', sos: 'SOS-Kette ab 31', dynamax: 'Dyna-Raid-Abenteuer', battled: '500+ Kämpfe gegen die Art', sparkling: 'Glanzkraft Lv. 3', outbreak: 'Massenauftreten, 60+ besiegt', allSv: 'Glanzkraft, Massenauftreten und Schillerpin' },
+    breeding: 'Zucht', breedsWith: 'Züchtbar mit', hatchesAfter: 'Schlüpft nach', breedDitto: 'Jedem zuchtfähigen Pokémon außer einem anderen Ditto', breedEvolveFirst: 'Erst nach der Entwicklung züchtbar', breedNever: 'Nicht züchtbar', breedOnlyDitto: 'Nur mit Ditto',
+    hatchSteps: (n, c) => `${n} Schritten (${c} Eizyklen)`, hatchCycles: (c) => `${c} Eizyklen`, flameBody: 'Halb so lange mit Flammkörper oder Magmapanzer im Team', breedRules: (g) => `Zucht in ${g}`, breedRulesSub: 'Wesen, IS, versteckte Fähigkeiten und Ei-Attacken',
+    eggFrom: (x) => `von ${x}`, eggChain: 'Kettenzucht', partnersTitle: (n) => `Zuchtpartner für ${n}`, partnersNote: (g, n) => `${g} · ${n} Pokémon in diesem Spiel, Ditto zuerst.`,
+    br: { dcRoute34: 'Pension: Route 34.', dcRoute117: 'Pension: Route 117.', dcFour: 'Pension: Eiland Vier.', dcSolaceon: 'Pension: Herzhofen.', dcRoute3: 'Pension: Route 3.', dcRoute7: 'Pension: Route 7.', dcPaniola: 'Pension: Paniola-Ranch.', dcGalar: 'Pensionen: Route 5 und das Brückenfeld in der Naturzone.', picnic: 'Eier gibt es beim Picknick: zwei passende Pokémon ins Team nehmen.',
+      species: 'Das Ei ist von der Art der Mutter, mit Ditto von der Art des anderen Elternteils.', eggFather: 'Ei-Attacken kommen vom Vater.', eggBoth: 'Ei-Attacken kommen von beiden Eltern.', tmFather: 'Der Vater gibt auch TM-Attacken weiter, die das Junge lernen kann.', ivs3: 'Drei zufällige IS kommen von den Eltern.', knot: 'Ein Elternteil mit Fatumknoten gibt 5 statt 3 IS weiter.', power: 'Ein Elternteil mit Machtitem gibt den IS dieses Werts weiter.',
+      everHalf: 'Ein Elternteil mit Ewigstein gibt sein Wesen in der Hälfte der Fälle weiter.', everAll: 'Ein Elternteil mit Ewigstein gibt sein Wesen immer weiter.', haBw: 'Eine Mutter mit versteckter Fähigkeit gibt sie zu 60 % weiter (nicht mit Ditto).', haNew: 'Die versteckte Fähigkeit kommt zu 60 % von der Mutter, oder vom Vater, wenn er mit Ditto gezüchtet wird.',
+      ball6: 'Das Junge kommt im Pokéball der Mutter.', ball7: 'Das Junge kommt im Pokéball der Mutter, bei gleicher Art im Ball eines der beiden Eltern.', nursery: 'Zwei Pokémon derselben Art in einer Pension teilen ihre Ei-Attacken.', mirror: 'Ein Pokémon mit Spiegelkraut übernimmt beim Picknick Ei-Attacken eines anderen.', flame: 'Flammkörper oder Magmapanzer im Team halbiert die Brutzeit.', masuda: 'Masuda-Methode: Eltern aus Spielen verschiedener Sprachen erhöhen die Chance auf ein schillerndes Pokémon.' },
+    svNote: 'Level, Formen und wilde Tera-Pokémon stammen aus den Karmesin-&-Purpur-Daten von PKHeX. Wilde Pokémon haben hier keine festen Begegnungsraten.', teraPokemon: 'Tera-Pokémon', teraOf: (x) => `Tera-Typ ${x}`, srcShop: 'Laden', srcGift: 'Geschenk', srcPrize: 'Spielhallen-Preis', coins: (n) => `${n} Münzen`, inGameTrade: 'Tausch im Spiel', inGameTradesHere: 'Tausch im Spiel', tradeFor: (g, r) => `${g} geben, ${r} bekommen`, nicknamed: (n) => `Spitzname ${n}`, otIs: (n) => `OT ${n}`, holds: (n) => `trägt ${n}`, tradeLv: 'Gleiches Level wie das Pokémon, das du gibst', playCry: 'Ruf abspielen', noCry: 'Kein Ruf für dieses Pokémon', badge: 'Orden', obeyUpTo: 'Gehorsam', obeyLv: (n) => `Pokémon bis Lv. ${n} gehorchen`, obeyAll: 'Alle Pokémon gehorchen', tmReward: 'Belohnung', prizeMoney: 'Preisgeld', gymInfo: 'Arena', battleInfo: 'Kampf', eraSprites: 'Spiel-Sprites', eraSpritesSub: 'Die Pixel-Sprites des jeweiligen Spiels, von Rot & Blau bis Schwarz 2 & Weiß 2', shinyMember: 'Schillernd: zum Umschalten tippen', shinyShow: 'Schillernde Farben zeigen', shinyOn: 'Schillernde Farben an', shinyOff: 'Schillernde Farben aus', itemsHere: 'Items hier', itemsHereShort: 'Itembälle und versteckte Items auf der Karte.', trainersHere: 'Trainer', doubleBattle: 'Doppelkampf', leadsTo: 'Führt zu', dirs: { n: 'Norden', s: 'Süden', w: 'Westen', e: 'Osten', in: 'Eingang', dive: 'Tauchen', emerge: 'Auftauchen' }, mdHow: 'So trifft sie', mdTarget: 'Ziel', mdContact: 'Kontakt', mdProtect: 'Von Schutzschild geblockt', yes: 'Ja', no: 'Nein',
     mdSpread: 'In Doppelkämpfen erleidet jedes Ziel 75 % Schaden, wenn mehr als eins getroffen wird.',
     tg: { normal: 'Ein Pokémon neben dem Anwender', self: 'Der Anwender', adjacentAlly: 'Ein Partner neben dem Anwender', adjacentAllyOrSelf: 'Der Anwender oder ein Partner', adjacentFoe: 'Ein Gegner neben dem Anwender', allAdjacentFoes: 'Beide Gegner', allAdjacent: 'Alle neben dem Anwender, auch der Partner', all: 'Das ganze Feld', allySide: 'Die eigene Feldseite', foeSide: 'Die gegnerische Feldseite', allies: 'Der Anwender und seine Partner', allyTeam: 'Das ganze eigene Team', any: 'Jedes Pokémon, auch ein weit entferntes', randomNormal: 'Ein zufälliger Gegner', scripted: 'Wer den Anwender zuletzt getroffen hat' },
     mf: { contact: ['Kontaktattacke', 'Löst Statik, Rauhaut, Beulenhelm und Ähnliches aus; Krallenwucht verstärkt sie'], sound: ['Lautattacke', 'Lärmschutz blockt sie'], punch: ['Schlagattacke', 'Eisenfaust verstärkt sie um 20 %'], bite: ['Beißattacke', 'Titankiefer verstärkt sie um 50 %'], pulse: ['Aura- und Pulsattacke', 'Megawumme verstärkt sie um 50 %'], slicing: ['Schneideattacke', 'Scharfkantig verstärkt sie um 50 %'], wind: ['Windattacke', 'Löst Windreiter und Windkraft aus'], bullet: ['Ball- und Bombenattacke', 'Kugelsicher blockt sie'], powder: ['Pulverattacke', 'Pflanzen-Pokémon, Wetterfest und Schutzbrille sind immun'], dance: ['Tanzattacke', 'Tänzer kopiert sie'], reflectable: ['Reflektierbar', 'Magiemantel und Magiespiegel werfen sie zurück'], snatch: ['Stehlbar', 'Übernahme stiehlt sie'], bypasssub: ['Ignoriert den Delegator', 'Trifft durch einen Delegator'], defrost: ['Taut auf', 'Taut den Anwender auf, wenn er eingefroren ist'], gravity: ['Von Erdanziehung geblockt', 'Unter Erdanziehung nicht einsetzbar'], heal: ['Heilattacke', 'Heilblockade verhindert sie'] },
@@ -1428,7 +1481,10 @@ const T = {
       'Pokédex-Daten, Sprites und Artworks stammen von <a href="https://pokeapi.co">PokéAPI</a> (pokeapi/pokeapi und pokeapi/sprites auf GitHub).',
       'Fundorte von Items in Generation 1–3, Platin und HeartGold & SoulSilver stammen aus den <a href="https://github.com/pret">pret</a>-Disassemblies und -Dekompilierungen der Spiele. Kämpfe laufen mit der Kampf-Engine von <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> (MIT-Lizenz), verpackt von <a href="https://github.com/pkmn/ps">pkmn/ps</a>. Die Kampfsounds sind CC0-Soundeffekte von <a href="https://kenney.nl">Kenney</a>, <a href="https://lentikula.itch.io">lentikula</a>, Almitory, wubitog und rubberduck, die meisten aus der Sammlung <a href="https://opengameart.org/content/150-combat-sound-effects">150 Combat Sound Effects</a> auf OpenGameArt. Häufigste Items und Sets stammen aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (über <a href="https://github.com/pkmn/smogon">pkmn/smogon</a>). Die Champions-Seite liest Regelset, Pokémon, Items und Attacken aus den Champions-Daten von Pokémon Showdown, die Meta-Builds aus den monatlichen Nutzungsstatistiken von Smogon und die Saisontermine von <a href="https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions">Bulbapedia</a>; komplette Builds und Teams stammen aus den offenen Teamlisten hoch bewerteter <a href="https://replay.pokemonshowdown.com">Pokémon-Showdown-Replays</a>. Eine GitHub Action aktualisiert alles mehrmals täglich.',
       'Die Teams von Arenaleitern, Top Vier, Champs, Rivalen und Bösewichten stammen aus <a href="https://github.com/domtronn/nuzlocke.data">nuzlocke.data</a>, abgeglichen mit <a href="https://github.com/diballesteros/nuzlocke">diballesteros/nuzlocke</a>; Abweichungen wurden mit PokémonDB geklärt. Let’s-Go-Teams stammen von PokémonDB. Deutsche Trainernamen folgen den deutschen Spielen und dem PokéWiki; einige sind noch englisch.',
-      'Fundorte für Karmesin & Purpur, Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundorte.',
+      'Routen-Trainer und Verbindungen, Tausche im Spiel, Läden, Geschenke, Spielhallen-Preise, TM-Belohnungen der Arenen und die Revanchen in HeartGold & SoulSilver stammen ebenfalls aus den pret-Projekten (pokered, pokeyellow, pokegold, pokecrystal, pokeruby, pokeemerald, pokefirered, pokeheartgold).',
+      'Level, Formen und wilde Tera-Pokémon in Karmesin & Purpur sowie die Liste der Begegnungen, die nicht schillern können, stammen aus den Legalitätsdaten von <a href="https://github.com/kwsch/PKHeX">PKHeX</a>. Attacken-Merkmale, Ziele, exklusive Z-Attacken und Giga-Attacken stammen aus den Daten von <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a>.',
+      'Schillernde und spieleigene Sprites stammen von <a href="https://github.com/PokeAPI/sprites">PokéAPI sprites</a>. Die Rufe stammen von <a href="https://github.com/PokeAPI/cries">PokéAPI cries</a>; die Rufe sind © The Pokémon Company.',
+      'Fundorte für Strahlender Diamant & Leuchtende Perle und Teile von Omega Rubin & Alpha Saphir sind Gebietslisten ohne Level und Raten. Für Legenden: Arceus und Legenden: Z-A gibt es noch keine Fundortdaten.',
       'Pokémon und alle Namen sind Marken von Nintendo, Creatures und Game Freak. Dies ist ein privates Fan-Nachschlagewerk.',
     ],
   },
@@ -2079,6 +2135,8 @@ function renderHub(v) {
   <div class="list" style="margin-top:22px">
     ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
     ${it('natures', '#E8A21B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>', t('natures'), t('natSub'))}
+    ${G.gen >= 3 && !['lgpe', 'pla', 'za', 'champions'].includes(G.id) ? it('ivcalc', '#1F8A70', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 15l4-5 3 3 5-7"/></svg>', t('ivTitle'), t('ivSub')) : ''}
+    ${G.vers.length > 1 && GD.enc && GD.enc.length ? it('excl', '#B23A48', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h6v10H3zM11 5h6v10h-6z"/></svg>', t('exclTitle'), t('exclSub')) : ''}
     ${teams().length >= 2 ? it('compare', '#2F6BD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v12M13 4v12M3 8l4-4 4 4M9 12l4 4 4-4"/></svg>', t('compare'), t('cmpSub')) : ''}
   </div>`;
   v.acts = {};
@@ -4140,6 +4198,9 @@ function renderMon(v) {
     mt: (b) => { store.set('movetab', b.dataset.k); monTab(v); },
     gamejump: async (b) => { await setGame(b.dataset.g); },
     catch: () => openCatch(MON.get(v.pid)),
+    partners: () => openPartners(MON.get(v.pid)),
+    breedrules: () => openBreedRules(),
+    shinyguide: () => openShinyGuide(MON.get(v.pid)),
     mark: (b) => { const cur = marks()[sp.sid] || 0, val = +b.dataset.v; setMark(sp.sid, val === 1 ? (cur ? 0 : 1) : cur === 2 ? 1 : 2); monTab(v); },
     speak: () => speakEntry(MON.get(v.pid)),
   };
@@ -4180,6 +4241,7 @@ function tabAbout(m) {
     <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b>${GROWTH_MAX[sp.growth] ? `<small class="kvs">${esc(t('expTo100', GROWTH_MAX[sp.growth].toLocaleString(locale())))}</small>` : ''}</div>
     <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
     ${G.gen >= 3 ? `<div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div>` : ''}</div>`;
+  h += breedCard(m) + gimmickCards(m);
   if (sp.capture) h += `<div class="list" style="margin-top:12px"><button class="lrow" data-act="catch"><span class="ic" style="background:#E3350D">${ICON.ballw}</span><span class="grow">${esc(t('catchTitle'))}<small>${esc(t('catchSub', sp.capture))}</small></span>${ICON.chev}</button></div>`;
   const held = GD.held[m.pid] || [];
   if (held.length) h += `<h3 class="sh">${esc(t('held'))}</h3><div class="card">${held.map(([mask, it, r]) => `<button class="lrow" data-item="${it}">${ITEMS ? itemIcon(it, 28) : ''}<span class="grow">${esc(itemName(it))}</span>${verBadge(mask)}<b>${pct(r)}</b>${ICON.chev}</button>`).join('')}</div>`;
@@ -4235,6 +4297,158 @@ function learnFor(m) {
   const base = GD.learn[SP[m.sid].forms[0]];
   return base ? { L: base, own: false } : null;
 }
+/* breeding: partners, hatching, who passes an egg move, and each generation's rules */
+const NO_BREED = new Set(['rb', 'y', 'lgpe', 'pla', 'za', 'champions']);
+const STEPS_PER_CYCLE = { gs: 256, c: 256, rs: 256, e: 256, frlg: 256, dp: 255, pt: 255, hgss: 255, bw: 257, b2w2: 257, xy: 257, oras: 257, sm: 257, usum: 257, swsh: 257 };
+const EGG_PAR = new Map();
+// Pokémon sharing an egg group that learn the move by level-up in this game: the parents to breed it from
+function eggParents(sid, id) {
+  const key = G.id + ':' + sid + ':' + id;
+  if (EGG_PAR.has(key)) return EGG_PAR.get(key);
+  // a baby (Pichu) is bred from its evolved form, so use that one's egg groups
+  let gs = SP[sid].egg;
+  if (gs.includes(15)) { const e = (INF.evo[SP[sid].chain] || []).find((x) => x[0] === SP[sid].forms[0] && MON.has(x[1])); if (e) gs = SP[MON.get(e[1]).sid].egg; }
+  const groups = gs.filter((g) => g !== 13 && g !== 15), out = [];
+  if (groups.length) for (const s of SP) {
+    if (!s || s.sid === sid || !inGame(s.sid) || !s.egg.some((g) => groups.includes(g))) continue;
+    const lf = learnFor(MON.get(s.forms[0]));
+    const hit = lf && lf.L[0].find((x) => x[1] === id);
+    if (hit) out.push([s.forms[0], hit[0]]);
+  }
+  out.sort((a, b) => a[1] - b[1]);
+  EGG_PAR.set(key, out);
+  return out;
+}
+const eggFromTxt = (sid, id) => {
+  const ps = eggParents(sid, id);
+  if (!ps.length) return t('eggChain');
+  return t('eggFrom', ps.slice(0, 2).map(([p, lv]) => `${monName(p)}${lv > 1 ? ' ' + lv : ''}`).join(', ') + (ps.length > 2 ? ` +${ps.length - 2}` : ''));
+};
+function breedCard(m) {
+  if (NO_BREED.has(G.id)) return shinyRow() ? `<div class="list" style="margin-top:12px">${shinyRow()}</div>` : '';
+  const sp = SP[m.sid], egg = sp.egg;
+  let partner;
+  if (egg.includes(13)) partner = `<b>${esc(t('breedDitto'))}</b>`;
+  else if (egg.includes(15)) partner = `<b>${esc((INF.evo[sp.chain] || []).some((e) => e[0] === sp.forms[0]) ? t('breedEvolveFirst') : t('breedNever'))}</b>`;
+  else if (sp.gender < 0) partner = `<b>${esc(t('breedOnlyDitto'))}</b>`;
+  else partner = `<button class="linkbtn" data-act="partners">${esc(egg.map(eggName).join(', '))}</button>`;
+  const per = STEPS_PER_CYCLE[G.id], cyc = sp.hatch;
+  const hatch = cyc == null ? '—' : per ? t('hatchSteps', (cyc * per).toLocaleString(locale()), cyc) : t('hatchCycles', cyc);
+  return `<h3 class="sh">${esc(t('breeding'))}</h3><div class="card kv">
+    <div class="w"><span>${esc(t('breedsWith'))}</span>${partner}</div>
+    <div class="w"><span>${esc(t('hatchesAfter'))}</span><b>${esc(hatch)}</b>${cyc != null && G.gen >= 3 ? `<small class="kvs">${esc(t('flameBody'))}</small>` : ''}</div></div>
+    <div class="list" style="margin-top:12px"><button class="lrow" data-act="breedrules"><span class="ic" style="background:#E07A2E">${ICON.egg || ICON.ballw}</span><span class="grow">${esc(t('breedRules', gameName(G)))}<small>${esc(t('breedRulesSub'))}</small></span>${ICON.chev}</button>${shinyRow()}</div>`;
+}
+const shinyRow = () => (G.gen < 2 || G.id === 'champions' ? '' : `<button class="lrow" data-act="shinyguide"><span class="ic" style="background:#C98A0C">${ICON.shiny}</span><span class="grow">${esc(t('shTitle', gameName(G)))}<small>${esc(t('shSub'))}</small></span>${ICON.chev}</button>`);
+function openPartners(m) {
+  const sp = SP[m.sid], groups = sp.egg, seen = new Set();
+  const rows = [];
+  for (const s of SP) {
+    if (!s || s.sid === m.sid || !inGame(s.sid) || s.gender < 0 && !s.egg.includes(13)) continue;
+    if (!(s.egg.includes(13) || s.egg.some((g) => groups.includes(g)))) continue;
+    if (seen.has(s.sid)) continue;
+    seen.add(s.sid);
+    rows.push(s);
+  }
+  rows.sort((a, b) => (b.egg.includes(13) ? 1 : 0) - (a.egg.includes(13) ? 1 : 0) || a.sid - b.sid);
+  openSheet(t('partnersTitle', monName(m.pid)), `<p class="note" style="margin:0 0 10px">${esc(t('partnersNote', groups.map(eggName).join(', '), rows.length))}</p><div class="card">${rows.map((s) => `<button class="lrow" data-pid="${s.forms[0]}">${spr(s.forms[0], 40)}<span class="grow">${esc(monName(s.forms[0]))}<small>${esc(s.egg.map(eggName).join(', '))}</small></span></button>`).join('')}</div>`, (b) => { if (b.dataset.pid) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
+}
+function openBreedRules() {
+  const gen = G.gen, id = G.id, R = t('br');
+  const where = { gs: R.dcRoute34, c: R.dcRoute34, hgss: R.dcRoute34, rs: R.dcRoute117, e: R.dcRoute117, oras: R.dcRoute117, frlg: R.dcFour, dp: R.dcSolaceon, pt: R.dcSolaceon, bdsp: R.dcSolaceon, bw: R.dcRoute3, b2w2: R.dcRoute3, xy: R.dcRoute7, sm: R.dcPaniola, usum: R.dcPaniola, swsh: R.dcGalar, sv: R.picnic }[id];
+  const list = [where, R.species];
+  if (gen <= 5) list.push(R.eggFather);
+  else list.push(R.eggBoth);
+  if (gen === 2 || gen === 3 || gen === 4 || gen === 5) list.push(R.tmFather);
+  if (gen >= 3 && gen <= 5) list.push(R.ivs3);
+  if (gen >= 6) list.push(R.knot);
+  if ((id === 'pt' || id === 'hgss') || gen === 5) list.push(R.power);
+  if (id === 'e' || gen === 4 || id === 'bw') list.push(R.everHalf);
+  if (id === 'b2w2' || gen >= 6) list.push(R.everAll);
+  if (gen === 5) list.push(R.haBw);
+  if (gen >= 6) list.push(R.haNew);
+  if (gen === 6) list.push(R.ball6);
+  if (gen >= 7) list.push(R.ball7);
+  if (id === 'swsh') list.push(R.nursery);
+  if (id === 'sv') list.push(R.mirror);
+  if (gen >= 3) list.push(R.flame);
+  if (gen >= 4) list.push(R.masuda);
+  openSheet(t('breedRules', gameName(G)), `<div class="card"><ul class="brl">${list.filter(Boolean).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`);
+}
+/* shiny hunting: odds per method in this game, and the encounters that can never be shiny (PKHeX data) */
+let SHLOCK = null, SHLOCK_P = null;
+function shinyLocks() {
+  if (SHLOCK) return SHLOCK[G.id] || [];
+  if (!SHLOCK_P) SHLOCK_P = getJSON(vq('data/shinylock.json')).then((d) => { SHLOCK = d; }, () => { SHLOCK_P = null; });
+  return null;
+}
+function shinyOdds() {
+  const id = G.id, gen = G.gen, base = gen <= 5 && !['lgpe'].includes(id) ? 8192 : 4096, S = t('sh'), rows = [[S.base, base]];
+  const one = (n) => t('oneIn', Math.round(n).toLocaleString(locale()));
+  if (id === 'b2w2') rows.push([S.charm, 8192 / 3]);
+  if (gen >= 6 && !['pla', 'za', 'champions'].includes(id)) rows.push([S.charm, 4096 / 3]); // Legends games count rolls differently
+  if (['dp', 'pt', 'hgss'].includes(id)) rows.push([S.masuda, 8192 / 5]);
+  if (id === 'bw') rows.push([S.masuda, 8192 / 6]);
+  if (id === 'b2w2') rows.push([S.masuda, 8192 / 6, 8192 / 8]);
+  if (['xy', 'oras', 'sm', 'usum', 'swsh', 'bdsp', 'sv'].includes(id)) rows.push([S.masuda, 4096 / 6, 4096 / 8]);
+  if (id === 'gs' || id === 'c') rows.push([S.shinyParent, 64]);
+  if (id === 'dp' || id === 'pt') rows.push([S.radar, 200]);
+  if (id === 'xy') rows.push([S.safari, 4096 / 5]);
+  if (id === 'sm' || id === 'usum') rows.push([S.sos, 4096 / 13, 4096 / 15]);
+  if (id === 'swsh') { rows.push([S.dynamax, 300, 100]); rows.push([S.battled, 4096 / 6, 4096 / 8]); }
+  if (id === 'sv') { rows.push([S.sparkling, 1024, 4096 / 6]); rows.push([S.outbreak, 4096 / 3, 4096 / 5]); rows.push([S.allSv, 512]); }
+  return rows.map(([k, a, c]) => `<div class="mdkv shk"><span>${esc(k)}</span><b><i>${esc(one(a))}</i>${c ? `<small>${esc(t('withCharm', one(c)))}</small>` : ''}</b></div>`).join('');
+}
+function openShinyGuide(m) {
+  const locks = shinyLocks();
+  if (!locks) { SHLOCK_P && SHLOCK_P.finally(() => openShinyGuide(m)); return; }
+  const mine = locks.filter(([sp]) => sp === m.sid), name = (sp, note) => (note.includes('@') ? note.replace(/^[^@]*@\s*/, '').trim() : ''); // PKHeX notes read "Zorua @ Castelia City"
+  const seen = new Set(), list = locks.filter(([sp]) => !seen.has(sp) && seen.add(sp));
+  let h = `<div class="card mdcard">${shinyOdds()}</div>`;
+  if (mine.length) h += `<p class="note">${esc(t('shLockedMine', monName(m.pid), mine.map(([sp, n]) => name(sp, n)).filter(Boolean).join(', ') || t('shStatic')))}</p>`;
+  if (list.length) h += `<h3 class="sh">${esc(t('shLockedTitle'))}<b>${list.length}</b></h3><div class="card">${list.map(([sp, n]) => `<button class="lrow" data-pid="${sp}">${spr(sp, 40)}<span class="grow">${esc(monName(sp))}<small>${esc(name(sp, n) || t('shStatic'))}</small></span></button>`).join('')}</div>`;
+  openSheet(t('shTitle', gameName(G)), h, (b) => { if (b.dataset.pid) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
+}
+/* battle gimmicks and side games (data/gimmick.json): exclusive Z-Moves, G-Max moves, contests, Pokéathlon */
+let GIM = null, GIM_P = null;
+function gim() {
+  if (GIM) return GIM;
+  if (!GIM_P) GIM_P = getJSON(vq('data/gimmick.json')).then((d) => { GIM = d; rerenderAll(); }, () => { GIM_P = null; });
+  return null;
+}
+const ATH_DE = ['Tempo', 'Kraft', 'Technik', 'Ausdauer', 'Sprungkraft'], CT_DE = { 1: 'Coolness', 2: 'Schönheit', 3: 'Anmut', 4: 'Klugheit', 5: 'Stärke' };
+function gimmickCards(m) {
+  const want = ['sm', 'usum'].includes(G.id) || G.id === 'swsh' || G.id === 'hgss';
+  if (!want) return '';
+  const d = gim();
+  if (!d) return '';
+  let h = '';
+  if (G.id === 'sm' || G.id === 'usum') {
+    const z = (d.z[m.sid] || []).filter((e) => !e[3] || e[3] === m.pid);
+    if (z.length) h += `<h3 class="sh">${esc(t('zExclusive'))}</h3><div class="card">${z.map(([zid, base, it]) => `<button class="lrow" data-move="${zid}">${mv(zid) ? pill(mv(zid).type, 'xs') : ''}<span class="grow">${esc(moveName(zid))}<small>${esc(t('zFrom', moveName(base), it ? itemName(it) : ''))}</small></span>${ICON.chev}</button>`).join('')}</div>`;
+  }
+  if (G.id === 'swsh') {
+    const g = d.gmax[m.pid] || d.gmax[SP[m.sid].forms[0]];
+    if (g) h += `<h3 class="sh">${esc(t('gmaxTitle'))}</h3><div class="card"><div class="lrow">${pill(g[1], 'xs')}<span class="grow">${esc(g[0])}<small>${esc(g[2])}</small></span></div></div><p class="note">${esc(t('gmaxNote'))}</p>`;
+  }
+  if (G.id === 'hgss') {
+    const a = d.ath[m.pid] || d.ath[SP[m.sid].forms[0]];
+    if (a) h += `<h3 class="sh">${esc(t('athTitle'))}</h3><div class="card kv">${a.map(([base, max], i) => `<div><span>${esc(isDE() ? ATH_DE[i] : d.athn[i][0])}</span><b class="stars" aria-label="${base} / ${max}">${'★'.repeat(base)}<i>${'★'.repeat(Math.max(0, max - base))}</i></b></div>`).join('')}</div><p class="note">${esc(t('athNote'))}</p>`;
+  }
+  return h;
+}
+function contestCard(id) {
+  const sup = G.id === 'dp' || G.id === 'pt', old = ['rs', 'e', 'oras'].includes(G.id);
+  if (!sup && !old) return '';
+  const d = gim(), c = d && d.ct[id];
+  if (!c) return '';
+  const [type, appeal, jam, eff, sapp, seff] = c, nm = isDE() ? CT_DE[type] : d.ctt[type][0], hearts = (n) => '♥'.repeat(n) || '—';
+  const kv = (k, v2) => `<div class="mdkv"><span>${esc(k)}</span><b>${esc(v2)}</b></div>`;
+  let rows = kv(t('ctType'), nm);
+  if (old) rows += kv(t('ctAppeal'), hearts(appeal)) + kv(t('ctJam'), hearts(jam)) + (d.cte[eff] ? `<p class="mdnote">${esc(d.cte[eff])}</p>` : '');
+  else rows += kv(t('ctAppeal'), hearts(sapp)) + (d.sce[seff] ? `<p class="mdnote">${esc(d.sce[seff])}</p>` : '');
+  return `<h3 class="sh">${esc(t('ctTitle'))}</h3><div class="card mdcard">${rows}</div>`;
+}
 function moveRow(id, lv, sub, tag) {
   const o = mv(id);
   if (!o) return '';
@@ -4268,7 +4482,7 @@ function tabMoves(m) {
     const tmn = (id) => GD.tm[id] || 'zz';
     const sorted = M.slice().sort((a, b) => tmn(a).localeCompare(tmn(b), 'en', { numeric: true }));
     body = MHEAD(t('tm')) + sorted.map((id) => { const mm = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return moveRow(id, mm ? mm[2] : '—', mm ? machine(mm[1]) : ''); }).join('');
-  } else if (cur === 'egg') body = MHEAD('') + E.map((id) => moveRow(id)).join('') + pm.egg.map(([id, p, lb]) => moveRow(id, null, '', lb ? t('viaLightBall', monName(p)) : t('viaMon', monName(p)))).join('');
+  } else if (cur === 'egg') body = MHEAD('') + E.map((id) => moveRow(id, null, '', eggFromTxt(m.sid, id))).join('') + pm.egg.map(([id, p, lb]) => moveRow(id, null, '', lb ? t('viaLightBall', monName(p)) : `${t('viaMon', monName(p))} · ${eggFromTxt(m.sid, id)}`)).join('');
   else if (cur === 'pre') body = MHEAD(t('lv')) + pm.lvl.map(([lv, id, p]) => moveRow(id, lv === 0 ? t('evoLv') : lv, monName(p))).join('') + `<p class="note" style="margin:0;padding:10px 14px">${esc(t('preEvoNote'))}</p>`;
   else if (cur === 'tutor') body = MHEAD('') + Tt.map((id) => moveRow(id)).join('');
   else body = MHEAD('') + O.map(([, id]) => moveRow(id)).join('');
@@ -4557,7 +4771,7 @@ function renderMove(v) {
   }
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
-  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${needMeta(v) ? moveDetails(v.id, o) : ''}${tmWhere}
+  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${needMeta(v) ? moveDetails(v.id, o) : ''}${contestCard(v.id)}${tmWhere}
   ${sec(t('byLevel'), L.sort((a, b) => a[1] - b[1] || a[0] - b[0]), ([p, lv]) => cell(p, lv === 0 ? t('evoLv') : 'Lv. ' + lv))}
   ${sec(t('byMachine', mk), TMs, (p) => cell(p))}${sec(t('eggFor'), Eg, (p) => cell(p))}${sec(t('byTutor'), Tu, (p) => cell(p))}`;
 }
@@ -6924,6 +7138,85 @@ function renderChart(v) {
     tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
   };
 }
+/* version exclusives: species met in only one version of this game (wild data), with their evolutions */
+function exclusives() {
+  const nv = G.vers.length, mask = new Map();
+  if (nv < 2 || !GD.enc) return null;
+  for (const e of GD.enc) {
+    if (e[3] === 36) continue; // in-game trades
+    const sid = MON.get(e[0]) ? MON.get(e[0]).sid : e[0];
+    mask.set(sid, (mask.get(sid) || 0) | e[1]);
+  }
+  // an evolution you never meet in the wild belongs to the version of its pre-evolution
+  for (const [sid, mk] of [...mask]) for (const e of INF.evo[SP[sid].chain] || []) {
+    const to = MON.get(e[1]);
+    if (to && e[0] === SP[sid].forms[0] && !mask.has(to.sid) && inGame(to.sid)) mask.set(to.sid, mk);
+  }
+  const all = (1 << nv) - 1, out = G.vers.map(() => []);
+  for (const [sid, mk] of mask) G.vers.forEach((x, i) => { if (mk === 1 << i && mk !== all) out[i].push(sid); });
+  out.forEach((l) => l.sort((a, b) => a - b));
+  return out;
+}
+function viewExcl() { return View({ title: '', back: true, render: renderExcl, route: ['page', 'excl'], state: { v: 0 } }); }
+function renderExcl(v) {
+  v.title(t('exclTitle'));
+  const ex = exclusives();
+  let h = `<div class="lt"><h2>${esc(t('exclTitle'))}</h2>${gamePill()}</div>`;
+  if (!ex || ex.every((l) => !l.length)) { v.sc.innerHTML = h + `<div class="empty">${esc(t('exclNone', gameName(G)))}</div>`; v.acts = {}; return; }
+  const i = Math.min(v.state.v, ex.length - 1);
+  h += `<div class="seg" role="tablist">${G.vers.map((x, k) => `<button role="tab" aria-selected="${k === i}" class="${k === i ? 'on' : ''}" data-act="ver" data-k="${k}">${esc(verName(x))} <b>${ex[k].length}</b></button>`).join('')}</div>`;
+  h += `<div class="card" style="margin-top:12px">${ex[i].map((sid) => `<button class="lrow" data-pid="${SP[sid].forms[0]}">${spr(SP[sid].forms[0], 44)}<span class="grow">${esc(monName(SP[sid].forms[0]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note">${esc(t('exclNote'))}</p>`;
+  v.sc.innerHTML = h;
+  v.acts = { ver: (b) => { v.state.v = +b.dataset.k; v.render(); } };
+}
+/* IV calculator: which IVs fit the stats you see (Generation 3 onwards) */
+const JUDGE = (iv) => t('judge')[iv === 31 ? 0 : iv === 30 ? 1 : iv >= 26 ? 2 : iv >= 16 ? 3 : iv >= 1 ? 4 : 5];
+function viewIvCalc() { return View({ title: '', back: true, render: renderIvCalc, route: ['page', 'ivcalc'], state: { pid: 0, lv: 50, nat: 'Hardy', ev: [0, 0, 0, 0, 0, 0], st: ['', '', '', '', '', ''] } }); }
+function ivFit(m, i, lv, nat, ev, st) {
+  const B = statsOf(m).s[i], n = natureOf(nat), mult = !n || !n[1] || n[1] === n[2] ? 1 : n[1] - 1 === i ? 1.1 : n[2] - 1 === i ? 0.9 : 1;
+  const fits = [];
+  for (let iv = 0; iv <= 31; iv++) {
+    const core = Math.floor(((2 * B + iv + Math.floor(ev / 4)) * lv) / 100);
+    const v = i === 0 ? (m.sid === 292 ? 1 : core + lv + 10) : Math.floor((core + 5) * mult);
+    if (v === st) fits.push(iv);
+  }
+  return fits;
+}
+function renderIvCalc(v) {
+  v.title(t('ivTitle'));
+  const S = v.state, m = S.pid && MON.get(S.pid), ok = G.gen >= 3 && !['lgpe', 'pla', 'za', 'champions'].includes(G.id);
+  let h = `<div class="lt"><h2>${esc(t('ivTitle'))}</h2>${gamePill()}</div>`;
+  if (!ok) { v.sc.innerHTML = h + `<div class="empty">${esc(t('ivNo', gameName(G)))}</div>`; v.acts = {}; return; }
+  const N = t('stats'), natOpts = INF.natures.map((n, k) => `<option value="${n[0]}"${n[0] === S.nat ? ' selected' : ''}>${esc(isDE() ? DE.natures[k][0] : n[0])}</option>`).join('');
+  h += `<div class="card"><button class="frow" data-act="pick"><span class="fl">${m ? spr(m.pid, 36) : ''}<span class="fk">${esc(m ? monName(m.pid) : t('ivPick'))}</span>${ICON.chev}</span></button>
+    <label class="frow"><span class="fl"><span class="fk">${esc(t('level'))}</span><input class="ivn" type="number" inputmode="numeric" min="1" max="100" data-f="lv" value="${S.lv}"></span></label>
+    <label class="frow"><span class="fl"><span class="fk">${esc(t('nature'))}</span><select class="ivsel" data-f="nat">${natOpts}</select></span></label></div>`;
+  if (m) {
+    h += `<div class="card ivt"><div class="ivh"><span></span><span>${esc(t('ivEv'))}</span><span>${esc(t('ivStat'))}</span><span>${esc(t('ivs'))}</span></div>${N.map((nm, i) => `<div class="ivr"><b>${esc(nm)}</b><input class="ivn" type="number" inputmode="numeric" min="0" max="252" data-f="ev" data-i="${i}" value="${S.ev[i]}" aria-label="${esc(nm)} ${esc(t('ivEv'))}"><input class="ivn" type="number" inputmode="numeric" min="1" data-f="st" data-i="${i}" value="${S.st[i]}" placeholder="—" aria-label="${esc(nm)} ${esc(t('ivStat'))}"><span class="ivo" data-o="${i}"></span></div>`).join('')}</div><p class="note">${esc(t('ivNote'))}</p>`;
+  }
+  v.sc.innerHTML = h;
+  const calc = () => {
+    if (!m) return;
+    for (let i = 0; i < 6; i++) {
+      const o = v.sc.querySelector(`[data-o="${i}"]`), st = parseInt(S.st[i], 10);
+      if (!o) continue;
+      if (!st) { o.innerHTML = '<i>—</i>'; continue; }
+      const f = ivFit(m, i, S.lv, S.nat, S.ev[i], st);
+      o.innerHTML = f.length ? `<b>${f[0] === f[f.length - 1] ? f[0] : `${f[0]}–${f[f.length - 1]}`}</b><small>${esc(f[0] === f[f.length - 1] ? JUDGE(f[0]) : JUDGE(f[0]) === JUDGE(f[f.length - 1]) ? JUDGE(f[0]) : '')}</small>` : `<i class="bad">${esc(t('ivNone'))}</i>`;
+    }
+  };
+  v.sc.oninput = v.sc.onchange = (e) => {
+    const el = e.target, f = el.dataset && el.dataset.f;
+    if (!f) return;
+    if (f === 'lv') S.lv = Math.max(1, Math.min(100, parseInt(el.value, 10) || 1));
+    else if (f === 'nat') S.nat = el.value;
+    else if (f === 'ev') S.ev[+el.dataset.i] = Math.max(0, Math.min(255, parseInt(el.value, 10) || 0));
+    else if (f === 'st') S.st[+el.dataset.i] = el.value;
+    calc();
+  };
+  calc();
+  v.acts = { pick: () => pickPokemon((pid) => { S.pid = pid; v.render(); }) };
+}
 function viewNatures() {
   return View({ title: '', back: true, route: ['page', 'natures'], render: (v) => {
     v.title(t('natures'));
@@ -6937,7 +7230,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
   } });
 }
-const PAGES = { champ: viewChamp, compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, battle: viewBattle, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { excl: viewExcl, ivcalc: viewIvCalc, champ: viewChamp, compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, battle: viewBattle, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
