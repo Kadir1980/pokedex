@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -389,7 +390,14 @@ def iso(y, mo, d, h=None, mi=None, end=False):
 
 
 def seasons_from_bulbapedia():
-    wt = json.loads(http(BULBA_API, 30))['parse']['wikitext']
+    for attempt in range(3):  # the wiki sometimes turns automated requests away for a moment
+        try:
+            wt = json.loads(http(BULBA_API, 30))['parse']['wikitext']
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(20 * (attempt + 1))
     out = []
     parts = re.split(r'(?=Season M-\d+)', wt)
     for p in parts:
@@ -444,15 +452,17 @@ def merge_schedule(old):
         log('bulbapedia unavailable:', e)
     if not found:
         last = max(int(k.split('-')[1]) for k in seasons)
-        for n in (last + 1, last + 2):
+        for n in (last, last + 1, last + 2):  # the last known one too, as a check that the page still reads right
             try:
                 s = season_from_serebii(n)
             except Exception as e:
-                log('serebii unavailable:', e)
+                log(f'serebii M-{n} unavailable:', e)
                 break
+            log(f'serebii M-{n}:', s or 'no dates on the page')
             if not s:
                 break
-            found.append(s)
+            if n > last:
+                found.append(s)
     for s in found:
         # new seasons are added; dates found earlier may be corrected by the wiki, the seed dates stay
         old_s = seasons.get(s['id'])
