@@ -21,6 +21,7 @@ Only the standard library is used, so it runs anywhere Python 3.9+ does (GitHub 
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -276,6 +277,10 @@ def snapshot(sd):
         abil_mod = ts_table(sd.get('data/mods/champions/abilities.ts'))
     except subprocess.CalledProcessError:
         abil_mod = {}
+    try:
+        learn_raw = ts_table(sd.get('data/mods/champions/learnsets.ts'))
+    except Exception:  # older commits (history) may not have one
+        learn_raw = {}
 
     def eff(base, mod, k, field):
         if k in mod and field in mod[k]:
@@ -323,8 +328,15 @@ def snapshot(sd):
                     out[fld] = v
         return out
 
+    # what each usable Pokémon can learn: its own list, else the one of the form it comes from
+    learn = {}
+    for k in pokemon:
+        src = next((c for c in (k, to_id(dex[k].get('changesFrom', '')), to_id(dex[k].get('baseSpecies', '')))
+                    if c and isinstance((learn_raw.get(c) or {}).get('learnset'), dict)), None)
+        learn[k] = sorted(m for m in learn_raw[src]['learnset'] if m in moves) if src else []
+
     return {
-        'reg': reg, 'vgc': vgc, 'bss': bss, 'rules': rules, 'bans': sorted(bans),
+        'reg': reg, 'vgc': vgc, 'bss': bss, 'rules': rules, 'bans': sorted(bans), 'learn': learn,
         'pokemon': pokemon, 'megas': megas, 'items': items, 'moves': moves, 'abilities': abilities,
         'movenums': {k: move_numbers(k) for k in moves},
         'sv_movenums': {k: {f: (moves_base[k].get('secondary') or {}).get('chance') if f == 'chance' else moves_base[k].get(f)
@@ -482,7 +494,8 @@ def merge_schedule(old):
 
 # ---------------------------------------------------------------- meta builds from usage statistics
 
-def meta():
+def meta(raw=None):
+    """The most used Pokémon per format for the page; `raw` collects the full statistics for the game file."""
     latest = json.loads(http(PKMN_RAW + 'smogon/latest.json'))
     out = {}
     for key, (file, prefix) in META_FORMATS.items():
@@ -517,8 +530,275 @@ def meta():
                          'it': first(p.get('items', {}), 5), 'mv': first(p.get('moves', {}), 8), 'sp': sp,
                          'tm': first(p.get('teammates', {}), 6)})
         out[key] = {'fmt': fmt, 'reg': reg, 'month': month, 'battles': d['battles'], 'top': mons}
+        if raw is not None:
+            raw[key] = {'reg': reg, 'month': month, 'battles': d['battles'], 'pokemon': d['pokemon']}
         log(f'meta {key}: {fmt} {month} {d["battles"]} battles')
     return out
+
+
+# ---------------------------------------------------------------- team sheets from Showdown replays
+
+REPLAY = 'https://replay.pokemonshowdown.com/'
+NATURES = ['Adamant', 'Bashful', 'Bold', 'Brave', 'Calm', 'Careful', 'Docile', 'Gentle', 'Hardy', 'Hasty', 'Impish',
+           'Jolly', 'Lax', 'Lonely', 'Mild', 'Modest', 'Naive', 'Naughty', 'Quiet', 'Quirky', 'Rash', 'Relaxed',
+           'Sassy', 'Serious', 'Timid']
+HARVEST_EVERY = dt.timedelta(hours=20)  # once a day is plenty, and kind to the replay server
+HARVEST_MAX = 70                        # replays read per run
+KEEP_DAYS = 45
+
+
+def unpack_team(buf, now):
+    """A team in Showdown's packed format (as shown with open team sheets) as plain sets."""
+    dex, ib, mb, ab = now['dex'], now['items_base'], now['moves_base'], now['abil_base']
+    sets = []
+    for chunk in buf.split(']'):
+        f = chunk.split('|')
+        if len(f) < 6:
+            continue
+        name, species, item, ability, moves, nature = f[:6]
+        d = dex.get(to_id(species)) or dex.get(to_id(name))
+        if not d:
+            continue
+        if ability in ('', '0', '1', 'H', 'S'):
+            abil = (d.get('abilities') or {}).get(ability or '0', '')
+        else:
+            abil = ab.get(to_id(ability), {}).get('name', '')
+        sets.append({'s': d['name'], 'i': ib.get(to_id(item), {}).get('name', '') if item else '', 'a': abil,
+                     'n': next((n for n in NATURES if n.lower() == nature.lower()), ''),
+                     'm': [mb[to_id(x)]['name'] for x in moves.split(',') if to_id(x) in mb]})
+    return sets if len(sets) >= 4 else []
+
+
+def sheets_from_log(log_text, now):
+    """(side, player, rating, team) for every open team sheet in a battle log."""
+    players, teams = {}, {}
+    for line in log_text.split('\n'):
+        if line.startswith('|player|'):
+            f = line.split('|')
+            if len(f) >= 4 and f[3]:
+                players[f[2]] = (f[3], int(f[5]) if len(f) > 5 and f[5].isdigit() else 0)
+        elif line.startswith('|showteam|'):
+            f = line.split('|', 3)
+            if len(f) == 4:
+                teams[f[2]] = unpack_team(f[3], now)
+    return [(side, *players.get(side, ('', 0)), team) for side, team in teams.items() if team]
+
+
+def harvest(now, path, today):
+    """Read new high-rated Champions Doubles replays and keep their open team sheets."""
+    st = {'last': '', 'seen': {}, 'sheets': []}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as fh:
+            st = json.load(fh)
+    reg = now['reg'].replace('-', '').lower()
+    st['sheets'] = [x for x in st['sheets'] if x.get('reg') == now['reg']
+                    and today.timestamp() - x['t'] < KEEP_DAYS * 86400]
+    if st['last'] and today - dt.datetime.fromisoformat(st['last']) < HARVEST_EVERY:
+        return st, False
+    fmts = [f'gen9championsvgc2026reg{reg}bo3', f'gen9championsvgc2026reg{reg}']
+    cands, reached = {}, False
+    for fmt in fmts:
+        try:
+            top = json.loads(http(f'{REPLAY}search.json?format={fmt}&sort=rating', 30))
+            floor = max(1050, min((r.get('rating') or 0) for r in top) - 60) if top else 1050
+            recent = json.loads(http(f'{REPLAY}search.json?format={fmt}', 30))
+            if recent:
+                recent += json.loads(http(f"{REPLAY}search.json?format={fmt}&before={recent[-1]['uploadtime']}", 30))
+        except Exception as e:
+            log('replay search unavailable for', fmt, e)
+            continue
+        reached = True
+        for r in top + [x for x in recent if (x.get('rating') or 0) >= floor]:
+            if r['id'] in st['seen'] or r.get('private') or any('bot' in p.lower() for p in r.get('players', [])):
+                continue
+            cands[r['id']] = r
+    if not reached:
+        return st, False
+    picked = sorted(cands.values(), key=lambda r: -(r.get('rating') or 0))[:HARVEST_MAX]
+    added = 0
+    for r in picked:
+        try:
+            rep = json.loads(http(f"{REPLAY}{r['id']}.json", 30))
+        except Exception as e:
+            log('replay unavailable:', r['id'], e)
+            continue
+        finally:
+            time.sleep(0.7)
+        st['seen'][r['id']] = r['uploadtime']
+        for side, player, rating, team in sheets_from_log(rep.get('log', ''), now):
+            sig = '|'.join(sorted(f"{s['s']}@{s['i']}" for s in team))
+            ph = hashlib.sha1(player.lower().encode()).hexdigest()[:10]
+            # the same player with the same team across a best-of-three counts once
+            st['sheets'] = [x for x in st['sheets'] if not (x['p'] == ph and x['sig'] == sig)]
+            st['sheets'].append({'id': r['id'], 't': r['uploadtime'], 'r': rating or r.get('rating') or 0, 'p': ph,
+                                 'sig': sig, 'reg': now['reg'], 'team': team})
+            added += 1
+    cutoff = today.timestamp() - 60 * 86400
+    st['seen'] = {k: v for k, v in st['seen'].items() if v > cutoff}
+    st['sheets'].sort(key=lambda x: x['t'])
+    st['last'] = today.isoformat(timespec='seconds')
+    log(f'replays: {len(picked)} read, {added} team sheets added, {len(st["sheets"])} kept')
+    return st, True
+
+
+def save_sheets(st, path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:  # one sheet per line keeps the daily diffs small
+        fh.write('{"last":' + json.dumps(st['last']) + ',"seen":' + json.dumps(st['seen'], sort_keys=True) + ',"sheets":[\n')
+        fh.write(',\n'.join(json.dumps(x, ensure_ascii=False, sort_keys=True) for x in st['sheets']))
+        fh.write('\n]}\n')
+
+
+# ---------------------------------------------------------------- the game file (team builder)
+
+GAME_USAGE_MIN = 0.008  # Pokémon used on fewer teams than this get no usage entry
+CHOICE_LIKE = ('Choice Band', 'Choice Specs', 'Choice Scarf', 'Assault Vest')
+
+
+def game_file(now, sd, raw, sheets, today):
+    dex, ib, mb, ab = now['dex'], now['items_base'], now['moves_base'], now['abil_base']
+    mtext = text_table(sd, 'data/text/moves.ts')
+    itext = text_table(sd, 'data/text/items.ts')
+    ml = sorted(now['moves'], key=lambda k: mb[k]['name'])
+    idx = {k: i for i, k in enumerate(ml)}
+
+    def move_row(k):
+        n, b = now['movenums'][k], mb[k]
+        pp = min(n.get('pp', 0), 20)
+        real = pp if b.get('noPPBoosts') else int((pp / 5 + 1) * 4)  # Champions' own PP rule
+        acc = n.get('accuracy')
+        return [b['name'], n.get('type', ''), n.get('category', ''), n.get('basePower', 0) or 0,
+                acc if isinstance(acc, int) and not isinstance(acc, bool) else 0, real, n.get('priority', 0),
+                (mtext.get(k) or {}).get('shortDesc', '')]
+
+    cat = {mb[k]['name']: now['movenums'][k].get('category', '') for k in ml}
+    stone_of = {}  # Mega Stone -> (base species, Mega species)
+    for k in now['megas']:
+        d = dex[k]
+        if d.get('requiredItem'):
+            stone_of[d['requiredItem']] = (d.get('baseSpecies', ''), d['name'])
+    mega_name = {(b, s): m for s, (b, m) in stone_of.items()}
+
+    def stats_key(species, item):  # usage statistics count a Mega Stone holder as its Mega Evolution
+        b = dex.get(to_id(species), {}).get('baseSpecies', species)
+        return mega_name.get((b, item)) or mega_name.get((species, item)) or species
+
+    def base_of(name):  # the team-sheet species behind a usage entry ('Charizard-Mega-Y' -> 'Charizard')
+        d = dex.get(to_id(name), {})
+        return d.get('baseSpecies', name) if str(d.get('forme', '')).startswith('Mega') or to_id(name).endswith('mega') else name
+
+    def spread_for(fmt, species, nature, item=''):
+        p = (raw.get(fmt) or {}).get('pokemon', {})
+        e = p.get(stats_key(species, item)) or p.get(species)
+        if not e:
+            return ''
+        sp = sorted(e.get('spreads', {}).items(), key=lambda kv: -kv[1])
+        for k, _ in sp:
+            nat, _, pts = k.partition(':')
+            if not nature or nat == nature:
+                return pts
+        return sp[0][0].partition(':')[2] if sp else ''
+
+    # usage entries for the builder (most used items, moves, the default set)
+    usage = {}
+    for fmt, r in raw.items():
+        u = {}
+        for name, e in r['pokemon'].items():
+            if e['usage']['weighted'] < GAME_USAGE_MIN:
+                continue
+            top = lambda dd, n: [[k, round(v * 100, 1)] for k, v in sorted(dd.items(), key=lambda kv: -kv[1])[:n] if k != 'Nothing' and v >= 0.01]
+            sp = []
+            for k, v in sorted(e.get('spreads', {}).items(), key=lambda kv: -kv[1])[:6]:
+                nat, _, pts = k.partition(':')
+                sp.append([nat, pts, round(v * 100, 1)])
+            u[name] = [round(e['usage']['weighted'] * 100, 1), top(e.get('items', {}), 8), top(e.get('abilities', {}), 3),
+                       top(e.get('moves', {}), 12), sp, top(e.get('teammates', {}), 6)]
+        usage[fmt] = {'reg': r['reg'], 'month': r['month'], 'battles': r['battles'], 'p': u}
+
+    # complete builds: from open team sheets (Doubles), and put together from the usage numbers
+    builds = {}
+
+    def add(base, fmt, b):
+        builds.setdefault(base, {}).setdefault(fmt, []).append(b)
+
+    by = {}
+    for sh in sheets:
+        for s in sh['team']:
+            by.setdefault(s['s'], []).append(s)
+    for species, sets in by.items():
+        total = len(sets)
+        groups = {}
+        for s in sets:
+            groups.setdefault((s['i'], s['a'], s['n']), []).append(s)
+        ranked = sorted(groups.items(), key=lambda kv: -len(kv[1]))
+        for (item, abil, nat), g in ranked[:4]:
+            if len(g) < 2 and total >= 5:
+                continue
+            cnt = {}
+            for s in g:
+                for m in s['m']:
+                    cnt[m] = cnt.get(m, 0) + 1
+            moves = [m for m, _ in sorted(cnt.items(), key=lambda kv: -kv[1])[:4]]
+            add(species, 'vgc', {'i': item, 'a': abil, 'n': nat, 'sp': spread_for('vgc', species, nat, item), 'm': moves,
+                                 'c': len(g), 't': total, 'src': 'ots'})
+    for fmt, r in raw.items():
+        for name, e in sorted(r['pokemon'].items(), key=lambda kv: -kv[1]['usage']['weighted']):
+            if e['usage']['weighted'] < GAME_USAGE_MIN:
+                continue
+            base = base_of(name)
+            have = builds.get(base, {}).get(fmt, [])
+            if len([b for b in have if b['src'] == 'ots']) >= 3:
+                continue
+            # the likeliest combinations of item, ability and nature, each read on its own from the numbers
+            items = [(k, v) for k, v in sorted(e.get('items', {}).items(), key=lambda kv: -kv[1]) if k != 'Nothing' and v >= 0.08][:3] or [('', 1)]
+            abils = [(k, v) for k, v in sorted(e.get('abilities', {}).items(), key=lambda kv: -kv[1]) if v >= 0.15][:2] or [('', 1)]
+            nats = {}
+            for k, v in e.get('spreads', {}).items():
+                nats[k.partition(':')[0]] = nats.get(k.partition(':')[0], 0) + v
+            nats = [(k, v) for k, v in sorted(nats.items(), key=lambda kv: -kv[1]) if v >= 0.15][:2] or [('', 1)]
+            combos = sorted(((i, a, n, si * sa * sn) for i, si in items for a, sa in abils for n, sn in nats), key=lambda x: -x[3])
+            moves_all = [k for k, _ in sorted(e.get('moves', {}).items(), key=lambda kv: -kv[1]) if k != 'Nothing']
+            for item, abil, nat, score in combos[:4]:
+                choice = item in CHOICE_LIKE
+                mv = [m for m in moves_all if not (choice and cat.get(m) == 'Status' and m != 'Trick')][:4]
+                if any(b['i'] == item and b['a'] == abil and b['n'] == nat for b in builds.get(base, {}).get(fmt, [])):
+                    continue
+                add(base, fmt, {'i': item, 'a': abil, 'n': nat, 'sp': spread_for(fmt, name, nat), 'm': mv,
+                                'p': round(dict(items).get(item, 1) * 100, 1), 'u': round(e['usage']['weighted'] * 100, 1), 'src': 'use'})
+    for base in builds:
+        for fmt in builds[base]:
+            builds[base][fmt] = builds[base][fmt][:4]
+
+    # teams: the highest-rated recent sheet of each player
+    teams, seen = [], set()
+    for sh in sorted(sheets, key=lambda x: (-x['r'], -x['t'])):
+        if sh['p'] in seen:
+            continue
+        seen.add(sh['p'])
+        teams.append({'r': sh['r'], 'd': dt.datetime.fromtimestamp(sh['t'], dt.timezone.utc).strftime('%Y-%m-%d'), 'id': sh['id'],
+                      'sets': [{**s, 'sp': spread_for('vgc', s['s'], s['n'], s['i'])} for s in sh['team']]})
+        if len(teams) >= 24:
+            break
+
+    pk = {}
+    for k in now['pokemon'] | now['megas']:
+        d = dex[k]
+        e = [d['name'], d.get('num', 0), d.get('types', [])]
+        if k in now['megas']:
+            bs = d.get('baseStats', {})
+            e += [d.get('baseSpecies', ''), d.get('requiredItem', ''), [bs.get(x, 0) for x in ('hp', 'atk', 'def', 'spa', 'spd', 'spe')],
+                  (d.get('abilities') or {}).get('0', '')]
+        pk[k] = e
+    return {
+        'v': 1, 'built': today.strftime('%Y-%m-%dT%H:%MZ'), 'reg': now['reg'],
+        'moves': [move_row(k) for k in ml],
+        'learn': {k: [idx[m] for m in now['learn'].get(k, [])] for k in sorted(now['pokemon'])},
+        'pk': pk,
+        'items': [[ib.get(k, {}).get('name', k), (itext.get(k) or {}).get('shortDesc', ''), 1 if ib.get(k, {}).get('megaStone') else 0]
+                  for k in sorted(now['items'], key=lambda k: ib.get(k, {}).get('name', k))],
+        'usage': usage, 'builds': builds, 'teams': teams,
+        'sheets': {'n': len(sheets), 'from': min((x['t'] for x in sheets), default=0), 'to': max((x['t'] for x in sheets), default=0)},
+    }
 
 
 # ---------------------------------------------------------------- the file
@@ -629,12 +909,30 @@ def build(args):
         'src': {'showdown': 'https://github.com/smogon/pokemon-showdown', 'stats': 'https://www.smogon.com/stats/',
                 'pkmn': 'https://github.com/pkmn/smogon', 'seasons': 'https://bulbapedia.bulbagarden.net/wiki/Ranked_Battles_Seasons_in_Pok%C3%A9mon_Champions'},
     }
+    raw = {}
     try:
-        out['meta'] = meta()
+        out['meta'] = meta(raw)
     except Exception as e:
         log('usage statistics unavailable, keeping the last ones:', e)
     if not out['meta'] and old:
         out['meta'] = old.get('meta', {})
+
+    # the team builder's file: moves with Champions' numbers, learnsets, items, usage, builds, teams
+    st, fresh = harvest(now, args.sheets, today)
+    if fresh:
+        save_sheets(st, args.sheets)
+    old_game = None
+    if os.path.exists(args.game_out):
+        with open(args.game_out, encoding='utf-8') as fh:
+            old_game = json.load(fh)
+    if raw or not old_game:
+        game = game_file(now, sd, raw, st['sheets'], today)
+        if not raw and old_game:
+            game['usage'] = old_game.get('usage', {})
+        if not old_game or {k: v for k, v in game.items() if k != 'built'} != {k: v for k, v in old_game.items() if k != 'built'}:
+            with open(args.game_out, 'w', encoding='utf-8') as fh:
+                json.dump(game, fh, ensure_ascii=False, separators=(',', ':'))
+            log(f'wrote {args.game_out}: {os.path.getsize(args.game_out) // 1024} KB, {len(game["builds"])} Pokémon with builds, {len(game["teams"])} teams')
 
     # what the next run compares against (kept out of the app's file)
     state = {'reg': now['reg'], **{k: sorted(now[k]) for k in ('pokemon', 'megas', 'items', 'moves', 'abilities')},
@@ -666,6 +964,11 @@ if __name__ == '__main__':
     ap.add_argument('--out', default='data/champions.json')
     ap.add_argument('--state', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'state.json'),
                     help='what the last run saw (default: state.json next to this script)')
+    ap.add_argument('--game-out', default=None, help='the team builder file (default: champions-game.json next to --out)')
+    ap.add_argument('--sheets', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'replays.json'),
+                    help='open team sheets read from replays (default: replays.json next to this script)')
     ap.add_argument('--history', help='local pokemon-showdown clone: rebuild the update history from its commits')
     ap.add_argument('--history-head', action='store_true', help='with --history: read HEAD from the clone too')
-    build(ap.parse_args())
+    a = ap.parse_args()
+    a.game_out = a.game_out or os.path.join(os.path.dirname(os.path.abspath(a.out)), 'champions-game.json')
+    build(a)

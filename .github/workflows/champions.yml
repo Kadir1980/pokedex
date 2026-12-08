@@ -1,7 +1,9 @@
 name: Champions data
 
-# Keeps data/champions.json current for the app's Pokémon Champions page: season and regulation
-# dates, new Pokémon, Megas, items and moves, balance changes and the meta builds.
+# Keeps the Pokémon Champions data current: data/champions.json for the Champions page (season and
+# regulation dates, new Pokémon, Megas, items and moves, balance changes, the meta) and
+# data/champions-game.json for the team builder (moves with Champions' numbers, learnsets, items,
+# usage, complete builds and teams from open team sheets in Showdown replays).
 # Runs every six hours; start it by hand from the Actions tab with "Run workflow".
 on:
   schedule:
@@ -27,13 +29,14 @@ jobs:
 
       - name: Commit and publish when something changed
         run: |
-          if git diff --quiet -- data/champions.json tools/champions/state.json; then
+          git add -N data/champions-game.json tools/champions/replays.json 2>/dev/null || true
+          if git diff --quiet -- data/champions.json data/champions-game.json tools/champions/state.json tools/champions/replays.json; then
             echo "No changes."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/champions.json tools/champions/state.json
+          git add data/champions.json data/champions-game.json tools/champions/state.json tools/champions/replays.json
           git commit -m "Champions data $(date -u +%Y-%m-%d)"
           git push origin HEAD:main
           git push origin HEAD:gh-pages
