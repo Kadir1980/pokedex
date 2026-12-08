@@ -76,7 +76,11 @@ def log(*a):
 def http(url, timeout=60):
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode('utf-8')
+        raw = r.read()
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:  # some sites (Serebii) still serve Windows-1252
+        return raw.decode('cp1252', errors='replace')
 
 
 class Showdown:
