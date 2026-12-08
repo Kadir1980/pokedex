@@ -530,6 +530,7 @@ div.lrow:active{background:none}
 .kv span{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:2px}
 .kv b{font:600 16px/1.3 var(--round)}
 .kv b small{font:500 13px var(--sans);color:var(--ink2)}
+.kv .kvs{display:block;margin-top:1px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .gbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--fill)}
 .gbar i{display:block;height:100%}
 .mult{padding:6px 14px 12px}
@@ -566,7 +567,13 @@ table.rng tr:last-child td{border-bottom:0}
 .ehow::before{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg) translateY(-3px);margin:0 4px 0 2px}
 .ehow em{font-style:normal;color:var(--ink3)}
 .ehow .meth{color:var(--ink);font-weight:550}
-.ehow .no{flex-basis:100%;font-size:12px;color:var(--ink3)}
+.ehow .no{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.eother{flex-basis:100%;font-size:12.5px}
+.eother summary{display:inline-flex;align-items:center;min-height:32px;color:var(--accent);font-weight:600;cursor:pointer;list-style:none}
+.eother summary::-webkit-details-marker{display:none}
+.eother[open] summary{margin-bottom:2px}
+.eother .meth{color:var(--ink2);font-weight:500}
+.eother em{margin:0 4px}
 .subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
 .mhead,.mrow{display:grid;grid-template-columns:40px minmax(0,1fr) 34px 34px 28px;align-items:center;gap:6px;padding:8px 12px 8px 10px}
 .mhead{padding-top:9px;padding-bottom:7px;font-size:11.5px;font-weight:600;color:var(--ink3);border-bottom:.5px solid var(--line)}
@@ -591,12 +598,50 @@ table.rng tr:last-child td{border-bottom:0}
 .erb{width:100%;align-items:center;text-align:left}
 .erb:active{background:var(--fill)}
 .erb .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .trow{display:block;padding:10px 14px 8px;border-bottom:.5px solid var(--line)}
+.card .trow:last-child{border-bottom:0}
+.trh{display:flex;align-items:center;gap:8px}
+.trh b{font:650 15.5px/1.3 var(--sans)}
+.trh b span{font-weight:500;color:var(--ink2)}
+.trp{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:4px}
+.trm{display:flex;flex-direction:column;align-items:center;width:52px;padding:2px 0;border-radius:10px}
+.trm:active{background:var(--fill)}
+.trm small{font:600 11.5px/1.2 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
+.dirk{flex:none;min-width:58px;font:600 13px/1.2 var(--sans);color:var(--ink2)}
+.lrow .grow small{display:block;font-size:12.5px;color:var(--ink2)}
+.mdkv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid var(--line);font-size:15px}
+.mdkv span{color:var(--ink2)}
+.mdkv b{font:650 15px/1.3 var(--sans);text-align:right}
+.mdkv:has(+.mdnote){border-bottom:0;padding-bottom:3px}
+.mdnote{margin:0;padding:0 14px 11px;border-bottom:.5px solid var(--line);font-size:13px;color:var(--ink2)}
+.mdf{padding:11px 14px;border-bottom:.5px solid var(--line)}
+.mdf b{display:block;font:650 15px/1.3 var(--sans)}
+.mdf span{display:block;margin-top:2px;font-size:13.5px;color:var(--ink2)}
+.mdcard>:last-child{border-bottom:0}
+.etr{width:100%;align-items:center;text-align:left;gap:10px}
+.etr .grow{min-width:0}
+.ecols .ec{flex:none;width:46px;text-align:center;font:700 14px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.ecols.n4 .ec{width:40px;font-size:13px}
+.ecols.n5 .ec{width:33px;font-size:12.5px}
+.ecols .etr .ec.z{color:var(--ink3);font-weight:500}
+.ecols .etr{padding-right:10px}
+.ehead{display:flex;gap:10px;align-items:flex-end;padding:9px 10px 6px 14px;border-bottom:.5px solid var(--line)}
+.ehead .grow{flex:1}
+.ecols .ehead .ec{font:600 10.5px/1.15 var(--sans);color:var(--ink2);white-space:nowrap}
+.evar{padding:12px 14px 4px;font:650 13.5px/1.3 var(--sans);color:var(--ink)}
+.evar:not(:first-child){border-top:6px solid var(--fill)}
+.vbs{height:16px;padding:0 4px;border-radius:4px;font-size:10.5px}
+.vleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
+.vleg>span{display:inline-flex;align-items:center;gap:5px}
+.wxc{padding-top:6px}
+.erow .meta .ewx{font-size:12.5px;color:var(--ink3)}
+.erow .meta .ept{margin-left:auto;font:650 13.5px/1.25 var(--round);color:var(--ink);font-variant-numeric:tabular-nums}
 .alsoin{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
 .alsoin button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans)}
 
 /* trainers */
 .trow{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:9px 12px;border-bottom:.5px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 70px}
-.trow:last-child{border-bottom:0}
+.card .trow:last-child{border-bottom:0}
 .trow:active{background:var(--fill)}
 .av{width:42px;height:42px;border-radius:21px;flex:none;display:grid;place-items:center;background:var(--tb);color:var(--tx);font:800 17px/1 var(--round)}
 .trow .grow{flex:1;min-width:0}
@@ -1145,7 +1190,14 @@ const T = {
     chartFor: (n) => `Generation ${n} chart for`, chartNote: 'Rows attack, columns defend. 2 = super effective, ½ = not very effective, 0 = no effect.',
     natHead: ['Nature', 'Raises', 'Lowers', 'Likes'], natStats: { 2: 'Attack', 3: 'Defense', 4: 'Sp. Atk', 5: 'Sp. Def', 6: 'Speed' }, natNote: 'Raised stats get ×1.1, lowered ×0.9. Natures arrived in Generation III.',
     prev: 'Previous Pokémon', next: 'Next Pokémon', forms: 'Forms', howLearned: "How it's learned", whichDex: 'Which Pokédex', typeFilter: 'Filter by type', category: 'Category',
-    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Until ${n}`, afterStory: 'After the main story', otherPlaces: 'Other places',
+    areasStory: 'Story', areasAZ: 'A–Z', areaSort: 'Order', untilBoss: (n) => `Before ${n}`, lvAfterHof: (l) => `Lv. ${l} after the Hall of Fame`, itemsHere: 'Items here', itemsHereShort: 'Item balls and hidden items on the map.', trainersHere: 'Trainers', doubleBattle: 'Double Battle', leadsTo: 'Leads to', dirs: { n: 'North', s: 'South', w: 'West', e: 'East', in: 'Entrance', dive: 'Dive', emerge: 'Surface' }, mdHow: 'How it hits', mdTarget: 'Target', mdContact: 'Makes contact', mdProtect: 'Blocked by Protect', yes: 'Yes', no: 'No',
+    mdSpread: 'In Double Battles each target takes 75% damage when it hits more than one.',
+    tg: { normal: 'One Pokémon next to the user', self: 'The user', adjacentAlly: 'An ally next to the user', adjacentAllyOrSelf: 'The user or an ally', adjacentFoe: 'One opponent next to the user', allAdjacentFoes: 'Both opponents', allAdjacent: 'Everyone next to the user, its ally too', all: 'The whole field', allySide: 'The user’s side of the field', foeSide: 'The opponents’ side of the field', allies: 'The user and its allies', allyTeam: 'The user’s whole team', any: 'Any Pokémon, even one far away', randomNormal: 'A random opponent', scripted: 'Whoever last hit the user' },
+    mf: { contact: ['Contact move', 'Triggers Static, Rough Skin, Rocky Helmet and the like; Tough Claws boosts it'], sound: ['Sound move', 'Soundproof blocks it'], punch: ['Punching move', 'Iron Fist boosts it by 20%'], bite: ['Biting move', 'Strong Jaw boosts it by 50%'], pulse: ['Aura and pulse move', 'Mega Launcher boosts it by 50%'], slicing: ['Slicing move', 'Sharpness boosts it by 50%'], wind: ['Wind move', 'Triggers Wind Rider and Wind Power'], bullet: ['Ball and bomb move', 'Bulletproof blocks it'], powder: ['Powder move', 'Grass types, Overcoat and Safety Goggles are immune'], dance: ['Dance move', 'Dancer copies it'], reflectable: ['Reflectable', 'Magic Coat and Magic Bounce send it back'], snatch: ['Snatchable', 'Snatch steals it'], bypasssub: ['Ignores Substitute', 'Hits through a Substitute'], defrost: ['Thaws the user', 'Using it thaws the user out if it is frozen'], gravity: ['Blocked by Gravity', 'Can’t be used while Gravity is active'], heal: ['Healing move', 'Heal Block stops it'] },
+    mfSoundSub: ' and it hits through a Substitute', zMove: 'Z-Move', maxMove: 'Max Move', zPow: (n) => `${n} power`, zStatus: (x) => `Z-Power effect: ${x}.`,
+    zBoost: (s, n) => `raises ${s} by ${n}`, zAll: (n) => `raises all stats by ${n}`, statFull: { atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed', acc: 'accuracy', eva: 'evasiveness' },
+    zfx_clearnegativeboost: 'resets the user’s lowered stats', zfx_crit2: 'raises the critical-hit ratio', zfx_heal: 'fully restores the user’s HP', zfx_healreplacement: 'fully heals the Pokémon that switches in', zfx_redirect: 'draws all moves to the user', zfx_curse: 'fully restores HP if the user is a Ghost type, otherwise raises Attack by 1',
+    hofAll: (l) => `After the Hall of Fame, everything here is Lv. ${l}.`, hofMost: (l) => `After the Hall of Fame, everything here is Lv. ${l} unless noted.`, viaLightBall: (n) => `via ${n} · parent holds a Light Ball`, weather: 'Weather', anyWeather: 'Any weather', preEvo: 'Pre-evo', viaMon: (n) => `via ${n}`, preEvoNote: 'Learned by an earlier stage; it keeps the move when it evolves.', evoElsewhere: (n) => (n === 1 ? 'How it works in other games' : `${n} ways in other games`), expTo100: (n) => `${n} EXP to Lv. 100`, afterStory: 'After the main story', otherPlaces: 'Other places',
     prevPlace: 'Previous place', nextPlace: 'Next place',
     compare: 'Compare teams', compareSub: 'Weaknesses, coverage and stats side by side', pickTeam: 'Choose a team', cmpNeed2: 'Make a second team to compare it with.',
     cmpRules: (g) => `Both teams are measured with the rules of ${g}: types, type chart and stat formulas.`, cmpSummary: 'Summary',
@@ -1283,7 +1335,14 @@ const T = {
     chartFor: (n) => `Typentabelle Generation ${n} für`, chartNote: 'Zeilen greifen an, Spalten verteidigen. 2 = sehr effektiv, ½ = nicht sehr effektiv, 0 = wirkungslos.',
     natHead: ['Wesen', 'Erhöht', 'Senkt', 'Mag'], natStats: { 2: 'Angriff', 3: 'Verteidigung', 4: 'Sp.-Angriff', 5: 'Sp.-Vert.', 6: 'Initiative' }, natNote: 'Erhöhte Werte ×1,1, gesenkte ×0,9. Wesen gibt es seit Generation III.',
     prev: 'Vorheriges Pokémon', next: 'Nächstes Pokémon', forms: 'Formen', howLearned: 'Wie es erlernt wird', whichDex: 'Welcher Pokédex', typeFilter: 'Nach Typ filtern', category: 'Kategorie',
-    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Bis ${n}`, afterStory: 'Nach der Hauptgeschichte', otherPlaces: 'Weitere Orte',
+    areasStory: 'Spielverlauf', areasAZ: 'A–Z', areaSort: 'Reihenfolge', untilBoss: (n) => `Vor ${n}`, lvAfterHof: (l) => `Lv. ${l} nach der Ruhmeshalle`, itemsHere: 'Items hier', itemsHereShort: 'Itembälle und versteckte Items auf der Karte.', trainersHere: 'Trainer', doubleBattle: 'Doppelkampf', leadsTo: 'Führt zu', dirs: { n: 'Norden', s: 'Süden', w: 'Westen', e: 'Osten', in: 'Eingang', dive: 'Tauchen', emerge: 'Auftauchen' }, mdHow: 'So trifft sie', mdTarget: 'Ziel', mdContact: 'Kontakt', mdProtect: 'Von Schutzschild geblockt', yes: 'Ja', no: 'Nein',
+    mdSpread: 'In Doppelkämpfen erleidet jedes Ziel 75 % Schaden, wenn mehr als eins getroffen wird.',
+    tg: { normal: 'Ein Pokémon neben dem Anwender', self: 'Der Anwender', adjacentAlly: 'Ein Partner neben dem Anwender', adjacentAllyOrSelf: 'Der Anwender oder ein Partner', adjacentFoe: 'Ein Gegner neben dem Anwender', allAdjacentFoes: 'Beide Gegner', allAdjacent: 'Alle neben dem Anwender, auch der Partner', all: 'Das ganze Feld', allySide: 'Die eigene Feldseite', foeSide: 'Die gegnerische Feldseite', allies: 'Der Anwender und seine Partner', allyTeam: 'Das ganze eigene Team', any: 'Jedes Pokémon, auch ein weit entferntes', randomNormal: 'Ein zufälliger Gegner', scripted: 'Wer den Anwender zuletzt getroffen hat' },
+    mf: { contact: ['Kontaktattacke', 'Löst Statik, Rauhaut, Beulenhelm und Ähnliches aus; Krallenwucht verstärkt sie'], sound: ['Lautattacke', 'Lärmschutz blockt sie'], punch: ['Schlagattacke', 'Eisenfaust verstärkt sie um 20 %'], bite: ['Beißattacke', 'Titankiefer verstärkt sie um 50 %'], pulse: ['Aura- und Pulsattacke', 'Megawumme verstärkt sie um 50 %'], slicing: ['Schneideattacke', 'Scharfkantig verstärkt sie um 50 %'], wind: ['Windattacke', 'Löst Windreiter und Windkraft aus'], bullet: ['Ball- und Bombenattacke', 'Kugelsicher blockt sie'], powder: ['Pulverattacke', 'Pflanzen-Pokémon, Wetterfest und Schutzbrille sind immun'], dance: ['Tanzattacke', 'Tänzer kopiert sie'], reflectable: ['Reflektierbar', 'Magiemantel und Magiespiegel werfen sie zurück'], snatch: ['Stehlbar', 'Übernahme stiehlt sie'], bypasssub: ['Ignoriert den Delegator', 'Trifft durch einen Delegator'], defrost: ['Taut auf', 'Taut den Anwender auf, wenn er eingefroren ist'], gravity: ['Von Erdanziehung geblockt', 'Unter Erdanziehung nicht einsetzbar'], heal: ['Heilattacke', 'Heilblockade verhindert sie'] },
+    mfSoundSub: ' und sie trifft durch einen Delegator', zMove: 'Z-Attacke', maxMove: 'Dyna-Attacke', zPow: (n) => `Stärke ${n}`, zStatus: (x) => `Z-Kraft-Effekt: ${x}.`,
+    zBoost: (s, n) => `erhöht ${s} um ${n}`, zAll: (n) => `erhöht alle Werte um ${n}`, statFull: { atk: 'Angriff', def: 'Verteidigung', spa: 'Spezial-Angriff', spd: 'Spezial-Verteidigung', spe: 'Initiative', acc: 'Genauigkeit', eva: 'Ausweichwert' },
+    zfx_clearnegativeboost: 'setzt gesenkte Werte des Anwenders zurück', zfx_crit2: 'erhöht die Volltrefferquote', zfx_heal: 'füllt die KP des Anwenders ganz auf', zfx_healreplacement: 'heilt das eingewechselte Pokémon vollständig', zfx_redirect: 'lenkt alle Attacken auf den Anwender', zfx_curse: 'füllt bei Geist-Pokémon die KP ganz auf und erhöht sonst den Angriff um 1',
+    hofAll: (l) => `Nach dem Eintrag in die Ruhmeshalle ist hier alles Lv. ${l}.`, hofMost: (l) => `Nach dem Eintrag in die Ruhmeshalle ist hier alles Lv. ${l}, außer wo es dabeisteht.`, viaLightBall: (n) => `über ${n} · Elternteil trägt einen Kugelblitz`, weather: 'Wetter', anyWeather: 'Jedes Wetter', preEvo: 'Vorstufe', viaMon: (n) => `über ${n}`, preEvoNote: 'Lernt eine frühere Stufe; die Attacke bleibt nach der Entwicklung.', evoElsewhere: (n) => (n === 1 ? 'So geht es in anderen Spielen' : `${n} Wege in anderen Spielen`), expTo100: (n) => `${n} EP bis Lv. 100`, afterStory: 'Nach der Hauptgeschichte', otherPlaces: 'Weitere Orte',
     prevPlace: 'Vorheriger Ort', nextPlace: 'Nächster Ort',
     compare: 'Teams vergleichen', compareSub: 'Schwächen, Abdeckung und Werte im Vergleich', pickTeam: 'Team wählen', cmpNeed2: 'Erstelle ein zweites Team, um es zu vergleichen.',
     cmpRules: (g) => `Beide Teams werden nach den Regeln von ${g} bewertet: Typen, Typentabelle und Werteformeln.`, cmpSummary: 'Übersicht',
@@ -1536,7 +1595,10 @@ function itemName(id) {
 }
 const tname = (tid) => (isDE() && DE.types[tid]) || (TYPE.get(tid) || { name: '???' }).name;
 const eggName = (id) => (isDE() && DE.egg[id]) || C.egg[id] || '';
-const growthName = (id) => (isDE() && DE.growth[id]) || C.growth[id] || '';
+// the official experience group names, and how much experience level 100 takes
+const GROWTH = { en: { 1: 'Slow', 2: 'Medium Fast', 3: 'Fast', 4: 'Medium Slow', 5: 'Erratic', 6: 'Fluctuating' }, de: { 1: 'Langsam', 2: 'Mittelschnell', 3: 'Schnell', 4: 'Mittellangsam', 5: 'Unregelmäßig', 6: 'Schwankend' } };
+const GROWTH_MAX = { 1: 1250000, 2: 1000000, 3: 800000, 4: 1059860, 5: 600000, 6: 1640000 };
+const growthName = (id) => GROWTH[isDE() ? 'de' : 'en'][id] || C.growth[id] || '';
 const methodName = (id) => (isDE() && DE.methods[id]) || INF.methods[id] || 'Wild';
 const condName = (id) => (isDE() && DE.conds[id]) || INF.conds[id] || '';
 const gameName = (g) => (isDE() && DE.games[g.id] ? DE.games[g.id][0] : g.name);
@@ -4019,7 +4081,7 @@ function tabAbout(m) {
   const gr = sp.gender;
   const male = 100 - gr * 12.5, female = gr * 12.5;
   const gender = gr < 0 ? `<b>${esc(t('genderless'))}</b>` : `<b>${gr === 0 ? pct(100) + ' ♂' : gr === 8 ? pct(100) + ' ♀' : `${pct(male)} ♂ · ${pct(female)} ♀`}</b><div class="gbar"><i style="width:${male}%;background:#3E8EF7"></i><i style="width:${female}%;background:#F25C9A"></i></div>`;
-  const ft = m.h * 3.937, ftI = Math.floor(ft / 12), inch = Math.round(ft % 12);
+  const inTot = Math.round(m.h * 3.937), ftI = Math.floor(inTot / 12), inch = inTot % 12; // 0.3 m is 1′00″, not 0′12″
   const evs = m.evs.map((x, i) => (x ? `${x} ${t('stats')[i]}` : '')).filter(Boolean).join(', ') || '—';
   h += `<h3 class="sh">${esc(t('profile'))}</h3><div class="card kv">
     <div><span>${esc(t('height'))}</span><b>${num1(m.h / 10)} m${LANG === 'en' ? ` <small>${ftI}′${pad(inch, 2)}″</small>` : ''}</b></div>
@@ -4029,7 +4091,7 @@ function tabAbout(m) {
     <div><span>${esc(t('friend'))}</span><b>${sp.happy ?? '—'}</b></div>
     <div><span>${esc(t('eggGroups'))}</span><b>${esc(sp.egg.map(eggName).join(', ') || '—')}</b></div>
     <div><span>${esc(t('eggCycles'))}</span><b>${sp.hatch ?? '—'}</b></div>
-    <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b></div>
+    <div><span>${esc(t('growth'))}</span><b>${esc(growthName(sp.growth) || '—')}</b>${GROWTH_MAX[sp.growth] ? `<small class="kvs">${esc(t('expTo100', GROWTH_MAX[sp.growth].toLocaleString(locale())))}</small>` : ''}</div>
     <div><span>${esc(t('baseExp'))}</span><b>${m.exp || '—'}</b></div>
     ${G.gen >= 3 ? `<div class="w"><span>${esc(t('evYield'))}</span><b>${esc(evs)}</b></div>` : ''}</div>`;
   if (sp.capture) h += `<div class="list" style="margin-top:12px"><button class="lrow" data-act="catch"><span class="ic" style="background:#E3350D">${ICON.ballw}</span><span class="grow">${esc(t('catchTitle'))}<small>${esc(t('catchSub', sp.capture))}</small></span>${ICON.chev}</button></div>`;
@@ -4073,8 +4135,10 @@ function tabEvo(m) {
   roots.sort((a, b) => has(b, focus) - has(a, focus) || a - b);
   const how = (ms) => {
     const okm = ms.filter(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && !(G.gen > 7 && x.includes('affection')));
-    const show = okm.length ? okm : ms;
-    return `<div class="ehow">${show.map((x) => `<span class="meth">${esc(evoText(x))}</span>`).join(`<em>${esc(t('or'))}</em>`)}${okm.length ? '' : `<span class="no">${esc(t('notPossible', gameName(G)))}</span>`}</div>`;
+    if (okm.length) return `<div class="ehow">${okm.map((x) => `<span class="meth">${esc(evoText(x))}</span>`).join(`<em>${esc(t('or'))}</em>`)}</div>`;
+    // not in this game: say so, and keep the other games' ways folded away
+    const other = [...new Set(ms.map(evoText))];
+    return `<div class="ehow"><span class="no">${esc(t('notPossible', gameName(G)))}</span><details class="eother"><summary>${esc(t('evoElsewhere', other.length))}</summary>${other.map((x) => `<span class="meth">${esc(x)}</span>`).join(`<em>${esc(t('or'))}</em>`)}</details></div>`;
   };
   const branch = (pid, depth) => `${node(pid)}${(kids.get(pid) || []).length && depth < 6 ? `<div class="ekids">${kids.get(pid).map(([to, ms]) => `<div class="estep">${how(ms)}${branch(to, depth + 1)}</div>`).join('')}</div>` : ''}`;
   return `<h3 class="sh">${esc(t('evolution'))}<b>${esc(t('methodsFor', gameShort(G)))}</b></h3>${roots.map((r, i) => `${i ? `<h3 class="sh">${esc(MON.get(r).label ? t('otherForm') : t('otherLine'))}</h3>` : ''}<div class="card evo">${branch(r, 0)}</div>`).join('')}`;
@@ -4085,11 +4149,11 @@ function learnFor(m) {
   const base = GD.learn[SP[m.sid].forms[0]];
   return base ? { L: base, own: false } : null;
 }
-function moveRow(id, lv, sub) {
+function moveRow(id, lv, sub, tag) {
   const o = mv(id);
   if (!o) return '';
   const tm = GD.tm[id];
-  return `<button class="mrow${lv == null ? ' nolv' : ''}" data-move="${id}">${lv == null ? '' : `<span class="lv">${lv}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`}<span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${tm && lv == null ? `<span class="tag">${esc(machine(tm))}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`;
+  return `<button class="mrow${lv == null ? ' nolv' : ''}" data-move="${id}">${lv == null ? '' : `<span class="lv">${lv}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`}<span><span class="mn">${esc(o.name)}</span><span class="ml">${pill(o.type, 'xs')}${cat(o.cat)}${tm && lv == null ? `<span class="tag">${esc(machine(tm))}</span>` : ''}${tag ? `<span class="tag">${esc(tag)}</span>` : ''}</span></span><span class="n${o.power ? '' : ' d'}">${o.power ?? '—'}</span><span class="n${o.acc ? '' : ' d'}">${o.acc ?? '—'}</span><span class="n">${o.pp ?? '—'}</span></button>`;
 }
 const MHEAD = (lv) => `<div class="mhead${lv ? '' : ' nolv'}">${lv ? `<span>${esc(lv)}</span>` : ''}<span>${esc(t('move'))}</span><span class="n">${esc(t('pow'))}</span><span class="n">${esc(t('acc'))}</span><span class="n">${esc(t('pp'))}</span></div>`;
 const gameJump = (list) => (list.length ? `<div class="alsoin">${list.map((g) => `<button data-act="gamejump" data-g="${g.id}">${esc(gameName(g))}</button>`).join('')}</div>` : '');
@@ -4102,8 +4166,10 @@ function tabMoves(m) {
   }
   const [L, M, E, Tt, O] = lf.L;
   const k = store.get('movetab', 'lv');
-  const seg = [['lv', t('level'), L.length], ['tm', G.id === CHAMP ? t('chLearnable') : G.id === 'swsh' ? t('tmtr') : t('tm'), M.length], ['egg', t('egg'), E.length], ['tutor', t('tutor'), Tt.length]];
+  const pm = G.id === CHAMP ? { egg: [], lvl: [] } : prevoMoves(m.pid);
+  const seg = [['lv', t('level'), L.length], ['tm', G.id === CHAMP ? t('chLearnable') : G.id === 'swsh' ? t('tmtr') : t('tm'), M.length], ['egg', t('egg'), E.length + pm.egg.length], ['tutor', t('tutor'), Tt.length]];
   if (O.length) seg.push(['other', t('other'), O.length]);
+  if (pm.lvl.length) seg.push(['pre', t('preEvo'), pm.lvl.length]);
   const cur = seg.find((s) => s[0] === k && s[2]) ? k : (seg.find((s) => s[2]) || seg[0])[0];
   let body = '';
   if (cur === 'lv') {
@@ -4116,21 +4182,128 @@ function tabMoves(m) {
     const tmn = (id) => GD.tm[id] || 'zz';
     const sorted = M.slice().sort((a, b) => tmn(a).localeCompare(tmn(b), 'en', { numeric: true }));
     body = MHEAD(t('tm')) + sorted.map((id) => { const mm = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return moveRow(id, mm ? mm[2] : '—', mm ? machine(mm[1]) : ''); }).join('');
-  } else if (cur === 'egg') body = MHEAD('') + E.map((id) => moveRow(id)).join('');
+  } else if (cur === 'egg') body = MHEAD('') + E.map((id) => moveRow(id)).join('') + pm.egg.map(([id, p, lb]) => moveRow(id, null, '', lb ? t('viaLightBall', monName(p)) : t('viaMon', monName(p)))).join('');
+  else if (cur === 'pre') body = MHEAD(t('lv')) + pm.lvl.map(([lv, id, p]) => moveRow(id, lv === 0 ? t('evoLv') : lv, monName(p))).join('') + `<p class="note" style="margin:0;padding:10px 14px">${esc(t('preEvoNote'))}</p>`;
   else if (cur === 'tutor') body = MHEAD('') + Tt.map((id) => moveRow(id)).join('');
   else body = MHEAD('') + O.map(([, id]) => moveRow(id)).join('');
   return `<div class="subbar"><span>${lf.own ? '' : esc(t('baseMoves'))}${esc(t('movesIn'))}</span>${gamePill()}</div>
   ${G.id === CHAMP ? `<p class="note">${esc(t('chMovesNote', M.length))}</p>` : `<div class="pad"><div class="seg" role="group" aria-label="${esc(t('howLearned'))}">${seg.map(([kk, l, n]) => `<button data-act="mt" data-k="${kk}" class="${kk === cur ? 'on' : ''}" ${n ? '' : 'disabled style="opacity:.4"'}>${esc(l)}<small>${n}</small></button>`).join('')}</div></div>`}
   <div class="card" style="margin-top:10px">${body || `<p class="txt" style="color:var(--ink2)">${esc(t('none'))}</p>`}</div>`;
 }
-function encMeta(e, noMeth) {
-  const [, mask, , meth, lo, hi, , conds] = e;
-  const lvl = lo == null ? '' : lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`;
-  return [noMeth ? '' : `<span>${esc(methodName(meth))}</span>`, lvl ? `<span>${lvl}</span>` : '', ...conds.map((c) => `<span class="tag">${esc(condName(c))}</span>`), verBadge(mask)].filter(Boolean).join('');
+/* encounter tables: the raw data has one row per slot and condition (Morning, Night, Hoenn Sound…).
+   Fans read them like Bulbapedia: one row per Pokémon, a rate column per time of day / season / raid star,
+   version chips only where the versions differ, and special conditions (radio, swarms, trees) as their own block. */
+const ENC_DIMS = [[3, 4, 5], [17, 18, 19, 20], [338, 339, 340, 341, 342]];
+const ENC_WX = new Set([247, 248, 249, 250, 251, 252, 253, 254, 255]);
+const VER_CODE = { 1: 'R', 2: 'B', 3: 'Y', 4: 'G', 5: 'S', 6: 'C', 7: 'R', 8: 'S', 9: 'E', 10: 'FR', 11: 'LG', 12: 'D', 13: 'P', 14: 'Pt', 15: 'HG', 16: 'SS', 17: 'B', 18: 'W', 21: 'B2', 22: 'W2', 23: 'X', 24: 'Y', 25: 'OR', 26: 'AS', 27: 'S', 28: 'M', 29: 'US', 30: 'UM', 31: 'LGP', 32: 'LGE', 33: 'Sw', 34: 'Sh', 37: 'BD', 38: 'SP', 39: 'LA', 40: 'S', 41: 'V', 47: 'ZA' };
+const VER_CODE_DE = { 3: 'G', 6: 'K', 9: 'S', 11: 'BG', 17: 'S', 21: 'S2', 37: 'SD', 38: 'LP', 40: 'K', 41: 'P' };
+const verCode = (v) => (isDE() && VER_CODE_DE[v[0]]) || VER_CODE[v[0]] || verName(v).slice(0, 2);
+function verChips(mask) {
+  const vs = G.vers;
+  if (vs.length < 2 || !mask || mask === (1 << vs.length) - 1) return '';
+  return vs.filter((v, i) => mask & (1 << i)).map((v) => `<span class="vb vbs" style="--vc:${v[2]}" title="${esc(verName(v))}">${esc(verCode(v))}</span>`).join('');
 }
-const encLine = (e) => `<div class="meta">${encMeta(e)}${e[6] != null ? `<span class="pct">${pct(e[6])}</span>` : ''}</div>`;
-function encRows(list) {
-  return list.map((e) => `<button data-pid="${e[0]}" class="erow" style="width:100%;align-items:center;text-align:left">${spr(e[0], 46)}<div class="grow"><b>${esc(monName(e[0]))}</b><div class="meta">${encMeta(e, true) || `<span>${esc(t('anyTime'))}</span>`}</div></div>${e[6] != null ? `<div class="rate">${pct(e[6])}</div>` : ''}</button>`).join('');
+const ENC_COL_DE = { 4: 'Tags', 17: 'Frühl.' }; // column heads must fit 46px
+const encColName = (c) => (isDE() && ENC_COL_DE[c]) || condName(c);
+const lvTxt = (lo, hi) => (lo == null ? '' : lo === hi ? `Lv. ${lo}` : `Lv. ${lo}–${hi}`);
+function encMerge(es, wx) {
+  const nv = Math.max(1, G.vers.length), all = (1 << nv) - 1;
+  if (wx) es = es.filter((e) => !e[7].some((c) => ENC_WX.has(c)) || e[7].includes(wx));
+  const dim = ENC_DIMS.find((d) => es.some((e) => e[7].some((c) => d.includes(c)))) || null, ncol = dim ? dim.length : 1;
+  const wxAll = new Set(es.flatMap((e) => e[7].filter((c) => ENC_WX.has(c))));
+  // Sword/Shield lists every spawn twice: before the Hall of Fame and again at Lv. 60 after it
+  const fold = new Map(), flat = [];
+  for (const e of es) {
+    const cs = e[7].filter((c) => c !== 256 && c !== 35).sort((a, b) => a - b), k = [e[0], e[1], e[3], e[6], cs.join('.')].join('|');
+    if (!fold.has(k)) fold.set(k, { pre: [], post: [], other: [], cs });
+    const f = fold.get(k);
+    (e[7].includes(256) ? f.pre : e[7].includes(35) ? f.post : f.other).push(e);
+  }
+  for (const f of fold.values()) {
+    if (f.pre.length && f.post.length) {
+      const post = [Math.min(...f.post.map((x) => x[4])), Math.max(...f.post.map((x) => x[5]))];
+      f.pre.forEach((e) => flat.push({ e, cs: f.cs, post }));
+      f.other.forEach((e) => flat.push({ e, cs: e[7] }));
+    } else [...f.pre, ...f.post, ...f.other].forEach((e) => flat.push({ e, cs: e[7] }));
+  }
+  const groups = new Map();
+  for (const r of flat) {
+    const wxC = r.cs.filter((c) => ENC_WX.has(c)), vk = r.cs.filter((c) => !(dim && dim.includes(c)) && !ENC_WX.has(c)).sort((a, b) => a - b);
+    const gk = vk.join('.');
+    if (!groups.has(gk)) groups.set(gk, { vk, by: new Map() });
+    const g = groups.get(gk), wxs = wx || wxC.length === wxAll.size ? [] : wxC, pk = r.e[0] + '|' + wxs.join('.');
+    if (!g.by.has(pk)) g.by.set(pk, { pid: r.e[0], meth: r.e[3], wxs, list: [] });
+    g.by.get(pk).list.push({ ...r, dimC: dim ? r.cs.filter((c) => dim.includes(c)) : [] });
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    const rows = [];
+    for (const p of g.by.values()) {
+      const seen = new Map();
+      for (let v = 0; v < nv; v++) {
+        const mine = p.list.filter((r) => r.e[1] & (1 << v));
+        if (!mine.length) continue;
+        const cells = new Array(ncol).fill(0);
+        let rated = false;
+        for (const r of mine) {
+          if (r.e[6] == null) continue;
+          rated = true;
+          (r.dimC.length ? r.dimC.map((c) => dim.indexOf(c)) : [...cells.keys()]).forEach((ci) => (cells[ci] += r.e[6]));
+        }
+        const los = mine.map((r) => r.e[4]).filter((x) => x != null), his = mine.map((r) => r.e[5]).filter((x) => x != null);
+        const x = { cells: rated ? cells.map((c) => Math.round(c * 10) / 10) : null, lo: los.length ? Math.min(...los) : null, hi: his.length ? Math.max(...his) : null, post: (mine.find((r) => r.post) || {}).post || null };
+        const k = JSON.stringify(x);
+        if (!seen.has(k)) seen.set(k, { ...x, mask: 0 });
+        seen.get(k).mask |= 1 << v;
+      }
+      for (const x of seen.values()) rows.push({ pid: p.pid, meth: p.meth, wxs: p.wxs, ...x, mask: x.mask || all });
+    }
+    const top = (r) => (r.cells ? Math.max(...r.cells) : -1), first = (r) => (r.cells ? r.cells.findIndex((x) => x) : 9);
+    // raid dens read from 1★ upwards; everything else by how common it is
+    rows.sort((a, b) => (dim === ENC_DIMS[2] ? first(a) - first(b) : 0) || top(b) - top(a) || MON.get(a.pid).sid - MON.get(b.pid).sid || a.mask - b.mask);
+    out.push({ vk: g.vk, rows });
+  }
+  out.sort((a, b) => a.vk.length - b.vk.length || (a.vk[0] ?? 0) - (b.vk[0] ?? 0) || (a.vk[1] ?? 0) - (b.vk[1] ?? 0));
+  return { dim, groups: out };
+}
+const hofLv = (r) => (r.post ? t('lvAfterHof', r.post[0] === r.post[1] ? r.post[0] : `${r.post[0]}–${r.post[1]}`) : '');
+// the rate text for one merged row outside a table: "55%" or "Morning 30% · Day 30%"
+function encRateTxt(r, dim) {
+  if (!r.cells) return '';
+  if (!dim) return pct(r.cells[0]);
+  const nz = r.cells.map((x, i) => [x, dim[i]]).filter((x) => x[0]);
+  if (nz.length === dim.length && nz.every((x) => x[0] === nz[0][0])) return pct(nz[0][0]);
+  return nz.map(([x, c]) => `${condName(c)} ${pct(x)}`).join(' · ');
+}
+// one Pokémon on the Where tab: a line per method / condition, rates per time of day in words
+function encLines(es) {
+  const byM = new Map();
+  for (const e of es) { if (!byM.has(e[3])) byM.set(e[3], []); byM.get(e[3]).push(e); }
+  let h = '';
+  for (const [meth, list] of [...byM].sort((a, b) => METHOD_ORDER.indexOf(a[0]) - METHOD_ORDER.indexOf(b[0]))) {
+    const { dim, groups } = encMerge(list);
+    for (const g of groups) for (const r of g.rows) {
+      const rt = encRateTxt(r, dim), lv = lvTxt(r.lo, r.hi), hof = hofLv(r);
+      h += `<div class="meta"><span>${esc(methodName(meth))}</span>${lv ? `<span>${lv}</span>` : ''}${hof ? `<span>${esc(hof)}</span>` : ''}${g.vk.map((c) => `<span class="tag">${esc(condName(c))}</span>`).join('')}${r.wxs.length ? `<span class="ewx">${esc(r.wxs.map(condName).join(', '))}</span>` : ''}${verBadge(r.mask)}${rt ? `<span class="${rt.includes('·') ? 'ept' : 'pct'}">${esc(rt)}</span>` : ''}</div>`;
+    }
+  }
+  return h;
+}
+function encRow(r, dim, hofAll) {
+  const lv = lvTxt(r.lo, r.hi), hof = r.post && r.post[0] === hofAll && r.post[1] === hofAll ? '' : hofLv(r);
+  const meta = [lv && `<span>${lv}</span>`, hof && `<span>${esc(hof)}</span>`, r.wxs.length ? `<span class="ewx">${esc(r.wxs.map(condName).join(', '))}</span>` : '', verChips(r.mask)].filter(Boolean).join('');
+  const cells = dim ? (r.cells || dim.map(() => 0)).map((x) => `<span class="ec${x ? '' : ' z'}">${x ? pct(x) : '–'}</span>`).join('') : r.cells ? `<div class="rate">${pct(r.cells[0])}</div>` : '';
+  return `<button data-pid="${r.pid}" class="erow etr">${spr(r.pid, dim ? 40 : 46)}<div class="grow"><b>${esc(monName(r.pid))}</b>${meta ? `<div class="meta">${meta}</div>` : ''}</div>${cells}</button>`;
+}
+// a whole method block on a location page; returns the html and how many different Pokémon it lists
+function encTable(es, wx, hofAll) {
+  const { dim, groups } = encMerge(es, wx), pids = new Set();
+  const head = dim ? `<div class="ehead" aria-hidden="true"><span class="grow"></span>${dim.map((c) => `<span class="ec">${esc(encColName(c))}</span>`).join('')}</div>` : '';
+  const html = groups.map((g) => {
+    g.rows.forEach((r) => pids.add(r.pid));
+    return (g.vk.length ? `<div class="evar">${esc(g.vk.map(condName).join(' · '))}</div>` : '') + head + g.rows.map((r) => encRow(r, dim, hofAll)).join('');
+  }).join('');
+  return { html, n: pids.size, cls: dim ? ' ecols n' + dim.length : '' };
 }
 function tabWhere(m) {
   const sp = SP[m.sid];
@@ -4148,7 +4321,7 @@ function tabWhere(m) {
   const when = (a) => { const st = areaStory(a), bi = st && stop ? stop(st[0]) : -2; return bi >= 0 ? t('untilBoss', bossName(GD.boss[bi].n)) : bi === -1 ? t('afterStory') : ''; };
   const order = [...byArea.keys()].sort((a, b) => { const x = areaStory(a), y = areaStory(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; });
   let h = head + `<h3 class="sh">${esc(t('areas', byArea.size))}</h3><div class="card">`;
-  for (const a of order) { const w = when(a); h += `<button class="erow erb" data-area="${a}"><div class="grow"><span class="ctop"><b>${esc(areaName(a))}</b>${w ? `<span class="tag">${esc(w)}</span>` : ''}</span>${byArea.get(a).map(encLine).join('')}</div>${ICON.chev}</button>`; }
+  for (const a of order) { const w = when(a); h += `<button class="erow erb" data-area="${a}"><div class="grow"><span class="ctop"><b>${esc(areaName(a))}</b>${w ? `<span class="tag">${esc(w)}</span>` : ''}</span>${encLines(byArea.get(a))}</div>${ICON.chev}</button>`; }
   h += '</div>';
   if (G.enc === 'routes') h += `<p class="note">${esc(t('routeNote', gameName(G)))}</p>`;
   if (others.length) h += `<h3 class="sh">${esc(t('alsoIn'))}</h3><div class="card">${gameJump(others)}</div>`;
@@ -4189,6 +4362,68 @@ function movesList(v) {
   v.sc.querySelector('.mvOut').innerHTML = ids.length ? `<div class="count">${esc(t('movesCount', ids.length, gameName(G)))}</div><div class="card" style="margin-top:8px">${MHEAD('')}${ids.map((o) => moveRow(o.id)).join('')}</div>` : `<div class="empty"><b>${esc(t('noMoves'))}</b>${esc(t('noMovesTip'))}</div>`;
 }
 function viewMove(id) { const v = View({ title: '', back: true, render: renderMove, route: ['move', id] }); v.id = id; return v; }
+/* move details: flags, targets and Z-Move / Max Move power, from Showdown's move data (data/movemeta.json) */
+let MMETA = null, MMETA_P = null;
+function needMeta(v) {
+  if (MMETA) return true;
+  if (!MMETA_P) MMETA_P = getJSON(vq('data/movemeta.json')).then((d) => { MMETA = d; }, () => { MMETA_P = null; });
+  if (!v.metaWait && MMETA_P) { v.metaWait = 1; MMETA_P.finally(() => { v.metaWait = 0; if (MMETA && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  return false;
+}
+const mflag = (r, f) => !!(r[0] & (1 << MMETA.f.indexOf(f)));
+// which flags matter in which games: [flag, first generation, last generation]
+const MF_SHOW = [['sound', 3], ['punch', 4], ['bite', 6], ['pulse', 6], ['slicing', 9], ['wind', 9], ['bullet', 6], ['powder', 6], ['dance', 7], ['reflectable', 3], ['snatch', 3, 7], ['bypasssub', 6], ['defrost', 2], ['gravity', 4], ['heal', 4]];
+const HITS_FOE = ['normal', 'adjacentFoe', 'allAdjacentFoes', 'allAdjacent', 'any', 'randomNormal', 'adjacentAlly'];
+function zPower(o, r) {
+  if (typeof r[2] === 'number' && r[2]) return r[2];
+  const bp = (o.power || 0) * (r[4] ? 3 : 1);
+  return !bp ? 100 : bp >= 140 ? 200 : bp >= 130 ? 195 : bp >= 120 ? 190 : bp >= 110 ? 185 : bp >= 100 ? 180 : bp >= 90 ? 175 : bp >= 80 ? 160 : bp >= 70 ? 140 : bp >= 60 ? 120 : 100;
+}
+function maxPower(o, r) {
+  if (r[3]) return r[3];
+  const bp = o.power || 0, fp = o.type === 2 || o.type === 4; // Fighting and Poison Max Moves are weaker
+  if (!bp) return 100;
+  const steps = fp ? [100, 95, 90, 85, 80, 75, 70] : [150, 140, 130, 120, 110, 100, 90];
+  return steps[bp >= 150 ? 0 : bp >= 110 ? 1 : bp >= 75 ? 2 : bp >= 65 ? 3 : bp >= 55 ? 4 : bp >= 45 ? 5 : 6];
+}
+function zEffect(code) {
+  if (!code || typeof code !== 'string') return '';
+  if (/^[a-z]+\d(\+[a-z]+\d)*$/.test(code)) {
+    const parts = code.split('+').map((x) => [x.replace(/\d$/, ''), +x.slice(-1)]);
+    if (parts.length >= 5) return t('zAll', parts[0][1]);
+    return parts.map(([s, n]) => t('zBoost', t('statFull')[s] || s, n)).join(', ');
+  }
+  return t('zfx_' + code) === 'zfx_' + code ? '' : t('zfx_' + code);
+}
+function moveDetails(id, o) {
+  const r = MMETA && MMETA.m[id];
+  if (!r) return '';
+  const gen = G.gen, tg = MMETA.t[r[1]], dmg = o.cat !== 1, rows = [];
+  const kv = (k, val) => `<div class="mdkv"><span>${esc(k)}</span><b>${esc(val)}</b></div>`;
+  // single battles only before Generation 3, so "next to the user" means nothing there
+  let h = gen >= 3 ? kv(t('mdTarget'), t('tg')[tg] || '—') : '';
+  if ((tg === 'allAdjacentFoes' || tg === 'allAdjacent') && gen >= 4 && dmg) h += `<p class="mdnote">${esc(t('mdSpread'))}</p>`;
+  if (dmg && gen >= 3) h += kv(t('mdContact'), t(mflag(r, 'contact') ? 'yes' : 'no')) + (mflag(r, 'contact') ? `<p class="mdnote">${esc(t('mf').contact[1])}</p>` : '');
+  if (HITS_FOE.includes(tg) && gen >= 2) h += kv(t('mdProtect'), t(mflag(r, 'protect') ? 'yes' : 'no'));
+  for (const [f, from, until] of MF_SHOW) {
+    if (!mflag(r, f) || gen < from || (until && gen > until)) continue;
+    if (f === 'bypasssub' && mflag(r, 'sound')) continue; // the sound line already says it
+    rows.push(`<div class="mdf"><b>${esc(t('mf')[f][0])}</b><span>${esc(t('mf')[f][1] + (f === 'sound' && gen >= 6 ? t('mfSoundSub') : ''))}</span></div>`);
+  }
+  let out = h || rows.length ? `<h3 class="sh">${esc(t('mdHow'))}</h3><div class="card mdcard">${h}${rows.join('')}</div>` : '';
+  // Z-Moves in Sun & Moon / Ultra Sun & Ultra Moon, Max Moves in Sword & Shield
+  if (gen === 7 && G.id !== 'lgpe' && MMETA.z[o.type]) {
+    if (dmg) {
+      const zid = MMETA.z[o.type][o.cat === 3 ? 1 : 0], zo = zid && mv(zid);
+      if (zo) out += `<h3 class="sh">${esc(t('zMove'))}</h3><div class="card"><button class="lrow" data-move="${zid}"><span class="grow">${esc(zo.name)}<small>${esc(t('zPow', zPower(o, r)))}</small></span>${ICON.chev}</button></div>`;
+    } else if (zEffect(r[2])) out += `<h3 class="sh">${esc(t('zMove'))}</h3><div class="card"><p class="txt">${esc(t('zStatus', zEffect(r[2])))}</p></div>`;
+  }
+  if (G.id === 'swsh') {
+    const xid = dmg ? MMETA.x[o.type] : MMETA.x[0], xo = xid && mv(xid);
+    if (xo) out += `<h3 class="sh">${esc(t('maxMove'))}</h3><div class="card"><button class="lrow" data-move="${xid}"><span class="grow">${esc(xo.name)}<small>${esc(dmg ? t('zPow', maxPower(o, r)) + ' · ' + (xo.eff || '') : xo.eff || '')}</small></span>${ICON.chev}</button></div>`;
+  }
+  return out;
+}
 function renderMove(v) {
   const o = mv(v.id);
   if (!o) { v.sc.innerHTML = `<div class="empty"><b>${esc(t('unknownMove'))}</b></div>`; return; }
@@ -4213,7 +4448,7 @@ function renderMove(v) {
   }
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
-  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${tmWhere}
+  <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${needMeta(v) ? moveDetails(v.id, o) : ''}${tmWhere}
   ${sec(t('byLevel'), L.sort((a, b) => a[1] - b[1] || a[0] - b[0]), ([p, lv]) => cell(p, lv === 0 ? t('evoLv') : 'Lv. ' + lv))}
   ${sec(t('byMachine', mk), TMs, (p) => cell(p))}${sec(t('eggFor'), Eg, (p) => cell(p))}${sec(t('byTutor'), Tu, (p) => cell(p))}`;
 }
@@ -4852,7 +5087,7 @@ function pickMove(mb, slot, done) {
   ${mb.mv[slot] ? `<div class="list" style="margin-top:10px"><button class="lrow" data-m="0"><span class="grow" style="color:var(--accent)">${esc(t('noMove'))}</span></button></div>` : ''}
   ${group(t('level'), L.slice().sort((a, c) => a[0] - c[0]).map(([lv, id]) => [id, lv === 0 ? t('evoLv') : `Lv. ${lv}`]))}
   ${group(G.id === 'swsh' ? t('tmtr') : t('tm'), M.map((id) => [id, GD.tm[id] ? machine(GD.tm[id]) : '']))}
-  ${group(t('egg'), E.map((id) => [id, '']))}${group(t('tutor'), Tt.map((id) => [id, '']))}${group(t('other'), O.map(([, id]) => [id, '']))}`;
+  ${group(t('egg'), [...E.map((id) => [id, '']), ...(G.id === CHAMP ? [] : prevoMoves(mb.pid).egg.map(([id, p]) => [id, t('viaMon', monName(p))]))])}${group(t('tutor'), Tt.map((id) => [id, '']))}${group(t('other'), O.map(([, id]) => [id, '']))}${G.id === CHAMP ? '' : group(t('preEvo'), prevoMoves(mb.pid).lvl.map(([lv, id, p]) => [id, `${monName(p)} · ${lv === 0 ? t('evoLv') : 'Lv. ' + lv}`]))}`;
   openSheet(t('pickMove'), html, (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
@@ -5775,11 +6010,45 @@ function pickItem(mb, done, taken) {
     });
   });
 }
-function learnable(pid) {
+// the stages before a Pokémon (closest first); what they learn stays when they evolve
+function prevosOf(pid) {
+  const m = MON.get(pid), edges = INF.evo[SP[m.sid].chain] || [], out = [];
+  let cur = edges.some((e) => e[1] === pid) ? pid : SP[m.sid].forms[0];
+  for (let i = 0; i < 5; i++) {
+    const e = edges.find((x) => x[1] === cur);
+    if (!e || out.includes(e[0])) break;
+    out.push(e[0]);
+    cur = e[0];
+  }
+  return out.filter((p) => MON.has(p) && inGame(MON.get(p).sid));
+}
+// moves only an earlier stage gets in this game: egg moves (via the baby) and level-up moves this stage doesn't learn
+function prevoMoves(pid) {
+  const own = learnableOwn(pid), egg = [], lvl = [];
+  for (const p of prevosOf(pid)) {
+    const lf = learnFor(MON.get(p));
+    if (!lf) continue;
+    const [L, , E] = lf.L;
+    for (const id of E) if (!own.has(id) && !egg.some((x) => x[0] === id)) egg.push([id, p]);
+    // Volt Tackle: breed a Pikachu or Raichu holding a Light Ball (method 6 in the 'other' list)
+    for (const [how, id] of lf.L[4] || []) if (how === 6 && !own.has(id) && !egg.some((x) => x[0] === id)) egg.push([id, p, 1]);
+    for (const [lv, id] of L) if (!own.has(id) && !lvl.some((x) => x[1] === id) && !E.includes(id)) lvl.push([lv, id, p]);
+  }
+  return { egg, lvl };
+}
+function learnableOwn(pid) {
   const lf = learnFor(MON.get(pid)), out = new Set();
   if (!lf) return out;
   const [L, M, E, Tt, O] = lf.L;
   L.forEach((x) => out.add(x[1])); M.forEach((x) => out.add(x)); E.forEach((x) => out.add(x)); Tt.forEach((x) => out.add(x)); O.forEach((x) => out.add(x[1]));
+  return out;
+}
+function learnable(pid) { // including what earlier stages learn
+  const out = learnableOwn(pid);
+  if (!MON.has(pid) || G.id === CHAMP) return out;
+  const pm = prevoMoves(pid);
+  pm.egg.forEach((x) => out.add(x[0]));
+  pm.lvl.forEach((x) => out.add(x[1]));
   return out;
 }
 // the most common item, ability, moves, nature and spread on Showdown, where this game allows them
@@ -6252,9 +6521,60 @@ function renderAreas(v) {
   v.acts = { sort: (b) => { store.set('areasort', b.dataset.m); v.render(); }, passed: () => { v.state.showPassed = true; draw(); } };
   draw();
 }
-function viewArea(i) { const v = View({ title: '', back: true, render: renderArea, route: ['area', i] }); v.i = i; return v; }
+function viewArea(i) { const v = View({ title: '', back: true, render: renderArea, state: { wx: 0 }, route: ['area', i] }); v.i = i; return v; }
 // walking first, then water, then the special spots, gifts and trades last
 const METHOD_ORDER = [1, 8, 38, 9, 17, 5, 13, 39, 27, 2, 3, 4, 12, 10, 11, 6, 7, 22, 23, 24, 14, 15, 16, 40, 33, 34, 37, 35, 31, 30, 32, 25, 26, 21, 28, 29, 20, 18, 19, 36];
+/* route pages: items lying around, the trainers there and where the place leads (data/routes-<game>.json) */
+const ROUTE_GAMES = new Set(['rb', 'y', 'lgpe', 'gs', 'c', 'hgss', 'rs', 'e', 'oras', 'frlg']);
+const RT = {}, RT_P = {};
+function needRoutes(v) {
+  const gid = G.id;
+  if (!ROUTE_GAMES.has(gid) || RT[gid] || RT_P[gid] === 0) return true;
+  if (!RT_P[gid]) RT_P[gid] = getJSON(vq(`data/routes-${gid}.json`)).then((d) => { RT[gid] = d; }, () => { RT_P[gid] = 0; });
+  if (!v.rtWait && RT_P[gid]) { v.rtWait = 1; RT_P[gid].finally(() => { v.rtWait = 0; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  return false;
+}
+const placeKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const placeBase = (s) => placeKey((s || '').replace(/\s*\(.*\)\s*$/, ''));
+// the item spots of this place: the same name, or the place is one part of it ("Route 2" and "Route 2 (East)")
+function areaItems(i) {
+  const ig = IG[G.id];
+  if (!ig || !ig.w || !ig.loc) return '';
+  if (!ig.byLoc) { ig.byLoc = new Map(); for (const k in ig.w) for (const [a, h] of ig.w[k]) { if (!ig.byLoc.has(a)) ig.byLoc.set(a, []); ig.byLoc.get(a).push([k, h]); } }
+  const an = GD.areas[i], ak = placeKey(an), hasPart = /\(/.test(an), rows = [];
+  ig.loc.forEach(([en, de], a) => {
+    const lk = placeKey(en), part = /\(/.test(en);
+    if (!(lk === ak || (!hasPart && part && placeBase(en) === ak) || (hasPart && !part && lk === placeBase(an)))) return;
+    for (const [k, h] of ig.byLoc.get(a) || []) rows.push({ k, h, sub: lk === ak ? '' : isDE() ? de : en });
+  });
+  if (!rows.length) return '';
+  const nm = (r) => (r.k[0] === 'm' ? machine(GD.tm[+r.k.slice(1)] || 0) + ' ' + moveName(+r.k.slice(1)) : itemName(+r.k));
+  rows.sort((a, b) => a.h - b.h || a.sub.localeCompare(b.sub) || nm(a).localeCompare(nm(b), locale(), { numeric: true }));
+  const row = (r) => {
+    const tag = `${r.sub ? `<small>${esc(r.sub)}</small>` : ''}`, hid = r.h ? `<span class="tag">${esc(t('hiddenSpot'))}</span>` : '';
+    if (r.k[0] === 'm') { const id = +r.k.slice(1), o = mv(id); return `<button class="lrow" data-move="${id}">${o ? pill(o.type, 'xs') : ''}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`; }
+    return `<button class="lrow" data-item="${r.k}">${itemIcon(+r.k, 28)}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`;
+  };
+  return `<h3 class="sh">${esc(t('itemsHere'))}<b>${rows.length}</b></h3><div class="card">${rows.map(row).join('')}</div>${noteI(t('itemsHereShort'), t('locItemNote'))}`;
+}
+function areaExtras(v) {
+  let h = '';
+  if (ITEM_LOC_GAMES.has(G.id) && needItems(v)) h += areaItems(v.i);
+  const r = needRoutes(v) && RT[G.id], e = r && r.a[v.i];
+  if (e && e.t) {
+    h += `<h3 class="sh">${esc(t('trainersHere'))}<b>${e.t.length}</b></h3><div class="card">${e.t.map((k) => {
+      const [ce, cd, ne, nd, dbl, party] = r.t[k], cls = isDE() ? cd : ce, nm = isDE() ? nd : ne;
+      return `<div class="trow"><div class="trh"><b>${esc(cls)}${nm ? ` <span>${esc(nm)}</span>` : ''}</b>${dbl ? `<span class="tag">${esc(t('doubleBattle'))}</span>` : ''}</div><div class="trp">${party.map(([p, lv]) => `<button class="trm" data-pid="${p}" aria-label="${esc(monName(p))}, Lv. ${lv}">${spr(p, 40)}<small>Lv. ${lv}</small></button>`).join('')}</div></div>`;
+    }).join('')}</div>`;
+  }
+  if (e && e.c) {
+    h += `<h3 class="sh">${esc(t('leadsTo'))}</h3><div class="card">${e.c.map(([a, en, de, d]) => {
+      const nm = a >= 0 ? areaName(a) : isDE() ? de : en, dir = `<span class="dirk">${esc(t('dirs')[d] || d)}</span>`;
+      return a >= 0 ? `<button class="lrow" data-area="${a}">${dir}<span class="grow">${esc(nm)}</span>${ICON.chev}</button>` : `<div class="lrow">${dir}<span class="grow">${esc(nm)}</span></div>`;
+    }).join('')}</div>`;
+  }
+  return h;
+}
 function renderArea(v) {
   const list = GD.byArea.get(v.i);
   if (!list) { v.title(''); v.sc.innerHTML = `<div class="empty"><b>${esc(t('noAreas'))}</b></div>`; return; }
@@ -6270,10 +6590,23 @@ function renderArea(v) {
       <button class="lrow" data-act="nzclear"><span class="grow" style="color:#d1373a">${esc(t('nzClear'))}</span></button>`
       : `<button class="lrow" data-act="nzpick"><span class="grow" style="color:var(--accent)">${esc(t('logEnc'))}</span>${ICON.chev}</button>`}${run.extra.filter((x) => x.a === v.i).map((x) => `<div class="lrow">${spr(x.p, 40)}<span class="grow">${esc(monName(x.p))}<small>${esc(t('tag_' + x.k))}</small></span>${nzTag(x)}</div>`).join('')}</div>`;
   }
+  // Sword/Shield's Wild Area changes its spawns with the weather: pick one to see only what appears in it
+  const wxs = [...new Set(list.flatMap((e) => e[7].filter((c) => ENC_WX.has(c))))].sort((a, b) => a - b), wx = wxs.includes(v.state.wx) ? v.state.wx : 0;
+  if (wxs.length > 1) h += `<div class="chips wxc" role="group" aria-label="${esc(t('weather'))}">${[0, ...wxs].map((c) => `<button class="chip${c === wx ? ' on' : ''}" data-act="wx" data-c="${c}" aria-pressed="${c === wx}">${esc(c ? condName(c) : t('anyWeather'))}</button>`).join('')}</div>`;
+  // Sword/Shield: if every spawn here jumps to the same level after the Hall of Fame, say it once
+  const postLv = new Map();
+  if (list.some((e) => e[7].includes(256))) for (const e of list) if (e[7].includes(35) && e[4] === e[5]) postLv.set(e[4], (postLv.get(e[4]) || 0) + 1);
+  const [hofAll, hofN] = [...postLv].sort((a, b) => b[1] - a[1])[0] || [null, 0], hofSome = hofN < [...postLv.values()].reduce((a, b) => a + b, 0);
+  let body = '';
   for (const [k, es] of [...byM].sort((a, b) => rank(a[1]) - rank(b[1]))) {
-    es.sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0) || MON.get(a[0]).sid - MON.get(b[0]).sid);
-    h += `<h3 class="sh">${esc(k)}<b>${es.length}</b></h3><div class="card">${encRows(es)}</div>`;
+    const tb = encTable(es, wx, hofAll);
+    if (tb.n) body += `<h3 class="sh">${esc(k)}<b>${tb.n}</b></h3><div class="card${tb.cls}">${tb.html}</div>`;
   }
+  // a key for the version chips (HG = HeartGold …) whenever a row is limited to one version
+  if (hofAll != null) h += `<p class="vleg">${esc(t(hofSome ? 'hofMost' : 'hofAll', hofAll))}</p>`;
+  if (body.includes('vbs')) h += `<p class="vleg">${G.vers.map((x) => `<span><span class="vb vbs" style="--vc:${x[2]}">${esc(verCode(x))}</span>${esc(verName(x))}</span>`).join('')}</p>`;
+  h += body;
+  h += areaExtras(v);
   const ids = areaOrder(), at = ids.indexOf(v.i), prev = ids[at - 1], next = ids[at + 1];
   if (at >= 0 && (prev != null || next != null)) {
     h += `<div class="pager">${prev != null ? `<button data-act="go" data-d="-1"><small>‹ ${esc(t('prevPlace'))}</small><b>${esc(areaName(prev))}</b></button>` : '<span></span>'}${next != null ? `<button class="nx" data-act="go" data-d="1"><small>${esc(t('nextPlace'))} ›</small><b>${esc(areaName(next))}</b></button>` : ''}</div>`;
@@ -6294,6 +6627,7 @@ function renderArea(v) {
   const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
   v.acts = {
     go: (b) => go(+b.dataset.d),
+    wx: (b) => { v.state.wx = +b.dataset.c; keep(); },
     nzs: (b) => { const r = runOf(); if (r.log[v.i]) { r.log[v.i].s = b.dataset.s; if (b.dataset.s === 'dead' && !r.log[v.i].td) r.log[v.i].td = Date.now(); saveRun(r); keep(); } },
     nzclear: () => { const r = runOf(); delete r.log[v.i]; saveRun(r); keep(); },
     nzpick: () => {
