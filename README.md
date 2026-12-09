@@ -2,7 +2,7 @@
 
 An ad-free Pokédex for playing the main-series Pokémon games, in English and German. Pick your game and everything follows it: regional Pokédex, types and stats for that generation, moves, locations, Pokédex entries and the teams of Gym Leaders, the Elite Four and Champions.
 
-Three tabs: **Home** shows your next battle on top and opens every tool (trainers, moves, items and TMs, locations, type chart, EV training, abilities, natures), **Pokédex** in the middle, **Team** on the right. Settings (language, game, offline use, My run, Living Dex) sit behind the gear in the top corner; My run and the Living Dex can be switched off there, and your progress stays saved.
+Three tabs: **Home** shows your next battle on top and opens every tool (trainers, moves, items and TMs, locations, type chart, EV training, abilities, natures), **Pokédex** in the middle, **Team** on the right. Settings (language, game, offline use, My run, Living Dex, haptic feedback, team backup) sit behind the gear in the top corner; My run and the Living Dex can be switched off there, and your progress stays saved. Teams live in the browser, so **Settings → Back up teams** saves them all to a file and **Restore teams** adds them back, e.g. on a new phone.
 
 The Team tab builds teams per game: level, nature, ability, moves, IVs and EVs (DVs in Generations 1–2), real stats, shared weaknesses, move coverage, an overview of every battle in the game grouped by place (how many opponents your team answers, and with which Pokémon), suggestions for gaps, a side-by-side comparison of two teams (from any games), and Pokémon Showdown import and export.
 
