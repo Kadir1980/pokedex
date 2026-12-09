@@ -2,7 +2,7 @@
 .gear{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;color:var(--accent)}
 .gear svg{width:25px;height:25px}
 .gear:active{opacity:.6}
-.hhero{display:flex;align-items:flex-end;gap:8px;width:auto;margin:2px var(--gy) 0 var(--gx);padding:14px 0 0 16px;min-height:148px;border-radius:20px;background:var(--tb);color:var(--tx);text-align:left;overflow:hidden}
+.hhero{display:flex;align-items:flex-end;gap:8px;width:calc(100% - var(--gx) - var(--gy));margin:2px var(--gy) 0 var(--gx);padding:14px 0 0 16px;min-height:148px;border-radius:20px;background:var(--tb);color:var(--tx);text-align:left;overflow:hidden}
 .hhero:active{filter:brightness(.94)}
 .hhero .hht{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;padding-bottom:16px}
 .hhero .hk{font:650 13px/1.25 var(--sans);opacity:.88}
