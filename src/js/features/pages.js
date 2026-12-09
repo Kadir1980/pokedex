@@ -8,7 +8,11 @@ function viewNatures() {
 function viewAbout() {
   return View({ title: '', back: true, route: ['page', 'about'], render: (v) => {
     v.title(t('about'));
-    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}</div>`;
+    needTrainerPics(v);
+    // the Showdown artists whose trainer sprites the app uses (data/trainers.json "cr")
+    const artists = TPICS && TPICS.cr ? [...new Set(Object.values(TPICS.cr))].sort((a, b) => a.localeCompare(b)) : [];
+    const pics = `<p>${t('aboutTrainerPics', artists.map(esc).join(', '))}</p>`;
+    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}${pics}</div>`;
   } });
 }
 const PAGES = { excl: viewExcl, ivcalc: viewIvCalc, champ: viewChamp, compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, battle: viewBattle, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };

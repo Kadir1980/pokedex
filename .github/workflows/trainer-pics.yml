@@ -1,13 +1,10 @@
 name: Trainer pictures
 
 # Adds pictures for bosses that have none from Pokémon Showdown's trainer avatars
-# (tools/trainers/add_showdown_pics.py), rebuilds the app and commits the result to this branch.
+# (tools/trainers/add_showdown_pics.py), rebuilds the app and commits the result to the branch it runs on.
 # Start it by hand from the Actions tab with "Run workflow", e.g. after new trainers were added.
 on:
   workflow_dispatch:
-  push:
-    branches: [trainer-pics]
-    paths: ['tools/trainers/add_showdown_pics.py', '.github/workflows/trainer-pics.yml']
 
 permissions:
   contents: write

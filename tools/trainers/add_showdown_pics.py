@@ -137,7 +137,7 @@ def main():
         tp.setdefault('src', {})[str(i)] = pick
         assert used[pick] == i
     # the artist of every Showdown sprite in the sheet, also those added by earlier runs
-    tp['cr'] = {i: credits[f + '.png'] for i, f in tp.get('src', {}).items() if f + '.png' in credits}
+    tp['cr'] = {i: credits[f] for i, f in tp.get('src', {}).items() if f in credits}
     cr = tp['cr']
     tp['w'], tp['h'] = out.size
     out.save(os.path.join(ROOT, 'img', 'trainers.png'), optimize=True)
