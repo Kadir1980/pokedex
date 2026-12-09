@@ -97,3 +97,6 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Motion lives in `src/styles/motion.css` (page depth, press feedback, sheets, fades, `skeleton()`
   placeholders). When data arrives late, redraw with `refresh(v)`, not `v.render()`.
 - Test on a phone-sized screen (390×844) in light and dark mode.
+- `tests/smoke.mjs` clicks through the main screens in Chromium; the "App tests" workflow runs it on every
+  pull request. Run it locally with `python3 -m http.server 8765` in the repo root and `node tests/smoke.mjs`.
+  When a feature changes, update its test.

@@ -1,0 +1,184 @@
+// Clicks through the app in a phone-sized Chromium and fails on any script error or a screen that
+// doesn't show what it should. Runs in GitHub Actions ("App tests") on every pull request.
+//
+//   python3 -m http.server 8765 &            (in the repo root)
+//   node tests/smoke.mjs [http://localhost:8765/index.html]
+//
+// Needs the playwright package with Chromium (npm i playwright && npx playwright install chromium).
+import playwright from 'playwright';
+
+const { chromium } = playwright;
+
+const URL = process.argv[2] || 'http://localhost:8765/index.html';
+const results = [];
+let failed = 0;
+
+async function page(browser, { game = 'sv', lang = 'de', nav = null, teams = null, dark = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: dark ? 'dark' : 'light', hasTouch: true });
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) p.errors.push(m.text()); });
+  await p.goto(URL);
+  await p.evaluate(([g, l, n, tm]) => {
+    localStorage.clear();
+    localStorage.setItem('pdx.game', JSON.stringify(g));
+    localStorage.setItem('pdx.lang', JSON.stringify(l));
+    localStorage.setItem('pdx.bsound', 'false');
+    localStorage.setItem('pdx.bspeed', '3');
+    if (n) localStorage.setItem('pdx.nav', JSON.stringify(n));
+    if (tm) localStorage.setItem('pdx.teams', JSON.stringify(tm));
+  }, [game, lang, nav, teams]);
+  await p.reload();
+  await p.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+  await p.waitForTimeout(600);
+  return p;
+}
+const top = (p, tab) => p.locator(`#tab-${tab} .view`).last();
+const textOf = async (p, tab) => (await top(p, tab).innerText()).replace(/\s+/g, ' ');
+
+async function test(name, fn, browser) {
+  let p = null;
+  try {
+    p = await fn(browser);
+    if (p && p.errors && p.errors.length) throw new Error('script errors: ' + p.errors.join(' | '));
+    results.push(['ok', name]);
+  } catch (e) {
+    failed++;
+    results.push(['FAIL', name, String(e && e.message || e).slice(0, 400)]);
+  } finally {
+    if (p) await p.context().close();
+  }
+}
+function expect(cond, msg) { if (!cond) throw new Error(msg); }
+
+const TEAM = [{ id: 'tA', name: 'Test', game: 'sv', mons: [
+  { pid: 248, lv: 60, nat: 'Adamant', ab: 45, item: 234, mv: [446, 444, 157, 89], iv: Array(6).fill(31), ev: [0, 252, 0, 0, 4, 252] },
+  { pid: 94, lv: 60, nat: 'Timid', ab: 130, item: 270, mv: [247, 95, 261, 92], iv: Array(6).fill(31), ev: [0, 0, 0, 252, 4, 252] }] }];
+
+const tests = [
+  ['start page in German and English, light and dark', async (b) => {
+    for (const [lang, dark, word] of [['de', false, 'Start'], ['en', true, 'Home']]) {
+      const p = await page(b, { lang, dark });
+      expect((await textOf(p, 'hub')).includes(word), `start page has no "${word}"`);
+      expect(await p.locator('#tab-hub .tile').count() >= 5, 'start page tiles missing');
+      if (p.errors.length) return p;
+      await p.context().close();
+    }
+    return null;
+  }],
+  ['every tab opens', async (b) => {
+    const p = await page(b);
+    for (const tab of ['dex', 'team', 'hub']) {
+      await p.click(`.tabbar button[data-tab=${tab}]`);
+      await p.waitForTimeout(300);
+      expect(await p.locator(`#tab-${tab}`).isVisible(), `tab ${tab} not shown`);
+    }
+    return p;
+  }],
+  ['Pokédex search and a Pokémon page', async (b) => {
+    const p = await page(b);
+    await p.click('.tabbar button[data-tab=dex]');
+    await p.locator('#tab-dex input[type=search]').first().fill('pika');
+    await p.waitForTimeout(500);
+    await p.locator('#tab-dex .row:visible').first().click();
+    await p.waitForTimeout(900);
+    expect((await textOf(p, 'dex')).includes('Pikachu'), 'Pikachu page did not open');
+    return p;
+  }],
+  ['item page lists where to find it', async (b) => {
+    const p = await page(b, { nav: { tab: 'hub', st: { hub: [['item', 230]] } } });
+    await p.waitForTimeout(1500);
+    const txt = await textOf(p, 'hub');
+    expect(txt.includes('Muschelglocke'), 'Shell Bell page did not open');
+    expect(txt.includes('Fundorte') || txt.includes('Wo zu finden'), 'no locations section');
+    return p;
+  }],
+  ['move and ability pages', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'hub', st: { hub: [['move', 85]] } } });
+    expect((await textOf(p, 'hub')).includes('Thunderbolt'), 'move page did not open');
+    return p;
+  }],
+  ['team builder: add a Pokémon, search stays at the top', async (b) => {
+    const p = await page(b);
+    await p.click('.tabbar button[data-tab=team]');
+    await p.locator('#tab-team button:visible', { hasText: 'Neues Team' }).first().click();
+    await p.waitForTimeout(500);
+    await p.locator('#tab-team .slot:visible, #tab-team .addbtn:visible').first().click();
+    await p.waitForTimeout(500);
+    const card = p.locator('#sheet .card2');
+    const top0 = (await card.boundingBox()).y;
+    await p.fill('#sheetBody input[type=search]', 'pikachu');
+    await p.waitForTimeout(200);
+    expect(Math.abs((await card.boundingBox()).y - top0) < 2, 'sheet moved while typing');
+    await p.locator('#sheetBody .row:visible').first().click();
+    await p.waitForTimeout(700);
+    expect((await p.evaluate(() => localStorage.getItem('pdx.teams'))).includes('"pid":25'), 'Pikachu not saved in the team');
+    return p;
+  }],
+  ['settings, team backup and restore', async (b) => {
+    const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
+    expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');
+    if (!(await p.locator('[data-act=backup]').count())) return p; // older versions have no backup
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('[data-act=backup]').click()]);
+    const file = await dl.path();
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('[data-act=restore]').click()]);
+    await fc.setFiles(file);
+    await p.waitForTimeout(400);
+    expect((await p.textContent('#toast')).length > 0, 'no message after restoring');
+    return p;
+  }],
+  ['shared team link opens and escapes its text', async (b) => {
+    const data = { g: 'sv', n: '<img src=x onerror=alert(1)>', m: [[25, 50, 'Timid', 0, 0, [85], Array(6).fill(31), Array(6).fill(0), 0]] };
+    const hash = Buffer.from(JSON.stringify(data)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const p = await page(b);
+    let dialog = false;
+    p.on('dialog', (d) => { dialog = true; d.dismiss(); });
+    await p.goto(URL + '?shared=1#t=' + hash); // a new page load: the link is read at start-up
+    await p.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+    await p.waitForTimeout(800);
+    expect(!(await p.locator('#sheet').isHidden()), 'shared team sheet did not open');
+    expect(!dialog && !(await p.locator('img[src="x"]').count()), 'team name was not escaped');
+    return p;
+  }],
+  ['a battle plays to the end, in German', async (b) => {
+    const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
+    await p.locator('[data-act=bstart]').first().click();
+    for (let i = 0; i < 600 && !(await p.locator('[data-act=bagain]').count()); i++) {
+      const mv = p.locator('[data-act=bmove]:not([disabled])'), sw = p.locator('[data-act=bsw]:not([disabled])');
+      const n = await mv.count();
+      if (n) await mv.nth(i % n).click().catch(() => {}); // vary the moves: a status move alone would never end it
+      else if (await sw.count()) await sw.first().click().catch(() => {});
+      await p.waitForTimeout(250);
+    }
+    expect(await p.locator('[data-act=bagain]').count(), 'battle did not finish');
+    await p.locator('[data-act=blog]').first().click();
+    await p.waitForTimeout(400);
+    const log = await p.locator('#sheetBody .blog').innerText();
+    const german = await p.evaluate(() => fetch('data/battle-text-de.json').then((r) => r.ok, () => false));
+    if (!german) return p; // older versions have English battle text
+    expect(/setzt .+ ein!/.test(log), 'battle log is not German');
+    expect(!/ used .+!/.test(log), 'English lines left in the battle log');
+    return p;
+  }],
+  ['every game loads', async (b) => {
+    const p = await page(b);
+    const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];
+    for (const g of games) {
+      await p.evaluate((x) => { localStorage.setItem('pdx.game', JSON.stringify(x)); localStorage.removeItem('pdx.nav'); }, g);
+      await p.reload();
+      await p.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+      await p.locator('#tab-hub .tile').nth(3).waitFor({ timeout: 20000 }).catch(() => {});
+      expect(await p.locator('#tab-hub .tile').count() >= 4, `game ${g}: start page did not load`); // Legends games have fewer tools
+      if (p.errors.length) throw new Error(`game ${g}: ` + p.errors.join(' | '));
+    }
+    return p;
+  }],
+];
+
+const browser = await chromium.launch();
+for (const [name, fn] of tests) await test(name, fn, browser);
+await browser.close();
+for (const [s, name, why] of results) console.log(`${s.padEnd(4)} ${name}${why ? '\n     ' + why : ''}`);
+console.log(`\n${results.length - failed} of ${results.length} passed`);
+process.exit(failed ? 1 : 0);

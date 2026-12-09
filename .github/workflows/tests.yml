@@ -1,0 +1,29 @@
+name: App tests
+
+# Opens the app in a phone-sized Chromium and clicks through the main screens (tests/smoke.mjs):
+# start page in both languages, every tab, Pokédex, items, team builder, backup, shared links, a
+# full battle and every game. A pull request that breaks one of them shows a red cross.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Playwright with Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Click through the app
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node tests/smoke.mjs http://localhost:8765/index.html
