@@ -10,6 +10,7 @@ styles/battle-banner.css
 styles/champions.css
 styles/battle-setup.css
 styles/battle-fight.css
+styles/battle-fx.css
 styles/components.css
 styles/pokemon-detail.css
 styles/trainers.css
@@ -45,6 +46,7 @@ js/features/battle/setup.js
 js/features/battle/text-de.js
 js/features/battle/sounds.js
 js/features/battle/playback.js
+js/features/battle/move-fx.js
 js/features/battle/fight.js
 js/features/battle/controls.js
 js/features/quiz.js
