@@ -1270,6 +1270,7 @@ const T = {
     pickStarter: 'Pick your starter above to leave out the other two.',
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
+    itemOldName: (n, g) => `Called ${n} in German before ${g}.`,
     haptics: 'Haptic feedback', hapticsSub: 'A light tick when you switch or pick something',
     backupTeams: 'Back up teams', backupTeamsSub: 'Save all teams to a file', restoreTeams: 'Restore teams', restoreTeamsSub: 'Add the teams from a backup file',
     backupDone: 'Backup saved', backupEmpty: 'There are no teams to back up yet.', restoreBad: "That file isn't a team backup.", restoreNone: 'All teams in the backup are already here.',
@@ -1438,6 +1439,7 @@ const T = {
     pickStarter: 'Wähle oben deinen Starter, dann fallen die anderen beiden weg.',
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
+    itemOldName: (n, g) => `Hieß vor ${g} ${n}.`,
     haptics: 'Haptisches Feedback', hapticsSub: 'Ein leichtes Tippen beim Umschalten und Auswählen',
     backupTeams: 'Teams sichern', backupTeamsSub: 'Alle Teams in einer Datei speichern', restoreTeams: 'Teams wiederherstellen', restoreTeamsSub: 'Teams aus einer Sicherung hinzufügen',
     backupDone: 'Sicherung gespeichert', backupEmpty: 'Es gibt noch keine Teams zum Sichern.', restoreBad: 'Diese Datei ist keine Team-Sicherung.', restoreNone: 'Alle Teams der Sicherung sind schon da.',
@@ -1729,6 +1731,10 @@ const moveName = (id) => (isDE() && DE.moves[id] ? DE.moves[id][0] : (MOVE.get(i
 const moveDesc = (id) => (isDE() && DE.moves[id] && DE.moves[id][1] ? DE.moves[id][1] : (MOVE.get(id) || { eff: '' }).eff);
 const abilName = (id) => (isDE() && DE.abil[id] ? DE.abil[id][0] : (ABIL.get(id) || { name: '?' }).name);
 const abilDesc = (id) => (isDE() && DE.abil[id] && DE.abil[id][1] ? DE.abil[id][1] : (ABIL.get(id) || { eff: '' }).eff);
+// German item names that changed over the years, so a search for the name a player knows still finds
+// the item: id -> [old name, the game it was renamed in]. Add more when they turn up.
+const ITEM_OLD_DE = { 230: ['Seegesang', 'Schwert & Schild'] };
+const itemOldNames = (id) => (ITEM_OLD_DE[id] ? ITEM_OLD_DE[id][0] : '');
 function itemName(id) {
   const ig = G && IG[G.id], o = itemObj(id);
   if (!isDE() && ig && ig.n && ig.n[id]) return ig.n[id]; // Generation 1-2 spellings
@@ -4341,7 +4347,7 @@ function searchOthers(v) {
   const hit = (...names) => names.some((n) => n && norm(n).includes(q));
   add(t('moves'), [...GD.moveSet].map(mv).filter((o) => o && hit(o.name, MOVE.get(o.id).name)).sort((a, b) => a.name.localeCompare(b.name, locale())).map((o) => `<button class="lrow" data-move="${o.id}">${cat(o.cat)}<span class="grow">${esc(o.name)}</span>${pill(o.type, 'xs')}${ICON.chev}</button>`));
   if (gameHasAbil()) add(t('abilities'), [...ABIL.values()].filter((a) => a.gen <= G.gen && hit(abilName(a.id), a.name)).map((a) => `<button class="lrow" data-abil="${a.id}"><span class="grow">${esc(abilName(a.id))}<small class="clamp2">${esc(abilDesc(a.id))}</small></span>${ICON.chev}</button>`));
-  if (itemsReady()) add(t('items'), [...IG[G.id].set].map(itemObj).filter((o) => o && hit(itemName(o.id), o.en)).map((o) => `<button class="lrow" data-item="${o.id}">${itemIcon(o.id, 28)}<span class="grow">${esc(itemName(o.id))}</span>${ICON.chev}</button>`));
+  if (itemsReady()) add(t('items'), [...IG[G.id].set].map(itemObj).filter((o) => o && hit(itemName(o.id), o.en, itemOldNames(o.id))).map((o) => `<button class="lrow" data-item="${o.id}">${itemIcon(o.id, 28)}<span class="grow">${esc(itemName(o.id))}</span>${ICON.chev}</button>`));
   else if (!v.searchItems) { v.searchItems = true; ensureItems().then(() => { if (v.el.isConnected) dexList(v); }).catch(() => {}); }
   add(t('trainers'), GD.boss.map((b, i) => i).filter((i) => hit(bossName(GD.boss[i].n), GD.boss[i].n)).map((i) => `<button class="lrow" data-boss="${i}"><span class="grow">${esc(bossName(GD.boss[i].n))}<small>${esc(bossLoc(GD.boss[i].l))}</small></span>${ICON.chev}</button>`));
   if (GD.byArea) add(t('locations'), [...GD.byArea.keys()].filter((a) => hit(areaName(a), GD.areas[a])).map((a) => `<button class="lrow" data-area="${a}"><span class="grow">${esc(areaName(a))}</span>${ICON.chev}</button>`));
@@ -6697,7 +6703,7 @@ function renderItems(v) {
     const q = norm(v.state.q || ''), g = v.state.g, sec = [];
     for (const gg of groups) {
       if (g && g !== gg) continue;
-      const list = all.filter((o) => grpOf(o) === gg && (!q || norm(itemName(o.id)).includes(q) || norm(o.en).includes(q))).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
+      const list = all.filter((o) => grpOf(o) === gg && (!q || norm(itemName(o.id)).includes(q) || norm(o.en).includes(q) || (itemOldNames(o.id) && norm(itemOldNames(o.id)).includes(q)))).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
       if (list.length) sec.push([t('ig_' + gg), list.map((o) => itemRow(o.id)).join(''), list.length]);
     }
     if (!g || g === 'tm') {
@@ -6738,6 +6744,7 @@ function renderItem(v) {
   const own = isDE() ? ig.d[key] : ig.f[key];
   let h = `<div class="ihero">${itemIcon(o.id, 64)}<div class="grow"><h2>${esc(name)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>`;
   if (!ig.set.has(o.id)) h += `<p class="note">${esc(t('itemNotIn', gameName(G)))}</p>`;
+  if (isDE() && ITEM_OLD_DE[o.id]) h += `<p class="note">${esc(t('itemOldName', ...ITEM_OLD_DE[o.id]))}</p>`;
   if (!isDE() && o.eff) h += `<h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff)}</p></div>`;
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
   if (ig.set.has(o.id) || acqOf(key).length) h += whereHtml(key);
@@ -6757,7 +6764,7 @@ function pickItem(mb, done, taken) {
   const ig = IG[G.id], u = usageOf(mb.pid);
   taken = taken || new Map(); // item -> the teammate holding it (Champions: one of each item)
   const top = u ? u[2].filter(([id]) => itemObj(id) && ig.set.has(id)) : [];
-  const row = (id, extra) => `<button class="irow${taken.has(id) ? ' taken' : ''}" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(taken.has(id) ? t('chHeldBy', taken.get(id)) : itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
+  const row = (id, extra) => `<button class="irow${taken.has(id) ? ' taken' : ''}" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en) + ' ' + norm(itemOldNames(id)))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(taken.has(id) ? t('chHeldBy', taken.get(id)) : itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
   const all = [...ig.set].map(itemObj).filter((o) => o && HOLDABLE.includes(o.g)).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
   const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
   ${mb.item ? `<div class="list" style="margin-top:10px"><button class="lrow" data-i="0"><span class="grow" style="color:var(--accent)">${esc(t('noItem'))}</span></button></div>` : ''}

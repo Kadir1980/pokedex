@@ -59,6 +59,7 @@ const T = {
     pickStarter: 'Pick your starter above to leave out the other two.',
     goodTypes: 'Good attacking types', byTypeOnly: 'by type only', superOn: (a, b) => `Super effective on ${a} of ${b}`, noBossMoves: "Moves aren't listed for this game.",
     more: 'More', locations: 'Locations', locSub: (g) => `Routes and areas in ${g}`, abilSub: 'Effects and who has them', chart: 'Type chart', chartSub: (n) => `Generation ${n} matchups`, natures: 'Natures', natSub: 'Stat boosts and flavours',
+    itemOldName: (n, g) => `Called ${n} in German before ${g}.`,
     haptics: 'Haptic feedback', hapticsSub: 'A light tick when you switch or pick something',
     backupTeams: 'Back up teams', backupTeamsSub: 'Save all teams to a file', restoreTeams: 'Restore teams', restoreTeamsSub: 'Add the teams from a backup file',
     backupDone: 'Backup saved', backupEmpty: 'There are no teams to back up yet.', restoreBad: "That file isn't a team backup.", restoreNone: 'All teams in the backup are already here.',

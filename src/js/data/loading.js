@@ -124,6 +124,10 @@ const moveName = (id) => (isDE() && DE.moves[id] ? DE.moves[id][0] : (MOVE.get(i
 const moveDesc = (id) => (isDE() && DE.moves[id] && DE.moves[id][1] ? DE.moves[id][1] : (MOVE.get(id) || { eff: '' }).eff);
 const abilName = (id) => (isDE() && DE.abil[id] ? DE.abil[id][0] : (ABIL.get(id) || { name: '?' }).name);
 const abilDesc = (id) => (isDE() && DE.abil[id] && DE.abil[id][1] ? DE.abil[id][1] : (ABIL.get(id) || { eff: '' }).eff);
+// German item names that changed over the years, so a search for the name a player knows still finds
+// the item: id -> [old name, the game it was renamed in]. Add more when they turn up.
+const ITEM_OLD_DE = { 230: ['Seegesang', 'Schwert & Schild'] };
+const itemOldNames = (id) => (ITEM_OLD_DE[id] ? ITEM_OLD_DE[id][0] : '');
 function itemName(id) {
   const ig = G && IG[G.id], o = itemObj(id);
   if (!isDE() && ig && ig.n && ig.n[id]) return ig.n[id]; // Generation 1-2 spellings

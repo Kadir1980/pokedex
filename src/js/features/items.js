@@ -191,7 +191,7 @@ function renderItems(v) {
     const q = norm(v.state.q || ''), g = v.state.g, sec = [];
     for (const gg of groups) {
       if (g && g !== gg) continue;
-      const list = all.filter((o) => grpOf(o) === gg && (!q || norm(itemName(o.id)).includes(q) || norm(o.en).includes(q))).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
+      const list = all.filter((o) => grpOf(o) === gg && (!q || norm(itemName(o.id)).includes(q) || norm(o.en).includes(q) || (itemOldNames(o.id) && norm(itemOldNames(o.id)).includes(q)))).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
       if (list.length) sec.push([t('ig_' + gg), list.map((o) => itemRow(o.id)).join(''), list.length]);
     }
     if (!g || g === 'tm') {
@@ -232,6 +232,7 @@ function renderItem(v) {
   const own = isDE() ? ig.d[key] : ig.f[key];
   let h = `<div class="ihero">${itemIcon(o.id, 64)}<div class="grow"><h2>${esc(name)}</h2><div class="tags">${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>`;
   if (!ig.set.has(o.id)) h += `<p class="note">${esc(t('itemNotIn', gameName(G)))}</p>`;
+  if (isDE() && ITEM_OLD_DE[o.id]) h += `<p class="note">${esc(t('itemOldName', ...ITEM_OLD_DE[o.id]))}</p>`;
   if (!isDE() && o.eff) h += `<h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff)}</p></div>`;
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
   if (ig.set.has(o.id) || acqOf(key).length) h += whereHtml(key);
@@ -251,7 +252,7 @@ function pickItem(mb, done, taken) {
   const ig = IG[G.id], u = usageOf(mb.pid);
   taken = taken || new Map(); // item -> the teammate holding it (Champions: one of each item)
   const top = u ? u[2].filter(([id]) => itemObj(id) && ig.set.has(id)) : [];
-  const row = (id, extra) => `<button class="irow${taken.has(id) ? ' taken' : ''}" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(taken.has(id) ? t('chHeldBy', taken.get(id)) : itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
+  const row = (id, extra) => `<button class="irow${taken.has(id) ? ' taken' : ''}" data-i="${id}" data-q="${esc(norm(itemName(id)) + ' ' + norm(itemObj(id).en) + ' ' + norm(itemOldNames(id)))}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(taken.has(id) ? t('chHeldBy', taken.get(id)) : itemText(id))}</small></span>${extra || ''}${mb.item === id ? ICON.check : ''}</button>`;
   const all = [...ig.set].map(itemObj).filter((o) => o && HOLDABLE.includes(o.g)).sort((a, b) => itemName(a.id).localeCompare(itemName(b.id), locale()));
   const html = `<div class="pad"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchItems'))}" aria-label="${esc(t('searchItems'))}" autocomplete="off" autocorrect="off" spellcheck="false"></label></div>
   ${mb.item ? `<div class="list" style="margin-top:10px"><button class="lrow" data-i="0"><span class="grow" style="color:var(--accent)">${esc(t('noItem'))}</span></button></div>` : ''}
