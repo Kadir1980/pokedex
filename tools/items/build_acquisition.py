@@ -69,7 +69,9 @@ ALIASES = {
 # the way a few notes are written -> German; anything else stays English
 NOTE_DE = [
     (r'^With Dowsing Machine$', 'Mit Itemradar'), (r'^Dowsing Machine$', 'Mit Itemradar'), (r'^With Dowsing MCHN$', 'Mit Itemradar'),
-    (r'^With Itemfinder$', 'Mit Detektor'), (r'^Winter Only$', 'Nur im Winter'), (r'^Spring Only$', 'Nur im Frühling'),
+    (r'^With Itemfinder$', 'Mit Detektor'), (r'^Dustcloud$', 'Staubwolke'), (r'^Dirtclouds?$', 'Staubwolken'),
+    (r'^Berry Master$', 'Beerenmeister'), (r"^Mom's Savings$", 'Von Mamas Ersparnissen'), (r'^Gym$', 'Arena'),
+    (r'^Post-National Dex$', 'Nach dem Nationalen Pokédex'), (r'^Main Access$', 'Haupteingang'), (r'^Winter Only$', 'Nur im Winter'), (r'^Spring Only$', 'Nur im Frühling'),
     (r'^Summer Only$', 'Nur im Sommer'), (r'^Autumn Only$', 'Nur im Herbst'), (r'^Black Only$', 'Nur in Schwarz'),
     (r'^White Only$', 'Nur in Weiß'), (r'^Diamond Only$', 'Nur in Diamant'), (r'^Pearl Only$', 'Nur in Perl'),
     (r'^Scarlet Only$', 'Nur in Karmesin'), (r'^Violet Only$', 'Nur in Purpur'), (r'^Sword Only$', 'Nur in Schwert'),
@@ -169,7 +171,93 @@ def german_places():
     return out
 
 
+# place and source names that the app's data and PokéAPI don't translate: fixed names first, then patterns
+PLACE_DE = {
+    'floating Poke Ball': 'Schwebender Pokéball', 'Gold Bonus Poke Ball': 'Goldener Bonus-Pokéball',
+    'Drop reward from Max Raid Battles': 'Belohnung aus Dyna-Raids', 'Raid Battles of this type': 'Raids dieses Typs',
+    'Wild Area': 'Naturzone', 'Rocket Hideout': 'Rocket-Versteck', 'Hidden items on overworld': 'Versteckte Items im Gelände',
+    'From Fan in Contest Hall': 'Von einem Fan in der Wettbewerbshalle', 'Dropped Item': 'Von wilden Pokémon fallen gelassen',
+    'PickUp Item': 'Durch Mitnahme', 'Pickup': 'Durch Mitnahme', 'Super Training': 'Supertraining', 'The Sewers': 'Illumina-Kanalisation',
+    'Lumiose Sewers': 'Illumina-Kanalisation', 'Vernal Avenue': 'Frühlingsallee', 'Estival Avenue': 'Sommerallee',
+    'Autumnal Avenue': 'Herbstallee', 'Hibernal Avenue': 'Winterallee', 'North Boulevard': 'Nordring', 'South Boulevard': 'Südring',
+    'Centrico Plaza': 'Zentral-Plaza', 'Quasartico Inc.': 'Quazar Corporation', 'Victory Road B2W2': 'Siegesstraße',
+    'From Secret Pal in Secret Base': 'Von einem Geheimfreund in der Geheimbasis', 'Talk to Following Pokémon': 'Mit dem Begleit-Pokémon reden',
+    'Tin Tower': 'Zinnturm', 'Burnt Tower': 'Turmruine', 'Request Rewards': 'Belohnung für Aufträge', 'Battle Frontier Shop': 'Laden der Kampfzone',
+    'Return with a Pokémon from a PokéJob': 'Mitbringsel von einem Poké-Job', 'Crafting': 'Herstellen', 'Partner Pokémon Gift': 'Geschenk des Partner-Pokémon',
+    'Café gift': 'Geschenk im Café', 'Berry Trees in all areas': 'Beerenbäume überall', 'Exchange at Game Arcade': 'Tausch in der Spielhalle',
+    'Exchange from Game Arcade': 'Tausch in der Spielhalle', 'Unobtainable': 'Nicht erhältlich', 'Fishing': 'Beim Angeln',
+    'Loto-ID Reward in Pokémon Centers': 'Loto-ID im Pokémon-Center', 'Must transfer from Ruby, Sapphire or Emerald': 'Nur per Übertragung aus Rubin, Saphir oder Smaragd',
+    'Transfer from DPt': 'Per Übertragung aus Diamant, Perl oder Platin', 'Capture Reward': 'Belohnung fürs Fangen',
+    'Wyndon Stadium': 'Stadion von Score City', 'Ramanas Park': 'Ramanas-Park', 'Space-time Distortion Items': 'Items in Raum-Zeit-Verzerrungen',
+    'On floor in Space-time Distortions': 'Am Boden in Raum-Zeit-Verzerrungen', 'Boxes in Cobalt Coastlands': 'Kisten im Kobalt-Küstenland',
+    'Pokémon World Tournament': 'Pokémon World Tournament', 'Battle Maison Prize': 'Preis im Kampfschloss', 'Destroy': 'Zerstören',
+    'Click Here for Full Details': '', 'Farm Harvest': 'Ernte', 'Sightseeing': 'Sightseeing', 'Treehouse': 'Baumhaus',
+    'Walk with a Pokémon in the PokéBall Plus': 'Mit einem Pokémon im Pokéball Plus spazieren gehen',
+    'Walk with a Pokémon in a Poké Ball Plus': 'Mit einem Pokémon im Pokéball Plus spazieren gehen',
+    'From wild Pokémon that come into your Camp': 'Von wilden Pokémon, die ins Camp kommen', 'Town Outskirts': 'Stadtrand',
+    'Galactic Warehouse': 'Galaktik-Lagerhaus', 'Team Galactic Warehouse': 'Galaktik-Lagerhaus', 'Veilstone Galactic Building': 'Galaktik-Gebäude in Schleiede',
+    'Eterna Galactic Building': 'Galaktik-Gebäude in Ewigenau', 'Aqua Hideout': 'Aqua-Versteck', 'Mirage Island': 'Illusionsinsel',
+}
+# Z-A: Serebii's English district colours -> the German names ("Vert Sector 8" -> "Verte-Bezirk 8")
+ZA_COLOUR = {'Vert': ('Verte', 'Vert', 'Verte'), 'Magenta': ('Rose', 'Rose', 'Rose'), 'Rouge': ('Rouge', 'Rouge', 'Rouge'),
+             'Jaune': ('Jaune', 'Jaune', 'Jaune'), 'Bleu': ('Cyan', 'Cyan', 'Cyan')}
+PLACE_RULES = [
+    (r'^(Vert|Magenta|Rouge|Jaune|Bleu) Sector (\d+)(.*)$', lambda m: f'{ZA_COLOUR[m[1]][0]}-Bezirk {m[2]}{m[3]}'),
+    (r'^(Vert|Magenta|Rouge|Jaune|Bleu) District$', lambda m: f'{ZA_COLOUR[m[1]][0]}-Bezirk'),
+    (r'^(Vert|Magenta|Rouge|Jaune|Bleu) Street$', lambda m: f'Boulevard {ZA_COLOUR[m[1]][1]}'),
+    (r'^(Vert|Magenta|Rouge|Jaune|Bleu) Plaza$', lambda m: f'Place {ZA_COLOUR[m[1]][2]}'),
+    (r'^Wild Zone (\d+)$', lambda m: f'Wildsektor {m[1]}'),
+    (r'^(\d) Star Raids$', lambda m: f'{m[1]}-Sterne-Raids'),
+    (r'^Side Mission (\d+)(.*)$', lambda m: f'Nebenmission {m[1]}{m[2]}'),
+    (r'^(Lumiose|Paldea|Kitakami|Blueberry|Hisui) Poké[Dd]ex Completion Reward$',
+     lambda m: f'Belohnung für den vollständigen {dict(Lumiose="Illumina", Blueberry="Blaubeer").get(m[1], m[1])}-Pokédex'),
+    (r'^Crafting Recipe: Defeat Team Star Boss (.+)$', lambda m: f'Rezept: Team-Star-Boss {m[1]} besiegen'),
+    (r'^Gift for completion of (.+)$', lambda m: f'Geschenk für den Abschluss von {m[1]}'),
+    (r'^Catch/Transfer lots of (.+)$', lambda m: f'Viele {SPECIES_DE.get(norm(m[1]), m[1])} fangen oder verschicken'),
+    (r'^Exchange (\d+)W with an? (.+) in the Wild Area$', lambda m: f'Für {m[1]} W bei {m[2]} in der Naturzone tauschen'),
+]
+SPECIES_DE = {}
+_ZA = '(Vert|Magenta|Rouge|Jaune|Bleu)'
+NOTE_RULES = [  # notes name Z-A places too ("Vert Sector 7, Mega Shard Shop"), Pokéwalker steps, raid levels
+    (r'\b' + _ZA + r' Sector (\d+)', lambda m: f'{ZA_COLOUR[m[1]][0]}-Bezirk {m[2]}'),
+    (r'\b' + _ZA + r' Street\b', lambda m: f'Boulevard {ZA_COLOUR[m[1]][1]}'),
+    (r'\b' + _ZA + r' Plaza\b', lambda m: f'Place {ZA_COLOUR[m[1]][2]}'),
+    (r'\bWild Zone (\d+)', lambda m: f'Wildsektor {m[1]}'),
+    (r'^in (\d) Star Hyperspace Zone with relevant Item Power$', lambda m: f'in einer {m[1]}-Sterne-Hyperraum-Zone mit passender Item-Kraft'),
+    (r'^(\d+)\+ Steps, Pokéwalker$', lambda m: f'ab {m[1]} Schritten, Pokéwalker'),
+    (r'\bMega Shard Shop\b', lambda m: 'Mega-Splitter-Laden'),
+    (r'^B(\d)F$', lambda m: f'UG{m[1]}'),
+]
+
+
+def place_de(p, de_places):
+    if p in SOURCE_DE:
+        return SOURCE_DE[p]
+    if p in PLACE_DE:
+        return PLACE_DE[p]
+    got = de_places.get(place_key(p))
+    if got:
+        return got
+    for pat, fn in PLACE_RULES:
+        m = re.match(pat, p)
+        if m:
+            return fn(m)
+    # "Lilycove City PokéMart", "Celadon City Department Store": the shop, in the German town
+    m = re.match(r'^(.+?)\s+(PokéMart|Poké Mart|Department Store|Dept\.? Store|Store|Mart|Herb Shop|Game Corner)$', p)
+    if m:
+        town = de_places.get(place_key(m[1])) or de_places.get(place_key(m[1] + ' City')) or m[1]
+        shop = {'PokéMart': 'Pokémon-Markt', 'Poké Mart': 'Pokémon-Markt', 'Herb Shop': 'Kräuterladen',
+                'Game Corner': 'Spielhalle'}.get(m[2], 'Kaufhaus')
+        return f'{shop} in {town}'
+    return p
+
+
 def note_de(s):
+    s = s.strip()
+    if s in ('/', '-'):
+        return s
+    for pat, fn in NOTE_RULES:
+        s = re.sub(pat, fn, s)
     for pat, rep in NOTE_DE:
         if re.match(pat, s, re.I):
             return re.sub(pat, rep, s, flags=re.I)
@@ -446,6 +534,10 @@ def main():
         if r[1].endswith(' Feather'):
             items_by_norm.setdefault(norm(r[1][:-8] + ' Wing'), r[0])
     SPECIES.update(norm(r[1]) for r in load_json(os.path.join(DATA, 'core.json'))['species'])
+    de_sp = load_json(os.path.join(DATA, 'de.json')).get('sp') or {}
+    for r in load_json(os.path.join(DATA, 'core.json'))['species']:
+        if str(r[0]) in de_sp:
+            SPECIES_DE[norm(r[1])] = de_sp[str(r[0])][0]
     de_places = german_places()
     dex = {}  # game id -> item id -> rows, from the itemdex pages
     ddir = os.path.join(raw, 'itemdex')
@@ -480,6 +572,8 @@ def main():
                 continue
             rows, seen = [], {}
             for kind, name, note in aq[key]:
+                if PLACE_DE.get(name) == '':
+                    continue
                 if (kind, name, note) in seen:
                     seen[(kind, name, note)][3:] = [seen[(kind, name, note)][3] + 1 if len(seen[(kind, name, note)]) > 3 else 2]
                     continue
@@ -494,7 +588,7 @@ def main():
                 seen[(kind, name, note)] = row
                 rows.append(row)
             out[key] = rows
-        d['ap'] = [[p, SOURCE_DE.get(p) or de_places.get(place_key(p)) or p] for p in places]
+        d['ap'] = [[p, place_de(p, de_places)] for p in places]
         d['an'] = [[n, note_de(n)] for n in notes]
         d['aq'] = out
         with open(path, 'w', encoding='utf-8') as f:
