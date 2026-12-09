@@ -141,6 +141,16 @@ const tests = [
     expect(!dialog && !(await p.locator('img[src="x"]').count()), 'team name was not escaped');
     return p;
   }],
+  ['the best of 100 simulated battles can be watched again', async (b) => {
+    const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
+    await p.locator('[data-act=bsim]').click();
+    await p.locator('[data-act=bbest]').waitFor({ timeout: 180000 });
+    await p.locator('[data-act=bbest]').click();
+    await p.locator('.bturn', { hasText: 'Wiederholung' }).waitFor({ timeout: 40000 });
+    expect(!(await p.locator('[data-act=bmove]').count()), 'a replay must not offer moves');
+    await p.locator('[data-act=bagain]').waitFor({ timeout: 300000 });
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();
