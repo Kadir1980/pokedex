@@ -126,9 +126,10 @@ function bSprite(v, side, pid) {
   img.onload = () => {
     if (+pic.dataset.mon !== pid) return;
     // pixel sprites at a size that suits the spot: the near side a little larger, like the games' camera
-    const spot = pic.parentElement.offsetHeight || 140, k = Math.max(1, spot / (side === 'p1' ? 92 : 88));
+    // never wider or taller than the spot, so big Pokémon (Charizard, Haxorus) stay clear of the name card
+    const sp = pic.parentElement, spot = sp.offsetHeight || 140, wide = sp.offsetWidth || spot;
+    const k = Math.min(Math.max(1, spot / (side === 'p1' ? 110 : 88)), (wide * 1.02) / img.naturalWidth, (spot * (side === 'p1' ? 0.98 : 1.02)) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px';
-    img.style.maxHeight = Math.round(spot * (side === 'p1' ? 1.15 : 1.05)) + 'px';
     const a = pic.querySelector('.art');
     pic.insertBefore(img, a);
     if (a) a.remove();

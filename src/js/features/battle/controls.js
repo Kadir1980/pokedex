@@ -1,3 +1,19 @@
+// where the fight takes place, from the trainer and the place: gyms in the leader's type colour, the
+// League in purple and gold, and outside a route, forest, cave, beach, snowfield, desert, volcano or city
+function bScene(b) {
+  if (!b) return ['route', 0];
+  const l = String(b.l || '').toLowerCase(), ty = +b.t || 0;
+  if (b.c === 'e4' || b.c === 'champ' || /league|plateau|elite/.test(l)) return ['league', ty];
+  if (b.c === 'gym' || /\bgym\b|stadium|arena|dojo|battle (tower|tree|maison|frontier|subway)/.test(l)) return ['gym', ty];
+  if (/volcan|lava|chimney|magma|stark mountain|blaze/.test(l)) return ['volcano', ty];
+  if (/snow|\bice\b|icy|frost|glacier|freez|winter|tundra|lanakila|snowpoint|glaseado|circhester|spikemuth/.test(l)) return ['snow', ty];
+  if (/cave|tunnel|cavern|grotto|\bmt\.? |mount |mountain|chasm|ruins|catacomb|underground|\bmine\b|victory road|seafloor|depths|crater|hollow/.test(l)) return ['cave', ty];
+  if (/desert|sand|dune|asado|wasteland|badlands/.test(l)) return ['desert', ty];
+  if (/sea\b|ocean|beach|coast|island|lake|\bbay\b|harbou?r|port|shore|river|marsh|swamp|wetland|isle|cove|pier|canal/.test(l)) return ['beach', ty];
+  if (/forest|wood|jungle|grove|garden|park|meadow|orchard/.test(l)) return ['forest', ty];
+  if (/city|town|tower|building|hq|hideout|base|lab\b|hall|academy|school|plaza|mansion|corp|company|ship|warehouse|station|street|district|village/.test(l)) return ['city', ty];
+  return ['route', ty];
+}
 // after the last line: the trainer comes back, then the result
 async function bFinish(v) {
   const st = v.state, id = st.id;
@@ -127,7 +143,8 @@ function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');
   v.title(st.last ? st.last.p2.name : t('battle'));
-  v.sc.innerHTML = `<div class="bt"><div class="bfield" data-w=""><div class="bwx" aria-hidden="true"></div>
+  const [scene, acc] = bScene(st.foeB);
+  v.sc.innerHTML = `<div class="bt"><div class="bfield" data-w="" data-scene="${scene}" style="--acc:${TCOL[acc] || '#8A8F98'}"><div class="bwx" aria-hidden="true"></div>
       <div class="bfoe"><button class="binfo off" data-act="binfo" data-s="p2" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button><div class="bspot"><div class="bpic out"></div></div></div>
       <div class="bme"><div class="bspot"><div class="bpic out"></div></div><button class="binfo off" data-act="binfo" data-s="p1" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button></div></div>
     <div class="btext" aria-live="polite"><p>${esc(t('battleLoading'))}</p><div class="bside"><span class="bturn"></span><span class="bbtns"><button class="bsnd" data-act="bsnd" aria-pressed="${sndOn()}" aria-label="${esc(t('bSoundBtn'))}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="bspeed${st.fast ? ' on' : ''}" data-act="bspeed" aria-pressed="${!!st.fast}" aria-label="${esc(t('bSpeed'))}"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 2.5v11l8.5-5.5zM12.5 2.5v11L21 8z" fill="currentColor"/></svg></button></span></div></div>

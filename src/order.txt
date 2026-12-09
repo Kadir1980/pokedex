@@ -11,6 +11,7 @@ styles/champions.css
 styles/battle-setup.css
 styles/battle-fight.css
 styles/battle-fx.css
+styles/battle-scene.css
 styles/components.css
 styles/pokemon-detail.css
 styles/trainers.css
