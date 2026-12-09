@@ -1,0 +1,141 @@
+/* ---------------- navigation ---------------- */
+const STACKS = { hub: [], dex: [], team: [] };
+let TAB = 'hub';
+function View(o) {
+  const el = document.createElement('section');
+  el.className = 'view ' + (o.cls || '');
+  el.innerHTML = `<header class="nav"><div>${o.back ? `<button class="nav-back">${ICON.back}<span></span></button>` : ''}</div><h1 class="nav-t"></h1><div class="nav-r">${o.gear ? `<button class="gear">${ICON.gear}</button>` : ''}</div></header><div class="scroller"></div>`;
+  const v = { el, o, route: o.route || null, sc: el.querySelector('.scroller'), nav: el.querySelector('.nav'), state: o.state || {} };
+  v.title = (s) => { el.querySelector('.nav-t').textContent = s; };
+  v.render = () => { const b = el.querySelector('.nav-back span'); if (b) b.textContent = t('back'); const g = el.querySelector('.nav .gear'); if (g) g.setAttribute('aria-label', t('settings')); o.render(v); };
+  if (o.large) v.sc.addEventListener('scroll', () => v.nav.classList.toggle('show-t', v.sc.scrollTop > 40), { passive: true });
+  else if (!o.cls) v.nav.classList.add('show-t');
+  const b = el.querySelector('.nav-back');
+  if (b) b.addEventListener('click', () => { if (!(o.guard && o.guard(v))) pop(); });
+  if (o.gear) el.querySelector('.nav .gear').addEventListener('click', () => push(viewSettings()));
+  v.sc.addEventListener('click', (e) => onTap(e, v));
+  return v;
+}
+function push(v, tab = TAB, animate = true) {
+  const st = STACKS[tab], prev = st[st.length - 1];
+  st.push(v);
+  v.render();
+  $('#tab-' + tab).appendChild(v.el);
+  if (prev) {
+    if (!animate || reduced()) prev.el.classList.add('behind', 'gone');
+    else {
+      v.el.classList.add('enter');
+      void v.el.offsetWidth;
+      v.el.classList.remove('enter');
+      prev.el.classList.add('behind');
+      setTimeout(() => { if (prev.el.classList.contains('behind')) prev.el.classList.add('gone'); }, 360);
+    }
+  }
+  saveNav();
+}
+function pop(toRoot) {
+  const st = STACKS[TAB];
+  while (st.length > 1) {
+    const v = st.pop(), prev = st[st.length - 1];
+    if (toRoot && st.length > 1) { v.el.remove(); continue; }
+    prev.el.classList.remove('gone', 'behind', 'drag');
+    prev.el.style.transform = '';
+    if (prev.o.fresh) { const y = prev.sc.scrollTop; prev.render(); prev.sc.scrollTop = y; } // shows edits made deeper in the stack
+    if (reduced()) v.el.remove();
+    else { v.el.classList.remove('drag'); v.el.style.transform = ''; v.el.classList.add('enter'); setTimeout(() => v.el.remove(), 360); }
+    if (!toRoot) break;
+  }
+  saveNav();
+}
+function setTab(tb, quiet) {
+  if (tb === TAB && !quiet) {
+    if (STACKS[tb].length > 1) { const top = STACKS[tb][STACKS[tb].length - 1]; if (!(top.o.guard && top.o.guard(top))) pop(true); }
+    else STACKS[tb][0].sc.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    return;
+  }
+  TAB = tb;
+  for (const k in STACKS) $('#tab-' + k).hidden = k !== tb;
+  const top = STACKS[tb][STACKS[tb].length - 1];
+  if (top && top.o.onShow) { const y = top.sc.scrollTop; top.render(); top.sc.scrollTop = y; }
+  document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  saveNav();
+}
+function saveNav() {
+  if (!G) return;
+  const st = {};
+  for (const k in STACKS) st[k] = STACKS[k].slice(1).map((v) => v.route).filter(Boolean);
+  store.set('nav', { tab: TAB, st });
+}
+const ROUTES = {
+  mon: (a) => (MON.has(a) ? viewMon(a) : null),
+  move: (a) => (MOVE.has(a) ? viewMove(a) : null),
+  abil: (a) => (ABIL.has(a) ? viewAbility(a) : null),
+  boss: (a) => (GD.boss[a] ? viewBoss(a) : null),
+  area: (a) => (GD.byArea.has(a) ? viewArea(a) : null),
+  item: (a) => (+a > 0 ? viewItem(+a) : null),
+  page: (a) => (PAGES[a] ? PAGES[a]() : null),
+  team: (a) => (teamById(a) ? viewTeam(a) : null),
+  member: (a) => { const [id, i] = String(a).split(':'); const tm = teamById(id); return tm && tm.mons[+i] ? viewMember(id, +i) : null; },
+};
+function restoreNav() {
+  const nav = store.get('nav', null);
+  if (!nav || !nav.st) return;
+  for (const k in STACKS) {
+    for (const r of (nav.st[k] || []).slice(0, 12)) {
+      const v = Array.isArray(r) && ROUTES[r[0]] ? ROUTES[r[0]](r[1]) : null;
+      if (v) push(v, k, false);
+    }
+  }
+  if (STACKS[nav.tab]) setTab(nav.tab, true);
+}
+function resetStacks() {
+  for (const k in STACKS) {
+    while (STACKS[k].length > 1) STACKS[k].pop().el.remove();
+    const root = STACKS[k][0];
+    root.el.classList.remove('behind', 'gone');
+    root.render();
+  }
+}
+function rerenderAll() {
+  for (const k in STACKS) for (const v of STACKS[k]) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+}
+function chrome() {
+  document.documentElement.lang = LANG;
+  const lab = { hub: t('tab_hub'), dex: t('tab_dex'), team: t('tab_team') };
+  document.querySelectorAll('.tabbar button').forEach((b) => { b.querySelector('span').textContent = lab[b.dataset.tab]; });
+  $('#sheetTitle').textContent = t('yourGame');
+  $('#sheetDone').textContent = t('done');
+}
+// swipe from the left edge to go back
+{
+  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null;
+  document.addEventListener('touchstart', (e) => {
+    const st = STACKS[TAB];
+    const tt = e.touches[0];
+    const left = tt.clientX - $('#app').getBoundingClientRect().left;
+    if (st.length < 2 || left > 24 || !$('#sheet').hidden) return;
+    on = true; sx = tt.clientX; sy = tt.clientY; dx = 0; cur = st[st.length - 1]; prev = st[st.length - 2];
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    const tt = e.touches[0];
+    dx = Math.max(0, tt.clientX - sx);
+    if (Math.abs(tt.clientY - sy) > 40 && dx < 30) { on = false; return; }
+    cur.el.classList.add('drag');
+    prev.el.classList.add('drag');
+    prev.el.classList.remove('gone');
+    cur.el.style.transform = `translateX(${dx}px)`;
+    prev.el.style.transform = `translateX(${-26 + (dx / cur.el.offsetWidth) * 26}%)`;
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!on) return;
+    on = false;
+    cur.el.classList.remove('drag');
+    prev.el.classList.remove('drag');
+    cur.el.style.transform = '';
+    prev.el.style.transform = '';
+    if (dx > 90 && !(cur.o.guard && cur.o.guard(cur))) pop();
+    else prev.el.classList.add('gone');
+  });
+}
+

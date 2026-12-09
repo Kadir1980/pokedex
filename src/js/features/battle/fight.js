@@ -1,0 +1,242 @@
+// the boxes with name, level, HP and changes; the HP number counts while the bar drains
+const bBoxHtml = () => '<div class="bbox"><div class="bnm"><b></b><span class="lv"></span><em class="st" hidden></em><em class="tera" hidden></em></div><div class="bhp"><i></i></div><div class="bmeta"><span class="bballs"></span><span class="hpt"></span></div><div class="bboost"></div></div>';
+const hpCol = (p) => (p > 50 ? 'var(--good)' : p > 20 ? '#E8A21B' : 'var(--bad)');
+function bSync(v) {
+  const st = v.state, sn = st.snap;
+  if (!sn) return;
+  for (const side of ['p1', 'p2']) {
+    const btn = v.sc.querySelector(side === 'p1' ? '.bme .binfo' : '.bfoe .binfo'), mon = sn[side].active;
+    if (!btn) continue;
+    const show = !!(st.out[side] && mon && !st.down[side]), box = btn.firstElementChild;
+    if (!show) { btn.classList.add('off'); btn.setAttribute('aria-hidden', 'true'); btn.tabIndex = -1; continue; }
+    if (btn.classList.contains('off')) {
+      btn.classList.remove('off');
+      btn.removeAttribute('aria-hidden');
+      btn.tabIndex = 0;
+      bAnim(v, box, [{ transform: `translateX(${side === 'p1' ? 24 : -24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 280, { easing: 'ease-out' });
+    }
+    const pid = bPid(st, side, mon.species), pct = Math.max(0, Math.min(100, (mon.hp / (mon.maxhp || 1)) * 100));
+    box.querySelector('b').textContent = spName(MON.get(pid).sid);
+    box.querySelector('.lv').textContent = `Lv. ${mon.level}`;
+    const s = BST[mon.status], em = box.querySelector('.st');
+    if (s) {
+      if (em.hidden || em.textContent !== s[0]) { em.textContent = s[0]; em.style.background = s[1]; em.hidden = false; bAnim(v, em, [{ transform: 'scale(1.7)' }, { transform: 'none' }], 320); }
+    } else em.hidden = true;
+    const te = box.querySelector('.tera'), ty = mon.tera ? typeIdOf(mon.tera) : 0;
+    if (ty) { te.textContent = tname(ty); te.style.background = TCOL[ty]; te.hidden = false; } else te.hidden = true;
+    const bar = box.querySelector('.bhp i');
+    bar.style.width = pct + '%';
+    bar.style.background = hpCol(pct);
+    const team = sn[side].team, total = Math.max(sn[side].total || 0, team.length);
+    box.querySelector('.bballs').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${team[i] && team[i].fainted ? 'out' : team[i] && team[i].status ? 'st' : 'on'}"></i>`).join('');
+    bCount(v, box.querySelector('.hpt'), side, side === 'p1' ? mon.hp : Math.round(pct), side === 'p1' ? mon.maxhp : 0);
+    box.querySelector('.bboost').innerHTML = Object.entries(mon.boosts || {}).filter(([, x]) => x).map(([k, x]) => `<span class="${x > 0 ? 'up' : 'down'}">${BOOST_LABEL[k] || k} ${x > 0 ? '+' : '−'}${Math.abs(x)}</span>`).join('') + (mon.vol || []).filter((x) => x !== 'dynamax').map((x) => `<span class="vol">${esc(t('bVol_' + x))}</span>`).join('');
+    bPic(v, side).classList.toggle('dmax', (mon.vol || []).includes('dynamax'));
+  }
+  const chip = v.sc.querySelector('.bturn');
+  if (chip) { chip.textContent = st.turn ? t('battleTurn', st.turn) : ''; }
+}
+function bCount(v, el, side, to, max) {
+  const st = v.state, from = st.hpShown[side] == null ? to : st.hpShown[side];
+  st.hpShown[side] = to;
+  const fmt = (x) => (max ? `${x}/${max}` : pct(x));
+  if (from === to || !motionOK()) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 600 * (st.fast ? 0.6 : 1);
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    el.textContent = fmt(Math.round(from + (to - from) * k));
+    if (k < 1 && el.isConnected && st.hpShown[side] === to) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function startFight(v) {
+  const st = v.state, msg = battleMsg(v);
+  if (!msg) return;
+  sndInit();
+  battleStop(v);
+  const id = 'b' + Date.now();
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, names: null, lead: false, last: msg, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
+  st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
+  st.off = battleEngine().on((m) => {
+    if (m.id !== st.id) return;
+    if (m.t === 'started') { st.names = { p1: m.p1.map(bid), p2: m.p2.map(bid) }; return; }
+    if (m.t === 'error') {
+      st.over = 'error';
+      st.outro = 'done';
+      st.queue.length = 0;
+      bSayNow(v, t('bFailed'));
+      if (!st.playing) bResult(v);
+      return;
+    }
+    if (m.t !== 'log') return;
+    const items = m.items;
+    // like the games, the opponent sends out first
+    if (!st.lead) {
+      const i1 = items.findIndex((x) => x.k === 'switch' && String(x.a[0]).startsWith('p1')), i2 = items.findIndex((x) => x.k === 'switch' && String(x.a[0]).startsWith('p2'));
+      if (i1 >= 0 && i2 >= 0) {
+        st.lead = true;
+        if (i2 > i1) { const s2 = items.splice(i2, 1)[0]; items.splice(i1, 0, s2); items[i1 + 1].snap = s2.snap; }
+      }
+    }
+    st.queue.push(...items);
+    if (m.request) st.req = st.lastReq = m.request;
+    bRun(v);
+  });
+  battleEngine().send({ t: 'start', id, ...msg });
+  v.render();
+  v.sc.scrollTop = 0;
+}
+async function bRun(v) {
+  const st = v.state, id = st.id;
+  if (st.playing) return;
+  st.playing = true;
+  bControls(v, true);
+  while (st.queue.length && st.id === id && v.el.isConnected && st.phase === 'fight') {
+    while (v.el.isConnected && !shownNow(v.el) && st.id === id) await new Promise((r) => setTimeout(r, 300));
+    if (st.id !== id || !v.el.isConnected) break;
+    try {
+      await bStep(v, st.queue.shift());
+    } catch (e) { /* a broken animation must not stop the battle */ }
+  }
+  if (st.id !== id) return;
+  st.playing = false;
+  if (!v.el.isConnected || st.phase !== 'fight') return;
+  if (st.over) bFinish(v);
+  else bControls(v);
+}
+async function bStep(v, it) {
+  const st = v.state, k = it.k, a = it.a || [], kw = it.kw || {}, lines = it.text || [], id = st.id;
+  const side = String(a[0] || '').startsWith('p1') ? 'p1' : 'p2';
+  const gone = () => st.id !== id || !v.el.isConnected;
+  if (it.snap) st.snap = it.snap;
+  // "It's super effective!" and "A critical hit!" come after the hit, like in the games
+  if (st.after.length && !['-damage', '-crit', '-supereffective', '-resisted'].includes(k)) { const x = st.after; st.after = []; await bSay(v, x); }
+  switch (k) {
+    case 'turn':
+      st.turn = +a[0];
+      st.log.push({ turn: st.turn });
+      bSync(v);
+      return;
+    case 'start': {
+      bSfx(v, 'start');
+      const say = bSay(v, [t('bChallenge', st.last.p2.name)]);
+      await bTrainerIn(v);
+      return say;
+    }
+    case 'win': case 'tie':
+      st.over = k === 'tie' ? 'tie' : a[0] === BATTLE_ME ? 'win' : 'loss';
+      return;
+    case 'error':
+      st.req = st.lastReq;
+      return;
+    case 'switch': case 'drag': case 'replace': {
+      const pid = bPid(st, side, String(a[1]).split(',')[0]);
+      let rest = lines;
+      if (st.out[side] && !bPic(v, side).classList.contains('out')) {
+        if (lines.length > 1) { await bSay(v, [lines[0]]); rest = lines.slice(1); }
+        if (gone()) return;
+        await bRecallFx(v, side);
+      }
+      if (side === 'p2') await bTrainerOut(v);
+      if (gone()) return;
+      const say = bSay(v, rest);
+      st.hpShown[side] = null;
+      st.out[side] = '';
+      st.down[side] = false;
+      bSync(v);
+      await bSendFx(v, side, pid);
+      if (gone()) return;
+      st.out[side] = a[1];
+      bSync(v);
+      return say;
+    }
+    case 'move': {
+      st.mover = side;
+      if (side === 'p1' && st.snap.p1.active) st.hitter = st.snap.p1.active.species;
+      const say = bSay(v, lines);
+      await bMoveFx(v, side, a[1], a[2], kw);
+      return say;
+    }
+    case '-crit': case '-supereffective': case '-resisted':
+      st.hit[k.slice(1)] = true;
+      st.after.push(...lines);
+      return;
+    case '-damage': {
+      const h = st.hit, after = st.after;
+      st.hit = {};
+      st.after = [];
+      const from = bid(kw.from || '');
+      if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
+      else if (BST[from]) await bStatusFx(v, side, from);
+      else bSfx(v, 'hit', { kind: 'weak', pan: sidePan(side) });
+      if (gone()) return;
+      bSync(v);
+      await bWait(v, kw.from ? 300 : 550);
+      return bSay(v, [...after, ...lines]);
+    }
+    case '-heal':
+      bSync(v);
+      if (kw.silent) return;
+      await Promise.all([bHealFx(v, side), bSay(v, lines)]);
+      return;
+    case 'faint':
+      if (side === 'p2' && st.mover === 'p1' && st.hitter) st.ko[st.hitter] = (st.ko[st.hitter] || 0) + 1;
+      await Promise.all([bFaintFx(v, side), bSay(v, lines)]);
+      if (gone()) return;
+      st.down[side] = true;
+      bSync(v);
+      return;
+    case '-boost': case '-unboost':
+      bSync(v);
+      await Promise.all([bBoostFx(v, side, k === '-boost'), bSay(v, lines)]);
+      return;
+    case '-status':
+      bSync(v);
+      await Promise.all([bStatusFx(v, side, a[1]), bSay(v, lines)]);
+      return;
+    case 'cant':
+      if (BST[a[1]]) { await Promise.all([bStatusFx(v, side, a[1]), bSay(v, lines)]); return; }
+      break;
+    case '-weather':
+      bWeather(v, a[0]);
+      break;
+    case 'detailschange': case '-formechange': {
+      const sp = String(a[1] || '').split(',')[0], pid = sp ? bPid(st, side, sp) : 0, nx = st.queue[0];
+      let pre = [], post = lines;
+      if (nx && ['-mega', '-primal', '-burst'].includes(nx.k) && String(nx.a[0] || '').slice(0, 2) === side) {
+        st.queue.shift();
+        if (nx.snap) st.snap = nx.snap;
+        pre = nx.text.slice(0, -1);
+        post = [...lines, ...nx.text.slice(-1)];
+      }
+      await bSay(v, pre);
+      if (gone()) return;
+      await bChangeFx(v, side, pid);
+      if (gone()) return;
+      bSync(v);
+      return bSay(v, post);
+    }
+    case '-mega': case '-primal': case '-burst':
+      await bSay(v, lines.slice(0, -1));
+      if (gone()) return;
+      await bChangeFx(v, side, 0);
+      if (gone()) return;
+      bSync(v);
+      return bSay(v, lines.slice(-1));
+    case '-terastallize':
+      await bChangeFx(v, side, 0, 'tera');
+      if (gone()) return;
+      bSync(v);
+      return bSay(v, lines.map(unparen));
+    case '-start':
+      if (a[1] === 'Dynamax') {
+        await bChangeFx(v, side, 0, '', true);
+        if (gone()) return;
+        bSync(v);
+        return bSay(v, lines.map(unparen));
+      }
+      break;
+  }
+  bSync(v);
+  await bSay(v, lines);
+}

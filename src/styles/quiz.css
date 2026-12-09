@@ -1,0 +1,38 @@
+/* quiz */
+.qtop{display:flex;justify-content:space-between;gap:8px;padding:6px var(--gy) 0 var(--gx);font-size:14px;color:var(--ink2)}
+.qtop b{color:var(--ink);font:800 17px/1 var(--round);font-variant-numeric:tabular-nums}
+.qstage{position:relative;height:min(52vw,230px);margin:10px var(--gy) 0 var(--gx);border-radius:20px;background:radial-gradient(circle at 50% 55%,#fff 0,#FFF3C4 45%,#F6C949 100%);overflow:hidden}
+.qstage .art{position:absolute;top:6%;left:50%;height:88%;width:auto;aspect-ratio:1;transform:translateX(-50%);transition:filter .5s ease}
+.qstage .art.sil{filter:brightness(0)}
+.qstage.open{background:radial-gradient(circle at 50% 55%,#fff 0,#E4F4FF 50%,#9CCBF0 100%)}
+.qtime{height:8px;margin:12px var(--gy) 0 var(--gx);border-radius:4px;background:var(--fill);overflow:hidden}
+.qtime i{display:block;height:100%;border-radius:4px;background:var(--good);transition:width .2s linear}
+.qtime.low i{background:var(--bad)}
+.qsec{display:flex;justify-content:space-between;padding:5px var(--gy) 0 var(--gx);font:700 14px/1.2 var(--round);font-variant-numeric:tabular-nums}
+.qsec .qnext{font:500 13px/1.2 var(--sans);color:var(--ink2)}
+.qguess{margin-top:10px}
+.qsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qsug:empty{display:none}
+.qsug .chip{min-height:36px;line-height:36px;font-size:14px}
+.qwrong{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:14px;color:var(--bad)}
+.card.qhints{margin-top:14px}
+.qh{display:flex;gap:12px;align-items:baseline;padding:10px 14px;border-bottom:.5px solid var(--line)}
+.qh:last-of-type{border-bottom:0}
+.qh>span{flex:none;width:96px;font-size:13px;color:var(--ink2)}
+.qh>div{flex:1;min-width:0;font-size:15px;line-height:1.35}
+.qh.new{animation:qin .35s ease}
+.qlet{font:700 17px/1 var(--round);letter-spacing:.06em}
+.qwait{margin:0;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.qres{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:12px;text-align:center}
+.qres b{font:700 15px/1.2 var(--sans);color:var(--ink2)}
+.qres.ok b{color:var(--good)}
+.qres .qnm{font:800 28px/1.15 var(--round)}
+.qres .qpts{font:700 15px/1.2 var(--round);color:var(--good)}
+.qbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.search.shake{animation:qshake .35s ease}
+.qtile .spr{filter:brightness(0) invert(1);opacity:.92}
+@keyframes qin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.qh.new,.search.shake{animation:none}.qstage .art{transition:none}}
+

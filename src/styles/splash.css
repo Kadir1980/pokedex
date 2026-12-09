@@ -1,0 +1,10 @@
+/* splash */
+#splash{position:absolute;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:14px;background:var(--red);color:#fff;text-align:center;transition:opacity .35s}
+#splash.done{opacity:0;pointer-events:none}
+#splash svg{width:88px;height:88px}
+#splash h1{margin:0;font:800 34px/1 var(--round)}
+#splash p{margin:0;font:600 15px/1.3 var(--sans);opacity:.9;min-height:20px}
+#splash .meter{width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+#splash .meter i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+#splash button{margin-top:8px;min-height:44px;padding:0 22px;border-radius:22px;background:#fff;color:var(--red);font:700 16px var(--round)}
+

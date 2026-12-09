@@ -1,0 +1,8 @@
+/* battle overview tiles */
+.vstiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:12px var(--gy) 0 var(--gx);padding:2px;border-radius:12px;background:var(--fill)}
+.vstile{min-height:50px;padding:7px 12px;border-radius:10px;text-align:left;min-width:0}
+.vstile b{display:block;font:650 15px/1.2 var(--round)}
+.vstile small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.vstile.on{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.vstile:active{opacity:.75}
+.vsunder{padding:10px 14px 4px;font-size:13px;color:var(--ink2)}

@@ -1,0 +1,24 @@
+/* setup */
+.bcards{display:flex;flex-direction:column;gap:8px;margin:0 var(--gy) 0 var(--gx)}
+.bcard{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 12px 8px;border-radius:14px;background:var(--cell);text-align:left;box-shadow:inset 0 0 0 1px var(--line)}
+.bcard.on{box-shadow:inset 0 0 0 2px var(--accent)}
+button.bcard:active{background:var(--cell2)}
+.bch{display:flex;align-items:center;gap:10px;min-width:0}
+.bch .grow{flex:1;min-width:0}
+.bch b{display:block;font:700 16px/1.25 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bch small{display:block;margin-top:1px;font-size:13px;line-height:1.3;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bch .check{flex:none;width:20px;height:20px;color:var(--accent)}
+.bch .chev{flex:none;width:8px;height:13px;color:var(--ink3)}
+.bcm{display:flex;flex-wrap:wrap;margin-left:-4px}
+.bmore{align-self:flex-start;min-height:44px;padding:0 4px;font:600 15px/1 var(--sans);color:var(--accent)}
+.bnote{margin:0 var(--gy) 14px var(--gx);font-size:15px}
+.bgo{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.card.bsim{margin-top:14px;padding:14px 16px}
+.bsh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.bsh b{font:800 30px/1 var(--round);font-variant-numeric:tabular-nums}
+.bsh span{font:600 14px/1.3 var(--sans);color:var(--ink2)}
+.bsim p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.bsbar{height:8px;margin-top:10px;border-radius:4px;background:var(--fill);overflow:hidden}
+.bsbar i{display:block;height:100%;border-radius:4px;background:var(--good);transition:width .3s}
+.bsbar.run i{background:var(--accent)}
+.ssh{margin:16px var(--gy) 6px var(--gx);font:600 13px/1.2 var(--sans);color:var(--ink2)}

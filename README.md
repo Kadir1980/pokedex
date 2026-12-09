@@ -24,6 +24,10 @@ The trainer list follows the story: every battle in the order you meet it, group
 2. Tap Share, then **Add to Home Screen**.
 3. Open it from the new icon. It runs full screen, remembers your game, language and last screen, and works offline once you tap **Settings → Save for offline use**. While it's open it checks for new versions and offers to reload.
 
+## Working on the code
+
+The app ships as one `index.html`, but it is written in small parts: the styles in `src/styles/`, the script in `src/js/` (one file per feature, joined in the order of `src/order.txt`) and the page skeleton in `src/index.html`. Edit those, then run `python3 tools/build_app.py`, which joins them into `index.html` and refreshes `files.json` for the offline cache. On every push to `main` the "Build app" workflow does the same and publishes the result to `gh-pages`. `CLAUDE.md` maps which part holds what.
+
 ## Data
 
 - Pokédex data, sprites and artwork: [PokéAPI](https://pokeapi.co) (pokeapi/pokeapi and pokeapi/sprites).

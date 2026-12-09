@@ -1,0 +1,41 @@
+/* places: order switch, pager */
+.arseg{margin-top:10px}
+.arow .minis{align-items:center;margin-top:2px}
+.arow .minis small{display:inline;margin-left:6px;font-size:12.5px}
+.trow.done{opacity:.55}
+.okmark{margin-right:6px;color:var(--good)}
+.beatbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;background:var(--fill);color:var(--accent);font:650 16px/1 var(--round)}
+.beatbtn.on{background:color-mix(in srgb,#1f9d55 16%,transparent);color:var(--good)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;padding:12px var(--gy) 0 var(--gx)}
+.badges button{border-radius:12px}
+.badges button:not(.on){filter:grayscale(1);opacity:.45}
+.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--fill);transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:#34C759}
+.sw.on::after{transform:translateX(20px)}
+.nzt{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font:650 11.5px/1 var(--sans);white-space:nowrap}
+.nz-caught{background:color-mix(in srgb,#1f9d55 18%,transparent);color:var(--good)}
+.nz-missed,.nz-dupe{background:var(--fill);color:var(--ink2)}
+.nz-dead{background:color-mix(in srgb,#d1373a 16%,transparent);color:var(--bad)}
+.nzname{font:650 17px/1.2 var(--round)}
+.mk{margin-left:6px;font-size:14px;color:var(--good);vertical-align:1px}
+.mk.sh{color:#E8A21B}
+.dexprog{display:flex;align-items:center;gap:10px;margin:12px var(--gy) 0 var(--gx);font-size:13px;color:var(--ink2)}
+.dexprog i{flex:1;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.dexprog i b{display:block;height:100%;background:var(--good)}
+.dexprog .linkbtn{flex:none}
+.markrow{display:flex;gap:8px;padding:14px var(--gy) 0 var(--gx)}
+.markrow button{flex:1;min-height:40px;border-radius:12px;background:var(--fill);font:650 15px/1 var(--round);color:var(--ink2)}
+.markrow button.on{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.spk{display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.spk svg{width:16px;height:16px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px var(--gy) 4px var(--gx)}
+.pager button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:9px 12px;border-radius:14px;background:var(--cell);text-align:left;min-width:0}
+.pager button.nx{text-align:right;align-items:flex-end}
+.pager small{font-size:12px;color:var(--ink2)}
+.pager b{font:650 15px/1.25 var(--round);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pager button:active{background:var(--fill)}
+.slidein-l{animation:sl .22s ease-out}.slidein-r{animation:sr .22s ease-out}
+@keyframes sl{from{transform:translateX(-28px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes sr{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slidein-l,.slidein-r{animation:none}}
