@@ -8,6 +8,7 @@ function openSheet(title, html, onClick, onOpen) {
   clearTimeout(sheetT);
   sh.classList.remove('closing');
   sh.querySelector('.card2').style.transform = '';
+  sh.querySelector('.card2').classList.toggle('tall', !!body.querySelector('input[type=search]'));
   sh.hidden = false;
   body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);
@@ -63,7 +64,7 @@ function pickMove(mb, slot, done) {
     inp.addEventListener('input', () => {
       const q = norm(inp.value);
       for (const r of items) r.hidden = !!q && !r.dataset.q.includes(q);
-      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l) return; h.hidden = l.hidden = ![...l.querySelectorAll('[data-q]')].some((c) => !c.hidden); });
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l) return; const n = [...l.querySelectorAll('[data-q]')].filter((c) => !c.hidden).length, b = h.querySelector('b'); h.hidden = l.hidden = !n; if (b) b.textContent = n; });
     });
   });
 }

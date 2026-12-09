@@ -271,7 +271,7 @@ function pickItem(mb, done, taken) {
     inp.addEventListener('input', () => {
       const q = norm(inp.value);
       for (const r of rows) r.hidden = !!q && !r.dataset.q.includes(q);
-      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (l && l.classList.contains('list')) h.hidden = ![...l.children].some((c) => !c.hidden); });
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l || !l.classList.contains('list')) return; const n = [...l.children].filter((c) => !c.hidden && c.dataset.q).length, b = h.querySelector('b'); h.hidden = !n; if (b && !b.textContent.startsWith('Showdown')) b.textContent = n; });
     });
   });
 }
