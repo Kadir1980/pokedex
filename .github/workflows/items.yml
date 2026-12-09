@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [item-locations]
-    paths: ['tools/items/fetch_serebii.py', '.github/workflows/items.yml']
+    paths: ['tools/items/fetch_serebii.py', 'tools/items/serebii_parse.py', '.github/workflows/items.yml']
 
 permissions:
   contents: write
@@ -16,7 +16,7 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +31,7 @@ jobs:
           git checkout -q --orphan serebii-raw
           git rm -rfq --cached .
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp /tmp/raw/* .
+          cp -r /tmp/raw/* .
           git add -A .
           git commit -qm "Serebii item and TM pages $(date -u +%Y-%m-%d)"
           git push -f origin HEAD:serebii-raw

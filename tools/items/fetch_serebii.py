@@ -1,12 +1,16 @@
-"""Fetches Serebii's item and TM pages for every game (they list where each item is found).
+"""Fetches Serebii's pages that say where each item and TM is found.
 
-Saves the raw pages to tools/items/raw/<game>-<page>.html; tools/items/build_acquisition.py
+Per game the item list and the TM list (tools/items/raw/<game>-<page>.html), then each item's
+own page in the Serebii itemdex (tools/items/raw/itemdex/<slug>.html, only its Locations part),
+which lists every game and is more complete than the lists. tools/items/build_acquisition.py
 turns them into data/items-<game>.json without asking the site again. Runs in GitHub Actions
 ("Item locations" workflow). One request every two seconds, with the app's own User-Agent.
 
   python3 tools/items/fetch_serebii.py
 """
+import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -41,7 +45,42 @@ def get(url):
         log(f'  {url}: {e}')
         return None
     finally:
-        time.sleep(2)
+        time.sleep(1.5)
+
+
+def norm(s):
+    return re.sub(r'[^a-z0-9]', '', s.lower().replace('é', 'e'))
+
+
+def itemdex_slugs():
+    """item name -> Serebii's itemdex slug, from the links on the item lists; a guess otherwise."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from serebii_parse import tables, text  # noqa: E402
+    seen = {}
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith('-items.html'):
+            continue
+        raw = open(os.path.join(OUT, f), 'rb').read()
+        try:
+            html = raw.decode('utf-8')
+        except UnicodeDecodeError:
+            html = raw.decode('cp1252', errors='replace')
+        for m in re.finditer(r'href="/itemdex/([^"]+?)\.shtml"[^>]*>([^<]+)<', html):
+            seen.setdefault(norm(m.group(2)), m.group(1))
+    with open(os.path.join(ROOT, 'data', 'items.json'), encoding='utf-8') as fh:
+        names = sorted({r[1] for r in json.load(fh)['i']})
+    out = {}
+    for n in names:
+        out[n] = seen.get(norm(n)) or seen.get(norm(n.replace(' Feather', ' Wing'))) or \
+            re.sub(r"[\s'’]", '', n.lower().replace('é', 'e'))
+    return out
+
+
+def locations_part(html):
+    i = html.find('>Locations<')
+    if i < 0:
+        i = html.find('Locations')
+    return html[max(0, i - 2000):i + 150000] if i >= 0 else ''
 
 
 def main():
@@ -65,6 +104,22 @@ def main():
                     break
             if not found:
                 log(f'{gid} {page}: none')
+    os.makedirs(os.path.join(OUT, 'itemdex'), exist_ok=True)
+    slugs, missing = itemdex_slugs(), []
+    for i, (name, slug) in enumerate(slugs.items()):
+        raw = get(f'https://www.serebii.net/itemdex/{slug}.shtml')
+        if not raw:
+            missing.append(name)
+            continue
+        try:
+            html = raw.decode('utf-8')
+        except UnicodeDecodeError:
+            html = raw.decode('cp1252', errors='replace')
+        with open(os.path.join(OUT, 'itemdex', slug + '.html'), 'w', encoding='utf-8') as fh:
+            fh.write(f'<!-- item: {name} -->\n' + locations_part(html))
+        if i % 50 == 0:
+            log(f'itemdex {i}/{len(slugs)}')
+    log(f'itemdex: {len(slugs) - len(missing)} pages, missing: {missing}')
 
 
 if __name__ == '__main__':
