@@ -86,6 +86,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Battle text in German: translations live in `tools/battle/text-de.json` (English template -> German,
   `{POKEMON:dat}`, `{STAT:art}`, `{STAT:acc}`, `{TEAM:dat}` pick the case); `node tools/battle/text_de.mjs`
   rebuilds `data/battle-text-de.json` and lists templates still missing.
+- Trainer pictures: `img/trainers.png` + `data/trainers.json` (sheet cells, `g`: game -> boss name -> cell).
+  Gen 1-5 from Smogon's sprite repo; bosses without one get Pokémon Showdown's avatars via the "Trainer
+  pictures" workflow (`src`/`cr`: source file and artist per cell; artists are credited on the About page).
 - `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
   the app loads them from raw.githubusercontent.com.
 - `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.
