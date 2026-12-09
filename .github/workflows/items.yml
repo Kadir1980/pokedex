@@ -1,14 +1,14 @@
 name: Item locations
 
-# Fetches where each item and TM is found from Bulbapedia (tools/items/fetch_bulbapedia.py) and
-# keeps the raw text on the bulbapedia-raw branch, so building data/items-<game>.json from it
-# (tools/items/build_acquisition.py) never has to ask the wiki again. Start it by hand from the
-# Actions tab with "Run workflow" when the wiki has news, e.g. after a new game.
+# Fetches Serebii's item and TM pages for every game (tools/items/fetch_serebii.py) and keeps
+# them on the serebii-raw branch, so building data/items-<game>.json from them
+# (tools/items/build_acquisition.py) never has to ask the site again. Start it by hand from the
+# Actions tab with "Run workflow" when there is news, e.g. after a new game.
 on:
   workflow_dispatch:
   push:
     branches: [item-locations]
-    paths: ['tools/items/**', '.github/workflows/items.yml']
+    paths: ['tools/items/fetch_serebii.py', '.github/workflows/items.yml']
 
 permissions:
   contents: write
@@ -20,23 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Probe Serebii
-        run: python3 -I tools/items/probe.py
+      - name: Fetch from Serebii
+        run: python3 -I tools/items/fetch_serebii.py
 
-      - name: Fetch from Bulbapedia
-        if: false
-        run: python3 -I tools/items/fetch_bulbapedia.py
-
-      - name: Keep the raw text on the bulbapedia-raw branch
-        if: false
+      - name: Keep the raw pages on the serebii-raw branch
         run: |
           mv tools/items/raw /tmp/raw
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout --orphan bulbapedia-raw
+          git checkout -q --orphan serebii-raw
           git rm -rfq --cached .
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp /tmp/raw/*.json .
-          git add *.json
-          git commit -qm "Bulbapedia item and TM pages $(date -u +%Y-%m-%d)"
-          git push -f origin HEAD:bulbapedia-raw
+          cp /tmp/raw/* .
+          git add -A .
+          git commit -qm "Serebii item and TM pages $(date -u +%Y-%m-%d)"
+          git push -f origin HEAD:serebii-raw
