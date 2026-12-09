@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [item-locations]
-    paths: ['tools/items/fetch_bulbapedia.py', '.github/workflows/items.yml']
+    paths: ['tools/items/**', '.github/workflows/items.yml']
 
 permissions:
   contents: write
@@ -20,10 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Probe Serebii
+        run: python3 -I tools/items/probe.py
+
       - name: Fetch from Bulbapedia
+        if: false
         run: python3 -I tools/items/fetch_bulbapedia.py
 
       - name: Keep the raw text on the bulbapedia-raw branch
+        if: false
         run: |
           mv tools/items/raw /tmp/raw
           git config user.name 'github-actions[bot]'
