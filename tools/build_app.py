@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
 
 # never loaded by the app: sources, tooling, docs, and the Champions files the app reads from GitHub
-SKIP_DIRS = ('src/', 'tools/', '.github/', '.claude/')
+SKIP_DIRS = ('src/', 'tools/', 'tests/', '.github/', '.claude/')
 SKIP_FILES = {'files.json', 'README.md', 'CLAUDE.md', '.gitignore', '.nojekyll',
               'data/champions.json', 'data/champions-game.json'}
 
