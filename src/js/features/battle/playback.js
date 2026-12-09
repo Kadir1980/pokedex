@@ -2,7 +2,9 @@
 // Showdown's battle log is played back step by step: every line gets its animation and its text,
 // then the buttons for the next choice appear.
 const BST = { par: ['PAR', '#C9A227'], slp: ['SLP', '#7C8490'], psn: ['PSN', '#9B4FB0'], tox: ['TOX', '#7B2F91'], brn: ['BRN', '#D2522B'], frz: ['FRZ', '#3E9BC9'] };
-const BOOST_LABEL = { atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe', accuracy: 'Acc', evasion: 'Eva' };
+// short stat names in the app's language (Atk/Ang, SpD/SpV…), plus accuracy and evasion
+const BOOST_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const boostLabel = (k) => (k === 'accuracy' ? t('bAcc') : k === 'evasion' ? t('bEva') : t('statsShort')[BOOST_KEYS.indexOf(k)] || k);
 const WEATHER = { raindance: 'rain', primordialsea: 'rain', sunnyday: 'sun', desolateland: 'sun', sandstorm: 'sand', hail: 'snow', snow: 'snow', snowscape: 'snow', deltastream: 'wind' };
 const GIMMICK = { mega: '#2F9E94', zmove: '#C2900B', dynamax: '#D6334D', ultra: '#C9A100' };
 let TYID = null, MVID = null, PSPID = null, ABID = null, ITID = null;
@@ -245,6 +247,7 @@ async function bStatusFx(v, side, status) {
 }
 async function bFaintFx(v, side) {
   const pic = bPic(v, side);
+  if (pic.classList.contains('sub')) { pic.classList.remove('sub'); pic.parentElement.querySelector('.bsub')?.remove(); }
   bCry(v, +pic.dataset.mon, true);
   await bWait(v, 260);
   bSfx(v, 'faint', { pan: sidePan(side) });
@@ -261,7 +264,8 @@ async function bRecallFx(v, side) {
 async function bSendFx(v, side, pid) {
   const pic = bPic(v, side), field = v.sc.querySelector('.bfield');
   bSprite(v, side, pid);
-  pic.classList.remove('out', 'dmax', 'tera');
+  pic.classList.remove('out', 'dmax', 'tera', 'sub');
+  pic.parentElement.querySelector('.bsub')?.remove();
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';

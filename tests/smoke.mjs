@@ -144,6 +144,9 @@ const tests = [
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();
+    await p.locator('[data-act=bmove]').first().waitFor({ timeout: 40000 });
+    // hazards, screens and terrain have their places on the field
+    expect(await p.locator('.bfield .bground.p1').count() && await p.locator('.bfield .bground.p2').count(), 'field state layers missing');
     for (let i = 0; i < 600 && !(await p.locator('[data-act=bagain]').count()); i++) {
       const mv = p.locator('[data-act=bmove]:not([disabled])'), sw = p.locator('[data-act=bsw]:not([disabled])');
       const n = await mv.count();

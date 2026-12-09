@@ -30,8 +30,10 @@ function bSync(v) {
     const team = sn[side].team, total = Math.max(sn[side].total || 0, team.length);
     box.querySelector('.bballs').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${team[i] && team[i].fainted ? 'out' : team[i] && team[i].status ? 'st' : 'on'}"></i>`).join('');
     bCount(v, box.querySelector('.hpt'), side, side === 'p1' ? mon.hp : Math.round(pct), side === 'p1' ? mon.maxhp : 0);
-    box.querySelector('.bboost').innerHTML = Object.entries(mon.boosts || {}).filter(([, x]) => x).map(([k, x]) => `<span class="${x > 0 ? 'up' : 'down'}">${BOOST_LABEL[k] || k} ${x > 0 ? '+' : '−'}${Math.abs(x)}</span>`).join('') + (mon.vol || []).filter((x) => x !== 'dynamax').map((x) => `<span class="vol">${esc(t('bVol_' + x))}</span>`).join('');
+    box.querySelector('.bboost').innerHTML = Object.entries(mon.boosts || {}).filter(([, x]) => x).map(([k, x]) => `<span class="${x > 0 ? 'up' : 'down'}">${esc(boostLabel(k))} ${x > 0 ? '+' : '−'}${Math.abs(x)}</span>`).join('') + (mon.vol || []).filter((x) => x !== 'dynamax').map((x) => `<span class="vol">${esc(t('bVol_' + x))}</span>`).join('');
     bPic(v, side).classList.toggle('dmax', (mon.vol || []).includes('dynamax'));
+    // the doll also stays after Baton Pass and comes back when a running fight is drawn again
+    if (!st.down[side]) fieldSub(v, side, (mon.vol || []).includes('substitute'));
   }
   const chip = v.sc.querySelector('.bturn');
   if (chip) { chip.textContent = st.turn ? t('battleTurn', st.turn) : ''; }
@@ -55,7 +57,7 @@ function startFight(v) {
   sndInit();
   battleStop(v);
   const id = 'b' + Date.now();
-  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, names: null, lead: false, last: msg, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;
@@ -228,7 +230,11 @@ async function bStep(v, it) {
       if (gone()) return;
       bSync(v);
       return bSay(v, lines.map(unparen));
+    case '-sidestart': case '-sideend': case '-fieldstart': case '-fieldend': case '-swapsideconditions':
+      fieldEvent(v, k, a);
+      break;
     case '-start':
+      if (/substitute/i.test(a[1] || '')) { await Promise.all([fieldSub(v, side, true), bSay(v, lines)]); bSync(v); return; }
       if (a[1] === 'Dynamax') {
         await bChangeFx(v, side, 0, '', true);
         if (gone()) return;
@@ -237,6 +243,7 @@ async function bStep(v, it) {
       }
       break;
   }
+  if (k === '-end' && /substitute/i.test(a[1] || '')) await fieldSub(v, side, false);
   bSync(v);
   await bSay(v, lines);
 }

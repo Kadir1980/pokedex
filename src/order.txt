@@ -48,6 +48,7 @@ js/features/battle/text-de.js
 js/features/battle/sounds.js
 js/features/battle/playback.js
 js/features/battle/move-fx.js
+js/features/battle/field-state.js
 js/features/battle/fight.js
 js/features/battle/controls.js
 js/features/quiz.js
