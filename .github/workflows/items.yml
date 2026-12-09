@@ -1,0 +1,37 @@
+name: Item locations
+
+# Fetches where each item and TM is found from Bulbapedia (tools/items/fetch_bulbapedia.py) and
+# keeps the raw text on the bulbapedia-raw branch, so building data/items-<game>.json from it
+# (tools/items/build_acquisition.py) never has to ask the wiki again. Start it by hand from the
+# Actions tab with "Run workflow" when the wiki has news, e.g. after a new game.
+on:
+  workflow_dispatch:
+  push:
+    branches: [item-locations]
+    paths: ['tools/items/fetch_bulbapedia.py', '.github/workflows/items.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch from Bulbapedia
+        run: python3 -I tools/items/fetch_bulbapedia.py
+
+      - name: Keep the raw text on the bulbapedia-raw branch
+        run: |
+          mv tools/items/raw /tmp/raw
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan bulbapedia-raw
+          git rm -rfq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/raw/*.json .
+          git add *.json
+          git commit -qm "Bulbapedia item and TM pages $(date -u +%Y-%m-%d)"
+          git push -f origin HEAD:bulbapedia-raw
