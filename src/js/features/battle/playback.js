@@ -247,7 +247,7 @@ async function bStatusFx(v, side, status) {
 }
 async function bFaintFx(v, side) {
   const pic = bPic(v, side);
-  if (pic.classList.contains('sub')) { pic.classList.remove('sub'); pic.parentElement.querySelector('.bsub')?.remove(); }
+  if (pic.dataset.sub) fieldSubClear(pic);
   bCry(v, +pic.dataset.mon, true);
   await bWait(v, 260);
   bSfx(v, 'faint', { pan: sidePan(side) });
@@ -264,8 +264,8 @@ async function bRecallFx(v, side) {
 async function bSendFx(v, side, pid) {
   const pic = bPic(v, side), field = v.sc.querySelector('.bfield');
   bSprite(v, side, pid);
-  pic.classList.remove('out', 'dmax', 'tera', 'sub');
-  pic.parentElement.querySelector('.bsub')?.remove();
+  fieldSubClear(pic);
+  pic.classList.remove('out', 'dmax', 'tera');
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';

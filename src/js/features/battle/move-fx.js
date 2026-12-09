@@ -99,10 +99,7 @@ async function fxShield(v, at, size, col) {
 }
 // an aura for moves that raise the user's own stats; Swords Dance gets its circle of swords
 async function fxAura(v, at, size, c1, c2, swords) {
-  const ring = bFx(v, 'ring', at[0], at[1], size * 1.1, `--c:${c1}`);
-  const up = fxParticles(v, swords ? 'sword' : 'star', c1, c2, [at[0], at[1] + size * 0.35], [at[0], at[1] - size * 0.55], { n: swords ? 6 : 10, spread: size * 0.45, size: swords ? 38 : 16, ms: 760, gap: 60 });
-  await Promise.all([up, bAnim(v, ring, [{ transform: 'scale(.4)', opacity: 0.9 }, { transform: 'scale(1)', opacity: 0 }], 700)]);
-  ring.remove();
+  return fxParticles(v, swords ? 'sword' : 'star', c1, c2, [at[0], at[1] + size * 0.35], [at[0], at[1] - size * 0.55], { n: swords ? 6 : 10, spread: size * 0.45, size: swords ? 38 : 16, ms: 760, gap: 60 });
 }
 
 // the whole move: the attacker's side, the move's name, where it goes, and how it ended
