@@ -45,6 +45,6 @@ jobs:
             git pull --rebase -q origin main && git push origin HEAD:main && break
             sleep 10
           done
-          # the checkout is shallow: fetch gh-pages so git can see the push is a fast-forward
-          git fetch -q --depth=50 origin gh-pages
+          # the checkout is shallow: fetch enough of both branches for git to see the push is a fast-forward
+          git fetch -q --depth=100 origin main gh-pages
           git push origin HEAD:gh-pages  # gh-pages mirrors main
