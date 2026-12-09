@@ -14,7 +14,41 @@ function openGames() {
     await setGame(b.dataset.g);
   };
 }
-function closeSheet() { $('#sheet').hidden = true; }
+// sheets slide away (motion.css) and can be pulled down by the grabber or the header
+let sheetT = 0;
+function closeSheet() {
+  const sh = $('#sheet');
+  if (sh.hidden || sh.classList.contains('closing')) return;
+  if (reduced()) { sh.hidden = true; return; }
+  sh.classList.add('closing');
+  sheetT = setTimeout(() => { sh.hidden = true; sh.classList.remove('closing'); sh.querySelector('.card2').style.transform = ''; }, 240);
+}
+{
+  const card = $('#sheet .card2');
+  let y0 = 0, dy = 0, on = false, lastY = 0, lastT = 0, vel = 0;
+  card.addEventListener('touchstart', (e) => {
+    const top = card.getBoundingClientRect().top, ty = e.touches[0].clientY;
+    if (ty - top > 64 || e.target.closest('button,input')) return; // only the grabber and the header
+    on = true; y0 = lastY = ty; dy = 0; vel = 0; lastT = e.timeStamp;
+  }, { passive: true });
+  card.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    const ty = e.touches[0].clientY;
+    dy = Math.max(0, ty - y0);
+    if (e.timeStamp > lastT) { vel = (ty - lastY) / (e.timeStamp - lastT); lastY = ty; lastT = e.timeStamp; }
+    card.classList.add('drag');
+    card.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    if (!on) return;
+    on = false;
+    card.classList.remove('drag');
+    if (dy > 110 || (vel > 0.6 && dy > 24)) { card.style.transform = `translateY(${dy}px)`; closeSheet(); return; }
+    card.classList.add('snap');
+    card.style.transform = '';
+    setTimeout(() => card.classList.remove('snap'), 320);
+  });
+}
 $('#sheetDone').addEventListener('click', closeSheet);
 $('#sheet .bg').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });

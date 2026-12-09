@@ -90,4 +90,6 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 
 - Every visible text goes through `t()` with an English and a German string.
 - Keep the iOS look: grouped lists, large titles, the type colours as the loud colour.
+- Motion lives in `src/styles/motion.css` (page depth, press feedback, sheets, fades, `skeleton()`
+  placeholders). When data arrives late, redraw with `refresh(v)`, not `v.render()`.
 - Test on a phone-sized screen (390×844) in light and dark mode.

@@ -42,13 +42,13 @@ function needItems(v, usage) {
   if (!v.itemLoad && !v.itemErr) {
     v.itemLoad = Promise.all([ensureItems(), usage ? ensureUsage() : null])
       .catch(() => { v.itemErr = true; })
-      .finally(() => { v.itemLoad = null; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } });
+      .finally(() => { v.itemLoad = null; refresh(v); });
   }
   return false;
 }
 const itemsWait = (v) => (v.itemErr
   ? `<div class="empty"><b>${esc(t('itemsFail'))}</b><div style="margin-top:12px"><button class="btn sm" data-act="retryItems">${esc(t('retry'))}</button></div></div>`
-  : `<div class="empty">${esc(t('itemsLoading'))}</div>`);
+  : skeleton(8, t('itemsLoading')));
 const itemObj = (id) => (ITEMS ? ITEMS.byId.get(+id) : null);
 function itemIcon(id, size = 32) {
   const o = itemObj(id);

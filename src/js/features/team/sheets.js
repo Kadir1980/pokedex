@@ -4,7 +4,11 @@ function openSheet(title, html, onClick, onOpen) {
   const body = $('#sheetBody');
   body.innerHTML = html;
   body.onclick = onClick || null;
-  $('#sheet').hidden = false;
+  const sh = $('#sheet');
+  clearTimeout(sheetT);
+  sh.classList.remove('closing');
+  sh.querySelector('.card2').style.transform = '';
+  sh.hidden = false;
   body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);
 }

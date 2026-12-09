@@ -1082,6 +1082,51 @@ button.frow:active{background:var(--fill)}
 .slot .sit{position:absolute;left:38px;top:calc(50% + 6px);line-height:0}
 .lrow small.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
+/* motion: depth between pages, soft press feedback, sheets, tab and content fades, loading placeholders.
+   Last in the styles so it can refine the parts above; prefers-reduced-motion (base.css) turns it all off. */
+
+/* the page behind dims a little and the page on top casts a soft shadow on it, like iOS */
+.view::after{content:'';position:absolute;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .34s cubic-bezier(.22,.8,.24,1)}
+.view.behind::after{opacity:var(--dim,.1)}
+.view.drag::after{transition:none}
+.tab>.view~.view{box-shadow:-8px 0 24px rgba(0,0,0,.09)}
+
+/* press feedback: the highlight comes at once and fades out after the finger lifts */
+.row,.mrow,.lrow,.irow,.crow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
+.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
+.tile,.hhero,.bban,.cban,.btn,.addbtn,.cmpteam,button.bcard{transition:transform .32s cubic-bezier(.22,.8,.24,1),filter .32s ease-out}
+.tile:active,.hhero:active,.bban:active,.cban:active,.btn:active,.addbtn:active,.cmpteam:active,button.bcard:active{transform:scale(.97);transition:transform .08s ease-out,filter .08s ease-out}
+.tabbar button svg{transition:transform .25s cubic-bezier(.22,.8,.24,1)}
+.tabbar button:active svg{transform:scale(.88);transition:transform .06s}
+
+/* sheets: a grabber to pull them down, and they slide away instead of vanishing */
+.sheet .card2::before{content:'';flex:none;align-self:center;width:36px;height:5px;margin-top:6px;border-radius:3px;background:var(--ink3);opacity:.4}
+.sheet .card2.drag{animation:none;transition:none}
+.sheet .card2.snap{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.sheet.closing .bg{animation:fadeout .22s ease-in forwards}
+.sheet.closing .card2{animation:sink .24s cubic-bezier(.4,0,1,1) forwards}
+@keyframes fadeout{to{opacity:0}}
+@keyframes sink{to{transform:translateY(100%)}}
+
+/* switching tabs and data arriving late: a short fade instead of a jump */
+.tab.tabin{animation:tabin .18s ease-out}
+.scroller.arrive{animation:arrive .26s ease-out}
+@keyframes tabin{from{opacity:.35}}
+@keyframes arrive{from{opacity:.45}}
+
+/* placeholders while something loads: grey bars with a soft shimmer in the shape of the rows to come */
+.skel .lrow{pointer-events:none}
+.skel i{display:block;border-radius:6px;background:var(--fill)}
+.skel .sk-ic{flex:none;width:32px;height:32px;border-radius:8px}
+.skel .sk-l{width:58%;height:13px}
+.skel .sk-s{width:34%;height:10px;margin-top:7px}
+.skel .lrow:nth-child(3n+2) .sk-l{width:44%}
+.skel .lrow:nth-child(3n) .sk-l{width:66%}
+.skel{position:relative;overflow:hidden}
+.skel::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 1.3s ease-in-out infinite}
+:root[data-theme=dark] .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%)}}
+@keyframes shimmer{to{transform:translateX(100%)}}
 </style>
 </head>
 <body>
@@ -1864,6 +1909,8 @@ function dexNum(sid) {
   }
   return null;
 }
+// grey placeholder rows in the shape of a list while it loads; label is read out by screen readers
+const skeleton = (n, label) => `<h3 class="sh" aria-hidden="true">&nbsp;</h3><div class="card skel" role="status" aria-label="${esc(label || t('loading'))}">${'<div class="lrow"><i class="sk-ic"></i><span class="grow"><i class="sk-l"></i><i class="sk-s"></i></span></div>'.repeat(n)}</div>`;
 let toastT;
 function toast(msg, ms = 1800) {
   const el = $('#toast');
@@ -1931,10 +1978,22 @@ function setTab(tb, quiet) {
   }
   TAB = tb;
   for (const k in STACKS) $('#tab-' + k).hidden = k !== tb;
+  if (!quiet && !reduced()) { const el = $('#tab-' + tb); el.classList.remove('tabin'); void el.offsetWidth; el.classList.add('tabin'); }
   const top = STACKS[tb][STACKS[tb].length - 1];
   if (top && top.o.onShow) { const y = top.sc.scrollTop; top.render(); top.sc.scrollTop = y; }
   document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   saveNav();
+}
+// draws a view again when data it waited for has arrived: same scroll position, a short fade
+function refresh(v) {
+  if (!v.el.isConnected) return;
+  const y = v.sc.scrollTop;
+  v.render();
+  v.sc.scrollTop = y;
+  if (reduced()) return;
+  v.sc.classList.remove('arrive');
+  void v.sc.offsetWidth;
+  v.sc.classList.add('arrive');
 }
 function saveNav() {
   if (!G) return;
@@ -1984,13 +2043,13 @@ function chrome() {
 }
 // swipe from the left edge to go back
 {
-  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null;
+  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null, lastX = 0, lastT = 0, vel = 0;
   document.addEventListener('touchstart', (e) => {
     const st = STACKS[TAB];
     const tt = e.touches[0];
     const left = tt.clientX - $('#app').getBoundingClientRect().left;
     if (st.length < 2 || left > 24 || !$('#sheet').hidden) return;
-    on = true; sx = tt.clientX; sy = tt.clientY; dx = 0; cur = st[st.length - 1]; prev = st[st.length - 2];
+    on = true; sx = lastX = tt.clientX; sy = tt.clientY; dx = 0; vel = 0; lastT = e.timeStamp; cur = st[st.length - 1]; prev = st[st.length - 2];
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!on) return;
@@ -2000,8 +2059,11 @@ function chrome() {
     cur.el.classList.add('drag');
     prev.el.classList.add('drag');
     prev.el.classList.remove('gone');
+    const f = dx / cur.el.offsetWidth;
     cur.el.style.transform = `translateX(${dx}px)`;
-    prev.el.style.transform = `translateX(${-26 + (dx / cur.el.offsetWidth) * 26}%)`;
+    prev.el.style.transform = `translateX(${-26 + f * 26}%)`;
+    prev.el.style.setProperty('--dim', (0.1 * (1 - f)).toFixed(3)); // the page behind brightens as it comes back
+    if (e.timeStamp > lastT) { vel = (tt.clientX - lastX) / (e.timeStamp - lastT); lastX = tt.clientX; lastT = e.timeStamp; }
   }, { passive: true });
   document.addEventListener('touchend', () => {
     if (!on) return;
@@ -2010,7 +2072,9 @@ function chrome() {
     prev.el.classList.remove('drag');
     cur.el.style.transform = '';
     prev.el.style.transform = '';
-    if (dx > 90 && !(cur.o.guard && cur.o.guard(cur))) pop();
+    prev.el.style.removeProperty('--dim');
+    // far enough, or a quick flick to the right
+    if ((dx > 90 || (vel > 0.5 && dx > 20)) && !(cur.o.guard && cur.o.guard(cur))) pop();
     else prev.el.classList.add('gone');
   });
 }
@@ -2047,7 +2111,41 @@ function openGames() {
     await setGame(b.dataset.g);
   };
 }
-function closeSheet() { $('#sheet').hidden = true; }
+// sheets slide away (motion.css) and can be pulled down by the grabber or the header
+let sheetT = 0;
+function closeSheet() {
+  const sh = $('#sheet');
+  if (sh.hidden || sh.classList.contains('closing')) return;
+  if (reduced()) { sh.hidden = true; return; }
+  sh.classList.add('closing');
+  sheetT = setTimeout(() => { sh.hidden = true; sh.classList.remove('closing'); sh.querySelector('.card2').style.transform = ''; }, 240);
+}
+{
+  const card = $('#sheet .card2');
+  let y0 = 0, dy = 0, on = false, lastY = 0, lastT = 0, vel = 0;
+  card.addEventListener('touchstart', (e) => {
+    const top = card.getBoundingClientRect().top, ty = e.touches[0].clientY;
+    if (ty - top > 64 || e.target.closest('button,input')) return; // only the grabber and the header
+    on = true; y0 = lastY = ty; dy = 0; vel = 0; lastT = e.timeStamp;
+  }, { passive: true });
+  card.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    const ty = e.touches[0].clientY;
+    dy = Math.max(0, ty - y0);
+    if (e.timeStamp > lastT) { vel = (ty - lastY) / (e.timeStamp - lastT); lastY = ty; lastT = e.timeStamp; }
+    card.classList.add('drag');
+    card.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    if (!on) return;
+    on = false;
+    card.classList.remove('drag');
+    if (dy > 110 || (vel > 0.6 && dy > 24)) { card.style.transform = `translateY(${dy}px)`; closeSheet(); return; }
+    card.classList.add('snap');
+    card.style.transform = '';
+    setTimeout(() => card.classList.remove('snap'), 320);
+  });
+}
 $('#sheetDone').addEventListener('click', closeSheet);
 $('#sheet .bg').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
@@ -4694,7 +4792,7 @@ let MMETA = null, MMETA_P = null;
 function needMeta(v) {
   if (MMETA) return true;
   if (!MMETA_P) MMETA_P = getJSON(vq('data/movemeta.json')).then((d) => { MMETA = d; }, () => { MMETA_P = null; });
-  if (!v.metaWait && MMETA_P) { v.metaWait = 1; MMETA_P.finally(() => { v.metaWait = 0; if (MMETA && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!v.metaWait && MMETA_P) { v.metaWait = 1; MMETA_P.finally(() => { v.metaWait = 0; if (MMETA) refresh(v); }); }
   return false;
 }
 const mflag = (r, f) => !!(r[0] & (1 << MMETA.f.indexOf(f)));
@@ -5441,7 +5539,11 @@ function openSheet(title, html, onClick, onOpen) {
   const body = $('#sheetBody');
   body.innerHTML = html;
   body.onclick = onClick || null;
-  $('#sheet').hidden = false;
+  const sh = $('#sheet');
+  clearTimeout(sheetT);
+  sh.classList.remove('closing');
+  sh.querySelector('.card2').style.transform = '';
+  sh.hidden = false;
   body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);
 }
@@ -6214,13 +6316,13 @@ function needItems(v, usage) {
   if (!v.itemLoad && !v.itemErr) {
     v.itemLoad = Promise.all([ensureItems(), usage ? ensureUsage() : null])
       .catch(() => { v.itemErr = true; })
-      .finally(() => { v.itemLoad = null; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } });
+      .finally(() => { v.itemLoad = null; refresh(v); });
   }
   return false;
 }
 const itemsWait = (v) => (v.itemErr
   ? `<div class="empty"><b>${esc(t('itemsFail'))}</b><div style="margin-top:12px"><button class="btn sm" data-act="retryItems">${esc(t('retry'))}</button></div></div>`
-  : `<div class="empty">${esc(t('itemsLoading'))}</div>`);
+  : skeleton(8, t('itemsLoading')));
 const itemObj = (id) => (ITEMS ? ITEMS.byId.get(+id) : null);
 function itemIcon(id, size = 32) {
   const o = itemObj(id);
@@ -6981,7 +7083,7 @@ function needRoutes(v) {
   const gid = G.id;
   if (!ROUTE_GAMES.has(gid) || RT[gid] || RT_P[gid] === 0) return true;
   if (!RT_P[gid]) RT_P[gid] = getJSON(vq(`data/routes-${gid}.json`)).then((d) => { RT[gid] = d; }, () => { RT_P[gid] = 0; });
-  if (!v.rtWait && RT_P[gid]) { v.rtWait = 1; RT_P[gid].finally(() => { v.rtWait = 0; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!v.rtWait && RT_P[gid]) { v.rtWait = 1; RT_P[gid].finally(() => { v.rtWait = 0; refresh(v); }); }
   return false;
 }
 const placeKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');

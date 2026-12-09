@@ -23,6 +23,7 @@ styles/battle-overview.css
 styles/filter.css
 styles/team-vs-trainers.css
 styles/items.css
+styles/motion.css
 
 js/core/helpers.js
 js/core/settings-store.js
