@@ -135,7 +135,7 @@ function renderFight(v) {
   // coming back to a running battle: show what is on the field now
   for (const side of ['p1', 'p2']) {
     const mon = st.snap && st.snap[side].active;
-    if (st.out[side] && mon && !st.down[side]) { const pic = bPic(v, side), pid = bPid(st, side, mon.species); pic.dataset.mon = pid; pic.innerHTML = art(pid); pic.classList.remove('out'); pic.classList.toggle('tera', !!mon.tera); }
+    if (st.out[side] && mon && !st.down[side]) { const pic = bPic(v, side), pid = bPid(st, side, mon.species); bSprite(v, side, pid); pic.classList.remove('out'); pic.classList.toggle('tera', !!mon.tera); }
   }
   st.hpShown = {};
   bSync(v);

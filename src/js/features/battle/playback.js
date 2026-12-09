@@ -104,6 +104,59 @@ async function bSay(v, lines) {
   }
 }
 const bPic = (v, side) => v.sc.querySelector(side === 'p1' ? '.bme .bpic' : '.bfoe .bpic');
+// the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
+// the games, shiny when the team member is; the artwork stays when there is none or no connection
+const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/';
+const bAniUrl = (pid, side, shiny) => `${BANI}${side === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
+const BANI_BAD = new Set();
+function bShiny(v, side, pid) {
+  if (side !== 'p1') return false;
+  const tm = teamById(v.state.team);
+  return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));
+}
+function bSprite(v, side, pid) {
+  const pic = bPic(v, side), shiny = bShiny(v, side, pid), url = bAniUrl(pid, side, shiny);
+  pic.dataset.mon = pid;
+  pic.innerHTML = art(pid, shiny);
+  if (BANI_BAD.has(url)) return;
+  const img = new Image();
+  img.className = 'bani';
+  img.alt = '';
+  img.decoding = 'async';
+  img.onload = () => {
+    if (+pic.dataset.mon !== pid) return;
+    // pixel sprites at a size that suits the spot: the near side a little larger, like the games' camera
+    const spot = pic.parentElement.offsetHeight || 140, k = Math.max(1, spot / (side === 'p1' ? 92 : 88));
+    img.style.width = Math.round(img.naturalWidth * k) + 'px';
+    img.style.maxHeight = Math.round(spot * (side === 'p1' ? 1.15 : 1.05)) + 'px';
+    const a = pic.querySelector('.art');
+    pic.insertBefore(img, a);
+    if (a) a.remove();
+  };
+  img.onerror = () => BANI_BAD.add(url);
+  img.src = url;
+}
+// load both teams' sprites while the battle starts, so a switch shows the new Pokémon at once
+function bPreload(v, ids) {
+  for (const [side, pid] of ids) { const i = new Image(); i.src = bAniUrl(pid, side, bShiny(v, side, pid)); }
+}
+// the Pokémon's cry when it comes out and, lower, when it faints, like in the games
+function bCry(v, pid, faint) {
+  if (!sndOn() || !shownNow(v.el)) return;
+  const m = MON.get(pid);
+  if (!m) return;
+  const base = SP[m.sid].forms[0], old = G.gen <= 5 && G.id !== CHAMP;
+  const urls = [...(old ? [`snd/cryo/${pid}.mp3`, `snd/cryo/${base}.mp3`] : []), `snd/cry/${pid}.mp3`, `snd/cry/${base}.mp3`].filter((u, i, a) => a.indexOf(u) === i);
+  const at = (i) => {
+    if (i >= urls.length) return;
+    const a = new Audio(vq(urls[i]));
+    a.volume = 0.55;
+    if (faint) { a.preservesPitch = false; a.playbackRate = 0.8; }
+    a.addEventListener('error', () => at(i + 1), { once: true });
+    a.play().catch(() => { /* blocked or missing: no cry */ });
+  };
+  at(0);
+}
 function bCenter(v, el) {
   const f = v.sc.querySelector('.bfield').getBoundingClientRect(), r = el.getBoundingClientRect();
   return [r.left - f.left + r.width / 2, r.top - f.top + r.height / 2];
@@ -202,8 +255,10 @@ async function bStatusFx(v, side, status) {
   await bAnim(v, bPic(v, side), [{ filter: none }, { filter: glow }, { filter: none }, { filter: glow }, { filter: none }], 720);
 }
 async function bFaintFx(v, side) {
-  bSfx(v, 'faint', { pan: sidePan(side) });
   const pic = bPic(v, side);
+  bCry(v, +pic.dataset.mon, true);
+  await bWait(v, 260);
+  bSfx(v, 'faint', { pan: sidePan(side) });
   await bAnim(v, pic, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(50px)', opacity: 0 }], 520, { easing: 'ease-in' });
   pic.classList.add('out');
 }
@@ -216,10 +271,9 @@ async function bRecallFx(v, side) {
 // a Poké Ball flies in and opens, the Pokémon grows out of the light
 async function bSendFx(v, side, pid) {
   const pic = bPic(v, side), field = v.sc.querySelector('.bfield');
-  pic.dataset.mon = pid;
-  pic.innerHTML = art(pid);
+  bSprite(v, side, pid);
   pic.classList.remove('out', 'dmax', 'tera');
-  if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); return; }
+  if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
   const [x, y] = bCenter(v, pic), fw = field.offsetWidth;
@@ -235,6 +289,7 @@ async function bSendFx(v, side, pid) {
     bAnim(v, pic, [{ transform: 'scale(.15)', filter: 'brightness(5)', opacity: 0.2 }, { transform: 'scale(1.06)', filter: 'brightness(1.4)', opacity: 1, offset: 0.7 }, { transform: 'none', filter: 'brightness(1)', opacity: 1 }], 440),
   ]);
   flash.remove();
+  bCry(v, pid);
 }
 // Mega Evolution, Tera, Dynamax, forme changes: light, then the new look
 async function bChangeFx(v, side, pid, cls, big) {
@@ -242,7 +297,7 @@ async function bChangeFx(v, side, pid, cls, big) {
   const pic = bPic(v, side), [x, y] = bCenter(v, pic);
   const glow = bFx(v, 'flash big', x, y, pic.offsetWidth * 1.3);
   await Promise.all([bAnim(v, pic, [{ filter: 'brightness(1)' }, { filter: 'brightness(3) saturate(0)' }], 380), bAnim(v, glow, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 380)]);
-  if (pid && +pic.dataset.mon !== pid) { pic.dataset.mon = pid; pic.innerHTML = art(pid); }
+  if (pid && +pic.dataset.mon !== pid) bSprite(v, side, pid);
   if (cls) pic.classList.add(cls);
   await Promise.all([bAnim(v, pic, [{ filter: 'brightness(3) saturate(0)' }, { filter: 'brightness(1)' }], 440), bAnim(v, glow, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], 440)]);
   glow.remove();
