@@ -42,6 +42,7 @@ js/features/home.js
 js/features/champions/page.js
 js/features/champions/as-game.js
 js/features/battle/setup.js
+js/features/battle/text-de.js
 js/features/battle/sounds.js
 js/features/battle/playback.js
 js/features/battle/fight.js
