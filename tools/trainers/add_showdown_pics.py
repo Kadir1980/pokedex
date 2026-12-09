@@ -3,7 +3,8 @@
 The sprites come from Pokémon Showdown's trainer avatars (https://play.pokemonshowdown.com/sprites/trainers/),
 80×80 pictures in the style of the Generation 5 sprites. Many of them are drawn by Showdown's artists, and
 Showdown asks to credit the artist when they are used elsewhere: the artists of the sprites used here are
-kept in data/trainers.json ("cr": sprite index -> artist) and shown on the About page.
+kept in data/trainers.json ("src": sprite index -> Showdown file, "cr": sprite index -> artist) and shown
+on the About page.
 
 Keeps every picture already in img/trainers.png and appends the new ones. Runs in GitHub Actions
 ("Trainer pictures" workflow), since the Showdown server is not reachable from everywhere.
@@ -123,7 +124,6 @@ def main():
     rows = (total + cols - 1) // cols
     out = Image.new('RGBA', (cols * cell, rows * cell), (0, 0, 0, 0))
     out.paste(sheet, (0, 0))
-    cr = tp.get('cr', {})
     for k, pick in enumerate(new):
         i = len(tp['s'])
         img = Image.open(io.BytesIO(get(f'{BASE}{pick}.png'))).convert('RGBA')
@@ -134,10 +134,11 @@ def main():
         x, y = (cell - img.width) // 2, cell - img.height
         out.paste(img, ((i % cols) * cell + x, (i // cols) * cell + y))
         tp['s'].append([x, y, img.width, img.height])
-        if f'{pick}.png' in credits:
-            cr[str(i)] = credits[f'{pick}.png']
+        tp.setdefault('src', {})[str(i)] = pick
         assert used[pick] == i
-    tp['cr'] = cr
+    # the artist of every Showdown sprite in the sheet, also those added by earlier runs
+    tp['cr'] = {i: credits[f + '.png'] for i, f in tp.get('src', {}).items() if f + '.png' in credits}
+    cr = tp['cr']
     tp['w'], tp['h'] = out.size
     out.save(os.path.join(ROOT, 'img', 'trainers.png'), optimize=True)
     with open(os.path.join(ROOT, 'data', 'trainers.json'), 'w', encoding='utf-8') as f:
