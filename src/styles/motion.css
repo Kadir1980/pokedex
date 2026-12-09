@@ -1,0 +1,45 @@
+/* motion: depth between pages, soft press feedback, sheets, tab and content fades, loading placeholders.
+   Last in the styles so it can refine the parts above; prefers-reduced-motion (base.css) turns it all off. */
+
+/* the page behind dims a little and the page on top casts a soft shadow on it, like iOS */
+.view::after{content:'';position:absolute;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .34s cubic-bezier(.22,.8,.24,1)}
+.view.behind::after{opacity:var(--dim,.1)}
+.view.drag::after{transition:none}
+.tab>.view~.view{box-shadow:-8px 0 24px rgba(0,0,0,.09)}
+
+/* press feedback: the highlight comes at once and fades out after the finger lifts */
+.row,.mrow,.lrow,.irow,.crow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
+.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
+.tile,.hhero,.bban,.cban,.btn,.addbtn,.cmpteam,button.bcard{transition:transform .32s cubic-bezier(.22,.8,.24,1),filter .32s ease-out}
+.tile:active,.hhero:active,.bban:active,.cban:active,.btn:active,.addbtn:active,.cmpteam:active,button.bcard:active{transform:scale(.97);transition:transform .08s ease-out,filter .08s ease-out}
+.tabbar button svg{transition:transform .25s cubic-bezier(.22,.8,.24,1)}
+.tabbar button:active svg{transform:scale(.88);transition:transform .06s}
+
+/* sheets: a grabber to pull them down, and they slide away instead of vanishing */
+.sheet .card2::before{content:'';flex:none;align-self:center;width:36px;height:5px;margin-top:6px;border-radius:3px;background:var(--ink3);opacity:.4}
+.sheet .card2.drag{animation:none;transition:none}
+.sheet .card2.snap{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.sheet.closing .bg{animation:fadeout .22s ease-in forwards}
+.sheet.closing .card2{animation:sink .24s cubic-bezier(.4,0,1,1) forwards}
+@keyframes fadeout{to{opacity:0}}
+@keyframes sink{to{transform:translateY(100%)}}
+
+/* switching tabs and data arriving late: a short fade instead of a jump */
+.tab.tabin{animation:tabin .18s ease-out}
+.scroller.arrive{animation:arrive .26s ease-out}
+@keyframes tabin{from{opacity:.35}}
+@keyframes arrive{from{opacity:.45}}
+
+/* placeholders while something loads: grey bars with a soft shimmer in the shape of the rows to come */
+.skel .lrow{pointer-events:none}
+.skel i{display:block;border-radius:6px;background:var(--fill)}
+.skel .sk-ic{flex:none;width:32px;height:32px;border-radius:8px}
+.skel .sk-l{width:58%;height:13px}
+.skel .sk-s{width:34%;height:10px;margin-top:7px}
+.skel .lrow:nth-child(3n+2) .sk-l{width:44%}
+.skel .lrow:nth-child(3n) .sk-l{width:66%}
+.skel{position:relative;overflow:hidden}
+.skel::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 1.3s ease-in-out infinite}
+:root[data-theme=dark] .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%)}}
+@keyframes shimmer{to{transform:translateX(100%)}}

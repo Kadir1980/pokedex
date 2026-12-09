@@ -80,6 +80,8 @@ function dexNum(sid) {
   }
   return null;
 }
+// grey placeholder rows in the shape of a list while it loads; label is read out by screen readers
+const skeleton = (n, label) => `<h3 class="sh" aria-hidden="true">&nbsp;</h3><div class="card skel" role="status" aria-label="${esc(label || t('loading'))}">${'<div class="lrow"><i class="sk-ic"></i><span class="grow"><i class="sk-l"></i><i class="sk-s"></i></span></div>'.repeat(n)}</div>`;
 let toastT;
 function toast(msg, ms = 1800) {
   const el = $('#toast');

@@ -55,10 +55,22 @@ function setTab(tb, quiet) {
   }
   TAB = tb;
   for (const k in STACKS) $('#tab-' + k).hidden = k !== tb;
+  if (!quiet && !reduced()) { const el = $('#tab-' + tb); el.classList.remove('tabin'); void el.offsetWidth; el.classList.add('tabin'); }
   const top = STACKS[tb][STACKS[tb].length - 1];
   if (top && top.o.onShow) { const y = top.sc.scrollTop; top.render(); top.sc.scrollTop = y; }
   document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   saveNav();
+}
+// draws a view again when data it waited for has arrived: same scroll position, a short fade
+function refresh(v) {
+  if (!v.el.isConnected) return;
+  const y = v.sc.scrollTop;
+  v.render();
+  v.sc.scrollTop = y;
+  if (reduced()) return;
+  v.sc.classList.remove('arrive');
+  void v.sc.offsetWidth;
+  v.sc.classList.add('arrive');
 }
 function saveNav() {
   if (!G) return;
@@ -108,13 +120,13 @@ function chrome() {
 }
 // swipe from the left edge to go back
 {
-  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null;
+  let sx = 0, sy = 0, dx = 0, on = false, cur = null, prev = null, lastX = 0, lastT = 0, vel = 0;
   document.addEventListener('touchstart', (e) => {
     const st = STACKS[TAB];
     const tt = e.touches[0];
     const left = tt.clientX - $('#app').getBoundingClientRect().left;
     if (st.length < 2 || left > 24 || !$('#sheet').hidden) return;
-    on = true; sx = tt.clientX; sy = tt.clientY; dx = 0; cur = st[st.length - 1]; prev = st[st.length - 2];
+    on = true; sx = lastX = tt.clientX; sy = tt.clientY; dx = 0; vel = 0; lastT = e.timeStamp; cur = st[st.length - 1]; prev = st[st.length - 2];
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!on) return;
@@ -124,8 +136,11 @@ function chrome() {
     cur.el.classList.add('drag');
     prev.el.classList.add('drag');
     prev.el.classList.remove('gone');
+    const f = dx / cur.el.offsetWidth;
     cur.el.style.transform = `translateX(${dx}px)`;
-    prev.el.style.transform = `translateX(${-26 + (dx / cur.el.offsetWidth) * 26}%)`;
+    prev.el.style.transform = `translateX(${-26 + f * 26}%)`;
+    prev.el.style.setProperty('--dim', (0.1 * (1 - f)).toFixed(3)); // the page behind brightens as it comes back
+    if (e.timeStamp > lastT) { vel = (tt.clientX - lastX) / (e.timeStamp - lastT); lastX = tt.clientX; lastT = e.timeStamp; }
   }, { passive: true });
   document.addEventListener('touchend', () => {
     if (!on) return;
@@ -134,7 +149,9 @@ function chrome() {
     prev.el.classList.remove('drag');
     cur.el.style.transform = '';
     prev.el.style.transform = '';
-    if (dx > 90 && !(cur.o.guard && cur.o.guard(cur))) pop();
+    prev.el.style.removeProperty('--dim');
+    // far enough, or a quick flick to the right
+    if ((dx > 90 || (vel > 0.5 && dx > 20)) && !(cur.o.guard && cur.o.guard(cur))) pop();
     else prev.el.classList.add('gone');
   });
 }

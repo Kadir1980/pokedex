@@ -37,7 +37,7 @@ let MMETA = null, MMETA_P = null;
 function needMeta(v) {
   if (MMETA) return true;
   if (!MMETA_P) MMETA_P = getJSON(vq('data/movemeta.json')).then((d) => { MMETA = d; }, () => { MMETA_P = null; });
-  if (!v.metaWait && MMETA_P) { v.metaWait = 1; MMETA_P.finally(() => { v.metaWait = 0; if (MMETA && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!v.metaWait && MMETA_P) { v.metaWait = 1; MMETA_P.finally(() => { v.metaWait = 0; if (MMETA) refresh(v); }); }
   return false;
 }
 const mflag = (r, f) => !!(r[0] & (1 << MMETA.f.indexOf(f)));

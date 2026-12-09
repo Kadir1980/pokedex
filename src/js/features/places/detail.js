@@ -8,7 +8,7 @@ function needRoutes(v) {
   const gid = G.id;
   if (!ROUTE_GAMES.has(gid) || RT[gid] || RT_P[gid] === 0) return true;
   if (!RT_P[gid]) RT_P[gid] = getJSON(vq(`data/routes-${gid}.json`)).then((d) => { RT[gid] = d; }, () => { RT_P[gid] = 0; });
-  if (!v.rtWait && RT_P[gid]) { v.rtWait = 1; RT_P[gid].finally(() => { v.rtWait = 0; if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!v.rtWait && RT_P[gid]) { v.rtWait = 1; RT_P[gid].finally(() => { v.rtWait = 0; refresh(v); }); }
   return false;
 }
 const placeKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
