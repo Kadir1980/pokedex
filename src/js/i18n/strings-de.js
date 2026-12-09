@@ -56,6 +56,7 @@
     pickStarter: 'Wähle oben deinen Starter, dann fallen die anderen beiden weg.',
     goodTypes: 'Gute Angriffstypen', byTypeOnly: 'nur nach Typ', superOn: (a, b) => `Sehr effektiv gegen ${a} von ${b}`, noBossMoves: 'Für dieses Spiel sind keine Attacken hinterlegt.',
     more: 'Mehr', locations: 'Fundorte', locSub: (g) => `Routen und Gebiete in ${g}`, abilSub: 'Effekte und wer sie hat', chart: 'Typentabelle', chartSub: (n) => `Effektivität in Generation ${n}`, natures: 'Wesen', natSub: 'Wertänderungen und Geschmäcker',
+    itemOldName: (n, g) => `Hieß vor ${g} ${n}.`,
     haptics: 'Haptisches Feedback', hapticsSub: 'Ein leichtes Tippen beim Umschalten und Auswählen',
     backupTeams: 'Teams sichern', backupTeamsSub: 'Alle Teams in einer Datei speichern', restoreTeams: 'Teams wiederherstellen', restoreTeamsSub: 'Teams aus einer Sicherung hinzufügen',
     backupDone: 'Sicherung gespeichert', backupEmpty: 'Es gibt noch keine Teams zum Sichern.', restoreBad: 'Diese Datei ist keine Team-Sicherung.', restoreNone: 'Alle Teams der Sicherung sind schon da.',
