@@ -16,9 +16,11 @@
 .bpic{position:absolute;inset:0;transform-origin:50% 88%;transition:scale .45s ease}
 .bpic.out{opacity:0}
 .bpic.flip .art{transform:scaleX(-1)}
+.bani{position:absolute;left:50%;bottom:6%;height:auto;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;-webkit-touch-callout:none}
+.bme .bani{bottom:0}
 .bpic.dmax{scale:1.28}
-.bpic.dmax .art{filter:drop-shadow(0 0 10px rgba(226,40,80,.75))}
-.bpic.tera .art{filter:drop-shadow(0 0 5px rgba(140,225,255,.95)) drop-shadow(0 0 14px rgba(140,225,255,.5))}
+.bpic.dmax .art,.bpic.dmax .bani{filter:drop-shadow(0 0 10px rgba(226,40,80,.75))}
+.bpic.tera .art,.bpic.tera .bani{filter:drop-shadow(0 0 5px rgba(140,225,255,.95)) drop-shadow(0 0 14px rgba(140,225,255,.5))}
 .binfo{flex:1;min-width:0;max-width:62%;border-radius:12px}
 .bfoe .binfo{margin-top:2px}
 .bme .binfo{margin-bottom:2px}

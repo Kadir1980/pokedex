@@ -59,7 +59,7 @@ function startFight(v) {
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;
-    if (m.t === 'started') { st.names = { p1: m.p1.map(bid), p2: m.p2.map(bid) }; return; }
+    if (m.t === 'started') { st.names = { p1: m.p1.map(bid), p2: m.p2.map(bid) }; bPreload(v, [...m.p1.map((n) => ['p1', pidOfForme(n)]), ...m.p2.map((n) => ['p2', pidOfForme(n)])].filter((x) => x[1])); return; }
     if (m.t === 'error') {
       st.over = 'error';
       st.outro = 'done';
