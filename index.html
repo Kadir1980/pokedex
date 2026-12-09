@@ -482,7 +482,7 @@ button.bcard:active{background:var(--cell2)}
 .bfield.bw.room{box-shadow:inset 0 0 0 3px rgba(160,90,230,.55),inset 0 0 24px rgba(160,90,230,.35)}
 .bfield.bw.grav .bpic{translate:0 4px}
 /* the Substitute doll (Black & White sprite) stands in front while the Pokémon hides */
-.bpic.sub{opacity:0!important;transition:opacity .2s}
+.bpic.sub{visibility:hidden}
 .bsub{position:absolute;left:50%;bottom:2px;z-index:2;width:64px;height:64px;translate:-50% 0;background:no-repeat 47% 48.5%/320%;image-rendering:pixelated;pointer-events:none}
 .bfoe .bsub{width:52px;height:52px;bottom:10%}
 @media (prefers-reduced-motion:reduce){.bground *,.bfield.bw::before{animation:none!important}}
@@ -3781,7 +3781,7 @@ async function bStatusFx(v, side, status) {
 }
 async function bFaintFx(v, side) {
   const pic = bPic(v, side);
-  if (pic.classList.contains('sub')) { pic.classList.remove('sub'); pic.parentElement.querySelector('.bsub')?.remove(); }
+  if (pic.dataset.sub) fieldSubClear(pic);
   bCry(v, +pic.dataset.mon, true);
   await bWait(v, 260);
   bSfx(v, 'faint', { pan: sidePan(side) });
@@ -3798,8 +3798,8 @@ async function bRecallFx(v, side) {
 async function bSendFx(v, side, pid) {
   const pic = bPic(v, side), field = v.sc.querySelector('.bfield');
   bSprite(v, side, pid);
-  pic.classList.remove('out', 'dmax', 'tera', 'sub');
-  pic.parentElement.querySelector('.bsub')?.remove();
+  fieldSubClear(pic);
+  pic.classList.remove('out', 'dmax', 'tera');
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
@@ -3961,10 +3961,7 @@ async function fxShield(v, at, size, col) {
 }
 // an aura for moves that raise the user's own stats; Swords Dance gets its circle of swords
 async function fxAura(v, at, size, c1, c2, swords) {
-  const ring = bFx(v, 'ring', at[0], at[1], size * 1.1, `--c:${c1}`);
-  const up = fxParticles(v, swords ? 'sword' : 'star', c1, c2, [at[0], at[1] + size * 0.35], [at[0], at[1] - size * 0.55], { n: swords ? 6 : 10, spread: size * 0.45, size: swords ? 38 : 16, ms: 760, gap: 60 });
-  await Promise.all([up, bAnim(v, ring, [{ transform: 'scale(.4)', opacity: 0.9 }, { transform: 'scale(1)', opacity: 0 }], 700)]);
-  ring.remove();
+  return fxParticles(v, swords ? 'sword' : 'star', c1, c2, [at[0], at[1] + size * 0.35], [at[0], at[1] - size * 0.55], { n: swords ? 6 : 10, spread: size * 0.45, size: swords ? 38 : 16, ms: 760, gap: 60 });
 }
 
 // the whole move: the attacker's side, the move's name, where it goes, and how it ended
@@ -4116,23 +4113,50 @@ function fieldDraw(v) {
 }
 // the Substitute: the doll from Black & White (PokéAPI's sprites, like the Pokémon) stands in while it lasts
 const SUB_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/';
-function fieldSub(v, side, on) {
+// Like on Showdown, the one standing there slides back and fades, then the other slides forward from behind.
+const SUB_BACK = { p1: 'translate(-30px,10px) scale(1.04)', p2: 'translate(24px,-8px) scale(.9)' };
+async function fieldSub(v, side, on) {
   const pic = bPic(v, side);
-  if (!pic || pic.classList.contains('sub') === on || (on && pic.classList.contains('out'))) return Promise.resolve();
-  pic.classList.toggle('sub', on);
-  let doll = pic.parentElement.querySelector('.bsub');
-  if (!doll) {
+  if (!pic || !!pic.dataset.sub === on || (on && pic.classList.contains('out'))) return;
+  const spot = pic.parentElement, back = SUB_BACK[side], moves = motionOK();
+  const slide = (el, out) => {
+    if (!moves) return Promise.resolve();
+    const a = el.animate(out ? [{ transform: 'none', opacity: 1 }, { transform: back, opacity: 0 }] : [{ transform: back, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 260 * (v.state.fast ? 0.6 : 1), easing: out ? 'ease-in' : 'ease-out', fill: out ? 'forwards' : 'none' });
+    return a.finished.catch(() => {}).then(() => a);
+  };
+  if (on) {
+    pic.dataset.sub = '1';
     // the sprite is a small doll in the middle of a 96 px square; CSS shows only the doll, scaled up
     const url = SUB_SPRITE + (side === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
-    doll = Object.assign(document.createElement('i'), { className: 'bsub' });
+    const doll = Object.assign(document.createElement('i'), { className: 'bsub' });
     doll.style.backgroundImage = `url(${url})`;
+    doll.style.opacity = '0';
     // offline without the picture: the Pokémon simply stays visible
-    img.onerror = () => { doll.remove(); pic.classList.remove('sub'); };
+    img.onerror = () => { doll.remove(); delete pic.dataset.sub; pic.classList.remove('sub'); };
     img.src = url;
-    pic.parentElement.appendChild(doll);
+    spot.querySelectorAll('.bsub').forEach((x) => x.remove());
+    spot.appendChild(doll);
+    const a = await slide(pic, true);
+    if (!pic.dataset.sub) { a?.cancel(); return; }
+    pic.classList.add('sub');
+    a?.cancel();
+    doll.style.opacity = '';
+    await slide(doll, false);
+  } else {
+    delete pic.dataset.sub;
+    const doll = spot.querySelector('.bsub');
+    if (doll) { await slide(doll, true); doll.remove(); }
+    if (pic.dataset.sub) return;
+    pic.classList.remove('sub');
+    await slide(pic, false);
   }
-  return bAnim(v, doll, on ? [{ transform: 'translateY(-30px) scale(.6)', opacity: 0 }, { transform: 'translateY(4px) scale(1.04)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }]
-    : [{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], 380);
+}
+// a new Pokémon comes out, or this one faints: no doll any more
+function fieldSubClear(pic) {
+  delete pic.dataset.sub;
+  pic.classList.remove('sub');
+  pic.parentElement.querySelectorAll('.bsub').forEach((x) => x.remove());
 }
 // the boxes with name, level, HP and changes; the HP number counts while the bar drains
 const bBoxHtml = () => '<div class="bbox"><div class="bnm"><b></b><span class="lv"></span><em class="st" hidden></em><em class="tera" hidden></em></div><div class="bhp"><i></i></div><div class="bmeta"><span class="bballs"></span><span class="hpt"></span></div><div class="bboost"></div></div>';

@@ -59,21 +59,48 @@ function fieldDraw(v) {
 }
 // the Substitute: the doll from Black & White (PokéAPI's sprites, like the Pokémon) stands in while it lasts
 const SUB_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/';
-function fieldSub(v, side, on) {
+// Like on Showdown, the one standing there slides back and fades, then the other slides forward from behind.
+const SUB_BACK = { p1: 'translate(-30px,10px) scale(1.04)', p2: 'translate(24px,-8px) scale(.9)' };
+async function fieldSub(v, side, on) {
   const pic = bPic(v, side);
-  if (!pic || pic.classList.contains('sub') === on || (on && pic.classList.contains('out'))) return Promise.resolve();
-  pic.classList.toggle('sub', on);
-  let doll = pic.parentElement.querySelector('.bsub');
-  if (!doll) {
+  if (!pic || !!pic.dataset.sub === on || (on && pic.classList.contains('out'))) return;
+  const spot = pic.parentElement, back = SUB_BACK[side], moves = motionOK();
+  const slide = (el, out) => {
+    if (!moves) return Promise.resolve();
+    const a = el.animate(out ? [{ transform: 'none', opacity: 1 }, { transform: back, opacity: 0 }] : [{ transform: back, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 260 * (v.state.fast ? 0.6 : 1), easing: out ? 'ease-in' : 'ease-out', fill: out ? 'forwards' : 'none' });
+    return a.finished.catch(() => {}).then(() => a);
+  };
+  if (on) {
+    pic.dataset.sub = '1';
     // the sprite is a small doll in the middle of a 96 px square; CSS shows only the doll, scaled up
     const url = SUB_SPRITE + (side === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
-    doll = Object.assign(document.createElement('i'), { className: 'bsub' });
+    const doll = Object.assign(document.createElement('i'), { className: 'bsub' });
     doll.style.backgroundImage = `url(${url})`;
+    doll.style.opacity = '0';
     // offline without the picture: the Pokémon simply stays visible
-    img.onerror = () => { doll.remove(); pic.classList.remove('sub'); };
+    img.onerror = () => { doll.remove(); delete pic.dataset.sub; pic.classList.remove('sub'); };
     img.src = url;
-    pic.parentElement.appendChild(doll);
+    spot.querySelectorAll('.bsub').forEach((x) => x.remove());
+    spot.appendChild(doll);
+    const a = await slide(pic, true);
+    if (!pic.dataset.sub) { a?.cancel(); return; }
+    pic.classList.add('sub');
+    a?.cancel();
+    doll.style.opacity = '';
+    await slide(doll, false);
+  } else {
+    delete pic.dataset.sub;
+    const doll = spot.querySelector('.bsub');
+    if (doll) { await slide(doll, true); doll.remove(); }
+    if (pic.dataset.sub) return;
+    pic.classList.remove('sub');
+    await slide(pic, false);
   }
-  return bAnim(v, doll, on ? [{ transform: 'translateY(-30px) scale(.6)', opacity: 0 }, { transform: 'translateY(4px) scale(1.04)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }]
-    : [{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], 380);
+}
+// a new Pokémon comes out, or this one faints: no doll any more
+function fieldSubClear(pic) {
+  delete pic.dataset.sub;
+  pic.classList.remove('sub');
+  pic.parentElement.querySelectorAll('.bsub').forEach((x) => x.remove());
 }
