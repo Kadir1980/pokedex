@@ -92,10 +92,12 @@ async function bSay(v, lines) {
   const st = v.state, id = st.id;
   for (let line of lines || []) {
     if (!line || st.id !== id) continue;
-    line = youFix(line);
-    st.log.push(line);
+    const de = isDE() && BTX;
+    if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
-    if (ab) { await bAbilityFx(v, ab[1]); continue; }
+    line = de ? battleLineDe(line) : youFix(line);
+    st.log.push(line);
+    if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }
     if (/^\(.*\)$/.test(line)) continue;
     bSayNow(v, line);
     await bWait(v, readMs(line));
@@ -113,13 +115,13 @@ function bFx(v, cls, x, y, size, style) {
   v.sc.querySelector('.bfield').appendChild(fx);
   return fx;
 }
-async function bAbilityFx(v, text) {
+async function bAbilityFx(v, text, shown) {
   const f = v.sc.querySelector('.bfield');
   if (!f) return;
   const side = /^The opposing /.test(text) ? 'p2' : 'p1';
   const el = document.createElement('div');
   el.className = 'babil ' + side;
-  el.textContent = text.replace(/^The opposing /, '');
+  el.textContent = shown || text.replace(/^The opposing /, '');
   f.appendChild(el);
   bSfx(v, 'ability', { pan: sidePan(side) });
   await bAnim(v, el, [{ transform: `translateX(${side === 'p2' ? -100 : 100}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 260, { easing: 'ease-out' });

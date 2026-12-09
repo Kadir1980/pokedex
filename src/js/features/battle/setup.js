@@ -43,6 +43,7 @@ function bossSet(p, b, gd) {
 let BENGINE = null;
 // one engine for the app: a worker, or the same script on the page when workers are not allowed
 function battleEngine() {
+  if (isDE()) loadBattleTextDe();
   if (BENGINE) return BENGINE;
   const subs = new Set(), queue = [];
   let send = null;

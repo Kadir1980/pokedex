@@ -41,6 +41,7 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/champions/page.js` | Pokémon Champions page (season, regulation, meta) |
 | `features/champions/as-game.js` | Champions as a selectable game (moves, rules, builds) |
 | `features/battle/setup.js` | battle page, Showdown engine worker, opponent choice |
+| `features/battle/text-de.js` | German battle text: matches Showdown's English lines to `data/battle-text-de.json` |
 | `features/battle/sounds.js` | battle sound effects |
 | `features/battle/playback.js` | plays the Showdown log back: text and animations |
 | `features/battle/fight.js` | HP boxes, starting the fight, stepping through the turns |
@@ -82,6 +83,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Item locations: `ap`/`an`/`aq` in `data/items-<g>.json` come from Serebii (`tools/items/fetch_serebii.py`
   then `build_acquisition.py`; the "Item locations" workflow runs both, raw pages live on the
   `serebii-raw` branch). `loc`/`w`/`pl`/`src` are the exact pret spots and shops for Gen 1–3, Pt, HGSS.
+- Battle text in German: translations live in `tools/battle/text-de.json` (English template -> German,
+  `{POKEMON:dat}`, `{STAT:art}`, `{STAT:acc}`, `{TEAM:dat}` pick the case); `node tools/battle/text_de.mjs`
+  rebuilds `data/battle-text-de.json` and lists templates still missing.
 - `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
   the app loads them from raw.githubusercontent.com.
 - `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.
