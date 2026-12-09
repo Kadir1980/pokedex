@@ -79,6 +79,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 
 - `data/*.json` is built by the scripts in `tools/` (see README for sources) and loaded at run time.
   Per game: `game-<g>.json`, `de-game-<g>.json`, `items-<g>.json`, `routes-<g>.json`, `usage-*.json`.
+- Item locations: `ap`/`an`/`aq` in `data/items-<g>.json` come from Serebii (`tools/items/fetch_serebii.py`
+  then `build_acquisition.py`; the "Item locations" workflow runs both, raw pages live on the
+  `serebii-raw` branch). `loc`/`w`/`pl`/`src` are the exact pret spots and shops for Gen 1–3, Pt, HGSS.
 - `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
   the app loads them from raw.githubusercontent.com.
 - `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.

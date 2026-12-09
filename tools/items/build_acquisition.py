@@ -7,7 +7,8 @@ prices from the pret projects stay as they are):
   ap  places:  [[English, German], ...]
   an  notes:   [[English, German], ...]   e.g. "With Dowsing Machine", "Gift from Cheren"
   aq  sources: {item id or 'm'+move id: [[kind, place, note], ...]}
-      kind 0 found, 1 shop, 2 raid, 3 other (Item Printer, rewards…); note -1 when there is none
+      kind 0 found, 1 shop, 2 raid, 3 other (Item Printer, rewards…); note -1 when there is none;
+      a fourth number counts how often the place is listed (several items lying there)
 
 German place names come from the app's own data (each game's places) and PokéAPI's location
 names; notes are translated where the pattern is known and stay English otherwise.
@@ -67,7 +68,7 @@ ALIASES = {
 
 # the way a few notes are written -> German; anything else stays English
 NOTE_DE = [
-    (r'^With Dowsing Machine$', 'Mit Itemradar'), (r'^Dowsing Machine$', 'Mit Itemradar'),
+    (r'^With Dowsing Machine$', 'Mit Itemradar'), (r'^Dowsing Machine$', 'Mit Itemradar'), (r'^With Dowsing MCHN$', 'Mit Itemradar'),
     (r'^With Itemfinder$', 'Mit Detektor'), (r'^Winter Only$', 'Nur im Winter'), (r'^Spring Only$', 'Nur im Frühling'),
     (r'^Summer Only$', 'Nur im Sommer'), (r'^Autumn Only$', 'Nur im Herbst'), (r'^Black Only$', 'Nur in Schwarz'),
     (r'^White Only$', 'Nur in Weiß'), (r'^Diamond Only$', 'Nur in Diamant'), (r'^Pearl Only$', 'Nur in Perl'),
@@ -77,7 +78,7 @@ NOTE_DE = [
     (r'^Random Chance$', 'Zufällig'), (r'^Wild Area$', 'Naturzone'), (r'^Mystery Gift$', 'Geheimgeschäft'), (r'^Hidden$', 'Versteckt'), (r'^Hidden Item$', 'Verstecktes Item'),
     (r'^Gift from (.+)$', r'Geschenk von \1'), (r'^From (.+)$', r'Von \1'), (r'^Gift$', 'Geschenk'),
     (r'^Random Seller$', 'Zufälliger Händler'), (r'^Battle Tower prize$', 'Preis im Kampfturm'),
-    (r'^Requires (.+)$', r'Benötigt \1'), (r'^Rematch$', 'Revanche'), (r'^Souvenir$', 'Souvenir'),
+    (r'^Requires Surf$', 'Benötigt Surfer'), (r'^Requires Strength$', 'Benötigt Stärke'), (r'^Requires Cut$', 'Benötigt Zerschneider'), (r'^Requires Rock Smash$', 'Benötigt Zertrümmerer'), (r'^Requires Waterfall$', 'Benötigt Kaskade'), (r'^Requires (.+)$', r'Benötigt \1'), (r'^Rematch$', 'Revanche'), (r'^Souvenir$', 'Souvenir'),
     (r'^Prize$', 'Preis'), (r'^Reward$', 'Belohnung'), (r'^Fishing$', 'Beim Angeln'),
     (r'^Post-?game$', 'Nach dem Abspann'), (r'^After (?:defeating|beating) the Elite Four$', 'Nach der Top Vier'),
     (r'^Game Corner$', 'Spielhalle'), (r'^Department Store$', 'Kaufhaus'), (r'^Day Care$', 'Pension'),
@@ -103,6 +104,10 @@ def norm(s):
     s = unicodedata.normalize('NFD', s or '')
     s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').lower().replace('ß', 'ss')
     return re.sub(r'[^a-z0-9]', '', s)
+
+
+PLACE_FIX = {'vermillioncity': 'Vermilion City', 'pokemontower': 'Pokémon Tower', 'pokemonmansion': 'Pokémon Mansion',
+             'ssanne': 'S.S. Anne', 'silphco': 'Silph Co.'}
 
 
 def place_key(s):
@@ -211,7 +216,9 @@ def split_entries(line):
         kind = tok[0]
         if kind == 'a':
             label = tok[1].strip()
-            if cur is None or cur['name']:
+            if cur is not None and re.search(r'\b(from|in|at|with|by|of|during|after)$', cur['name'], re.I):
+                cur['name'] += ' ' + label  # "Drop reward from" + "Max Raid Battles"
+            elif cur is None or cur['name']:
                 start(label, tok[3])
             else:
                 cur['name'], cur['special'] = label, tok[3]
@@ -246,6 +253,7 @@ def split_entries(line):
         name = name.strip(' :-')
         notes = [x for n in notes for x in re.split(r'\)\s*\(', n)]
         note = ', '.join(n.strip(' ()-:') for n in notes if n.strip(' ()-:'))
+        name = PLACE_FIX.get(norm(name), name)
         if name:
             out.append((name, note, e['special']))
     return out
@@ -329,6 +337,69 @@ def parse_items(html, items_by_norm, unknown):
     return found
 
 
+# Serebii's game labels on the itemdex pages -> our game ids
+LABELS = {
+    'red': ['rb'], 'blue': ['rb'], 'green': ['rb'], 'yellow': ['y'], 'gold': ['gs'], 'silver': ['gs'],
+    'crystal': ['c'], 'ruby': ['rs'], 'sapphire': ['rs'], 'emerald': ['e'], 'firered': ['frlg'],
+    'leafgreen': ['frlg'], 'diamond': ['dp'], 'pearl': ['dp'], 'platinum': ['pt'], 'heartgold': ['hgss'],
+    'soulsilver': ['hgss'], 'pokewalker': ['hgss'], 'black': ['bw'], 'white': ['bw'], 'black2': ['b2w2'],
+    'white2': ['b2w2'], 'x': ['xy'], 'y': ['xy'], 'omegaruby': ['oras'], 'alphasapphire': ['oras'],
+    'sun': ['sm'], 'moon': ['sm'], 'ultrasun': ['usum'], 'ultramoon': ['usum'], 'letsgopikachu': ['lgpe'],
+    'letsgoeevee': ['lgpe'], 'sword': ['swsh'], 'shield': ['swsh'], 'isleofarmor': ['swsh'],
+    'thecrowntundra': ['swsh'], 'crowntundra': ['swsh'], 'brilliantdiamond': ['bdsp'], 'shiningpearl': ['bdsp'],
+    'legendsarceus': ['pla'], 'scarlet': ['sv'], 'violet': ['sv'], 'thetealmask': ['sv'], 'theindigodisk': ['sv'],
+    'legendsza': ['za'], 'megadimension': ['za'],
+}
+# version names a note can carry ("Route 123 - Emerald"): the entry then belongs to those games only
+VERSION_NOTES = {
+    'emerald': {'e'}, 'ruby': {'rs'}, 'sapphire': {'rs'}, 'rubysapphire': {'rs'}, 'red': {'rb'}, 'blue': {'rb'},
+    'redblue': {'rb'}, 'yellow': {'y'}, 'gold': {'gs'}, 'silver': {'gs'}, 'goldsilver': {'gs'}, 'crystal': {'c'},
+}
+
+
+def parse_itemdex(html):
+    """One item's Serebii page -> {game id: [(kind, place, note)]} from its Locations and Shopping tables."""
+    out = {}
+    for t in tables(html):
+        if not t or not t[0]:
+            continue
+        title = text(t[0][0]).lower()
+        kind = KIND_FOUND if title == 'locations' else KIND_SHOP if title.startswith('shopping') else None
+        if kind is None:
+            continue
+        for row in t[1:]:
+            if len(row) < 2:
+                continue
+            games, extra = [], ''
+            for c in row[:-1]:
+                lab = norm(text(c))
+                for g in LABELS.get(lab, []):
+                    if g not in games:
+                        games.append(g)
+                if lab == 'pokewalker':
+                    extra = 'Pokéwalker'
+            if not games:
+                continue
+            cell = [(tok[0], re.sub(r'^\s*(Kanto|Johto|Hoenn|Sinnoh|Unova|Kalos|Alola|Galar|Paldea|Kitakami)\s*:\s*', '', tok[1]),
+                     *tok[2:]) if tok[0] in ('t', 'b', 'a') else tok for tok in row[-1]]
+            entries = parse_cell(cell)
+            for g in games:
+                for k, name, note in entries:
+                    vn = VERSION_NOTES.get(norm(note))
+                    if vn is not None:
+                        if g not in vn:
+                            continue
+                        note = ''
+                    elif re.fullmatch(r'(.+?)\s*(?:&|and|/)\s*(.+)', note or '') and all(
+                            norm(x) in VERSION_NOTES for x in re.split(r'\s*(?:&|and|/)\s*', note)):
+                        if not any(g in VERSION_NOTES[norm(x)] for x in re.split(r'\s*(?:&|and|/)\s*', note)):
+                            continue
+                        note = ''
+                    out.setdefault(g, []).append((KIND_SHOP if kind == KIND_SHOP else k, name,
+                                                  ', '.join(x for x in (note, extra) if x)))
+    return out
+
+
 def parse_tms(html, tm_to_move):
     found = {}
     for t in tables(html):
@@ -376,6 +447,16 @@ def main():
             items_by_norm.setdefault(norm(r[1][:-8] + ' Wing'), r[0])
     SPECIES.update(norm(r[1]) for r in load_json(os.path.join(DATA, 'core.json'))['species'])
     de_places = german_places()
+    dex = {}  # game id -> item id -> rows, from the itemdex pages
+    ddir = os.path.join(raw, 'itemdex')
+    for f in sorted(os.listdir(ddir)) if os.path.isdir(ddir) else []:
+        html = read_html(os.path.join(ddir, f))
+        m = re.match(r'<!-- item: (.+?) -->', html)
+        iid = items_by_norm.get(norm(m.group(1))) if m else None
+        if iid is None:
+            continue
+        for g, rows in parse_itemdex(html).items():
+            dex.setdefault(g, {})[str(iid)] = rows
     for g in GAMES:
         ip = os.path.join(raw, f'{g}-items.html')
         if not os.path.exists(ip):
@@ -383,6 +464,7 @@ def main():
             continue
         unknown = set()
         aq = parse_items(read_html(ip), items_by_norm, unknown)
+        aq.update(dex.get(g, {}))  # each item's own page is more complete than the game's list
         game = load_json(os.path.join(DATA, f'game-{g}.json'))
         tm_to_move = {v: int(k) for k, v in (game.get('tm') or {}).items()}
         for f in sorted(os.listdir(raw)):
@@ -396,11 +478,11 @@ def main():
         for key in sorted(aq, key=lambda k: (k[0] == 'm', int(k.lstrip('m')))):
             if key not in keep:
                 continue
-            rows, seen = [], set()
+            rows, seen = [], {}
             for kind, name, note in aq[key]:
                 if (kind, name, note) in seen:
+                    seen[(kind, name, note)][3:] = [seen[(kind, name, note)][3] + 1 if len(seen[(kind, name, note)]) > 3 else 2]
                     continue
-                seen.add((kind, name, note))
                 if name not in places:
                     places[name] = len(places)
                 ni = -1
@@ -408,7 +490,9 @@ def main():
                     if note not in notes:
                         notes[note] = len(notes)
                     ni = notes[note]
-                rows.append([kind, places[name], ni])
+                row = [kind, places[name], ni]
+                seen[(kind, name, note)] = row
+                rows.append(row)
             out[key] = rows
         d['ap'] = [[p, SOURCE_DE.get(p) or de_places.get(place_key(p)) or p] for p in places]
         d['an'] = [[n, note_de(n)] for n in notes]

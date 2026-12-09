@@ -6264,16 +6264,17 @@ const acqKey = (s) => norm(String(s || '').toLowerCase().replace(/\b(one|two|thr
 function pretPlaces(key) {
   const ig = IG[G.id], out = new Set();
   if (!ig) return out;
-  for (const [a] of spotsOf(key)) if (ig.loc && ig.loc[a]) out.add(acqKey(ig.loc[a][0]));
-  for (const [, pl] of (ig.src && ig.src[key]) || []) if (ig.pl && ig.pl[pl]) out.add(acqKey(ig.pl[pl][0]));
+  const add = (en) => { out.add(acqKey(en)); out.add(acqKey(en.replace(/\s*\(.*\)\s*$/, ''))); }; // "Shoal Cave (Low Tide)" covers "Shoal Cave"
+  for (const [a] of spotsOf(key)) if (ig.loc && ig.loc[a]) add(ig.loc[a][0]);
+  for (const [, pl] of (ig.src && ig.src[key]) || []) if (ig.pl && ig.pl[pl]) add(ig.pl[pl][0]);
   return out;
 }
 const acqLabel = (k) => (k === 1 ? t('srcShop') : k === 2 ? t('acqRaid') : '');
 function acqRows(key) {
   const ig = IG[G.id], skip = pretPlaces(key), L = isDE() ? 1 : 0;
-  return acqOf(key).filter(([, p]) => !skip.has(acqKey(ig.ap[p][0]))).sort((a, b) => a[0] - b[0]).map(([k, p, n]) => {
+  return acqOf(key).filter(([, p]) => !skip.has(acqKey(ig.ap[p][0]))).sort((a, b) => a[0] - b[0]).map(([k, p, n, c]) => {
     const sub = [acqLabel(k), n >= 0 ? ig.an[n][L] : ''].filter(Boolean).join(' · ');
-    return `<div class="lrow"><span class="grow">${esc(ig.ap[p][L])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+    return `<div class="lrow"><span class="grow">${esc(ig.ap[p][L])}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${c > 1 ? `<span class="tag">${c}×</span>` : ''}</div>`;
   }).join('');
 }
 // how many places the pin on a list row counts: exact spots where they are known, else Serebii's places
