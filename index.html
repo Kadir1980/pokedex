@@ -1307,8 +1307,10 @@ const T = {
     price: 'Price', notSold: "Can't be bought", fling: 'Fling', itemNotIn: (g) => `Not available in ${g}.`, unknownItem: 'Unknown item', gameText: 'In-game text',
     whereFind: 'Where to find it', nSpots: (n) => (n === 1 ? '1 spot' : `${n} spots`), hiddenSpot: 'hidden',
     locItemNote: "Item balls and hidden items on the map, read from the game's code (pret disassemblies and decompilations). Gifts, shops and prizes aren't included.",
-    noItemLoc: 'No item ball or hidden spot for it: you get it from shops, people, prizes or other events.', itemLocGen: 'Item locations are available for Generations 1–3, Platinum and HeartGold & SoulSilver so far.',
-    spotNote: 'The pin counts the spots where an item lies on the map, in item balls or hidden.',
+    noItemLoc: 'No item ball or hidden spot for it: you get it from shops, people, prizes or other events.',
+    spotNote: 'The pin counts the spots where an item lies on the map, in item balls or hidden; where those are not known, the places where it turns up.',
+    acqRaid: 'Raid', acqShort: 'Places, shops and other ways, after Serebii.', acqNote: "Where the item turns up in this game, shops and other ways included (raids, rewards, the Item Printer…), after Serebii's Pokédex. Some notes stay in English.",
+    noItemLocAny: 'No known place for it in this game.',
     heldWild: 'Held by wild Pokémon', heldTrainers: 'Held by trainers', usedEvo: 'Used for evolution', popular: 'Popular in competitive',
     popNote: (m) => `Share of each Pokémon's teams that use it, from Pokémon Showdown's public usage stats (${m}).`,
     heldItem: 'Held item', addItem: 'Add item', noItem: 'No item', pickItem: 'Choose an item', mostUsed: 'Most used',
@@ -1469,8 +1471,10 @@ const T = {
     price: 'Preis', notSold: 'Nicht käuflich', fling: 'Schleuder', itemNotIn: (g) => `In ${g} nicht erhältlich.`, unknownItem: 'Unbekanntes Item', gameText: 'Text im Spiel',
     whereFind: 'Fundorte', nSpots: (n) => (n === 1 ? '1 Fundort' : `${n} Fundorte`), hiddenSpot: 'versteckt',
     locItemNote: 'Items in Pokébällen und versteckte Items auf der Karte, ausgelesen aus dem Spielcode (pret-Disassemblies und -Dekompilierungen). Geschenke, Läden und Preise sind nicht enthalten.',
-    noItemLoc: 'Kein Pokéball und keine versteckte Stelle: Du bekommst es in Läden, von Personen, als Preis oder bei anderen Ereignissen.', itemLocGen: 'Fundorte von Items gibt es bisher für Generation 1–3, Platin und HeartGold & SoulSilver.',
-    spotNote: 'Die Nadel zählt die Stellen, an denen ein Item auf der Karte liegt, im Pokéball oder versteckt.',
+    noItemLoc: 'Kein Pokéball und keine versteckte Stelle: Du bekommst es in Läden, von Personen, als Preis oder bei anderen Ereignissen.',
+    spotNote: 'Die Nadel zählt die Stellen, an denen ein Item auf der Karte liegt, im Pokéball oder versteckt; wo die nicht bekannt sind, die Orte, an denen es das Item gibt.',
+    acqRaid: 'Raid', acqShort: 'Orte, Läden und andere Wege, nach Serebii.', acqNote: 'Wo es das Item in diesem Spiel gibt, mit Läden und anderen Wegen (Raids, Belohnungen, Item-Drucker…), nach Serebiis Pokédex. Manche Hinweise sind noch auf Englisch.',
+    noItemLocAny: 'Für dieses Spiel ist kein Fundort bekannt.',
     heldWild: 'Von wilden Pokémon getragen', heldTrainers: 'Von Trainern getragen', usedEvo: 'Für Entwicklungen', popular: 'Beliebt im Wettkampf',
     popNote: (m) => `Anteil der Teams, in denen das Pokémon dieses Item trägt, aus den öffentlichen Nutzungsstatistiken von Pokémon Showdown (${m}).`,
     heldItem: 'Getragenes Item', addItem: 'Item hinzufügen', noItem: 'Kein Item', pickItem: 'Item wählen', mostUsed: 'Am häufigsten',
@@ -4765,10 +4769,7 @@ function renderMove(v) {
   const sec = (title, arr, fn) => (arr.length ? `<h3 class="sh">${esc(title)}<b>${arr.length}</b></h3><div class="card grid">${arr.map(fn).join('')}</div>` : '');
   const mk = tm ? machine(tm).replace(/\d+$/, '') : 'TM';
   let tmWhere = '';
-  if (tm && ITEM_LOC_GAMES.has(G.id) && needItems(v)) {
-    const spots = spotRows('m' + v.id), rows = srcRows('m' + v.id) + spots;
-    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div>${!spots ? '' : noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
-  }
+  if (tm && hasItemLocs() && needItems(v)) tmWhere = whereHtml('m' + v.id, machine(tm));
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
   <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${needMeta(v) ? moveDetails(v.id, o) : ''}${contestCard(v.id)}${tmWhere}
@@ -6249,9 +6250,46 @@ function usageOf(pid) {
 }
 const tmKey = (id) => { const m = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return m ? ({ TM: 0, TR: 1, HM: 2 }[m[1]] ?? 3) * 1000 + +m[2] : 9999; };
 const tmLabel = () => (G.id === 'swsh' ? t('ig_tmtr') : G.gen >= 8 || G.id === 'lgpe' ? 'TMs' : t('ig_tm'));
-// games whose item balls and hidden items are known (from the pret disassemblies and decompilations)
-const ITEM_LOC_GAMES = new Set(['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'pt', 'hgss']);
+// Item locations come from two sources. Every main game has Serebii's list of where each item and TM
+// turns up (ap/an/aq in data/items-<game>.json, built by tools/items/build_acquisition.py). For
+// Generations 1–3, Platinum and HeartGold & SoulSilver the pret disassemblies add the exact spots
+// (how many item balls, which are hidden) and the shops with their prices (loc/w and pl/src).
+const hasItemLocs = () => G.id !== CHAMP;
 const spotsOf = (key) => { const ig = IG[G.id]; return (ig && ig.w && ig.w[key]) || []; };
+const acqOf = (key) => { const ig = IG[G.id]; return (ig && ig.aq && ig.aq[key]) || []; };
+const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+// one key for a place however it is written: "South Province Area One", "South Province (A1)"
+const acqKey = (s) => norm(String(s || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g, (w) => NUM_WORDS[w]).replace(/\b(area|zone)\b/g, '').replace(/\ba(?=\s*\d)/g, ''));
+// the places the exact pret rows already show, so the Serebii list doesn't name them twice
+function pretPlaces(key) {
+  const ig = IG[G.id], out = new Set();
+  if (!ig) return out;
+  const add = (en) => { out.add(acqKey(en)); out.add(acqKey(en.replace(/\s*\(.*\)\s*$/, ''))); }; // "Shoal Cave (Low Tide)" covers "Shoal Cave"
+  for (const [a] of spotsOf(key)) if (ig.loc && ig.loc[a]) add(ig.loc[a][0]);
+  for (const [, pl] of (ig.src && ig.src[key]) || []) if (ig.pl && ig.pl[pl]) add(ig.pl[pl][0]);
+  return out;
+}
+const acqLabel = (k) => (k === 1 ? t('srcShop') : k === 2 ? t('acqRaid') : '');
+function acqRows(key) {
+  const ig = IG[G.id], skip = pretPlaces(key), L = isDE() ? 1 : 0;
+  return acqOf(key).filter(([, p]) => !skip.has(acqKey(ig.ap[p][0]))).sort((a, b) => a[0] - b[0]).map(([k, p, n, c]) => {
+    const sub = [acqLabel(k), n >= 0 ? ig.an[n][L] : ''].filter(Boolean).join(' · ');
+    return `<div class="lrow"><span class="grow">${esc(ig.ap[p][L])}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${c > 1 ? `<span class="tag">${c}×</span>` : ''}</div>`;
+  }).join('');
+}
+// how many places the pin on a list row counts: exact spots where they are known, else Serebii's places
+const spotCount = (key) => spotsOf(key).length || acqOf(key).filter(([k]) => k === 0).length;
+// the "Where to find it" block of an item or TM page
+function whereHtml(key, label) {
+  const ig = IG[G.id], spots = ig.loc ? spotRows(key) : '', acq = acqRows(key), rows = srcRows(key) + spots + acq;
+  const n = spotsOf(key).length;
+  let h = `<h3 class="sh">${esc(t('whereFind'))}${label ? `<b>${esc(label)}</b>` : n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>`;
+  if (!rows) return h + `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t(ig.aq ? 'noItemLocAny' : 'noItemLoc'))}</p></div>`;
+  h += `<div class="card">${rows}</div>`;
+  if (spots) h += noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''));
+  if (acq) h += noteI(t('acqShort'), t('acqNote'));
+  return h;
+}
 function spotRows(key) {
   const ig = IG[G.id], by = new Map();
   for (const [a, h] of spotsOf(key)) { const r = by.get(a) || { a, n: 0, h: 0 }; if (h) r.h++; else r.n++; by.set(a, r); }
@@ -6333,7 +6371,7 @@ function renderItems(v) {
       if (list.length) sec.push([tmLabel(), list.map(tmRow).join(''), list.length]);
     }
     v.sc.querySelector('.itOut').innerHTML = sec.length
-      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc ? noteI(t('spotNoteShort'), t('spotNote')) : '')
+      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc || ig.aq ? noteI(t('spotNoteShort'), t('spotNote')) : '')
       : `<div class="empty"><b>${esc(t('noItems'))}</b>${esc(t('noMovesTip'))}</div>`;
   };
   const inp = v.sc.querySelector('input');
@@ -6349,10 +6387,10 @@ function renderItems(v) {
   });
   draw();
 }
-const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotsOf(String(id)).length)}</button>`;
+const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotCount(String(id)))}</button>`;
 function tmRow(id) {
   const o = mv(id);
-  return `<button class="irow" data-move="${id}"><span class="tmno">${esc(machine(GD.tm[id]))}</span><span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power} · ` : ''}${esc(t('cat')[o.cat])}</small></span>${spotTag(spotsOf('m' + id).length)}${pill(o.type, 'xs')}</button>`;
+  return `<button class="irow" data-move="${id}"><span class="tmno">${esc(machine(GD.tm[id]))}</span><span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power} · ` : ''}${esc(t('cat')[o.cat])}</small></span>${spotTag(spotCount('m' + id))}${pill(o.type, 'xs')}</button>`;
 }
 function viewItem(id) { const v = View({ title: '', back: true, render: renderItem, route: ['item', +id] }); v.id = +id; return v; }
 function renderItem(v) {
@@ -6368,10 +6406,7 @@ function renderItem(v) {
   if (!ig.set.has(o.id)) h += `<p class="note">${esc(t('itemNotIn', gameName(G)))}</p>`;
   if (!isDE() && o.eff) h += `<h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff)}</p></div>`;
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
-  if (ig.loc) {
-    const spots = spotRows(key), rows = srcRows(key) + spots, n = spotsOf(key).length;
-    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${!spots ? '' : noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
-  } else if (ig.set.has(o.id)) h += `<p class="note">${esc(t('itemLocGen'))}</p>`;
+  if (ig.set.has(o.id) || acqOf(key).length) h += whereHtml(key);
   const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
   if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
   const tw = trainersWith(o.id);
@@ -6951,17 +6986,34 @@ function needRoutes(v) {
 }
 const placeKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const placeBase = (s) => placeKey((s || '').replace(/\s*\(.*\)\s*$/, ''));
-// the item spots of this place: the same name, or the place is one part of it ("Route 2" and "Route 2 (East)")
+// the items of this place: the exact spots from pret (the same name, or the place is one part of it:
+// "Route 2" and "Route 2 (East)"), then what Serebii lists for it that those don't cover
 function areaItems(i) {
   const ig = IG[G.id];
-  if (!ig || !ig.w || !ig.loc) return '';
-  if (!ig.byLoc) { ig.byLoc = new Map(); for (const k in ig.w) for (const [a, h] of ig.w[k]) { if (!ig.byLoc.has(a)) ig.byLoc.set(a, []); ig.byLoc.get(a).push([k, h]); } }
-  const an = GD.areas[i], ak = placeKey(an), hasPart = /\(/.test(an), rows = [];
-  ig.loc.forEach(([en, de], a) => {
-    const lk = placeKey(en), part = /\(/.test(en);
-    if (!(lk === ak || (!hasPart && part && placeBase(en) === ak) || (hasPart && !part && lk === placeBase(an)))) return;
-    for (const [k, h] of ig.byLoc.get(a) || []) rows.push({ k, h, sub: lk === ak ? '' : isDE() ? de : en });
-  });
+  if (!ig || !((ig.w && ig.loc) || ig.aq)) return '';
+  const an = GD.areas[i], ak = placeKey(an), hasPart = /\(/.test(an), rows = [], L = isDE() ? 1 : 0;
+  if (ig.w && ig.loc) {
+    if (!ig.byLoc) { ig.byLoc = new Map(); for (const k in ig.w) for (const [a, h] of ig.w[k]) { if (!ig.byLoc.has(a)) ig.byLoc.set(a, []); ig.byLoc.get(a).push([k, h]); } }
+    ig.loc.forEach(([en, de], a) => {
+      const lk = placeKey(en), part = /\(/.test(en);
+      if (!(lk === ak || (!hasPart && part && placeBase(en) === ak) || (hasPart && !part && lk === placeBase(an)))) return;
+      for (const [k, h] of ig.byLoc.get(a) || []) rows.push({ k, h, sub: lk === ak ? '' : isDE() ? de : en });
+    });
+  }
+  const pretN = rows.length;
+  if (ig.aq) {
+    if (!ig.byAcq) {
+      ig.byAcq = new Map();
+      for (const k in ig.aq) for (const [kind, p, n] of ig.aq[k]) { const key = acqKey(ig.ap[p][0]); if (!ig.byAcq.has(key)) ig.byAcq.set(key, []); ig.byAcq.get(key).push([k, kind, n]); }
+    }
+    const have = new Set(rows.map((r) => r.k)), keys = new Set([acqKey(an), acqKey(an.replace(/\s*\(.*\)\s*$/, ''))]);
+    for (const key of keys) for (const [k, kind, n] of ig.byAcq.get(key) || []) {
+      if (have.has(k)) continue;
+      have.add(k);
+      const note = n >= 0 ? ig.an[n] : null, hidden = !!note && note[0] === 'Hidden';
+      rows.push({ k, h: hidden ? 1 : 0, sub: [acqLabel(kind), note && !hidden ? note[L] : ''].filter(Boolean).join(' · ') });
+    }
+  }
   if (!rows.length) return '';
   const nm = (r) => (r.k[0] === 'm' ? machine(GD.tm[+r.k.slice(1)] || 0) + ' ' + moveName(+r.k.slice(1)) : itemName(+r.k));
   rows.sort((a, b) => a.h - b.h || a.sub.localeCompare(b.sub) || nm(a).localeCompare(nm(b), locale(), { numeric: true }));
@@ -6970,13 +7022,13 @@ function areaItems(i) {
     if (r.k[0] === 'm') { const id = +r.k.slice(1), o = mv(id); return `<button class="lrow" data-move="${id}">${o ? pill(o.type, 'xs') : ''}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`; }
     return `<button class="lrow" data-item="${r.k}">${itemIcon(+r.k, 28)}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`;
   };
-  return `<h3 class="sh">${esc(t('itemsHere'))}<b>${rows.length}</b></h3><div class="card">${rows.map(row).join('')}</div>${noteI(t('itemsHereShort'), t('locItemNote'))}`;
+  return `<h3 class="sh">${esc(t('itemsHere'))}<b>${rows.length}</b></h3><div class="card">${rows.map(row).join('')}</div>${pretN ? noteI(t('itemsHereShort'), t('locItemNote')) : ''}${rows.length > pretN ? noteI(t('acqShort'), t('acqNote')) : ''}`;
 }
 function areaExtras(v) {
   let h = '';
   const tr = tradesFor((x) => x[10] === v.i);
   if (tr.length) h += `<h3 class="sh">${esc(t('inGameTradesHere'))}</h3><div class="card">${tr.map(tradeRow).join('')}</div>`;
-  if (ITEM_LOC_GAMES.has(G.id) && needItems(v)) h += areaItems(v.i);
+  if (hasItemLocs() && needItems(v)) h += areaItems(v.i);
   const r = needRoutes(v) && RT[G.id], e = r && r.a[v.i];
   if (e && e.t) {
     h += `<h3 class="sh">${esc(t('trainersHere'))}<b>${e.t.length}</b></h3><div class="card">${e.t.map((k) => {

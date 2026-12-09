@@ -13,17 +13,34 @@ function needRoutes(v) {
 }
 const placeKey = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const placeBase = (s) => placeKey((s || '').replace(/\s*\(.*\)\s*$/, ''));
-// the item spots of this place: the same name, or the place is one part of it ("Route 2" and "Route 2 (East)")
+// the items of this place: the exact spots from pret (the same name, or the place is one part of it:
+// "Route 2" and "Route 2 (East)"), then what Serebii lists for it that those don't cover
 function areaItems(i) {
   const ig = IG[G.id];
-  if (!ig || !ig.w || !ig.loc) return '';
-  if (!ig.byLoc) { ig.byLoc = new Map(); for (const k in ig.w) for (const [a, h] of ig.w[k]) { if (!ig.byLoc.has(a)) ig.byLoc.set(a, []); ig.byLoc.get(a).push([k, h]); } }
-  const an = GD.areas[i], ak = placeKey(an), hasPart = /\(/.test(an), rows = [];
-  ig.loc.forEach(([en, de], a) => {
-    const lk = placeKey(en), part = /\(/.test(en);
-    if (!(lk === ak || (!hasPart && part && placeBase(en) === ak) || (hasPart && !part && lk === placeBase(an)))) return;
-    for (const [k, h] of ig.byLoc.get(a) || []) rows.push({ k, h, sub: lk === ak ? '' : isDE() ? de : en });
-  });
+  if (!ig || !((ig.w && ig.loc) || ig.aq)) return '';
+  const an = GD.areas[i], ak = placeKey(an), hasPart = /\(/.test(an), rows = [], L = isDE() ? 1 : 0;
+  if (ig.w && ig.loc) {
+    if (!ig.byLoc) { ig.byLoc = new Map(); for (const k in ig.w) for (const [a, h] of ig.w[k]) { if (!ig.byLoc.has(a)) ig.byLoc.set(a, []); ig.byLoc.get(a).push([k, h]); } }
+    ig.loc.forEach(([en, de], a) => {
+      const lk = placeKey(en), part = /\(/.test(en);
+      if (!(lk === ak || (!hasPart && part && placeBase(en) === ak) || (hasPart && !part && lk === placeBase(an)))) return;
+      for (const [k, h] of ig.byLoc.get(a) || []) rows.push({ k, h, sub: lk === ak ? '' : isDE() ? de : en });
+    });
+  }
+  const pretN = rows.length;
+  if (ig.aq) {
+    if (!ig.byAcq) {
+      ig.byAcq = new Map();
+      for (const k in ig.aq) for (const [kind, p, n] of ig.aq[k]) { const key = acqKey(ig.ap[p][0]); if (!ig.byAcq.has(key)) ig.byAcq.set(key, []); ig.byAcq.get(key).push([k, kind, n]); }
+    }
+    const have = new Set(rows.map((r) => r.k)), keys = new Set([acqKey(an), acqKey(an.replace(/\s*\(.*\)\s*$/, ''))]);
+    for (const key of keys) for (const [k, kind, n] of ig.byAcq.get(key) || []) {
+      if (have.has(k)) continue;
+      have.add(k);
+      const note = n >= 0 ? ig.an[n] : null, hidden = !!note && note[0] === 'Hidden';
+      rows.push({ k, h: hidden ? 1 : 0, sub: [acqLabel(kind), note && !hidden ? note[L] : ''].filter(Boolean).join(' · ') });
+    }
+  }
   if (!rows.length) return '';
   const nm = (r) => (r.k[0] === 'm' ? machine(GD.tm[+r.k.slice(1)] || 0) + ' ' + moveName(+r.k.slice(1)) : itemName(+r.k));
   rows.sort((a, b) => a.h - b.h || a.sub.localeCompare(b.sub) || nm(a).localeCompare(nm(b), locale(), { numeric: true }));
@@ -32,13 +49,13 @@ function areaItems(i) {
     if (r.k[0] === 'm') { const id = +r.k.slice(1), o = mv(id); return `<button class="lrow" data-move="${id}">${o ? pill(o.type, 'xs') : ''}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`; }
     return `<button class="lrow" data-item="${r.k}">${itemIcon(+r.k, 28)}<span class="grow">${esc(nm(r))}${tag}</span>${hid}</button>`;
   };
-  return `<h3 class="sh">${esc(t('itemsHere'))}<b>${rows.length}</b></h3><div class="card">${rows.map(row).join('')}</div>${noteI(t('itemsHereShort'), t('locItemNote'))}`;
+  return `<h3 class="sh">${esc(t('itemsHere'))}<b>${rows.length}</b></h3><div class="card">${rows.map(row).join('')}</div>${pretN ? noteI(t('itemsHereShort'), t('locItemNote')) : ''}${rows.length > pretN ? noteI(t('acqShort'), t('acqNote')) : ''}`;
 }
 function areaExtras(v) {
   let h = '';
   const tr = tradesFor((x) => x[10] === v.i);
   if (tr.length) h += `<h3 class="sh">${esc(t('inGameTradesHere'))}</h3><div class="card">${tr.map(tradeRow).join('')}</div>`;
-  if (ITEM_LOC_GAMES.has(G.id) && needItems(v)) h += areaItems(v.i);
+  if (hasItemLocs() && needItems(v)) h += areaItems(v.i);
   const r = needRoutes(v) && RT[G.id], e = r && r.a[v.i];
   if (e && e.t) {
     h += `<h3 class="sh">${esc(t('trainersHere'))}<b>${e.t.length}</b></h3><div class="card">${e.t.map((k) => {

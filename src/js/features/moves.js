@@ -112,10 +112,7 @@ function renderMove(v) {
   const sec = (title, arr, fn) => (arr.length ? `<h3 class="sh">${esc(title)}<b>${arr.length}</b></h3><div class="card grid">${arr.map(fn).join('')}</div>` : '');
   const mk = tm ? machine(tm).replace(/\d+$/, '') : 'TM';
   let tmWhere = '';
-  if (tm && ITEM_LOC_GAMES.has(G.id) && needItems(v)) {
-    const spots = spotRows('m' + v.id), rows = srcRows('m' + v.id) + spots;
-    tmWhere = `<h3 class="sh">${esc(t('whereFind'))}<b>${esc(machine(tm))}</b></h3>${rows ? `<div class="card">${rows}</div>${!spots ? '' : noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
-  }
+  if (tm && hasItemLocs() && needItems(v)) tmWhere = whereHtml('m' + v.id, machine(tm));
   v.sc.innerHTML = `<div class="mhero" style="${tvars(o.type)}"><h2>${esc(o.name)}</h2><div class="row2">${pill(o.type)}${cat(o.cat)}<span>${esc(t('cat')[o.cat])}</span>${tm ? `<span class="tag" style="background:rgba(255,255,255,.25);color:inherit">${esc(machine(tm))}</span>` : ''}</div></div>
   <h3 class="sh">${esc(t('inGame', gameName(G)))}</h3><div class="card stats3"><div><span>${esc(t('power'))}</span><b>${o.power ?? '—'}</b></div><div><span>${esc(t('accuracy'))}</span><b>${o.acc != null ? pct(o.acc) : '—'}</b></div><div><span>${esc(t('ppLong'))}</span><b>${o.pp ?? '—'}</b></div><div><span>${esc(t('priority'))}</span><b>${o.prio > 0 ? '+' + o.prio : o.prio}</b></div></div>
   <h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff || t('noDesc'))}</p></div>${GD.moveSet.has(v.id) ? '' : `<p class="note">${esc(t('noLearn', o.name, gameName(G)))}</p>`}${needMeta(v) ? moveDetails(v.id, o) : ''}${contestCard(v.id)}${tmWhere}

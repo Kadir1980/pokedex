@@ -78,9 +78,46 @@ function usageOf(pid) {
 }
 const tmKey = (id) => { const m = (GD.tm[id] || '').match(/^([A-Z]+)0*(\d+)$/); return m ? ({ TM: 0, TR: 1, HM: 2 }[m[1]] ?? 3) * 1000 + +m[2] : 9999; };
 const tmLabel = () => (G.id === 'swsh' ? t('ig_tmtr') : G.gen >= 8 || G.id === 'lgpe' ? 'TMs' : t('ig_tm'));
-// games whose item balls and hidden items are known (from the pret disassemblies and decompilations)
-const ITEM_LOC_GAMES = new Set(['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'pt', 'hgss']);
+// Item locations come from two sources. Every main game has Serebii's list of where each item and TM
+// turns up (ap/an/aq in data/items-<game>.json, built by tools/items/build_acquisition.py). For
+// Generations 1–3, Platinum and HeartGold & SoulSilver the pret disassemblies add the exact spots
+// (how many item balls, which are hidden) and the shops with their prices (loc/w and pl/src).
+const hasItemLocs = () => G.id !== CHAMP;
 const spotsOf = (key) => { const ig = IG[G.id]; return (ig && ig.w && ig.w[key]) || []; };
+const acqOf = (key) => { const ig = IG[G.id]; return (ig && ig.aq && ig.aq[key]) || []; };
+const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+// one key for a place however it is written: "South Province Area One", "South Province (A1)"
+const acqKey = (s) => norm(String(s || '').toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g, (w) => NUM_WORDS[w]).replace(/\b(area|zone)\b/g, '').replace(/\ba(?=\s*\d)/g, ''));
+// the places the exact pret rows already show, so the Serebii list doesn't name them twice
+function pretPlaces(key) {
+  const ig = IG[G.id], out = new Set();
+  if (!ig) return out;
+  const add = (en) => { out.add(acqKey(en)); out.add(acqKey(en.replace(/\s*\(.*\)\s*$/, ''))); }; // "Shoal Cave (Low Tide)" covers "Shoal Cave"
+  for (const [a] of spotsOf(key)) if (ig.loc && ig.loc[a]) add(ig.loc[a][0]);
+  for (const [, pl] of (ig.src && ig.src[key]) || []) if (ig.pl && ig.pl[pl]) add(ig.pl[pl][0]);
+  return out;
+}
+const acqLabel = (k) => (k === 1 ? t('srcShop') : k === 2 ? t('acqRaid') : '');
+function acqRows(key) {
+  const ig = IG[G.id], skip = pretPlaces(key), L = isDE() ? 1 : 0;
+  return acqOf(key).filter(([, p]) => !skip.has(acqKey(ig.ap[p][0]))).sort((a, b) => a[0] - b[0]).map(([k, p, n, c]) => {
+    const sub = [acqLabel(k), n >= 0 ? ig.an[n][L] : ''].filter(Boolean).join(' · ');
+    return `<div class="lrow"><span class="grow">${esc(ig.ap[p][L])}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${c > 1 ? `<span class="tag">${c}×</span>` : ''}</div>`;
+  }).join('');
+}
+// how many places the pin on a list row counts: exact spots where they are known, else Serebii's places
+const spotCount = (key) => spotsOf(key).length || acqOf(key).filter(([k]) => k === 0).length;
+// the "Where to find it" block of an item or TM page
+function whereHtml(key, label) {
+  const ig = IG[G.id], spots = ig.loc ? spotRows(key) : '', acq = acqRows(key), rows = srcRows(key) + spots + acq;
+  const n = spotsOf(key).length;
+  let h = `<h3 class="sh">${esc(t('whereFind'))}${label ? `<b>${esc(label)}</b>` : n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>`;
+  if (!rows) return h + `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t(ig.aq ? 'noItemLocAny' : 'noItemLoc'))}</p></div>`;
+  h += `<div class="card">${rows}</div>`;
+  if (spots) h += noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''));
+  if (acq) h += noteI(t('acqShort'), t('acqNote'));
+  return h;
+}
 function spotRows(key) {
   const ig = IG[G.id], by = new Map();
   for (const [a, h] of spotsOf(key)) { const r = by.get(a) || { a, n: 0, h: 0 }; if (h) r.h++; else r.n++; by.set(a, r); }
@@ -162,7 +199,7 @@ function renderItems(v) {
       if (list.length) sec.push([tmLabel(), list.map(tmRow).join(''), list.length]);
     }
     v.sc.querySelector('.itOut').innerHTML = sec.length
-      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc ? noteI(t('spotNoteShort'), t('spotNote')) : '')
+      ? sec.map(([title, rows, n]) => `<h3 class="sh">${esc(title)}<b>${n}</b></h3><div class="list">${rows}</div>`).join('') + (ig.loc || ig.aq ? noteI(t('spotNoteShort'), t('spotNote')) : '')
       : `<div class="empty"><b>${esc(t('noItems'))}</b>${esc(t('noMovesTip'))}</div>`;
   };
   const inp = v.sc.querySelector('input');
@@ -178,10 +215,10 @@ function renderItems(v) {
   });
   draw();
 }
-const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotsOf(String(id)).length)}</button>`;
+const itemRow = (id) => `<button class="irow" data-item="${id}">${itemIcon(id, 32)}<span class="grow"><b>${esc(itemName(id))}</b><small>${esc(itemText(id))}</small></span>${spotTag(spotCount(String(id)))}</button>`;
 function tmRow(id) {
   const o = mv(id);
-  return `<button class="irow" data-move="${id}"><span class="tmno">${esc(machine(GD.tm[id]))}</span><span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power} · ` : ''}${esc(t('cat')[o.cat])}</small></span>${spotTag(spotsOf('m' + id).length)}${pill(o.type, 'xs')}</button>`;
+  return `<button class="irow" data-move="${id}"><span class="tmno">${esc(machine(GD.tm[id]))}</span><span class="grow"><b>${esc(o.name)}</b><small>${o.power ? `${esc(t('pow'))} ${o.power} · ` : ''}${esc(t('cat')[o.cat])}</small></span>${spotTag(spotCount('m' + id))}${pill(o.type, 'xs')}</button>`;
 }
 function viewItem(id) { const v = View({ title: '', back: true, render: renderItem, route: ['item', +id] }); v.id = +id; return v; }
 function renderItem(v) {
@@ -197,10 +234,7 @@ function renderItem(v) {
   if (!ig.set.has(o.id)) h += `<p class="note">${esc(t('itemNotIn', gameName(G)))}</p>`;
   if (!isDE() && o.eff) h += `<h3 class="sh">${esc(t('effect'))}</h3><div class="card"><p class="txt">${esc(o.eff)}</p></div>`;
   if (own) h += `<h3 class="sh">${esc(isDE() ? t('effect') : t('gameText'))}<b>${esc(gameShort(G))}</b></h3><div class="card"><p class="txt">${esc(own)}</p></div>`;
-  if (ig.loc) {
-    const spots = spotRows(key), rows = srcRows(key) + spots, n = spotsOf(key).length;
-    h += `<h3 class="sh">${esc(t('whereFind'))}${n ? `<b>${esc(t('nSpots', n))}</b>` : ''}</h3>${rows ? `<div class="card">${rows}</div>${!spots ? '' : noteI(G.id === 'hgss' ? t('locBallShort') : t('locItemShort'), t('locItemNote') + (G.id === 'hgss' ? ' ' + t('locBallNote') : ''))}` : `<div class="card"><p class="txt" style="color:var(--ink2)">${esc(t('noItemLoc'))}</p></div>`}`;
-  } else if (ig.set.has(o.id)) h += `<p class="note">${esc(t('itemLocGen'))}</p>`;
+  if (ig.set.has(o.id) || acqOf(key).length) h += whereHtml(key);
   const hw = heldBy(o.id).sort((a, b) => b[2] - a[2]);
   if (hw.length) h += `<h3 class="sh">${esc(t('heldWild'))}<b>${hw.length}</b></h3><div class="card">${hw.map(([pid, mask, r]) => `<button class="crow" data-pid="${pid}">${spr(pid, 42)}<span class="grow"><span class="ctop"><b>${esc(monName(pid))}</b>${verBadge(mask)}</span></span><span class="pctb">${pct(r)}</span></button>`).join('')}</div>`;
   const tw = trainersWith(o.id);
