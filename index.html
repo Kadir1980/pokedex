@@ -298,7 +298,6 @@ button.bcard:active{background:var(--cell2)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bspot::before{background:radial-gradient(closest-side,rgba(190,230,170,.17),rgba(190,230,170,.06) 62%,transparent)}}
 .bpic{position:absolute;inset:0;transform-origin:50% 88%;transition:scale .45s ease}
 .bpic.out{opacity:0}
-.bpic.flip .art{transform:scaleX(-1)}
 .bani{position:absolute;left:50%;bottom:6%;height:auto;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;-webkit-touch-callout:none}
 .bme .bani{bottom:0}
 .bpic.dmax{scale:1.28}
@@ -4160,7 +4159,7 @@ function renderFight(v) {
   v.title(st.last ? st.last.p2.name : t('battle'));
   v.sc.innerHTML = `<div class="bt"><div class="bfield" data-w=""><div class="bwx" aria-hidden="true"></div>
       <div class="bfoe"><button class="binfo off" data-act="binfo" data-s="p2" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button><div class="bspot"><div class="bpic out"></div></div></div>
-      <div class="bme"><div class="bspot"><div class="bpic flip out"></div></div><button class="binfo off" data-act="binfo" data-s="p1" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button></div></div>
+      <div class="bme"><div class="bspot"><div class="bpic out"></div></div><button class="binfo off" data-act="binfo" data-s="p1" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button></div></div>
     <div class="btext" aria-live="polite"><p>${esc(t('battleLoading'))}</p><div class="bside"><span class="bturn"></span><span class="bbtns"><button class="bsnd" data-act="bsnd" aria-pressed="${sndOn()}" aria-label="${esc(t('bSoundBtn'))}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="bspeed${st.fast ? ' on' : ''}" data-act="bspeed" aria-pressed="${!!st.fast}" aria-label="${esc(t('bSpeed'))}"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 2.5v11l8.5-5.5zM12.5 2.5v11L21 8z" fill="currentColor"/></svg></button></span></div></div>
     <div class="bctl"></div></div>`;
   // coming back to a running battle: show what is on the field now

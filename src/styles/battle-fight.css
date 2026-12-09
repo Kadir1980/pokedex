@@ -15,7 +15,6 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bspot::before{background:radial-gradient(closest-side,rgba(190,230,170,.17),rgba(190,230,170,.06) 62%,transparent)}}
 .bpic{position:absolute;inset:0;transform-origin:50% 88%;transition:scale .45s ease}
 .bpic.out{opacity:0}
-.bpic.flip .art{transform:scaleX(-1)}
 .bani{position:absolute;left:50%;bottom:6%;height:auto;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;-webkit-touch-callout:none}
 .bme .bani{bottom:0}
 .bpic.dmax{scale:1.28}
