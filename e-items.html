@@ -1,0 +1,3401 @@
+<!DOCTYPE html>
+
+
+
+<html>
+
+
+
+<head>
+
+<title>Pokémon Emerald - Items</title>
+
+
+<script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+
+<meta http-equiv="imagetoolbar" CONTENT="no">
+	<link rel="stylesheet" type="text/css" href="/style/layout.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1" id="viewport-meta">
+
+<!-- GDPR Compliancy -->
+<style>
+body {
+	--cmpBgColor: #507C36;
+	--cmpTextColor: #000000;
+	--cmpLinkColor: #ffffff;
+	--cmpPurposesColor: #000000;
+	--cmpBrandColor: #000000;
+	--cmpLogo: url('https://www.serebii.net/extralogo.png');
+}
+</style>
+<!-- GDPR Compliancy -->
+
+<link rel="search" href="/serebii-opensearch.xml" type="application/opensearchdescription+xml" title="Serebii Open Search" />
+<link rel="shortcut icon" href="/favicon.ico" />
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-128947957-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-128947957-1');
+</script>
+<!-- Place the below code anywhere you like in the <head> (higher is better) -->
+
+
+
+<link rel="stylesheet" href="/style/tablenew.css" type="text/css" media="screen" />
+
+
+
+
+
+</head>
+<body>
+<script type="text/javascript">
+	var viewport_meta = document.getElementById('viewport-meta');
+	var viewport_timer;
+
+	// these body*Class are reused in the lbar mobile menu
+	function bodyAddClass(className){
+		if(document.body) document.body.classList.add(className);
+	}
+	function bodyRemoveClass(className){
+		if(document.body) document.body.className = document.body.className.replace(className,"");
+	}
+
+	function viewport_set() {
+		// Define our viewport meta values
+		var viewports = {
+			default: viewport_meta.getAttribute('content'),
+			mobileL: 'width=device-width,initial-scale=0.75',
+			mobileM: 'width=device-width,initial-scale=0.5',
+			mobileS: 'width=device-width,initial-scale=0.4'
+		};
+
+		// Change the viewport value based on screen.width
+		if(screen.width < 370){
+			viewport_meta.setAttribute('content', viewports.mobileS);
+			bodyAddClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if(screen.width < 505){
+			viewport_meta.setAttribute('content', viewports.mobileM);
+			bodyRemoveClass("nav_mobileS");
+			bodyAddClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if (screen.width < 760){
+			viewport_meta.setAttribute('content', viewports.mobileL);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyAddClass("nav_mobileL");
+		} else{
+			viewport_meta.setAttribute('content', viewports.default);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		}
+	}
+
+	// Set the correct viewport value on page load
+	viewport_set();
+
+	/* attach listener to (delay) set the correct viewport after device orientation change or resize. also onload so the nav_mobile* class gets added to body AFTER <body> has loaded */
+	if(window.addEventListener){
+		window.addEventListener('load', viewport_set);
+		window.addEventListener('resize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	} else{
+		window.attachEvent('onload', viewport_set)
+		window.attachEvent('onresize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	}
+
+</script>
+
+
+<header id="header">
+	<div class="banner">
+		<a href="/"><img src="/Banner.jpg" alt="Serebii.net Header" style="height:139px"></a>
+	</div>
+
+	<nav class="quicklinks">
+		<ul>
+			<li><b>Quick Links</b></li>
+			<li><a href="/index2.shtml">Home</a></li>
+			<li><a href="https://forums.serebii.net/" target="blank">Forums</a></li>
+			<li><a href="mailto:webmaster@serebii.net">Contact</a></li>
+			<li><a href="/discord.shtml">Discord</a></li>
+			<li><a href="/pokemon">Pokédex Hub</a></li>
+			<li><a href="/pokedex-sv">Scarlet & Violet Pokédex</a></li>
+			<li><a href="/pokedex-champions">Champions Pokédex</a></li>
+			<li><a href="/pokearth">Pokéarth</a></li>
+
+			<li class="search">
+				<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+					<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+					<input type="hidden" name="cof" value="FORID:11" />
+					<input name="q" type="text" size="20" />
+					<input type="submit" name="sa" value="Search" />
+				</form>
+				<script type="text/javascript" src="//www.google.com/coop/cse/brand?form=searchbox_018410473690156091934%3A6gahkiyodbi"></script>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+
+
+
+<div id="wrapper">
+
+<ul id="tbar_sticky">
+	<li>
+		<a href="#lbar" class="navheader" id="tbar_lbar_open"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+	<li>
+		<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+			<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+			<input type="hidden" name="cof" value="FORID:11" />
+			<input name="q" type="search" placeholder="Search Serebii.net..." />
+		</form>
+	</li>
+	<li>
+		<a href="#rbar" class="navheader" id="tbar_rbar_open" style="padding-right:20px"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+</ul>
+<div id="tbar_backdrop"></div>
+
+<nav id="lbar">
+	<ul id="lbar_ul">
+		<li>
+			<a href="/" class="navheader">Databases</a>
+			<ul>
+				<li><a href="/index2.shtml">News</a>
+				<li><a href="/archive.shtml">Archived news</a></li>
+				<li><a href="/pokemon/"><b>Pokédex</b></a></li>
+				<li><a href="/pokedex/">-Red/Blue Pokédex</a></li>
+				<li><a href="/pokedex-gs/">-Gold/Silver Pokédex</a></li>
+				<li><a href="/pokedex-rs/">-Ruby/Sapphire Pokédex</a></li>
+				<li><a href="/pokedex-dp/">-Diamond/Pearl Pokédex</a></li>
+				<li><a href="/pokedex-bw/">-Black/White Pokédex</a></li>
+				<li><a href="/pokedex-xy/">-X & Y Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Sun & Moon Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Let's Go Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Sword & Shield Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-BDSP Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Legends: Arceus Pokédex</a></li>
+				<li><a href="/pokemongo/pokemon/">-GO Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Scarlet & Violet Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Legends: Z-A Pokédex</a></li>
+				<li><a href="/pokedex-champions/">-Champions Pokédex</a></li>
+
+				<li><strong>Attackdex</strong></li>
+				<li><a href="/attackdex-rby/">-Gen 1 Attackdex</a></li>
+				<li><a href="/attackdex-gs/">-Gen 2 Attackdex</a></li>
+				<li><a href="/attackdex/">-Gen 3 Attackdex</a></li>
+				<li><a href="/attackdex-dp/">-Gen 4 Attackdex</a></li>
+				<li><a href="/attackdex-bw/">-Gen 5 Attackdex</a></li>
+				<li><a href="/attackdex-xy/">-Gen 6 Attackdex</a></li>
+				<li><a href="/attackdex-sm/">-Gen 7 Attackdex</a></li>
+				<li><a href="/attackdex-swsh/">-Gen 8 Attackdex</a></li>
+				<li><a href="/attackdex-sv/">-Gen 9 Attackdex</a></li>
+				<li><a href="/attackdex-champions/">-Champions Attackdex</a></li>
+				<li><a href="/itemdex/">ItemDex</a></li>
+				<li><a href="/pokearth/">Pokéarth</a></li>
+				<li><a href="/abilitydex/">Abilitydex</a></li>
+				<li><a href="/spindex/">Spin-Off Pokédex</a></li>
+				<li><a href="/spindex-dp/">Spin-Off Pokédex DP</a></li>
+				<li><a href="/spindex-bw/">Spin-Off Pokédex BW</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/movies/dex/">Cinematic Pokédex</a></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/games/iv-calcsv.shtml">-Scarlet/Violet IV Calc.</a></li>
+				<li><a href="/potw-champions">Pokémon of the Week</a></li>
+				<li><a href="/potw-champions/">-Champions</a></li>
+				<li><a href="/potw-sv/">-9th Gen</a></li>
+				<li><a href="/potw-swsh/">-8th Gen</a></li>
+				<li><a href="/potw-sm/">-7th Gen</a></li>
+				<li><a href="/pokemon/timeline.shtml">Pokémon Timeline</a></li>
+				<li><a href="/pokemoncenter/">Pokémon Centers</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/pokemonxp/">PokémonXP</a></li>
+
+				<li><a href="/music/projectvoltage">Hatsune Miku Project Voltage</a></li>
+				<li><a href="/museums/">Pokémon in Museums & Exhibitions</a></li>
+				<li><a href="/pokemon/vangoghmuseum/">-Pokémon x Van Gogh</a></li>
+				<li><a href="/pokemonday/">Pokémon Day</a></li>
+				<li><a href="/presentations">Pokémon Presentations</a></li>
+				<li><a href="/lego/">LEGO Pokémon</a></li>
+				<li><a href="/pokemonshirts/">Pokémon Shirts</a></li>
+				<li><a href="/themeparks/">Theme Parks</a></li>
+				<li><a href="https://advent.serebii.net" target="blank">Advent Calendar</a></li>
+				<li><a href="https://forums.serebii.net" target="blank">Forums</a></li>
+				<li><a href="/discord.shtml">Discord Chat</a></li>		
+				<li><a href="/games/currentevents.shtml">Current & Upcoming Events</a></li>
+				<li><a href="/events">Event Database</a></li>
+				<li><a href="/scarletviolet/pokemon.shtml">9th Generation Pokémon</a></li>
+				<li><a href="/scarletviolet/dlc-pokemon.shtml">-New Pokémon in DLC</a></li>
+				<li><a href="/scarletviolet/paldeanforms.shtml">-Paldean Form Pokémon</a></li>
+
+			</ul>
+		</li>
+
+
+		<li>
+			<a href="/anime/" class="navheader">Anime & TV</a>
+			<ul>
+				<li><a href="/anime/epiguide/">Episode Listings & Pictures</a></li>
+				<li><a href="/anime/dex/">AniméDex</a></li>
+				<li><a href="/anime/characters/">Character Bios</a></li>
+				<li><a href="/anime/epiguide/indigo/">The Indigo League</a></li>
+				<li><a href="/anime/epiguide/orange/">The Orange League</a></li>
+				<li><a href="/anime/epiguide/johto/">The Johto Saga</a></li>
+				<li><a href="/anime/epiguide/houen/">The Saga in Hoenn!</a></li>
+				<li><a href="/anime/epiguide/kanto/">Kanto Battle Frontier Saga!</a></li>
+				<li><a href="/anime/epiguide/shinou/">The Sinnoh Saga!</a></li>
+				<li><a href="/anime/epiguide/bestwishes/">Best Wishes - Unova Saga</a></li>
+				<li><a href="/anime/epiguide/xy/">XY - Kalos Saga</a></li>
+				<li><a href="/anime/epiguide/sunmoon/">Sun & Moon - Alola Saga</a></li>
+				<li><a href="/anime/epiguide/pokemon/">Pokémon Journeys - Galar Saga</a></li>
+				<li><a href="/anime/epiguide/pokemonmaster/">Pokémon Aim To Be A Pokémon Master</a></li>
+				<li><a href="/anime/epiguide/pokemon2023/">Pokémon Horizons - Paldea Saga</a></li>
+				<li><a href="/anime/epiguide/chronicles/">Pokémon Chronicles</a></li>	
+				<li><a href="/anime/epiguide/specials/">The Special Episodes</a></li>
+				<li><a href="/anime/banned.shtml">The Banned Episodes</a></li>
+				<li><a href="/anime/shiny/">Shiny Pokémon</a></li>
+<li><b>Other Web Series</b></li>
+				<li><a href="/anime/epiguide/generations/">Pokémon Generations</a></li>
+				<li><a href="/anime/epiguide/twilightwings/">Pokémon Twilight Wings</a></li>
+				<li><a href="/anime/epiguide/evolutions/">Pokémon Evolutions</a></li>
+				<li><a href="/anime/hisuiansnow/">Pokémon: Hisuian Snow</a></li>
+				<li><a href="/anime/paldeanwinds/">Pokémon: Paldean Winds</a></li>
+				<li><a href="/anime/poketoon/">PokéToon</a></li>
+				<li><a href="/anime/other/pathtothepeak/">Path to the Peak</a></li>
+				<li><a href="/anime/other/pokeminutes/">PokéMinutes</a></li>
+				<li><a href="/anime/other/pokevideodex/">PokéVideoDex</a></li>
+				<li><a href="/anime/other/goodmorningwithpokemon/">Good Morning with Pokémon</a></li>
+				<li><a href="/anime/other/">Other Animations</a></li>
+				<li><b>Other Series</b></li>
+				<li><a href="/pokemonconcierge/">Pokémon Concierge</a></li>
+				<li><a href="/pokemontales/">Pokémon Tales: The Misadventures of Sirfetch'd & Pichu</a></li>
+
+				<li><b>Live Action</b></li>
+				<li><a href="/poketsume/">PokéTsume</a></li>
+
+
+			</ul>
+		</li>
+
+		<li>
+			<a href="/games/" class="navheader">Video Games</a>
+			<ul>
+				<li><a href="/pokemon/generation10.shtml"><b>Gen X</b></li>
+				<li><a href="/windswaves/">Winds & Waves</a></li>
+
+				<li><a href="/pokemon/generation9.shtml"><b>Gen IX</b></a></li>
+				<li><a href="/scarletviolet/">Scarlet & Violet</a></li>
+				<li><a href="/legendsz-a/">Legends: Z-A</a></li>
+				<li><a href="/pokemonchampions/">Pokémon Champions</a></li>
+				<li><a href="/pokemonpokopia/">Pokémon Pokopia</a></li>
+				<li><a href="/pokemonfriends/">Pokémon Friends</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/pokemonsleep/">Pokémon Sleep</a></li>
+				<li><a href="/detectivepikachureturns/">Detective Pikachu Returns</a></li>
+				<li><a href="/tcgpocket/">Pokémon TCG Pocket</a></li>
+
+				<li><a href="/pokemon/generation8.shtml"><b>Gen VIII</b></a></li>
+				<li><a href="/swordshield/">Sword & Shield</a></li>
+				<li><a href="/brilliantdiamondshiningpearl/">Brilliant Diamond & Shining Pearl</a></li>
+				<li><a href="/legendsarceus/">Pokémon Legends: Arceus</a></li>
+				<li><a href="/pokemonhome/">Pokémon HOME</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/dungeonrescueteamdx/">Pokémon Mystery Dungeon Rescue Team DX</a></li>
+				<li><a href="/pokemonsmile/">Pokémon Smile</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/newpokemonsnap/">New Pokémon Snap</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+
+				<li><a href="/pokemon/generation7.shtml"><b>Gen VII</b></a></li>
+				<li><a href="/sunmoon/">Sun & Moon</a></li>
+				<li><a href="/ultrasunultramoon/">Ultra Sun & Ultra Moon</a></li>
+				<li><a href="/letsgopikachueevee/">Let's Go, Pikachu! & Let's Go, Eevee!</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/magikarpjump/">Pokémon: Magikarp Jump</a></li>
+				<li><a href="/rumblerush/">Pokémon Rumble Rush</a></li>
+				<li><a href="/pokkendx/">Pokkén Tournament DX</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/quest/">Pokémon Quest</a></li>
+				<li><a href="/smashbrosultimate/">Super Smash Bros. Ultimate</a></li>
+				<li><a href="/pokemon/generation6.shtml"><b>Gen VI</b></a></li>
+				<li><a href="/xy/">X & Y</a></li>
+				<li><a href="/omegarubyalphasapphire/">Omega Ruby & Alpha Sapphire</a></li>
+				<li><a href="/bank/">Pokémon Bank</a></li>
+				<li><a href="/battletrozei/">Pokémon Battle TrozeiPokémon Link: Battle</a></li>
+				<li><a href="/artacademy/">Pokémon Art Academy</a></li>
+				<li><a href="/bandofthieves/">The Band of Thieves & 1000 Pokémon</a></li>
+				<li><a href="/shuffle/">Pokémon Shuffle</a></li>
+				<li><a href="/rumbleworld/">Pokémon Rumble World</a></li>
+				<li><a href="/supermysterydungeon/">Pokémon Super Mystery Dungeon</a></li>
+				<li><a href="/picross/">Pokémon Picross</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/pokken/">Pokkén Tournament</a></li>
+				<li><a href="/duel/">Pokémon Duel</a></li>
+				<li><a href="/smashbros3dswiiu/">Smash Bros for 3DS/Wii U</a></li>
+				<li><a href="/games/badge/">Nintendo Badge Arcade</a></li>
+				<li><a href="/pokemon/generation5.shtml"><b>Gen V</b></a></li>
+				<li><a href="/blackwhite/">Black & White</a></li>
+				<li><a href="/black2white2/">Black 2 & White 2</a></li>
+				<li><a href="/dreamradar/">Pokémon Dream Radar</a></li>
+				<li><a href="/trettalab/">Pokémon Tretta Lab</a></li>
+				<li><a href="/rumbleu/">Pokémon Rumble U</a></li>
+				<li><a href="/dungeoninfinity/">Mystery Dungeon: Gates to Infinity</a></li>
+				<li><a href="/conquest/">Pokémon Conquest</a></li>
+				<li><a href="/pokepark2/">PokéPark 2: Wonders Beyond</a></li>
+				<li><a href="/rumble2/">Pokémon Rumble Blast</a></li>
+				<li><a href="/pokedex3d/">Pokédex 3D</a></li>
+				<li><a href="/pokedex3dpro/">Pokédex 3D Pro</a></li>
+				<li><a href="/typingds/">Learn With Pokémon: Typing Adventure</a></li>
+				<li><a href="/card/howtoplayds/">TCG How to Play DS</a></li>
+				<li><a href="/pokedexios/">Pokédex for iOS</a></li>
+				<li><a href="/pokemon/generation4.shtml"><b>Gen IV</b></a></li>
+				<li><a href="/diamondpearl/">Diamond & Pearl</a></li>
+				<li><a href="/platinum/">Platinum</a></li>
+				<li><a href="/heartgoldsoulsilver/">Heart Gold & Soul Silver</a></li>
+				<li><a href="/ranger3/">Pokémon Ranger: Guardian Signs</a></li>
+				<li><a href="/melee/">Pokémon Rumble</a></li>
+				<li><a href="/dungeon3/">Mystery Dungeon: Blazing, Stormy & Light Adventure Squad</a></li>
+				<li><a href="/pokepark/">PokéPark Wii - Pikachu's  Adventure</a></li>
+				<li><a href="/battle/">Pokémon Battle Revolution</a></li>
+				<li><a href="/dungeonsky/">Mystery Dungeon - Explorers of Sky</a></li>
+				<li><a href="/ranger2/">Pokémon Ranger: Shadows of Almia</a></li>
+				<li><a href="/dungeon2/">Mystery Dungeon - Explorers of Time & Darkness</a></li>
+				<li><a href="/ranch/">My Pokémon Ranch</a></li>
+				<li><a href="/ssbb/">Smash Bros Brawl</a></li>
+				<li><a href="/pokemon/generation3.shtml"><b>Gen III</b></a></li>
+				<li><a href="/rubysapphire/">Ruby & Sapphire</a></li>
+				<li><a href="/fireredleafgreen/">Fire Red & Leaf Green</a></li>
+				<li><a href="/emerald/">Emerald</a></li>
+				<li><a href="/colosseum/">Pokémon Colosseum</a></li>
+				<li><a href="/xd/">Pokémon XD: Gale of Darkness</a></li>
+				<li><a href="/dash/">Pokémon Dash</a></li>
+				<li><a href="/pokemon_channel/">Pokémon Channel</a></li>
+				<li><a href="/pokemon_box/">Pokémon Box: RS</a></li>
+				<li><a href="/pinball_rs/">Pokémon Pinball RS</a></li>
+				<li><a href="/ranger/">Pokémon Ranger</a></li>
+				<li><a href="/mysteriousdungeon/">Mystery Dungeon Red & Blue</a></li>
+				<li><a href="/torouze/">PokémonTrozei</a></li>
+				<li><a href="/pikachu/">Pikachu DS Tech Demo</a></li>
+				<li><a href="/pokeparkfish/">PokéPark Fishing Rally</a></li>
+				<li><a href="/e-reader/">The E-Reader</a></li>
+				<li><a href="/pokemate/">PokéMate</a></li>
+				<li><a href="/pokemon/generation2.shtml"><b>Gen II</b></a></li>
+				<li><a href="/gs/">Gold/Silver</a></li>
+				<li><a href="/crystal/">Crystal</a></li>
+				<li><a href="/stadium2/">Pokémon Stadium 2</a></li>
+				<li><a href="/puzzlechallenge/">Pokémon Puzzle Challenge</a></li>
+				<li><a href="/mini/">Pokémon Mini</a></li>
+				<li><a href="/smash_bros_2/">Super Smash Bros. Melee</a></li>
+				<li><a href="/pokemon/generation1.shtml"><b>Gen I</b></a></li>
+				<li><a href="/rb/">Red, Blue & Green</a></li>
+				<li><a href="/yellow/">Yellow</a></li>
+				<li><a href="/puzzleleague/">Pokémon Puzzle League</a></li>
+				<li><a href="/snap/">Pokémon Snap</a></li>
+				<li><a href="/pinball/">Pokémon Pinball</a></li>
+				<li><a href="/stadiumjp/">Pokémon Stadium (Japanese)</a></li>
+				<li><a href="/stadium/">Pokémon Stadium</a></li>
+				<li><a href="/tradingcardgamegb/">Pokémon Trading Card Game GB</a></li>
+				<li><a href="/smash_bros/">Super Smash Bros.</a></li>
+
+				<li><strong>Miscellaneous</strong></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/games/others.shtml">In Other Games</a></li>
+				<li><a href="/games/virtualconsole.shtml">Virtual Console</a></li>
+				<li><a href="/games/consoles.shtml">Special Edition Consoles</a></li>
+				<li><a href="/games/themes.shtml">Pokémon 3DS Themes</a></li>
+				<li><a href="/apps">Smartphone & Tablet Apps</a></li>
+				<li><a href="/virtualpet">Virtual Pets</a></li>
+				<li><a href="/amiibo">amiibo</a></li>
+				<li><a href="/nintendoswitchonline/">Nintendo Switch Online & Icons</a></li>
+				<li><strong>Board Game</strong></li>
+				<li><a href="/pokemongoita">Pokémon Goita</a></li>
+				<li><strong>Arcade</strong></li>
+				<li><a href="/frienda">Pokémon FRIENDA</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/manga/" class="navheader">Manga</a>
+			<ul>
+				<li><a href="/manga/">General Information</a>
+				<li><a href="/manga/dex">MangaDex</a></li>
+				<li><a href="/manga/characters">Character BIOs</a></li>
+				<li><a href="/manga/characters-new">Detailed BIOs</a></li>
+				<li><a href="/manga/chapter.shtml">Chapter Guides</a></li>
+				<li><a href="/manga/volume.shtml">Volume Guides</a></li>
+				<li><a href="/manga/rby/">RBG Series</a></li>
+				<li><a href="/manga/yellow/">Yellow Series</a></li>
+				<li><a href="/manga/gsc/">GSC Series</a></li>
+				<li><a href="/manga/rs/">RS Series</a></li>
+				<li><a href="/manga/frlg/">FRLG Series</a></li>
+				<li><a href="/manga/bf/">Emerald Series</a></li>
+				<li><a href="/manga/dp/">DP Series</a></li>
+				<li><a href="/manga/pt/">Platinum Series</a></li>
+				<li><a href="/manga/hgss/">HGSS Series</a></li>
+				<li><a href="/manga/bw/">BW Series</a></li>
+				<li><a href="/manga/b2w2/">B2W2 Series</a></li>
+				<li><a href="/manga/xy/">XY Series</a></li>
+				<li><a href="/manga/oras/">ORAS Series</a></li>
+				<li><a href="/manga/sunmoon/">SM Series</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Movies</a>
+			<ul>
+				<li><strong>Anime</strong></li>
+				<li><a href="/movies/mewtwo/origin/">The Origin of Mewtwo</a></li>
+				<li><a href="/movies/mewtwo/">Mewtwo Strikes Back</a></li>
+				<li><a href="/movies/lugia/">The Power of One</a></li>
+				<li><a href="/movies/entei/">Spell Of The Unown</a></li>
+				<li><a href="/anime/epiguide/specials/002.shtml">Mewtwo Returns</a></li>
+				<li><a href="/movies/serebii/">Celebi: Voice of the Forest</a></li>
+				<li><a href="/movies/latias_latios/">Pokémon Heroes</a></li>
+				<li><a href="/movies/jirachi/">Jirachi - Wish Maker</a></li>
+				<li><a href="/movies/deoxys/">Destiny Deoxys!</a></li>
+				<li><a href="/movies/mew/">Lucario and the Mystery of Mew!</a></li>
+				<li><a href="/movies/kyogre/">Pokémon Ranger & The Temple of the Sea!</a></li>
+				<li><a href="/movies/dp/">The Rise of Darkrai!</a></li>
+				<li><a href="/movies/giratina/">Giratina & The Sky Warrior!</a></li>
+				<li><a href="/movies/arceus/">Arceus and the Jewel of Life</a></li>
+				<li><a href="/movies/celebi/">Zoroark - Master of Illusions</a></li>
+				<li><a href="/movies/victini/">Black: Victini & ReshiramWhite: Victini & Zekrom</a></li>
+				<li><a href="/movies/kyurem/">Kyurem VS The Sword of Justice</a></li>
+				<li><a href="/movies/meloetta/">-Meloetta's Midnight Serenade</a></li>
+				<li><a href="/movies/genesect/">Genesect and the Legend Awakened</a></li>
+				<li><a href="/movies/xy/">Diancie & The Cocoon of Destruction</a></li>
+				<li><a href="/movies/hoopa/">Hoopa & The Clash of Ages</a></li>
+				<li><a href="/movies/volcanion/">Volcanion and the Mechanical Marvel</a></li>
+				<li><a href="/movies/pokemon20/">Pokémon I Choose You!</a></li>
+				<li><a href="/movies/thepowerofus/">Pokémon The Power of Us</a></li>
+				<li><a href="/movies/mewtwoevolution/">Mewtwo Strikes Back Evolution</a></li>
+				<li><a href="/movies/secretsofthejungle/">Secrets of the Jungle</a></li>
+				<li><a href="/movies/pokemonwildcard/">Wild Card</a></li>
+				<li><strong>Live Action</strong></li>
+				<li><a href="/movies/detectivepikachu/">Pokémon Detective Pikachu</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Pikachu Shorts</a>
+			<ul>
+				<li><a href="/movies/pikachu1/">Pikachu's Summer Vacation</a></li>
+				<li><a href="/movies/pikachu2/">Pikachu's Rescue Adventure</a></li>
+				<li><a href="/movies/pikachu3/">Pikachu And Pichu</a></li>
+				<li><a href="/movies/pikachu4/">Pikachu's PikaBoo</a></li>
+				<li><a href="/movies/pikachu5/">Camp Pikachu!</a></li>
+				<li><a href="/movies/pikachu6/">Gotta Dance!!</a></li>
+				<li><a href="/movies/pikachu7/">Pikachu's Summer Festival!</a></li>
+				<li><a href="/movies/pikachu8/">Pikachu's Ghost Festival!</a></li>
+				<li><a href="/movies/pikachu9/">Pikachu's Island Adventure!</a></li>
+				<li><a href="/movies/pikachu10/">Pikachu's Exploration Club</a></li>
+				<li><a href="/movies/pikachu11/">Pikachu's Great Ice Adventure</a></li>
+				<li><a href="/movies/pikachu12/">Pikachu's Sparkling Search</a></li>
+				<li><a href="/movies/pikachu13/">Pikachu's Really Mysterious Adventure</a></li>
+				<li><a href="/movies/eevee/">Eevee & Friends</a></li>
+				<li><a href="/movies/klefki/">Pikachu, What's This Key?</a></li>
+				<li><a href="/movies/pikachumusic/">Pikachu & The Pokémon Music Squad</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/card/" class="navheader">Trading Cards</a>
+			<ul>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/card/dex/extra">-Extra Pokémon Types</a></li>
+				<li><a href="/card/dex/trainers">Trainer Cards</a></li>
+				<li><a href="/card/dex/energy">Energy Cards</a></li>
+				<li><a href="/card/dex/extra/altart.shtml">Alternate Art Cards</a></li>
+				<li><a href="/card/raidbattles">Raid Battles</a></li>
+				<li><a href="/card/classic/">Pokémon TCG Classic</a></li>
+				<li><a href="/card/english.shtml"><b>English Sets</b></a></li>
+				<li><a href="/card/flowingfists/">-Flowing Fists</a></li>
+				<li><a href="/card/deltareign/">-Delta Reign</a></li>
+				<li><a href="/card/30thcelebration/">-30th Celebration</a></li>
+				<li><a href="/card/pitchblack/">-Pitch Black</a></li>
+				<li><a href="/card/chaosrising/">-Chaos Rising</a></li>
+				<li><a href="/card/perfectorder/">-Perfect Order</a></li>
+				<li><a href="/card/ascendedheroes/">-Ascended Heroes</a></li>
+				<li><a href="/card/phantasmalflames/">-Phantasmal Flames</a></li>
+				<li><a href="/card/megaevolution/">-Mega Evolution</a></li>
+				<li><a href="/card/blackbolt/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare/">-White Flare</a></li>
+				<li><a href="/card/destinedrivals/">-Destined Rivals</a></li>
+				<li><a href="/card/journeytogether/">-Journey Together</a></li>
+				<li><a href="/card/prismaticevolutions/">-Prismatic Evolutions</a></li>
+				<li><a href="/card/surgingsparks/">-Surging Sparks</a></li>
+				<li><a href="/card/stellarcrown/">-Stellar Crown</a></li>
+				<li><a href="/card/shroudedfable/">-Shrouded Fable</a></li>
+				<li><a href="/card/twilightmasquerade/">-Twilight Masquerade</a></li>
+				<li><a href="/card/temporalforces/">-Temporal Forces</a></li>
+				<li><a href="/card/paldeanfates/">-Paldean Fates</a></li>
+				<li><a href="/card/paradoxrift/">-Paradox Rift</a></li>
+				<li><a href="/card/151/">-151</a></li>
+				<li><a href="/card/obsidianflames/">-Obsidian Flames</a></li>
+				<li><a href="/card/paldeaevolved/">-Paldea Evolved</a></li>
+				<li><a href="/card/scarletviolet/">-Scarlet Violet</a></li>
+				<li><a href="/card/swsh.shtml">-SWSH Series</a></li>
+				<li><a href="/card/sm.shtml">-SM Series</a></li>
+				<li><a href="/card/xy.shtml">-XY Series</a></li>
+				<li><a href="/card/bw.shtml">-BW Series</a></li>
+				<li><a href="/card/dpt.shtml">-DPtHS Series</a></li>
+				<li><a href="/card/ex.shtml">-EX Series</a></li>
+				<li><a href="/card/neo.shtml">-Neo/eSeries</a></li>
+				<li><a href="/card/first.shtml">-First Gen Series</a></li>
+				<li><a href="/card/engpromo.shtml"><b>English Promos</b></a></li>
+				<li><a href="/card/megapromos">-Mega Promos</a></li>
+				<li><a href="/card/svpromos">-SV Promos</a></li>
+				<li><a href="/card/swshpromos">-SWSH Promos</a></li>
+				<li><a href="/card/smpromos">-SM Promos</a></li>
+				<li><a href="/card/xypromos">-XY Promos</a></li>
+				<li><a href="/card/popseries.shtml">-POP Series</a></li>
+				<li><a href="/card/japanese.shtml"><b>Japanese Sets</b></a></li>
+				<li><a href="/card/auraseeker/">-Aura Seeker</a></li>
+				<li><a href="/card/stormemeralda/">-Storm Emeralda</a></li>
+				<li><a href="/card/abysseye/">-Abyss Eye</a></li>
+				<li><a href="/card/ninjaspinner/">-Ninja Spinner</a></li>
+				<li><a href="/card/nihilzero/">-Nihil Zero</a></li>
+				<li><a href="/card/megadreamex/">-Mega Dream ex</a></li>
+				<li><a href="/card/infernox/">-Inferno X</a></li>
+				<li><a href="/card/megabrave/">-Mega Brave</a></li>
+				<li><a href="/card/megasymphonia/">-Mega Symphonia</a></li>
+				<li><a href="/card/blackbolt-jp/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare-jp/">-White Flare</a></li>
+				<li><a href="/card/gloryofteamrocket/">-Glory of Team Rocket</a></li>
+				<li><a href="/card/hotairarena/">-Hot Air Arena</a></li>
+				<li><a href="/card/battlepartners/">-Battle Partners</a></li>
+				<li><a href="/card/terastalfestivalex/">-Terastal Festival ex</a></li>
+				<li><a href="/card/superelectricbreaker/">-Super Electric Breaker</a></li>
+				<li><a href="/card/paradisedragona/">-Paradise Dragona</a></li>
+				<li><a href="/card/stellarmiracle/">-Stellar Miracle</a></li>
+				<li><a href="/card/nightwanderer/">-Night Wanderer</a></li>
+				<li><a href="/card/maskofchange/">-Mask of Change</a></li>
+				<li><a href="/card/crimsonhaze/">-Crimson Haze</a></li>
+				<li><a href="/card/wildforce/">-Wild Force</a></li>
+				<li><a href="/card/cyberjudge/">-Cyber Judge</a></li>
+				<li><a href="/card/vstaruniverse/">-VSTAR Universe</a></li>
+				<li><a href="/card/vs">-Pokémon VS</a></li>
+				<li><a href="/card/jppromo.shtml"><b>Japanese Promos</b></a></li>
+				<li><a href="/card/svpromo">-SV Promos</a></li>
+				<li><a href="/card/spromo">-S Promos</a></li>
+				<li><a href="/card/smpromo">-SM Promos</a></li>
+
+			</ul>
+		</li>
+	</ul>
+</nav>
+
+
+<script type="text/javascript">
+
+function loadMobileLbar(){
+	var tbar_lbar_open=document.getElementById('tbar_lbar_open'),
+		tbar_backdrop=document.getElementById('tbar_backdrop'),
+		lbar=document.getElementById('lbar'),
+		lbarLIs=document.querySelectorAll("#lbar_ul>li .navheader"),
+		lbarLIULs=document.querySelectorAll("#lbar_ul>li>ul");
+
+	/* lbar display/hide */
+	tbar_lbar_open.onclick=function() {
+		if (lbar.className.indexOf("show") > -1){//hide
+			lbar.className = lbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			lbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+
+
+	/* background clicked when bar shown */
+	tbar_backdrop.onclick=function() {// if the backdrop is clicked, hide menus
+		lbar.className = lbar.className.replace("show","");
+		rbar.className = rbar.className.replace("show","");
+		bodyRemoveClass("nav_modal");
+		return false;
+	}
+
+	/* handle expand/collapse sub-menus in lbar by attaching click events */
+	for(i=0; i<lbarLIs.length; i++){
+		lbarLIs[i].onclick=function(i) {
+			var elem=this.parentNode.getElementsByTagName("UL")[0];
+			var elemDisp=(elem.className.indexOf("show") === -1)
+
+			// hide all ul, then open one if clicked
+			for(i2=0; i2<lbarLIULs.length; i2++){
+				lbarLIULs[i2].className = lbarLIULs[i2].className.replace("show","");
+			}
+
+			if(elemDisp){
+				elem.classList.add("show");
+			}
+
+			return false;
+		}
+	}
+}
+function loadMobileRbar(){
+	var tbar_rbar_open=document.getElementById('tbar_rbar_open'),
+		rbar=document.getElementById('rbar');
+
+	/* rbar display/hide */
+	tbar_rbar_open.onclick=function() {
+		if (rbar.className.indexOf("show") > -1){//hide
+			rbar.className = rbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			rbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+}
+
+loadMobileLbar();
+
+/* attach listener to for rbar events AFTER page loads (because #rbar hasn't loaded at this point in page ) */
+if(window.addEventListener){
+	window.addEventListener('load', loadMobileRbar)
+} else{
+	window.attachEvent('onload', loadMobileRbar)
+}
+</script>
+
+
+
+<div id="content">
+		<div class="center" style="margin-top:16px;height:100px"><div id="nn_lb1"></div><div id="nn_mobile_lb1"></div></div>
+<main>
+Items...the very things necessary to Progress, catch and raise a Pokémon. Some of the items below are only obtainable in this game by having them attached to a Pokémon traded from Ruby/Sapphire/FireRed/LeafGreen. Here you will find a list of all the items and what they do. Shop Locations aren't counted. I will add locations for Smaller Items As Soon As Possible:<p>
+<FORM NAME="nav"><DIV>
+ <SELECT NAME="SelectURL" onChange="document.location.href=document.nav.SelectURL.options[document.nav.SelectURL.selectedIndex].value" style="color:#383838; font-size: 8pt; background:#CEBC77" size=1>
+ <OPTION>Quick Link:</option>
+<option value="#heal">Healing Items</option>
+<option value="#misc">Miscellaneous Items</option>
+<option value="#attach">Attachable Items</option>
+<option value="#ball">Pokéballs</option>
+<option value="#key">Key Items</option>
+<option value="#un-obkey">Un-obtainable Key Items</option>
+</SELECT><DIV> </FORM><p>
+
+<p>
+<a name="heal"><b><u>Healing Items</u></b><p></a>
+  
+<p>
+<table class="dextable">	<tr>
+		<td width=30 class="fooevo">
+		<b>Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/antidote.gif"> 
+		</td>
+		<td class="cen">
+		Antidote
+		
+		</td>
+		<td class="cen">
+		Recovers
+		from Poison 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/awakening.gif"> 
+		</td>
+		<td class="cen">
+		Awakening
+		
+		</td>
+		<td class="cen">
+		Recovers
+		from Sleep 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/berry-juice.gif"> 
+		</td>
+		<td class="cen">
+		Berry
+		Juice 
+		</td>
+		<td class="cen">
+		Recovers
+		20 HP 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/blue-flute.gif"> 
+		</td>
+		<td class="cen">
+		Blue Flute	
+		</td>
+		<td class="cen">
+		Recovers from Sleep 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/burn-heal.gif"> 
+		</td>
+		<td class="cen">
+		Burn
+		Heal 
+		</td>
+		<td class="cen">
+		Recovers
+		from Burn 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/elixer.gif"> 
+		</td>
+		<td class="cen">
+		Elixer 
+		</td>
+		<td class="cen">
+		Recovers
+		10 PP for all Moves 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/energy-root.gif"> 
+		</td>
+		<td class="cen">
+		Energy
+		Root 
+		</td>
+		<td class="cen">
+		Recovers
+		200 HP. Bitter 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/energypowder.gif"> 
+		</td>
+		<td class="cen">
+		Energypowder
+		
+		</td>
+		<td class="cen">
+		Recovers
+		50 HP. Bitter 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/ether.gif"> 
+		</td>
+		<td class="cen">
+		Ether 
+		</td>
+		<td class="cen">
+		Recovers
+		10 PP for a Move 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/fresh-water.gif"> 
+		</td>
+		<td class="cen">
+		Fresh
+		Water 
+		</td>
+		<td class="cen">
+		Recovers
+		50 HP 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/full-heal.gif"> 
+		</td>
+		<td class="cen">
+		Full
+		Heal 
+		</td>
+		<td class="cen">
+		Recovers
+		from any Status Ailement 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/full-restore.gif"> 
+		</td>
+		<td class="cen">
+		Full
+		Restore 
+		</td>
+		<td class="cen">
+		Fully
+		Recovers HP and Status Ailments 
+		</td>
+  
+	</tr>
+  
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/heal-powder.gif"> 
+		</td>
+		<td class="cen">
+		Heal
+		Powder 
+		</td>
+		<td class="cen">
+		Recovers
+		Any Status Ailment. Bitter 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/hyper-potion.gif"> 
+		</td>
+		<td class="cen">
+		Hyper
+		Potion 
+		</td>
+		<td class="cen">
+		Recovers
+		200 HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/ice-heal.gif"> 
+		</td>
+		<td class="cen">
+		Ice Heal
+		
+		</td>
+		<td class="cen">
+		Recovers
+		from being Frozen 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/lava-cookie.gif"> 
+		</td>
+		<td class="cen">
+		Lava
+		Cookie 
+		</td>
+		<td class="cen">
+		Recovers
+		any Status Ailment 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/lemonade.gif"> 
+		</td>
+		<td class="cen">
+		Lemonade
+		
+		</td>
+		<td class="cen">
+		Recovers
+		80 HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/max-elixer.gif"> 
+		</td>
+		<td class="cen">
+		MAX
+		Elixer 
+		</td>
+		<td class="cen">
+		Recovers
+		all PP for all Moves 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/max-ether.gif"> 
+		</td>
+		<td class="cen">
+		MAX
+		Ether 
+		</td>
+		<td class="cen">
+		Recovers
+		all PP for a Move 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/max-potion.gif"> 
+		</td>
+		<td class="cen">
+		MAX
+		Potion 
+		</td>
+		<td class="cen">
+		Recovers
+		All HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/max-revive.gif"> 
+		</td>
+		<td class="cen">
+		MAX
+		Revive 
+		</td>
+		<td class="cen">
+		Restores
+		a Fainted Pokémon to it's Max HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/moomoo-milk.gif"> 
+		</td>
+		<td class="cen">
+		Moo Moo
+		Milk 
+		</td>
+		<td class="cen">
+		Recovers
+		100 HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/paralyz-heal.gif"> 
+		</td>
+		<td class="cen">
+		Paralyz
+		Heal 
+		</td>
+		<td class="cen">
+		Recovers
+		from Paralysis 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/potion.gif"> 
+		</td>
+		<td class="cen">
+		Potion 
+		</td>
+		<td class="cen">
+		Recovers
+		20 HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/red-flute.gif"> 
+		</td>
+		<td class="cen">
+		Red Flute	
+		</td>
+		<td class="cen">
+		Recovers from Attraction 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/revival-herb.gif"> 
+		</td>
+		<td class="cen">
+		Revival
+		Herb 
+		</td>
+		<td class="cen">
+		Recovers
+		a Fainted Pokémon. Bitter 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/revive.gif"> 
+		</td>
+		<td class="cen">
+		Revive 
+		</td>
+		<td class="cen">
+		Restores
+		a Fainted Pokémon to 1/2 of it's Max HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/sacred-ash.gif"> 
+		</td>
+		<td class="cen">
+		Sacred
+		Ash 
+		</td>
+		<td class="cen">
+		Revives
+		all Fainted Pokémon 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/soda-pop.gif"> 
+		</td>
+		<td class="cen">
+		Soda Pop
+				</td>
+		<td class="cen">
+		Recovers
+		60 HP 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+<img
+		src="/emerald/items/super-potion.gif"> 
+		</td>
+		<td class="cen">
+		Super
+		Potion 
+		</td>
+		<td class="cen">
+		Recovers
+		50 HP 
+		</td>	
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/yellow-flute.gif"> 
+		</td>
+		<td class="cen">
+		Yellow Flute	
+		</td>
+		<td class="cen">
+		Recovers from Confusion 
+		</td>
+	</tr>
+			
+</table><p>
+
+<a name="misc"><b><u>Misc. Items</u></b><p></a>
+<p>
+<table class="dextable">
+ <tr>
+		<td width=30>
+		<b><font size="1" font="Verdana">Picture</td>
+		<td>
+		<b><font size="1" font="Verdana">Name</td>
+		<td>
+		<b><font size="1" font="Verdana">Effect</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/bead-mail.gif"> 
+		</td>
+		<td class="fooinfo">Bead
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring a sketch of the Pokémon Holding it 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/big-mushroom.gif"> 
+		</td>
+		<td class="fooinfo">Big
+		Mushroom 
+		</td>
+		<td class="fooinfo">A Rare
+		Mushroom, Sells High. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/big-pearl.gif"> 
+		</td>
+		<td class="fooinfo">Big
+		Pearl 
+		</td>
+		<td class="fooinfo">A Big
+		Pearl, Sells High. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/black-flute.gif"> 
+		</td>
+		<td class="fooinfo">Black
+		Flute 
+		</td>
+		<td class="fooinfo">Encounter
+		Less Wild Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/blue-shard.gif"> 
+		</td>
+		<td class="fooinfo">Blue
+		Shard 
+		</td>
+		<td class="fooinfo">A Shard
+		of an Item. Trade for Blue Stone in RS 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/calcium.gif"> 
+		</td>
+		<td class="fooinfo">Calcium 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Special Attack 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/carbos.gif"> 
+		</td>
+		<td class="fooinfo">Carbos 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Speed 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/dire-hit.gif"> 
+		</td>
+		<td class="fooinfo">Dire Hit
+		
+		</td>
+		<td class="fooinfo">In
+		Battle, Critical Hit Ratio is Raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/dream-mail.gif"> 
+		</td>
+		<td class="fooinfo">Dream
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring a sketch of the Pokémon Holding it 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/escape-rope.gif"> 
+		</td>
+		<td class="fooinfo">Escape
+		Rope 
+		</td>
+		<td class="fooinfo">Immediately
+		Exits Caves/Dungeons and takes you back to last PC visited 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/gorgeous-mail.gif"> 
+		</td>
+		<td class="fooinfo">Fab Mail
+		
+		</td>
+		<td class="fooinfo">Gorgeous
+		Print Mail 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/firestone.gif"> 
+		</td>
+		<td class="fooinfo">Fire
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/fluffy-tail.gif"> 
+		</td>
+		<td class="fooinfo">Fluffy
+		Tail 
+		</td>
+		<td class="fooinfo">You will
+		escape from a Wild Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/pika-mail.gif"> 
+		</td>
+		<td class="fooinfo">Glitter
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Pikachu 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/green-shard.gif"> 
+		</td>
+		<td class="fooinfo">Green
+		Shard 
+		</td>
+		<td class="fooinfo">A Shard
+		of an Item. Trade for Leaf Stone in RS 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/guard-spec.gif"> 
+		</td>
+		<td class="fooinfo">Guard
+		Spec 
+		</td>
+		<td class="fooinfo">In
+		Battle, Stats cannot be Lowered 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/wingull-mail.gif"> 
+		</td>
+		<td class="fooinfo">Harbor
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Wingull 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/heart-scale.gif"> 
+		</td>
+		<td class="fooinfo">Heart
+		Scale 
+		</td>
+		<td class="fooinfo">A Scale
+		adored by collectors. Take to Move Tutor in RS 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/hp-up.gif"> 
+		</td>
+		<td class="fooinfo">HP Up 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's HP 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/iron.gif"> 
+		</td>
+		<td class="fooinfo">Iron 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Defense 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/leafstone.gif"> 
+		</td>
+		<td class="fooinfo">Leaf
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/max-repel.gif"> 
+		</td>
+		<td class="fooinfo">MAX
+		Repel 
+		</td>
+		<td class="fooinfo">Depending
+		on 1st Pokémon Level, No Wild Pokémon Encounters for 250 Steps 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/magnemite-mail.gif"> 
+		</td>
+		<td class="fooinfo">Mech
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Magnemite 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/moonstone.gif"> 
+		</td>
+		<td class="fooinfo">Moon
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/nugget.gif"> 
+		</td>
+		<td class="fooinfo">Nugget 
+		</td>
+		<td class="fooinfo">A Gold
+		Nugget, Sells High. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/zigzagoon-mail.gif"> 
+		</td>
+		<td class="fooinfo">Orange
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Zigzagoon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/pearl.gif"> 
+		</td>
+		<td class="fooinfo">Pearl 
+		</td>
+		<td class="fooinfo">A Pearl,
+		Sells Low. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/pokedoll.gif"> 
+		</td>
+		<td class="fooinfo">Pokédoll
+		
+		</td>
+		<td class="fooinfo">You will
+		escape from a Wild Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/pp-max.gif"> 
+		</td>
+		<td class="fooinfo">PP MAX 
+		</td>
+		<td class="fooinfo">Raises
+		PP of a Pokémon's Move to the highest possible 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/pp-up.gif"> 
+		</td>
+		<td class="fooinfo">PP Up 
+		</td>
+		<td class="fooinfo">Raises
+		PP of a Pokémon's Move 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/protein.gif"> 
+		</td>
+		<td class="fooinfo">Protein 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Attack 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/rare-candy.gif"> 
+		</td>
+		<td class="fooinfo">Rare
+		Candy 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Level by 1 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/red-shard.gif"> 
+		</td>
+		<td class="fooinfo">Red
+		Shard 
+		</td>
+		<td class="fooinfo">A Shard
+		of an Item. Trade for Fire Stone in RS 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/repel.gif"> 
+		</td>
+		<td class="fooinfo">Repel 
+		</td>
+		<td class="fooinfo">Depending
+		on 1st Pokémon Level, No Wild Pokémon Encounters for 100 Steps 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/retro-mail.gif"> 
+		</td>
+		<td class="fooinfo">Retro
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring The 3 Starters 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/duskull-mail.gif"> 
+		</td>
+		<td class="fooinfo">Shadow
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Duskull 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/shoal-salt.gif"> 
+		</td>
+		<td class="fooinfo">Shoal
+		Salt 
+		</td>
+		<td class="fooinfo">Collect
+		4 to help make a Shell Bell 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/shoal-shell.gif"> 
+		</td>
+		<td class="fooinfo">Shoal
+		Shell 
+		</td>
+		<td class="fooinfo">Collect
+		4 to help make a Shell Bell 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/star-piece.gif"> 
+		</td>
+		<td class="fooinfo">Star
+		Piece 
+		</td>
+		<td class="fooinfo">A Shard
+		of a Gem, Sells Very High. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/stardust.gif"> 
+		</td>
+		<td class="fooinfo">Stardust
+		
+		</td>
+		<td class="fooinfo">Beautiful
+		Sand, Sells High. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/sunstone.gif"> 
+		</td>
+		<td class="fooinfo">Sun
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/super-repel.gif"> 
+		</td>
+		<td class="fooinfo">Super
+		Repel 
+		</td>
+		<td class="fooinfo">Depending
+		on 1st Pokémon Level, No Wild Pokémon Encounters for 200 Steps 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/thunderstone.gif"> 
+		</td>
+		<td class="fooinfo">Thunder
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/tinymushroom.gif"> 
+		</td>
+		<td class="fooinfo">TinyMushroom
+		
+		</td>
+		<td class="fooinfo">A Plain
+		Mushroom, Sells Low. 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/bellossom-mail.gif"> 
+		</td>
+		<td class="fooinfo">Tropic
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Bellossom 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/waterstone.gif"> 
+		</td>
+		<td class="fooinfo">Water
+		Stone 
+		</td>
+		<td class="fooinfo">Evolves
+		Certain Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/wailmer-mail.gif"> 
+		</td>
+		<td class="fooinfo">Wave
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Wailmer 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/white-flute.gif"> 
+		</td>
+		<td class="fooinfo">White
+		Flute 
+		</td>
+		<td class="fooinfo">Encounter
+		More Wild Pokémon 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/slakoth-mail.gif"> 
+		</td>
+		<td class="fooinfo">Wood
+		Mail 
+		</td>
+		<td class="fooinfo">Mail
+		Featuring Slakoth 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/x-accuracy.gif"> 
+		</td>
+		<td class="fooinfo">X
+		Accuracy 
+		</td>
+		<td class="fooinfo">In
+		Battle, Accuracy is raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/x-attack.gif"> 
+		</td>
+		<td class="fooinfo">X Attack
+		
+		</td>
+		<td class="fooinfo">In
+		Battle, Attack is raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/x-defend.gif"> 
+		</td>
+		<td class="fooinfo">X Defend
+		
+		</td>
+		<td class="fooinfo">In
+		Battle, Defense is raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/x-special.gif"> 
+		</td>
+		<td class="fooinfo">X
+		Special 
+		</td>
+		<td class="fooinfo">In
+		Battle, Special Attack is raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/x-speed.gif"> 
+		</td>
+		<td class="fooinfo">X Speed 
+		</td>
+		<td class="fooinfo">In
+		Battle, Speed is raised 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/yellow-shard.gif"> 
+		</td>
+		<td class="fooinfo">Yellow
+		Shard 
+		</td>
+		<td class="fooinfo">A Shard
+		of an Item. Trade for Thunder Stone in RS 
+		</td>
+ </tr>
+ <tr>
+		<td class="fooinfo"><img
+		src="/emerald/items/zinc.gif"> 
+		</td>
+		<td class="fooinfo">Zinc 
+		</td>
+		<td class="fooinfo">Raises a
+		Pokémon's Special Defense 
+		</td>
+ </tr>	
+</table>
+	<P>
+<a name="attach"><b><u>Hold Items</u></b></a><p>
+<p>
+<table class="dextable">	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/amulet-coin.gif"> 
+		</td>
+		<td class="cen">
+		Amulet Coin 
+		</td>
+		<td class="cen">
+		Double Money is Earnt from Battles 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/black-belt.gif"> 
+		</td>
+		<td class="cen">
+		Black Belt 
+		</td>
+		<td class="cen">
+		Any Fighting Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/blackglasses.gif"> 
+		</td>
+		<td class="cen">
+		BlackGlasses 
+		</td>
+		<td class="cen">
+		Any Dark Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/blue-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Blue Scarf 
+		</td>
+		<td class="cen">
+		When Attached, Raises Beauty Stat in Contests 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/brightpowder.gif"> 
+		</td>
+		<td class="cen">
+		Brightpowder
+		</td>
+		<td class="cen">
+		Lowers Opponent's Accuracy 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/charcoal.gif"> 
+		</td>
+		<td class="cen">
+		Charcoal 
+		</td>
+		<td class="cen">
+		Any Fire Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/choice-band.gif"> 
+		</td>
+		<td class="cen">
+		Choice Band 
+		</td>
+		<td class="cen">
+		Multiplies 1st Move Power by 1.5 if Physical 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/cleanse-tag.gif"> 
+		</td>
+		<td class="cen">
+		Cleanse Tag 
+		</td>
+		<td class="cen">
+		Wild Pokémon Encounter Rate Lowers 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/deepseascale.gif"> 
+		</td>
+		<td class="cen">
+		DeepSeaScale 
+		</td>
+		<td class="cen">
+		Clamperl's Special Defense increases by 100%. Evolves Clamperl to Gorebyss 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/deepseatooth.gif"> 
+		</td>
+		<td class="cen">
+		DeepSeaTooth 
+		</td>
+		<td class="cen">
+		Clamperl's Special Attack increases by 100%. Evolves Clamperl to Huntail 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/dragon-fang.gif"> 
+		</td>
+		<td class="cen">
+		Dragon Fang 
+		</td>
+		<td class="cen">
+		Any Dragon Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/dragon-scale.gif"> 
+		</td>
+		<td class="cen">
+		Dragon Scale 
+		</td>
+		<td class="cen">
+		A Scale held by Dragon Types. Evolves Seadra into Kingdra when traded 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/everstone.gif"> 
+		</td>
+		<td class="cen">
+		Everstone 
+		</td>
+		<td class="cen">
+		Stops Evolution 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/exp-share.gif"> 
+		</td>
+		<td class="cen">
+		EXP. Share 
+		</td>
+		<td class="cen">
+		This Pokémon gets EXP from battle even if it isnt used 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/focus-band.gif"> 
+		</td>
+		<td class="cen">
+		Focus Band 
+		</td>
+		<td class="cen">
+		May prevent fainting 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/green-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Green Scarf 
+		</td>
+		<td class="cen">
+		When Attached, Raises Smart Stat in Contests 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/hard-stone.gif"> 
+		</td>
+		<td class="cen">
+		Hard Stone 
+		</td>
+		<td class="cen">
+		Any Rock Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/kings-rock.gif"> 
+		</td>
+		<td class="cen">
+		King's Rock 
+		</td>
+		<td class="cen">
+		May cause Opponent to Flinch. Used to evolve Poliwhirl and Slowpoke 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/lax-incense.gif"> 
+		</td>
+		<td class="cen">
+		Lax Incense 
+		</td>
+		<td class="cen">
+		Enemy's Accuracy is lowered by 5%. Attach to Female Wobbuffet and breed to get Wynaut 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/leftovers.gif"> 
+		</td>
+		<td class="cen">
+		Leftovers 
+		</td>
+		<td class="cen">
+		HP Increases by 1/16th each turn 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/light-ball.gif"> 
+		</td>
+		<td class="cen">
+		Light Ball 
+		</td>
+		<td class="cen">
+		Pikachu's Special Attack increases by 100% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/lucky-egg.gif"> 
+		</td>
+		<td class="cen">
+		Lucky Egg 
+		</td>
+		<td class="cen">
+		Pokémon this Item is attached to gets more EXP in battle 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/lucky-punch.gif"> 
+		</td>
+		<td class="cen">
+		Lucky Punch 
+		</td>
+		<td class="cen">
+		If attached to Chansey, Critical Hit Ratio Rises 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/macho-brace.gif"> 
+		</td>
+		<td class="cen">
+		Macho Brace 
+		</td>
+		<td class="cen">
+		Lowers Speed but increases Effort Values 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/magnet.gif"> 
+		</td>
+		<td class="cen">
+		Magnet 
+		</td>
+		<td class="cen">
+		Any Electric Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/mental-herb.gif"> 
+		</td>
+		<td class="cen">
+		Mental Herb 
+		</td>
+		<td class="cen">
+		Prevents Attraction 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/metal-coat.gif"> 
+		</td>
+		<td class="cen">
+		Metal Coat 
+		</td>
+		<td class="cen">
+		Any Steel Type Move's Power is increased by 10%. Evolves Onix &amp Scyther when traded 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/metal-powder.gif"> 
+		</td>
+		<td class="cen">
+		Metal Powder 
+		</td>
+		<td class="cen">
+		If attached to Ditto, Ditto's Defense &amp Special Defense is Raised by 50% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/miracle-seed.gif"> 
+		</td>
+		<td class="cen">
+		Miracle Seed 
+		</td>
+		<td class="cen">
+		Any Grass Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/mystic-water.gif"> 
+		</td>
+		<td class="cen">
+		Mystic Water 
+		</td>
+		<td class="cen">
+		Any Water Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/nevermeltice.gif"> 
+		</td>
+		<td class="cen">
+		NeverMeltIce 
+		</td>
+		<td class="cen">
+		Any Ice Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/pink-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Pink Scarf 
+		</td>
+		<td class="cen">
+		When Attached, Raises Cute Stat in Contests 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/poison-barb.gif"> 
+		</td>
+		<td class="cen">
+		Poison Barb 
+		</td>
+		<td class="cen">
+		Any Poison Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/quick-claw.gif"> 
+		</td>
+		<td class="cen">
+		Quick Claw 
+		</td>
+		<td class="cen">
+		The Pokémon holding this may attack first 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/red-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Red Scarf 
+		</td>
+		<td class="cen">
+		When Attached, Raises Cool Stat in Contests 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/scope-lens.gif"> 
+		</td>
+		<td class="cen">
+		Scope Lens 
+		</td>
+		<td class="cen">
+		Increases Chances of a Critical Hit 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/sea-incense.gif"> 
+		</td>
+		<td class="cen">
+		Sea Incense 
+		</td>
+		<td class="cen">
+		Any Water Type Move's Power is increased by 5%. Attach to Female Marill and breed to get Azurill 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/sharp-beak.gif"> 
+		</td>
+		<td class="cen">
+		Sharp Beak 
+		</td>
+		<td class="cen">
+
+		Any Flying Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/shell-bell.gif"> 
+		</td>
+		<td class="cen">
+		Shell Bell 
+		</td>
+		<td class="cen">
+		Raises HP by 1/8th of the damage inflicted onto the Opponent 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/silk-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Silk Scarf
+		</td>
+		<td class="cen">
+		Any Normal Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/silverpowder.gif"> 
+		</td>
+		<td class="cen">
+		Silverpowder 
+		</td>
+		<td class="cen">
+		Any Bug Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/smoke-ball.gif"> 
+		</td>
+		<td class="cen">
+		Smoke Ball 
+		</td>
+		<td class="cen">
+		You will always run from Wild Pokémon 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/soft-sand.gif"> 
+		</td>
+		<td class="cen">
+		Soft Sand 
+		</td>
+		<td class="cen">
+		Any Ground Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/soothe-bell.gif"> 
+		</td>
+		<td class="cen">
+		Soothe Bell 
+		</td>
+		<td class="cen">
+		Happiness Level Raises Easier 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/soul-dew.gif"> 
+		</td>
+		<td class="cen">
+		Soul Dew 
+		</td>
+		<td class="cen">
+		Raises Latios' Special Defense by 50%. Raises Latias' Special Attack by 50%. 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/spell-tag.gif"> 
+		</td>
+		<td class="cen">
+		Spell Tag 
+		</td>
+		<td class="cen">
+		Any Ghost Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/stick.gif"> 
+		</td>
+		<td class="cen">
+		Stick 
+		</td>
+		<td class="cen">
+		If attached to Farfetch'd, Critical Hit Ratio Rises 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/thick-club.gif"> 
+		</td>
+		<td class="cen">
+		Thick Club 
+		</td>
+		<td class="cen">
+		If attached to Cubone or Marowak, their Attack rises by 100% 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/twistedspoon.gif"> 
+		</td>
+		<td class="cen">
+		TwistedSpoon 
+		</td>
+		<td class="cen">
+		Any Psychic Type Move's Power is increased by 10% 
+		</td>
+	</tr>
+
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/upgrade.gif"> 
+		</td>
+		<td class="cen">
+		Up-Grade 
+		</td>
+		<td class="cen">
+		Evolves Porygon into Porygon2 when traded 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/white-herb.gif"> 
+		</td>
+		<td class="cen">
+		White Herb 
+		</td>
+		<td class="cen">
+		Cures any Status Condition 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/yellow-scarf.gif"> 
+		</td>
+		<td class="cen">
+		Yellow Scarf 
+		</td>
+		<td class="cen">
+		When Attached, Raises Tough Stat in Contests 
+		</td>
+	</tr>
+</table><p>
+
+<a name="ball"><b><u>Pokéballs</u></b></a><p>
+
+<table class="dextable">	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/dive-ball.gif"> 
+		</td>
+		<td class="cen">
+		Dive Ball 
+		</td>
+		<td class="cen">
+		If underwater, a 3.5 times chance of catching a Pokémon otherwise its a Normal Chance of Catching a Pokémon 
+		</td>
+		<td class="cen">
+		Mossdeep City/Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/greatball.gif"> 
+		</td>
+		<td class="cen">
+		Great Ball 
+		</td>
+		<td class="cen">
+		1.5x Chance of Catching a Pokémon than using a standard Pokéball
+		</td>
+		<td class="cen">
+		Pokémarts around Hoenn from Mauville
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/luxury-ball.gif"> 
+		</td>
+		<td class="cen">
+		Luxury Ball 
+		</td>
+		<td class="cen">
+		Normal Chance of Catching a Pokémon, makes it easier for the Pokémon to like you 
+		</td>
+		<td class="cen">
+		Defeat Pokémon Contests
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/masterball.gif"> 
+		</td>
+		<td class="cen">
+		Masterball 
+		</td>
+		<td class="cen">
+		Always captures the Pokémon. Only 1 
+		</td>
+		<td class="cen">
+		Aqua Hideout
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/nest-ball.gif"> 
+		</td>
+		<td class="cen">
+		Nest Ball 
+		</td>
+		<td class="cen">
+		The Lower the Pokémon's Level, the Higher chance of capture 
+		</td>
+		<td class="cen">
+		Vedanturf Town, Aqua Hideout
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/net-ball.gif"> 
+		</td>
+		<td class="cen">
+		Net Ball 
+		</td>
+		<td class="cen">
+		Normal Chance of Catching a Pokémon unless it's a Bug or Water type in which it's a 3x normal chance 
+		</td>
+		<td class="cen">
+		Mossdeep City 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/pokeball.gif"> 
+		</td>
+		<td class="cen">
+		Pokéball 
+		</td>
+		<td class="cen">
+		Normal Chance of Catching a Pokémon 
+		</td>
+		<td class="cen">
+		Pokémarts Everywhere 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/premium-ball.gif"> 
+		</td>
+		<td class="cen">
+		Premium Ball 
+		</td>
+		<td class="cen">
+		Normal Chance of Catching a Pokémon 
+		</td>
+		<td class="cen">
+		Buy 10 Pokéballs at once
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/repeat-ball.gif"> 
+		</td>
+		<td class="cen">
+		Repeat Ball 
+		</td>
+		<td class="cen">
+		A 3 times chance of capturing Pokémon if you already have one of the same breed, otherwise it's a Normal Chance of Catching a Pokémon 
+		</td>
+		<td class="cen">
+		Rustboro Mart, Rusturf Tunnel, Route 116 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/safari-ball.gif"> 
+		</td>
+		<td class="cen">
+		Safari Ball 
+		</td>
+		<td class="cen">
+		1.5x Chance of Catching a Pokémon. Safari Zone Only 
+		</td>
+		<td class="cen">
+		Safari Zone 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/timer-ball.gif"> 
+		</td>
+		<td class="cen">
+		Timer Ball 
+		</td>
+		<td class="cen">
+		For Every Ten Turns in battle, the chance of catching the Pokémon rises 
+		</td>
+		<td class="cen">
+		Rustboro Mart, Rusturf Tunnel, Trick House
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/ultraball.gif"> 
+		</td>
+		<td class="cen">
+		Ultra Ball 
+		</td>
+		<td class="cen">
+		2x Chance of Catching a Pokémon than using a standard Pokéball 
+		</td>
+		<td class="cen">
+		Pokémarts everywhere from Fortree City 
+		</td>
+	</tr>
+</table><p>
+
+<a name="key"><b><u>Obtainable Key
+Items</u></b></a><p>
+
+<table class="dextable">	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/acro-bike.gif"> 
+		</td>
+		<td class="cen">
+		Acro Bike 
+		</td>
+		<td class="cen">
+		Travel 1.5x speed of Walking but capable of Tricks 
+		</td>
+		<td class="cen">
+		Rydel's Cycles in Mauville
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/aurora-ticket.gif"> 
+		</td>
+		<td class="cen">
+		Aurora Ticket 
+		</td>
+		<td class="cen">
+		Allows you to go to Island 9 - Birth Island 
+		</td>
+		<td class="cen">
+		Mystery Gift at Nintendo Event
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/basement-key.gif"> 
+		</td>
+		<td class="cen">
+		Basement Key 
+		</td>
+		<td class="cen">
+		Allows Entry to New Mauville 
+		</td>
+		<td class="cen">
+		Mauville City
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/claw-fossil.gif"> 
+		</td>
+		<td class="cen">
+		Claw Fossil 
+		</td>
+		<td class="cen">
+		Resurrects into Anorith 
+		</td>
+		<td class="cen">
+		Illusion Pillar or Desert Underground Tunnel
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/coin-case.gif"> 
+		</td>
+		<td class="cen">
+		Coin Case 
+		</td>
+		<td class="cen">
+		Holds Game Corner Coins 
+		</td>
+		<td class="cen">
+		Mauville City 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/contest-pass.gif"> 
+		</td>
+		<td class="cen">
+		Contest Pass 
+		</td>
+		<td class="cen">
+		Allows Entry in Contests 
+		</td>
+		<td class="cen">
+		Lilycove City Contest Hall
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/devon-goods.gif"> 
+		</td>
+		<td class="cen">
+		Devon Goods 
+		</td>
+		<td class="cen">
+		The Stolen Devon Goods 
+		</td>
+		<td class="cen">
+		Rusturf Tunnel
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/devon-scope.gif"> 
+		</td>
+		<td class="cen">
+		Devon Scope 
+		</td>
+		<td class="cen">
+		Allows you to See Invisible Pokémon 
+		</td>
+		<td class="cen">
+		Route 121
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/eon-ticket.gif"> 
+		</td>
+		<td class="cen">
+		Eon Ticket 
+		</td>
+		<td class="cen">
+		Allows Travel to Southern Island 
+		</td>
+		<td class="cen">
+		Mix Records with Ruby/Sapphire which has a legitimite Eon Ticket
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/go-goggles.gif"> 
+		</td>
+		<td class="cen">
+		Go-Goggles 
+		</td>
+		<td class="cen">
+		Allows for you to see in a Sandstorm 
+		</td>
+		<td class="cen">
+		Lavaridge Town
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/good-rod.gif"> 
+		</td>
+		<td class="cen">
+		Good Rod 
+		</td>
+		<td class="cen">
+		Hooks Water Pokémon 
+		</td>
+		<td class="cen">
+		Route 118
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/itemfinder.gif"> 
+		</td>
+		<td class="cen">
+		Itemfinder 
+		</td>
+		<td class="cen">
+		Finds Hidden Items 
+		</td>
+		<td class="cen">
+		Route 110
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/letter.gif"> 
+		</td>
+		<td class="cen">
+		Letter 
+		</td>
+		<td class="cen">
+		Letter from Mr. Stone to Steven 
+		</td>
+		<td class="cen">
+		Devon Corporation
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/mach-bike.gif"> 
+		</td>
+		<td class="cen">
+		Mach Bike 
+		</td>
+		<td class="cen">
+		Travel at 2x Speed of Normla BIke 
+		</td>
+		<td class="cen">
+		Rydel's Cycles in Mauville City
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/magmasymbol.gif"> 
+		</td>
+		<td class="cen">
+		Magma Symbol 
+		</td>
+		<td class="cen">
+		A Symbol of Team Magma that allows access to the Magma Hideout
+		</td>
+		<td class="cen">
+		Mt. Pyre
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/meteorite.gif"> 
+		</td>
+		<td class="cen">
+		Meteorite 
+		</td>
+		<td class="cen">
+		Contains Cosmic Energy - Trade for Moonstone on Island 2
+		</td>
+		<td class="cen">
+		Mt. Chimney
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/mystery-ticket.gif"> 
+		</td>
+		<td class="cen">
+		MysticTicket 
+		</td>
+		<td class="cen">
+		Allows you to go to Island 8 - Navel Cavern 
+		</td>
+		<td class="cen">
+		Mystery Gift at Nintendo Event
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/old-rod.gif"> 
+		</td>
+		<td class="cen">
+		Old Rod 
+		</td>
+		<td class="cen">
+		Hooks Water Pokémon 
+		</td>
+		<td class="cen">
+		Dewford Town
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/oldseachart.png"> 
+		</td>
+		<td class="cen">
+		Old Sea Chart
+		</td>
+		<td class="cen">
+		A Chart to take you to World's Edge Island
+		</td>
+		<td class="cen">
+		Mystery Gift At Nintendo Event
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/pokeblock-case.gif"> 
+		</td>
+		<td class="cen">
+		Pokéblock Case 
+		</td>
+		<td class="cen">
+		Stores Pokéblocks 
+		</td>
+		<td class="cen">
+		Lilycove City Contest Hall 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/konaire.gif"> 
+		</td>
+		<td class="cen">
+		Powder Jar
+		</td>
+		<td class="cen">
+		Allows you to Crush Berries 
+		</td>
+		<td class="cen">
+		Petalburg City 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/rm-1-key.gif"> 
+		</td>
+		<td class="cen">
+		Room 1 Key 
+		</td>
+		<td class="cen">
+		Opens Room 1 on Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/rm-2-key.gif"> 
+		</td>
+		<td class="cen">
+		Room 2 Key 
+		</td>
+		<td class="cen">
+		Opens Room 2 on Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/rm-4-key.gif"> 
+		</td>
+		<td class="cen">
+		Room 4 Key 
+		</td>
+		<td class="cen">
+		Opens Room 4 on Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/rm-6-key.gif"> 
+		</td>
+		<td class="cen">
+		Room 6 Key 
+		</td>
+		<td class="cen">
+		Opens Room 6 on Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/root-fossil.gif"> 
+		</td>
+		<td class="cen">
+		Root Fossil 
+		</td>
+		<td class="cen">
+		Resurrects into Lileep 
+		</td>
+		<td class="cen">
+		Illusion Pillar or Desert Underground Tunnel
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/scanner.gif"> 
+		</td>
+		<td class="cen">
+		Scanner 
+		</td>
+		<td class="cen">
+		A Vital Scanner left on the Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/soot-sack.gif"> 
+		</td>
+		<td class="cen">
+		Soot Sack 
+		</td>
+		<td class="cen">
+		Collects Soot to use for Items 
+		</td>
+		<td class="cen">
+		Route 113
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/ss-ticket.gif"> 
+		</td>
+		<td class="cen">
+		S.S. Ticket 
+		</td>
+		<td class="cen">
+		Allows You To Board the S.S. Anne to Lilycove, Slateport & Battle Frontier
+		</td>
+		<td class="cen">
+		Your House After Defeating Elite 4 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/storage-key.gif"> 
+		</td>
+		<td class="cen">
+		Storage Key 
+		</td>
+		<td class="cen">
+		Opens Storage Room on Abandoned Ship 
+		</td>
+		<td class="cen">
+		Abandoned Ship 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/red_green/items/super-rod.gif"> 
+		</td>
+		<td class="cen">
+		Super Rod 
+		</td>
+		<td class="cen">
+		Hooks Water Pokémon 
+		</td>
+		<td class="cen">
+		Mossdeep City
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/wailmer-pail.gif"> 
+		</td>
+		<td class="cen">
+		Wailmer Pail 
+		</td>
+		<td class="cen">
+		Waters Berries 
+		</td>
+		<td class="cen">
+		Route 104 - Flower Shop
+		</td>
+	</tr>
+</table><p>
+
+<a name="un-obkey"><b><u>Un-Obtainable
+Key Items</u></b></a><p>
+
+<table class="dextable">	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/berry-bag.gif"> 
+		</td>
+		<td class="cen">
+		Berry Pouch
+		</td>
+		<td class="cen">
+		Oraganises and holds your Berries</a> 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/bike.gif"> 
+		</td>
+		<td class="cen">
+		Bike 
+		</td>
+		<td class="cen">
+		Allows for Fast Travel 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/bike-voucher.gif"> 
+		</td>
+		<td class="cen">
+		Bike Voucher 
+		</td>
+		<td class="cen">
+		Trade for a Bike 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/blue-orb.gif"> 
+		</td>
+		<td class="cen">
+		Blue Orb 
+		</td>
+		<td class="cen">
+		Contains Ancient Energy 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/card-key.gif"> 
+		</td>
+		<td class="cen">
+		Card Key 
+		</td>
+		<td class="cen">
+		Unlocks Doors in Silph. Co. 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/dome-fossil.gif"> 
+		</td>
+		<td class="cen">
+		Dome Fossil 
+		</td>
+		<td class="cen">
+		Ressurrects into Kabuto 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/elevator-key.gif"> 
+		</td>
+		<td class="cen">
+		Elevator Key 
+		</td>
+		<td class="cen">
+		Powers the Elevator 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/voice-checker.gif"> 
+		</td>
+		<td class="cen">
+		Fame Checker 
+		</td>
+		<td class="cen">
+		<a href="/red_green/voice-checker.shtml">Keeps Track of Trainers and signs</a> 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/gold-teeth.gif"> 
+		</td>
+		<td class="cen">
+		Gold Teeth 
+		</td>
+		<td class="cen">
+		The Warden's Gold Teeth 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/helix-fossil.gif"> 
+		</td>
+		<td class="cen">
+		Helix Fossil 
+		</td>
+		<td class="cen">
+		Ressurrects into Omanyte 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/oaks-parcel.gif"> 
+		</td>
+		<td class="cen">
+		Oak's Parcel 
+		</td>
+		<td class="cen">
+		Parcel To Give To Oak 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/old-amber.gif"> 
+		</td>
+		<td class="cen">
+		Old Amber 
+		</td>
+		<td class="cen">
+		Ressurrects into Aerodactyl 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/pokeflute.gif"> 
+		</td>
+		<td class="cen">
+		Pokéflute 
+		</td>
+		<td class="cen">
+		Wakes Sleeping Pokémon 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/rainbow-pass.gif"> 
+		</td>
+		<td class="cen">
+		Rainbow Pass 
+		</td>
+		<td class="cen">
+		Allows You to go to Rainbow Islands 4, 5, 6 &amp 7 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/red-orb.gif"> 
+		</td>
+		<td class="cen">
+		Red Orb 
+		</td>
+		<td class="cen">
+		Contains Ancient Energy 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/ruby-plate.gif"> 
+		</td>
+		<td class="cen">
+		Ruby
+		</td>
+		<td class="cen">
+		Powers Network Machine 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/sapphire-plate.gif"> 
+		</td>
+		<td class="cen">
+		Sapphire 
+		</td>
+		<td class="cen">
+		Powers Network Machine 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/secret-key.gif"> 
+		</td>
+		<td class="cen">
+		Secret Key 
+		</td>
+		<td class="cen">
+		Unlock's Cinnibar Gym 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/silph-scope.gif"> 
+		</td>
+		<td class="cen">
+		Silph Scope 
+		</td>
+		<td class="cen">
+		Allows you to see Ghost Pokémon 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/tea.gif"> 
+		</td>
+		<td class="cen">
+		Tea 
+		</td>
+		<td class="cen">
+		Allows you to go into Saffron 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/teach-tv.gif"> 
+		</td>
+		<td class="cen">
+		Teachy TV 
+		</td>
+		<td class="cen">
+		Teaches you how to play the game 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/tm-case.gif"> 
+		</td>
+		<td class="cen">
+		TM Case 
+		</td>
+		<td class="cen">
+		Oraganises and holds your TMs 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/town-map.gif"> 
+		</td>
+		<td class="cen">
+		Town Map 
+		</td>
+		<td class="cen">
+		Allows you to view Kanto &amp Rainbow Islands 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/tri-pass.gif"> 
+		</td>
+		<td class="cen">
+		Tri Pass 
+		</td>
+		<td class="cen">
+		Allows You to go to Rainbow Islands 1, 2 &amp 3 whenever you want 
+		</td>
+	</tr>
+	<tr>
+		<td class="cen">
+		<img src="/emerald/items/battle-searcher.gif"> 
+		</td>
+		<td class="cen">
+		VS. Seeker
+		</td>
+		<td class="cen">
+		Sees if Trainers want to re-match 
+		</td>
+	</tr>
+</table>
+
+</main></div><!-- END id="content" -->
+
+
+<aside id="rbar">
+	<div class="navheader">Game Names</div>
+<div><a href="#">Pokémon Emerald<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12456;&#12513;&#12521;&#12523;&#12489;</a></div>
+	<div class="navheader">Console</div>
+<div><a href="/games/consoles/gameboyadvance.shtml"><img src="/pokemon_advance/gba.gif" border=0 width=132><br />Gameboy Advance</a><br /></div>
+	<div class="navheader">Game Sections</div>
+<div><ul><li><a href="/emerald/">Information</a></li>
+<li><a href="/pokedex-rs/">Pokédex</a></li>
+
+<li><b>Pokémon</b></li>
+<li><a href="/emerald/legendary.shtml">Legendary Pokémon</a></li>
+<li><a href="/emerald/gift.shtml">Gift Pokémon</a></li>
+<li><a href="/emerald/interactable.shtml">Interactable Pokémon</a></li>
+<li><a href="/emerald/trade.shtml">In Game Trades</a></li>
+<li><a href="/emerald/deoxys.shtml">Deoxys Form</a></li>
+<li><a href="/emerald/national.shtml">National Pokédex</a></li>
+<li><a href="/emerald/missing.shtml">Unavailable Pokémon</a></li>
+
+<li><b>Region & Characters</b></li>
+<li><a href="/pokearth/hoenn/">Pokéarth - Hoenn</a></li>
+<li><a href="/emerald/gym.shtml">Gym Leaders</a></li>
+<li><a href="/emerald/elite.shtml">Elite Four</a></li>
+<li><a href="/emerald/steven.shtml">Steven</a></li>
+<li><a href="/emerald/frontier.shtml">Battle Frontier</a></li>
+<li><a href="/emerald/tower.shtml">-Battle Tower</a></li>
+<li><a href="/emerald/arena.shtml">-Battle Arena</a></li>
+<li><a href="/emerald/dome.shtml">-Battle Dome</a></li>
+<li><a href="/emerald/factory.shtml">-Battle Factory</a></li>
+<li><a href="/emerald/pike.shtml">-Battle Pike</a></li>
+<li><a href="/emerald/palace.shtml">-Battle Palace</a></li>
+<li><a href="/emerald/pyramid.shtml">-Battle Pyramid</a></li>
+<li><a href="/emerald/tent.shtml">-Battle Tents</a></li>
+<li><a href="/emerald/baseshop.shtml">Battle Shop</a></li>
+<li><a href="/emerald/studiocave.shtml">Artisan Cave</a></li>
+<li><a href="/emerald/tunnel.shtml">Desert Underpass</a></li>
+<li><a href="/emerald/worldsedgeisland.shtml">Faraway Island</a></li>
+<li><a href="/emerald/birthisland.shtml">Birth Island</a></li>
+<li><a href="/emerald/navelrock.shtml">Navel Rock</a></li>
+<li><a href="/emerald/seacave.shtml">Marine Cave</a></li>
+<li><a href="/emerald/shorecave.shtml">Terra Cave</a></li>
+<li><a href="/emerald/illusionpillar.shtml">Mirage Tower</a></li>
+<li><a href="/emerald/magmahideout.shtml">Magma's Hideout</a></li>
+<li><a href="/emerald/trainertower.shtml">Trainer Hill</a></li>
+<li><a href="/emerald/southern.shtml">Southern Island</a></li>
+<li><a href="/emerald/mirage.shtml">Mirage Island</a></li>
+<li><a href="/emerald/safarizone.shtml">Safari Zone</a></li>
+<li><a href="/emerald/altering.shtml">Altering Cave</a></li>
+
+<li><b>Items & Moves</b></li>
+<li><a href="/emerald/items.shtml">Items</a></li>
+<li><a href="/emerald/berries.shtml">Berries</a></li>
+<li><a href="/emerald/pickup.shtml">Pick-Up</a></li>
+<li><a href="/emerald/movetutor.shtml">Move Tutors</a></li>
+<li><a href="/emerald/movetutor-battle.shtml">Move Tutor - Battle Frontier</a></li>
+<li><a href="/emerald/volttackle.shtml">Volt Tackle</a></li>
+<li><a href="/emerald/breed.shtml">Breeding Additions</a></li>
+<li><a href="/emerald/ability.shtml">Ability Additions</a></li>
+
+
+<li><b>Mechanics & Features</b></li>
+<li><a href="/emerald/entrycall.shtml">Match Call</a></li>
+<li><a href="/emerald/contest.shtml">Pokémon Contests</a></li>
+<li><a href="/emerald/recordhall.shtml">Record Hall</a></li>
+<li><a href="/emerald/box.shtml">Special Box Papers</a></li>
+</ul></div>
+	<div class="navheader">Picture</div>
+<div><img src="/emerald/toolbar1.png" width="140" /></div>
+	<div class="navheader">Details</div>
+<div><b>Developer:</b><div align="right">GameFreak</div>
+<b>Genre:</b><div align="right">RPG</div>
+<b>Players:</b><div align="right">1-4</div></div>
+	<div class="navheader">Release Date</div>
+<b>Japan</b>: September 16th 2004<br />
+<b>US</b>: May 1st 2005<br />
+<b>Europe</b>: October 21st 2005
+</div>
+
+	</aside>
+</div><!-- END id="wrapper" -->
+
+
+
+
+
+
+
+<footer id="footer">
+	<div class="copyright">
+		<a href="#top" alt="Top of Page" title="Top of Page" class="totop"></a>
+
+		All Content is &copy; Copyright of Serebii.net 1999-2026. |
+		<a href="/privacy.shtml">Privacy Policy</a> |
+		<a class="nn-cmp-show" href="#">Manage Cookie Settings</a><br/>
+		Pokémon and All Respective Names are Trademark &amp; &copy; of Nintendo 1996-2026<br /><br />
+<a href="https://www.patreon.com/serebiinet" target="blank" rel="nofollow"></u>Support us on Patreon</u></a>
+	</div>
+
+	<div style="height:102px">
+		<div id="nn_lb2"></div><div id="nn_mobile_lb2"></div>
+<div id="celtra-reveal-wrapper" style="position:fixed; height: auto; width: 100%">
+<div id="nn_1by1"></div>
+</div>
+	</div>
+<script data-cfasync="false" async src="//cdn.intergient.com/1025662/76683/ramp.js"></script>
+</footer>
+
+
+
+
+
+
+</html>
+

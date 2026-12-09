@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>Pokémon Diamond/Pearl - Item List</title>
+
+<script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+
+<meta http-equiv="imagetoolbar" CONTENT="no">
+	<link rel="stylesheet" type="text/css" href="/style/layout.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1" id="viewport-meta">
+
+<!-- GDPR Compliancy -->
+<style>
+body {
+	--cmpBgColor: #507C36;
+	--cmpTextColor: #000000;
+	--cmpLinkColor: #ffffff;
+	--cmpPurposesColor: #000000;
+	--cmpBrandColor: #000000;
+	--cmpLogo: url('https://www.serebii.net/extralogo.png');
+}
+</style>
+<!-- GDPR Compliancy -->
+
+<link rel="search" href="/serebii-opensearch.xml" type="application/opensearchdescription+xml" title="Serebii Open Search" />
+<link rel="shortcut icon" href="/favicon.ico" />
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-128947957-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-128947957-1');
+</script>
+<!-- Place the below code anywhere you like in the <head> (higher is better) -->
+
+
+
+<link rel="stylesheet" href="/style/tablenew.css" type="text/css" media="screen" />
+
+</head>
+<body>
+<script type="text/javascript">
+	var viewport_meta = document.getElementById('viewport-meta');
+	var viewport_timer;
+
+	// these body*Class are reused in the lbar mobile menu
+	function bodyAddClass(className){
+		if(document.body) document.body.classList.add(className);
+	}
+	function bodyRemoveClass(className){
+		if(document.body) document.body.className = document.body.className.replace(className,"");
+	}
+
+	function viewport_set() {
+		// Define our viewport meta values
+		var viewports = {
+			default: viewport_meta.getAttribute('content'),
+			mobileL: 'width=device-width,initial-scale=0.75',
+			mobileM: 'width=device-width,initial-scale=0.5',
+			mobileS: 'width=device-width,initial-scale=0.4'
+		};
+
+		// Change the viewport value based on screen.width
+		if(screen.width < 370){
+			viewport_meta.setAttribute('content', viewports.mobileS);
+			bodyAddClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if(screen.width < 505){
+			viewport_meta.setAttribute('content', viewports.mobileM);
+			bodyRemoveClass("nav_mobileS");
+			bodyAddClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if (screen.width < 760){
+			viewport_meta.setAttribute('content', viewports.mobileL);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyAddClass("nav_mobileL");
+		} else{
+			viewport_meta.setAttribute('content', viewports.default);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		}
+	}
+
+	// Set the correct viewport value on page load
+	viewport_set();
+
+	/* attach listener to (delay) set the correct viewport after device orientation change or resize. also onload so the nav_mobile* class gets added to body AFTER <body> has loaded */
+	if(window.addEventListener){
+		window.addEventListener('load', viewport_set);
+		window.addEventListener('resize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	} else{
+		window.attachEvent('onload', viewport_set)
+		window.attachEvent('onresize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	}
+
+</script>
+
+
+<header id="header">
+	<div class="banner">
+		<a href="/"><img src="/Banner.jpg" alt="Serebii.net Header" style="height:139px"></a>
+	</div>
+
+	<nav class="quicklinks">
+		<ul>
+			<li><b>Quick Links</b></li>
+			<li><a href="/index2.shtml">Home</a></li>
+			<li><a href="https://forums.serebii.net/" target="blank">Forums</a></li>
+			<li><a href="mailto:webmaster@serebii.net">Contact</a></li>
+			<li><a href="/discord.shtml">Discord</a></li>
+			<li><a href="/pokemon">Pokédex Hub</a></li>
+			<li><a href="/pokedex-sv">Scarlet & Violet Pokédex</a></li>
+			<li><a href="/pokedex-champions">Champions Pokédex</a></li>
+			<li><a href="/pokearth">Pokéarth</a></li>
+
+			<li class="search">
+				<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+					<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+					<input type="hidden" name="cof" value="FORID:11" />
+					<input name="q" type="text" size="20" />
+					<input type="submit" name="sa" value="Search" />
+				</form>
+				<script type="text/javascript" src="//www.google.com/coop/cse/brand?form=searchbox_018410473690156091934%3A6gahkiyodbi"></script>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+<!--
+#######################################
+###############START LBAR #############
+#######################################
+-->
+
+<div id="wrapper">
+
+<ul id="tbar_sticky">
+	<li>
+		<a href="#lbar" class="navheader" id="tbar_lbar_open"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+	<li>
+		<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+			<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+			<input type="hidden" name="cof" value="FORID:11" />
+			<input name="q" type="search" placeholder="Search Serebii.net..." />
+		</form>
+	</li>
+	<li>
+		<a href="#rbar" class="navheader" id="tbar_rbar_open" style="padding-right:20px"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+</ul>
+<div id="tbar_backdrop"></div>
+
+<nav id="lbar">
+	<ul id="lbar_ul">
+		<li>
+			<a href="/" class="navheader">Databases</a>
+			<ul>
+				<li><a href="/index2.shtml">News</a>
+				<li><a href="/archive.shtml">Archived news</a></li>
+				<li><a href="/pokemon/"><b>Pokédex</b></a></li>
+				<li><a href="/pokedex/">-Red/Blue Pokédex</a></li>
+				<li><a href="/pokedex-gs/">-Gold/Silver Pokédex</a></li>
+				<li><a href="/pokedex-rs/">-Ruby/Sapphire Pokédex</a></li>
+				<li><a href="/pokedex-dp/">-Diamond/Pearl Pokédex</a></li>
+				<li><a href="/pokedex-bw/">-Black/White Pokédex</a></li>
+				<li><a href="/pokedex-xy/">-X & Y Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Sun & Moon Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Let's Go Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Sword & Shield Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-BDSP Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Legends: Arceus Pokédex</a></li>
+				<li><a href="/pokemongo/pokemon/">-GO Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Scarlet & Violet Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Legends: Z-A Pokédex</a></li>
+				<li><a href="/pokedex-champions/">-Champions Pokédex</a></li>
+
+				<li><strong>Attackdex</strong></li>
+				<li><a href="/attackdex-rby/">-Gen 1 Attackdex</a></li>
+				<li><a href="/attackdex-gs/">-Gen 2 Attackdex</a></li>
+				<li><a href="/attackdex/">-Gen 3 Attackdex</a></li>
+				<li><a href="/attackdex-dp/">-Gen 4 Attackdex</a></li>
+				<li><a href="/attackdex-bw/">-Gen 5 Attackdex</a></li>
+				<li><a href="/attackdex-xy/">-Gen 6 Attackdex</a></li>
+				<li><a href="/attackdex-sm/">-Gen 7 Attackdex</a></li>
+				<li><a href="/attackdex-swsh/">-Gen 8 Attackdex</a></li>
+				<li><a href="/attackdex-sv/">-Gen 9 Attackdex</a></li>
+				<li><a href="/attackdex-champions/">-Champions Attackdex</a></li>
+				<li><a href="/itemdex/">ItemDex</a></li>
+				<li><a href="/pokearth/">Pokéarth</a></li>
+				<li><a href="/abilitydex/">Abilitydex</a></li>
+				<li><a href="/spindex/">Spin-Off Pokédex</a></li>
+				<li><a href="/spindex-dp/">Spin-Off Pokédex DP</a></li>
+				<li><a href="/spindex-bw/">Spin-Off Pokédex BW</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/movies/dex/">Cinematic Pokédex</a></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/games/iv-calcsv.shtml">-Scarlet/Violet IV Calc.</a></li>
+				<li><a href="/potw-champions">Pokémon of the Week</a></li>
+				<li><a href="/potw-champions/">-Champions</a></li>
+				<li><a href="/potw-sv/">-9th Gen</a></li>
+				<li><a href="/potw-swsh/">-8th Gen</a></li>
+				<li><a href="/potw-sm/">-7th Gen</a></li>
+				<li><a href="/pokemon/timeline.shtml">Pokémon Timeline</a></li>
+				<li><a href="/pokemoncenter/">Pokémon Centers</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/pokemonxp/">PokémonXP</a></li>
+
+				<li><a href="/music/projectvoltage">Hatsune Miku Project Voltage</a></li>
+				<li><a href="/museums/">Pokémon in Museums & Exhibitions</a></li>
+				<li><a href="/pokemon/vangoghmuseum/">-Pokémon x Van Gogh</a></li>
+				<li><a href="/pokemonday/">Pokémon Day</a></li>
+				<li><a href="/presentations">Pokémon Presentations</a></li>
+				<li><a href="/lego/">LEGO Pokémon</a></li>
+				<li><a href="/pokemonshirts/">Pokémon Shirts</a></li>
+				<li><a href="/themeparks/">Theme Parks</a></li>
+				<li><a href="https://advent.serebii.net" target="blank">Advent Calendar</a></li>
+				<li><a href="https://forums.serebii.net" target="blank">Forums</a></li>
+				<li><a href="/discord.shtml">Discord Chat</a></li>		
+				<li><a href="/games/currentevents.shtml">Current & Upcoming Events</a></li>
+				<li><a href="/events">Event Database</a></li>
+				<li><a href="/scarletviolet/pokemon.shtml">9th Generation Pokémon</a></li>
+				<li><a href="/scarletviolet/dlc-pokemon.shtml">-New Pokémon in DLC</a></li>
+				<li><a href="/scarletviolet/paldeanforms.shtml">-Paldean Form Pokémon</a></li>
+
+			</ul>
+		</li>
+
+
+		<li>
+			<a href="/anime/" class="navheader">Anime & TV</a>
+			<ul>
+				<li><a href="/anime/epiguide/">Episode Listings & Pictures</a></li>
+				<li><a href="/anime/dex/">AniméDex</a></li>
+				<li><a href="/anime/characters/">Character Bios</a></li>
+				<li><a href="/anime/epiguide/indigo/">The Indigo League</a></li>
+				<li><a href="/anime/epiguide/orange/">The Orange League</a></li>
+				<li><a href="/anime/epiguide/johto/">The Johto Saga</a></li>
+				<li><a href="/anime/epiguide/houen/">The Saga in Hoenn!</a></li>
+				<li><a href="/anime/epiguide/kanto/">Kanto Battle Frontier Saga!</a></li>
+				<li><a href="/anime/epiguide/shinou/">The Sinnoh Saga!</a></li>
+				<li><a href="/anime/epiguide/bestwishes/">Best Wishes - Unova Saga</a></li>
+				<li><a href="/anime/epiguide/xy/">XY - Kalos Saga</a></li>
+				<li><a href="/anime/epiguide/sunmoon/">Sun & Moon - Alola Saga</a></li>
+				<li><a href="/anime/epiguide/pokemon/">Pokémon Journeys - Galar Saga</a></li>
+				<li><a href="/anime/epiguide/pokemonmaster/">Pokémon Aim To Be A Pokémon Master</a></li>
+				<li><a href="/anime/epiguide/pokemon2023/">Pokémon Horizons - Paldea Saga</a></li>
+				<li><a href="/anime/epiguide/chronicles/">Pokémon Chronicles</a></li>	
+				<li><a href="/anime/epiguide/specials/">The Special Episodes</a></li>
+				<li><a href="/anime/banned.shtml">The Banned Episodes</a></li>
+				<li><a href="/anime/shiny/">Shiny Pokémon</a></li>
+<li><b>Other Web Series</b></li>
+				<li><a href="/anime/epiguide/generations/">Pokémon Generations</a></li>
+				<li><a href="/anime/epiguide/twilightwings/">Pokémon Twilight Wings</a></li>
+				<li><a href="/anime/epiguide/evolutions/">Pokémon Evolutions</a></li>
+				<li><a href="/anime/hisuiansnow/">Pokémon: Hisuian Snow</a></li>
+				<li><a href="/anime/paldeanwinds/">Pokémon: Paldean Winds</a></li>
+				<li><a href="/anime/poketoon/">PokéToon</a></li>
+				<li><a href="/anime/other/pathtothepeak/">Path to the Peak</a></li>
+				<li><a href="/anime/other/pokeminutes/">PokéMinutes</a></li>
+				<li><a href="/anime/other/pokevideodex/">PokéVideoDex</a></li>
+				<li><a href="/anime/other/goodmorningwithpokemon/">Good Morning with Pokémon</a></li>
+				<li><a href="/anime/other/">Other Animations</a></li>
+				<li><b>Other Series</b></li>
+				<li><a href="/pokemonconcierge/">Pokémon Concierge</a></li>
+				<li><a href="/pokemontales/">Pokémon Tales: The Misadventures of Sirfetch'd & Pichu</a></li>
+
+				<li><b>Live Action</b></li>
+				<li><a href="/poketsume/">PokéTsume</a></li>
+
+
+			</ul>
+		</li>
+
+		<li>
+			<a href="/games/" class="navheader">Video Games</a>
+			<ul>
+				<li><a href="/pokemon/generation10.shtml"><b>Gen X</b></li>
+				<li><a href="/windswaves/">Winds & Waves</a></li>
+
+				<li><a href="/pokemon/generation9.shtml"><b>Gen IX</b></a></li>
+				<li><a href="/scarletviolet/">Scarlet & Violet</a></li>
+				<li><a href="/legendsz-a/">Legends: Z-A</a></li>
+				<li><a href="/pokemonchampions/">Pokémon Champions</a></li>
+				<li><a href="/pokemonpokopia/">Pokémon Pokopia</a></li>
+				<li><a href="/pokemonfriends/">Pokémon Friends</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/pokemonsleep/">Pokémon Sleep</a></li>
+				<li><a href="/detectivepikachureturns/">Detective Pikachu Returns</a></li>
+				<li><a href="/tcgpocket/">Pokémon TCG Pocket</a></li>
+
+				<li><a href="/pokemon/generation8.shtml"><b>Gen VIII</b></a></li>
+				<li><a href="/swordshield/">Sword & Shield</a></li>
+				<li><a href="/brilliantdiamondshiningpearl/">Brilliant Diamond & Shining Pearl</a></li>
+				<li><a href="/legendsarceus/">Pokémon Legends: Arceus</a></li>
+				<li><a href="/pokemonhome/">Pokémon HOME</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/dungeonrescueteamdx/">Pokémon Mystery Dungeon Rescue Team DX</a></li>
+				<li><a href="/pokemonsmile/">Pokémon Smile</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/newpokemonsnap/">New Pokémon Snap</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+
+				<li><a href="/pokemon/generation7.shtml"><b>Gen VII</b></a></li>
+				<li><a href="/sunmoon/">Sun & Moon</a></li>
+				<li><a href="/ultrasunultramoon/">Ultra Sun & Ultra Moon</a></li>
+				<li><a href="/letsgopikachueevee/">Let's Go, Pikachu! & Let's Go, Eevee!</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/magikarpjump/">Pokémon: Magikarp Jump</a></li>
+				<li><a href="/rumblerush/">Pokémon Rumble Rush</a></li>
+				<li><a href="/pokkendx/">Pokkén Tournament DX</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/quest/">Pokémon Quest</a></li>
+				<li><a href="/smashbrosultimate/">Super Smash Bros. Ultimate</a></li>
+				<li><a href="/pokemon/generation6.shtml"><b>Gen VI</b></a></li>
+				<li><a href="/xy/">X & Y</a></li>
+				<li><a href="/omegarubyalphasapphire/">Omega Ruby & Alpha Sapphire</a></li>
+				<li><a href="/bank/">Pokémon Bank</a></li>
+				<li><a href="/battletrozei/">Pokémon Battle TrozeiPokémon Link: Battle</a></li>
+				<li><a href="/artacademy/">Pokémon Art Academy</a></li>
+				<li><a href="/bandofthieves/">The Band of Thieves & 1000 Pokémon</a></li>
+				<li><a href="/shuffle/">Pokémon Shuffle</a></li>
+				<li><a href="/rumbleworld/">Pokémon Rumble World</a></li>
+				<li><a href="/supermysterydungeon/">Pokémon Super Mystery Dungeon</a></li>
+				<li><a href="/picross/">Pokémon Picross</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/pokken/">Pokkén Tournament</a></li>
+				<li><a href="/duel/">Pokémon Duel</a></li>
+				<li><a href="/smashbros3dswiiu/">Smash Bros for 3DS/Wii U</a></li>
+				<li><a href="/games/badge/">Nintendo Badge Arcade</a></li>
+				<li><a href="/pokemon/generation5.shtml"><b>Gen V</b></a></li>
+				<li><a href="/blackwhite/">Black & White</a></li>
+				<li><a href="/black2white2/">Black 2 & White 2</a></li>
+				<li><a href="/dreamradar/">Pokémon Dream Radar</a></li>
+				<li><a href="/trettalab/">Pokémon Tretta Lab</a></li>
+				<li><a href="/rumbleu/">Pokémon Rumble U</a></li>
+				<li><a href="/dungeoninfinity/">Mystery Dungeon: Gates to Infinity</a></li>
+				<li><a href="/conquest/">Pokémon Conquest</a></li>
+				<li><a href="/pokepark2/">PokéPark 2: Wonders Beyond</a></li>
+				<li><a href="/rumble2/">Pokémon Rumble Blast</a></li>
+				<li><a href="/pokedex3d/">Pokédex 3D</a></li>
+				<li><a href="/pokedex3dpro/">Pokédex 3D Pro</a></li>
+				<li><a href="/typingds/">Learn With Pokémon: Typing Adventure</a></li>
+				<li><a href="/card/howtoplayds/">TCG How to Play DS</a></li>
+				<li><a href="/pokedexios/">Pokédex for iOS</a></li>
+				<li><a href="/pokemon/generation4.shtml"><b>Gen IV</b></a></li>
+				<li><a href="/diamondpearl/">Diamond & Pearl</a></li>
+				<li><a href="/platinum/">Platinum</a></li>
+				<li><a href="/heartgoldsoulsilver/">Heart Gold & Soul Silver</a></li>
+				<li><a href="/ranger3/">Pokémon Ranger: Guardian Signs</a></li>
+				<li><a href="/melee/">Pokémon Rumble</a></li>
+				<li><a href="/dungeon3/">Mystery Dungeon: Blazing, Stormy & Light Adventure Squad</a></li>
+				<li><a href="/pokepark/">PokéPark Wii - Pikachu's  Adventure</a></li>
+				<li><a href="/battle/">Pokémon Battle Revolution</a></li>
+				<li><a href="/dungeonsky/">Mystery Dungeon - Explorers of Sky</a></li>
+				<li><a href="/ranger2/">Pokémon Ranger: Shadows of Almia</a></li>
+				<li><a href="/dungeon2/">Mystery Dungeon - Explorers of Time & Darkness</a></li>
+				<li><a href="/ranch/">My Pokémon Ranch</a></li>
+				<li><a href="/ssbb/">Smash Bros Brawl</a></li>
+				<li><a href="/pokemon/generation3.shtml"><b>Gen III</b></a></li>
+				<li><a href="/rubysapphire/">Ruby & Sapphire</a></li>
+				<li><a href="/fireredleafgreen/">Fire Red & Leaf Green</a></li>
+				<li><a href="/emerald/">Emerald</a></li>
+				<li><a href="/colosseum/">Pokémon Colosseum</a></li>
+				<li><a href="/xd/">Pokémon XD: Gale of Darkness</a></li>
+				<li><a href="/dash/">Pokémon Dash</a></li>
+				<li><a href="/pokemon_channel/">Pokémon Channel</a></li>
+				<li><a href="/pokemon_box/">Pokémon Box: RS</a></li>
+				<li><a href="/pinball_rs/">Pokémon Pinball RS</a></li>
+				<li><a href="/ranger/">Pokémon Ranger</a></li>
+				<li><a href="/mysteriousdungeon/">Mystery Dungeon Red & Blue</a></li>
+				<li><a href="/torouze/">PokémonTrozei</a></li>
+				<li><a href="/pikachu/">Pikachu DS Tech Demo</a></li>
+				<li><a href="/pokeparkfish/">PokéPark Fishing Rally</a></li>
+				<li><a href="/e-reader/">The E-Reader</a></li>
+				<li><a href="/pokemate/">PokéMate</a></li>
+				<li><a href="/pokemon/generation2.shtml"><b>Gen II</b></a></li>
+				<li><a href="/gs/">Gold/Silver</a></li>
+				<li><a href="/crystal/">Crystal</a></li>
+				<li><a href="/stadium2/">Pokémon Stadium 2</a></li>
+				<li><a href="/puzzlechallenge/">Pokémon Puzzle Challenge</a></li>
+				<li><a href="/mini/">Pokémon Mini</a></li>
+				<li><a href="/smash_bros_2/">Super Smash Bros. Melee</a></li>
+				<li><a href="/pokemon/generation1.shtml"><b>Gen I</b></a></li>
+				<li><a href="/rb/">Red, Blue & Green</a></li>
+				<li><a href="/yellow/">Yellow</a></li>
+				<li><a href="/puzzleleague/">Pokémon Puzzle League</a></li>
+				<li><a href="/snap/">Pokémon Snap</a></li>
+				<li><a href="/pinball/">Pokémon Pinball</a></li>
+				<li><a href="/stadiumjp/">Pokémon Stadium (Japanese)</a></li>
+				<li><a href="/stadium/">Pokémon Stadium</a></li>
+				<li><a href="/tradingcardgamegb/">Pokémon Trading Card Game GB</a></li>
+				<li><a href="/smash_bros/">Super Smash Bros.</a></li>
+
+				<li><strong>Miscellaneous</strong></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/games/others.shtml">In Other Games</a></li>
+				<li><a href="/games/virtualconsole.shtml">Virtual Console</a></li>
+				<li><a href="/games/consoles.shtml">Special Edition Consoles</a></li>
+				<li><a href="/games/themes.shtml">Pokémon 3DS Themes</a></li>
+				<li><a href="/apps">Smartphone & Tablet Apps</a></li>
+				<li><a href="/virtualpet">Virtual Pets</a></li>
+				<li><a href="/amiibo">amiibo</a></li>
+				<li><a href="/nintendoswitchonline/">Nintendo Switch Online & Icons</a></li>
+				<li><strong>Board Game</strong></li>
+				<li><a href="/pokemongoita">Pokémon Goita</a></li>
+				<li><strong>Arcade</strong></li>
+				<li><a href="/frienda">Pokémon FRIENDA</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/manga/" class="navheader">Manga</a>
+			<ul>
+				<li><a href="/manga/">General Information</a>
+				<li><a href="/manga/dex">MangaDex</a></li>
+				<li><a href="/manga/characters">Character BIOs</a></li>
+				<li><a href="/manga/characters-new">Detailed BIOs</a></li>
+				<li><a href="/manga/chapter.shtml">Chapter Guides</a></li>
+				<li><a href="/manga/volume.shtml">Volume Guides</a></li>
+				<li><a href="/manga/rby/">RBG Series</a></li>
+				<li><a href="/manga/yellow/">Yellow Series</a></li>
+				<li><a href="/manga/gsc/">GSC Series</a></li>
+				<li><a href="/manga/rs/">RS Series</a></li>
+				<li><a href="/manga/frlg/">FRLG Series</a></li>
+				<li><a href="/manga/bf/">Emerald Series</a></li>
+				<li><a href="/manga/dp/">DP Series</a></li>
+				<li><a href="/manga/pt/">Platinum Series</a></li>
+				<li><a href="/manga/hgss/">HGSS Series</a></li>
+				<li><a href="/manga/bw/">BW Series</a></li>
+				<li><a href="/manga/b2w2/">B2W2 Series</a></li>
+				<li><a href="/manga/xy/">XY Series</a></li>
+				<li><a href="/manga/oras/">ORAS Series</a></li>
+				<li><a href="/manga/sunmoon/">SM Series</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Movies</a>
+			<ul>
+				<li><strong>Anime</strong></li>
+				<li><a href="/movies/mewtwo/origin/">The Origin of Mewtwo</a></li>
+				<li><a href="/movies/mewtwo/">Mewtwo Strikes Back</a></li>
+				<li><a href="/movies/lugia/">The Power of One</a></li>
+				<li><a href="/movies/entei/">Spell Of The Unown</a></li>
+				<li><a href="/anime/epiguide/specials/002.shtml">Mewtwo Returns</a></li>
+				<li><a href="/movies/serebii/">Celebi: Voice of the Forest</a></li>
+				<li><a href="/movies/latias_latios/">Pokémon Heroes</a></li>
+				<li><a href="/movies/jirachi/">Jirachi - Wish Maker</a></li>
+				<li><a href="/movies/deoxys/">Destiny Deoxys!</a></li>
+				<li><a href="/movies/mew/">Lucario and the Mystery of Mew!</a></li>
+				<li><a href="/movies/kyogre/">Pokémon Ranger & The Temple of the Sea!</a></li>
+				<li><a href="/movies/dp/">The Rise of Darkrai!</a></li>
+				<li><a href="/movies/giratina/">Giratina & The Sky Warrior!</a></li>
+				<li><a href="/movies/arceus/">Arceus and the Jewel of Life</a></li>
+				<li><a href="/movies/celebi/">Zoroark - Master of Illusions</a></li>
+				<li><a href="/movies/victini/">Black: Victini & ReshiramWhite: Victini & Zekrom</a></li>
+				<li><a href="/movies/kyurem/">Kyurem VS The Sword of Justice</a></li>
+				<li><a href="/movies/meloetta/">-Meloetta's Midnight Serenade</a></li>
+				<li><a href="/movies/genesect/">Genesect and the Legend Awakened</a></li>
+				<li><a href="/movies/xy/">Diancie & The Cocoon of Destruction</a></li>
+				<li><a href="/movies/hoopa/">Hoopa & The Clash of Ages</a></li>
+				<li><a href="/movies/volcanion/">Volcanion and the Mechanical Marvel</a></li>
+				<li><a href="/movies/pokemon20/">Pokémon I Choose You!</a></li>
+				<li><a href="/movies/thepowerofus/">Pokémon The Power of Us</a></li>
+				<li><a href="/movies/mewtwoevolution/">Mewtwo Strikes Back Evolution</a></li>
+				<li><a href="/movies/secretsofthejungle/">Secrets of the Jungle</a></li>
+				<li><a href="/movies/pokemonwildcard/">Wild Card</a></li>
+				<li><strong>Live Action</strong></li>
+				<li><a href="/movies/detectivepikachu/">Pokémon Detective Pikachu</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Pikachu Shorts</a>
+			<ul>
+				<li><a href="/movies/pikachu1/">Pikachu's Summer Vacation</a></li>
+				<li><a href="/movies/pikachu2/">Pikachu's Rescue Adventure</a></li>
+				<li><a href="/movies/pikachu3/">Pikachu And Pichu</a></li>
+				<li><a href="/movies/pikachu4/">Pikachu's PikaBoo</a></li>
+				<li><a href="/movies/pikachu5/">Camp Pikachu!</a></li>
+				<li><a href="/movies/pikachu6/">Gotta Dance!!</a></li>
+				<li><a href="/movies/pikachu7/">Pikachu's Summer Festival!</a></li>
+				<li><a href="/movies/pikachu8/">Pikachu's Ghost Festival!</a></li>
+				<li><a href="/movies/pikachu9/">Pikachu's Island Adventure!</a></li>
+				<li><a href="/movies/pikachu10/">Pikachu's Exploration Club</a></li>
+				<li><a href="/movies/pikachu11/">Pikachu's Great Ice Adventure</a></li>
+				<li><a href="/movies/pikachu12/">Pikachu's Sparkling Search</a></li>
+				<li><a href="/movies/pikachu13/">Pikachu's Really Mysterious Adventure</a></li>
+				<li><a href="/movies/eevee/">Eevee & Friends</a></li>
+				<li><a href="/movies/klefki/">Pikachu, What's This Key?</a></li>
+				<li><a href="/movies/pikachumusic/">Pikachu & The Pokémon Music Squad</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/card/" class="navheader">Trading Cards</a>
+			<ul>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/card/dex/extra">-Extra Pokémon Types</a></li>
+				<li><a href="/card/dex/trainers">Trainer Cards</a></li>
+				<li><a href="/card/dex/energy">Energy Cards</a></li>
+				<li><a href="/card/dex/extra/altart.shtml">Alternate Art Cards</a></li>
+				<li><a href="/card/raidbattles">Raid Battles</a></li>
+				<li><a href="/card/classic/">Pokémon TCG Classic</a></li>
+				<li><a href="/card/english.shtml"><b>English Sets</b></a></li>
+				<li><a href="/card/flowingfists/">-Flowing Fists</a></li>
+				<li><a href="/card/deltareign/">-Delta Reign</a></li>
+				<li><a href="/card/30thcelebration/">-30th Celebration</a></li>
+				<li><a href="/card/pitchblack/">-Pitch Black</a></li>
+				<li><a href="/card/chaosrising/">-Chaos Rising</a></li>
+				<li><a href="/card/perfectorder/">-Perfect Order</a></li>
+				<li><a href="/card/ascendedheroes/">-Ascended Heroes</a></li>
+				<li><a href="/card/phantasmalflames/">-Phantasmal Flames</a></li>
+				<li><a href="/card/megaevolution/">-Mega Evolution</a></li>
+				<li><a href="/card/blackbolt/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare/">-White Flare</a></li>
+				<li><a href="/card/destinedrivals/">-Destined Rivals</a></li>
+				<li><a href="/card/journeytogether/">-Journey Together</a></li>
+				<li><a href="/card/prismaticevolutions/">-Prismatic Evolutions</a></li>
+				<li><a href="/card/surgingsparks/">-Surging Sparks</a></li>
+				<li><a href="/card/stellarcrown/">-Stellar Crown</a></li>
+				<li><a href="/card/shroudedfable/">-Shrouded Fable</a></li>
+				<li><a href="/card/twilightmasquerade/">-Twilight Masquerade</a></li>
+				<li><a href="/card/temporalforces/">-Temporal Forces</a></li>
+				<li><a href="/card/paldeanfates/">-Paldean Fates</a></li>
+				<li><a href="/card/paradoxrift/">-Paradox Rift</a></li>
+				<li><a href="/card/151/">-151</a></li>
+				<li><a href="/card/obsidianflames/">-Obsidian Flames</a></li>
+				<li><a href="/card/paldeaevolved/">-Paldea Evolved</a></li>
+				<li><a href="/card/scarletviolet/">-Scarlet Violet</a></li>
+				<li><a href="/card/swsh.shtml">-SWSH Series</a></li>
+				<li><a href="/card/sm.shtml">-SM Series</a></li>
+				<li><a href="/card/xy.shtml">-XY Series</a></li>
+				<li><a href="/card/bw.shtml">-BW Series</a></li>
+				<li><a href="/card/dpt.shtml">-DPtHS Series</a></li>
+				<li><a href="/card/ex.shtml">-EX Series</a></li>
+				<li><a href="/card/neo.shtml">-Neo/eSeries</a></li>
+				<li><a href="/card/first.shtml">-First Gen Series</a></li>
+				<li><a href="/card/engpromo.shtml"><b>English Promos</b></a></li>
+				<li><a href="/card/megapromos">-Mega Promos</a></li>
+				<li><a href="/card/svpromos">-SV Promos</a></li>
+				<li><a href="/card/swshpromos">-SWSH Promos</a></li>
+				<li><a href="/card/smpromos">-SM Promos</a></li>
+				<li><a href="/card/xypromos">-XY Promos</a></li>
+				<li><a href="/card/popseries.shtml">-POP Series</a></li>
+				<li><a href="/card/japanese.shtml"><b>Japanese Sets</b></a></li>
+				<li><a href="/card/auraseeker/">-Aura Seeker</a></li>
+				<li><a href="/card/stormemeralda/">-Storm Emeralda</a></li>
+				<li><a href="/card/abysseye/">-Abyss Eye</a></li>
+				<li><a href="/card/ninjaspinner/">-Ninja Spinner</a></li>
+				<li><a href="/card/nihilzero/">-Nihil Zero</a></li>
+				<li><a href="/card/megadreamex/">-Mega Dream ex</a></li>
+				<li><a href="/card/infernox/">-Inferno X</a></li>
+				<li><a href="/card/megabrave/">-Mega Brave</a></li>
+				<li><a href="/card/megasymphonia/">-Mega Symphonia</a></li>
+				<li><a href="/card/blackbolt-jp/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare-jp/">-White Flare</a></li>
+				<li><a href="/card/gloryofteamrocket/">-Glory of Team Rocket</a></li>
+				<li><a href="/card/hotairarena/">-Hot Air Arena</a></li>
+				<li><a href="/card/battlepartners/">-Battle Partners</a></li>
+				<li><a href="/card/terastalfestivalex/">-Terastal Festival ex</a></li>
+				<li><a href="/card/superelectricbreaker/">-Super Electric Breaker</a></li>
+				<li><a href="/card/paradisedragona/">-Paradise Dragona</a></li>
+				<li><a href="/card/stellarmiracle/">-Stellar Miracle</a></li>
+				<li><a href="/card/nightwanderer/">-Night Wanderer</a></li>
+				<li><a href="/card/maskofchange/">-Mask of Change</a></li>
+				<li><a href="/card/crimsonhaze/">-Crimson Haze</a></li>
+				<li><a href="/card/wildforce/">-Wild Force</a></li>
+				<li><a href="/card/cyberjudge/">-Cyber Judge</a></li>
+				<li><a href="/card/vstaruniverse/">-VSTAR Universe</a></li>
+				<li><a href="/card/vs">-Pokémon VS</a></li>
+				<li><a href="/card/jppromo.shtml"><b>Japanese Promos</b></a></li>
+				<li><a href="/card/svpromo">-SV Promos</a></li>
+				<li><a href="/card/spromo">-S Promos</a></li>
+				<li><a href="/card/smpromo">-SM Promos</a></li>
+
+			</ul>
+		</li>
+	</ul>
+</nav>
+
+
+<script type="text/javascript">
+
+function loadMobileLbar(){
+	var tbar_lbar_open=document.getElementById('tbar_lbar_open'),
+		tbar_backdrop=document.getElementById('tbar_backdrop'),
+		lbar=document.getElementById('lbar'),
+		lbarLIs=document.querySelectorAll("#lbar_ul>li .navheader"),
+		lbarLIULs=document.querySelectorAll("#lbar_ul>li>ul");
+
+	/* lbar display/hide */
+	tbar_lbar_open.onclick=function() {
+		if (lbar.className.indexOf("show") > -1){//hide
+			lbar.className = lbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			lbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+
+
+	/* background clicked when bar shown */
+	tbar_backdrop.onclick=function() {// if the backdrop is clicked, hide menus
+		lbar.className = lbar.className.replace("show","");
+		rbar.className = rbar.className.replace("show","");
+		bodyRemoveClass("nav_modal");
+		return false;
+	}
+
+	/* handle expand/collapse sub-menus in lbar by attaching click events */
+	for(i=0; i<lbarLIs.length; i++){
+		lbarLIs[i].onclick=function(i) {
+			var elem=this.parentNode.getElementsByTagName("UL")[0];
+			var elemDisp=(elem.className.indexOf("show") === -1)
+
+			// hide all ul, then open one if clicked
+			for(i2=0; i2<lbarLIULs.length; i2++){
+				lbarLIULs[i2].className = lbarLIULs[i2].className.replace("show","");
+			}
+
+			if(elemDisp){
+				elem.classList.add("show");
+			}
+
+			return false;
+		}
+	}
+}
+function loadMobileRbar(){
+	var tbar_rbar_open=document.getElementById('tbar_rbar_open'),
+		rbar=document.getElementById('rbar');
+
+	/* rbar display/hide */
+	tbar_rbar_open.onclick=function() {
+		if (rbar.className.indexOf("show") > -1){//hide
+			rbar.className = rbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			rbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+}
+
+loadMobileLbar();
+
+/* attach listener to for rbar events AFTER page loads (because #rbar hasn't loaded at this point in page ) */
+if(window.addEventListener){
+	window.addEventListener('load', loadMobileRbar)
+} else{
+	window.attachEvent('onload', loadMobileRbar)
+}
+</script>
+
+
+
+<div id="content">
+		<div class="center" style="margin-top:16px;height:100px"><div id="nn_lb1"></div><div id="nn_mobile_lb1"></div></div>
+<main>
+
+As with all games, there are a great deal of items, some old some new. This page is to display all the new items and what they do as well as the old items:<p>
+
+<a name="attach"><font size="4"><b><u>Healing Items</u></b></font></a><p>
+<p>
+<table class="dextable" align="center">
+	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+            <td class="fooevo">Cost</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/antidote.gif"></td>
+		<td class="fooinfo">Antidote</font></td>
+		<td class="fooinfo">Cures one Pokémon of the Poison status effect</font></td>
+		<td class="fooinfo">Pokémart<br>
+                            Route 206<br>
+                            Route 212<br>
+                            Route 219<br>
+                            Ravaged Path<br>
+                            Eterna Forest<br>
+                            Great Marsh<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">100</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/awakening.gif"></td>
+		<td class="fooinfo">	Awakening</td>
+		<td class="fooinfo">	Awakens one Pokémon with the Sleep status effect</td>
+		<td class="fooinfo">Pokémart (Must have at least 1 Badge)<br>
+                            Route 204<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">250</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/burn-heal.gif"></td>
+		<td class="fooinfo">	Burn Heal</td>
+		<td class="fooinfo">	Cures one Pokémon of the Burn status effect</td>
+		<td class="fooinfo">Pokémart (Must have at least 1 Badge)<br>
+                            Route 206<br>
+                            Fuego Ironworks<br>
+                            Stark Mountain<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">250</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/elixer.gif"></td>
+		<td class="fooinfo">	Elixir</td>
+		<td class="fooinfo">	Restores 10 PP to every move of a selected Pokémon</td>
+		<td class="fooinfo">Route 212<br>
+                            Galactic HQ<br>
+                            Victory Road<br>
+		Pickup Ability</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/energy-root.gif"></td>
+		<td class="fooinfo">	Energy Root</td>
+		<td class="fooinfo">	Restores 200 HP to one Pokémon; it has a bitter taste</td>
+		<td class="fooinfo">Eterna Herb Shop</td>
+		<td class="fooinfo">800</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/energypowder.gif"></td>
+		<td class="fooinfo">	Energypowder</td>
+		<td class="fooinfo">	Restores 50 HP to one Pokémon; it has a bitter taste</td>
+		<td class="fooinfo">Eterna Herb Shop</td>
+		<td class="fooinfo">500</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/ether.gif"></td>
+		<td class="fooinfo">	Ether</td>
+		<td class="fooinfo">	Restores 10 PP to one Pokémon's selected move</td>
+		<td class="fooinfo">Eterna Forest<br>
+                            Route 215<br>
+                            Route 220<br>
+                            Stark Mountain<br>
+		Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/fresh-water.gif"></td>
+		<td class="fooinfo">	Fresh Water</td>
+		<td class="fooinfo">	Restores 50 HP to one Pokémon</td>
+		<td class="fooinfo">Veilstone Dept. Store (5th Floor Vending Machine)</td>
+		<td class="fooinfo">200</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/full-heal.gif"></td>
+		<td class="fooinfo">	Full Heal</td>
+		<td class="fooinfo">	Cures one Pokémon of any status effect</td>
+		<td class="fooinfo">Pokémart (Must have at least 5 Badges)<br>
+                            Route 206<br>
+                            Route 215<br>
+                            Victory Road<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">600</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/full-restore.gif"></td>
+		<td class="fooinfo">	Full Restore</td>
+		<td class="fooinfo">	Restores all HP to one Pokémon and cures them of any status effects</td>
+		<td class="fooinfo">Pokémart (Must have at least 8 Badges)<br>
+                            Route 229<br>
+                            Mt. Coronet<br>
+                            Victory Road<br>
+                            Stark Mountain<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">3,000</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/heal-powder.gif"></td>
+		<td class="fooinfo">	Heal Powder</td>
+		<td class="fooinfo">	Cures one Pokémon of any status effect; it has a bitter taste</td>
+		<td class="fooinfo">Eterna City Herb Shop</td>
+		<td class="fooinfo">450</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/hyper-potion.gif"></td>
+		<td class="fooinfo">	Hyper Potion</td>
+		<td class="fooinfo">	Restores 200 HP to one Pokémon</td>
+		<td class="fooinfo">Pokémart (Must have at least 5 Badges)<br>
+                            Route 210<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">1,200</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/ice-heal.gif"></td>
+		<td class="fooinfo">	Ice Heal</td>
+		<td class="fooinfo">	Defrosts one Pokémon with the Frozen status condition</td>
+		<td class="fooinfo">Pokémart (Must have at least 1 Badge)<br>
+                            Route 216</td>
+		<td class="fooinfo">250</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/lava-cookie.gif"></td>
+		<td class="fooinfo">	Lava Cookie</td>
+		<td class="fooinfo">	Cures one Pokémon of any status effect</td>
+		<td class="fooinfo">Valor Lakefront</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/lemonade.gif"></td>
+		<td class="fooinfo">	Lemonade</td>
+		<td class="fooinfo">	Restores 80 HP to one Pokémon</td>
+		<td class="fooinfo">Veilstone Dept. Store (5th Floor Vending Machine)</td>
+		<td class="fooinfo">350</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/max-elixer.gif"></td>
+		<td class="fooinfo">	Max Elixir</td>
+		<td class="fooinfo">	Restores all PP to every move of a selected Pokémon</td>
+		<td class="fooinfo">Mt. Coronet<br>
+            Stark Mountain<br>
+            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/max-ether.gif"></td>
+		<td class="fooinfo">	Max Ether</td>
+		<td class="fooinfo">	Restores all PP to one move of a selected Pokémon</td>
+		<td class="fooinfo">Wayward Cave<br>
+            Iron Island<br>
+            Victory Road<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/max-potion.gif"></td>
+		<td class="fooinfo">	Max Potion</td>
+		<td class="fooinfo">	Restores all HP to one Pokémon</td>
+		<td class="fooinfo">Pokémart (Must have at least 7 Badges)<br>
+            Route 214<br>
+            Iron Island<br>
+            Mt. Coronet<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">2,500</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/max-revive.gif"></td>
+		<td class="fooinfo">	Max Revive</td>
+		<td class="fooinfo">	Revives a fainted Pokémon and fully restores it's HP</td>
+		<td class="fooinfo">Route 213<br>
+            Galactic HQ<br>
+            Stark Mountain<br>
+            The Underground<br>
+            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/moomoo-milk.gif"></td>
+		<td class="fooinfo">	MooMoo Milk</td>
+		<td class="fooinfo">	Restores 100 HP to one Pokémon</td>
+		<td class="fooinfo">Route 210 (Café Cabin)<br>
+            Wild Miltank</td>
+		<td class="fooinfo">500</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/old-gateau.png"></td>
+		<td class="fooinfo">	Old Gateau</td>
+		<td class="fooinfo">	Cures one Pokémon of any status effect</td>
+		<td class="fooinfo">Old Chateau</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/paralyz-heal.gif"></td>
+		<td class="fooinfo">	Paralyze Heal</td>
+		<td class="fooinfo">	Cures one Pokémon of the Paralyze status effect</td>
+		<td class="fooinfo">Pokémart<br>
+            Route 204<br>
+            Eterna Forest<br>
+            Great Marsh<br>
+            Valor Lakefront<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">200</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/potion.gif"></td>
+		<td class="fooinfo">	Potion</td>
+		<td class="fooinfo">	Restores 20 HP to one Pokémon</td>
+		<td class="fooinfo">Pokémart<br>
+            Route 201<br>
+            Route 202<br>
+            Route 205<br>
+            Oreburgh Mine<br>
+            Valley Windworks<br>
+            Eterna Forest<br>
+            Great Marsh<br>
+		Pickup Ability</td>
+		<td class="fooinfo">300</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/revival-herb.gif"></td>
+		<td class="fooinfo">	Revival Herb</td>
+		<td class="fooinfo">	Revives a fainted Pokémon and fully restores it's HP; has a bitter taste</td>
+		<td class="fooinfo">Eterna City Herb Shop</td>
+		<td class="fooinfo">2,800</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/revive.gif"></td>
+		<td class="fooinfo">	Revive</td>
+		<td class="fooinfo">	Revives a fainted Pokémon and restores half of it's max HP</td>
+		<td class="fooinfo">Pokémart (Must have at least 3 Badges)<br>
+            Route 212<br>
+            Route 225<br>
+            Wayward Cave<br>
+            Lost Tower<br>
+            Valley Windworks<br>
+            Mt. Coronet<br>
+            The Underground<br>
+		Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">1,500</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/sacred-ash.gif"></td>
+		<td class="fooinfo">	Sacred Ash</td>
+		<td class="fooinfo">	Revives all fainted Pokémon and fully restores their HP</td>
+		<td class="fooinfo">Must transfer from FireRed or LeafGreen (Navel Cavern; behind Ho-Oh)</td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/soda-pop.gif"></td>
+		<td class="fooinfo">	Soda Pop</td>
+		<td class="fooinfo">	Restores 60 HP to one Pokémon</td>
+		<td class="fooinfo">Veilstone Dept. Store (5th Floor Vending Machine)</td>
+		<td class="fooinfo">300</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/super-potion.gif"></td>
+		<td class="fooinfo">	Super Potion</td>
+		<td class="fooinfo">	Restores 50 HP to one Pokémon</td>
+		<td class="fooinfo">Pokémart (Must have at least 1 Badge)<br>
+                            Route 205<br>
+                            Route 207<br>
+                            Eterna City<br>
+                            Great Marsh<br>
+		Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo">700</td>
+	</tr>
+</table><p>
+
+<a name="attach"><font size="4"><b><u>Hold Items</u></b></font></a><p>
+<p>
+<table class="dextable" align="center">
+	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/diamond-orb.png"></td>
+		<td class="fooinfo">Adamant Orb</font></td>
+		<td class="fooinfo">Raises the Steel and Dragon-type moves of Dialga</font></td>
+		<td class="fooinfo">Spear Pillar (Diamond Only)</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/amulet-coin.gif"></td>
+		<td class="fooinfo">Amulet Coin</td>
+		<td class="fooinfo">Double Money is Earnt from Battles</td>
+		<td class="fooinfo">Amity Square</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/large-root.png"></td>
+		<td class="fooinfo">Big Root </font></td>
+		<td class="fooinfo">Portion of HP recovered increases when using HP-stealing moves</font></td>
+		<td class="fooinfo">Route 214</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/black-belt.gif"></td>
+		<td class="fooinfo">Black Belt</td>
+		<td class="fooinfo">Any Fighting-type move's power is increased by 10%</td>
+		<td class="fooinfo">Route 221</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/black-sludge.png"></td>
+		<td class="fooinfo">Black Sludge </font></td>
+		<td class="fooinfo">Gradually recovers HP of Poison type holders; lowers HP for all others</font></td>
+		<td class="fooinfo">Wild Croagunk and Toxicroak</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/blackglasses.gif"></td>
+		<td class="fooinfo">Blackglasses</td>
+		<td class="fooinfo">Any Dark Type Move's Power is increased by 10%</td>
+		<td class="fooinfo">Celestic Town</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/blue-scarf.gif"></td>
+		<td class="fooinfo">Blue Scarf</td>
+		<td class="fooinfo">When Attached, Raises Beauty Stat in Super Contests</td>
+		<td class="fooinfo">Pastoria City (Leading Pokémon's Beauty stat must be 200 or more)</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/brightpowder.gif"></td>
+		<td class="fooinfo">Bright Powder</td>
+		<td class="fooinfo">Raises Evasiveness</td>
+		<td class="fooinfo">Battle Park (48 Battle Points)</font></td>
+
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/charcoal.gif"></td>
+		<td class="fooinfo">Charcoal</td>
+		<td class="fooinfo">Any Fire-type move's power is increased by 10%</td>
+		<td class="fooinfo">Route 227</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/choice-band.gif"></td>
+		<td class="fooinfo">	Choice Band</td>
+		<td class="fooinfo">	Boosts Attack by x1.5, but only allows the use of one attack until the Pokémon is called back</td>
+		<td class="fooinfo">Battle Park (48 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/adherence-scarf.png"></td>
+		<td class="fooinfo">Choice Scarf </font></td>
+		<td class="fooinfo">Raises Speed by x1.5, but only allows the use of one attack until the Pokémon is called back</font></td>
+		<td class="fooinfo">Battle Park (48 Battle Poitns)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/adherence-glasses.png"></td>
+		<td class="fooinfo">Choice Specs </font></td>
+		<td class="fooinfo">Raises Sp. Attack by x1.5, but only allows the use of one attack until the Pokémon is called back</font></td>
+		<td class="fooinfo">Celestic Town (4:00am - 9:59am)</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/cleanse-tag.gif"></td>
+		<td class="fooinfo">Cleanse Tag</td>
+		<td class="fooinfo">Wild Pokémon Encounter Rate Lowers if holder is first in the party</td>
+		<td class="fooinfo">Lost Tower</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/wet-rock.png"></td>
+		<td class="fooinfo">Damp Rock </font></td>
+		<td class="fooinfo">Prolongs number of turns of Rain Dance</font></td>
+		<td class="fooinfo">The Underground</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/deepseascale.gif"></td>
+		<td class="fooinfo">Deepseascale</td>
+		<td class="fooinfo">Clamperl's Special Defense increases by x2</td>
+		<td class="fooinfo">Wild Relicanth, Chinchou and Lanturn (Post-National Dex)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/deepseatooth.gif"></td>
+		<td class="fooinfo">Deepseatooth</td>
+		<td class="fooinfo">Clamperl's Special Attack increases by x2</td>
+		<td class="fooinfo">Wild Carvanha and Sharpedo (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/red-thread.png"></td>
+		<td class="fooinfo">Destiny Knot</font></td>
+		<td class="fooinfo">If user becomes infatuated, foe becomes infatuated as well</font></td>
+		<td class="fooinfo">Route 224</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/dragon-plate.png"></td>
+		<td class="fooinfo">Draco Plate</font></td>
+		<td class="fooinfo">Raises power of Dragon moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/dragon-fang.gif"></td>
+		<td class="fooinfo">Dragon Fang</td>
+		<td class="fooinfo">Any Dragon-type move's power is increased by 10%</td>
+		<td class="fooinfo">Wild Bagon</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/long-face-plate.png"></td>
+		<td class="fooinfo">Dread Plate </font></td>
+		<td class="fooinfo">Raises power of Dark moves</font></td>
+		<td class="fooinfo">Old Chateau<br>
+		The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/great-land-plate.png"></td>
+		<td class="fooinfo">Earth Plate </font></td>
+		<td class="fooinfo">Raises power of Ground moves</font></td>
+		<td class="fooinfo">Oreburgh Gate<br>
+		The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/everstone.gif"></td>
+		<td class="fooinfo">Everstone</td>
+		<td class="fooinfo">Prevents user from evolving when equipped</td>
+		<td class="fooinfo">Snowpoint City<br>
+		The Underground<br>
+		Wild Geodude and Graveler</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/exp-share.gif"></td>
+		<td class="fooinfo">Exp. Share</td>
+		<td class="fooinfo">This Pokémon gets EXP from battle even if it isnt used when equipped</td>
+		<td class="fooinfo">Eterna City<br>
+            Jubilife TV Station (ID must match with lotto numbers)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/expert-belt.png"></td>
+		<td class="fooinfo">Expert Belt</font></td>
+		<td class="fooinfo">Slightly raises power of Super Effective moves</font></td>
+		<td class="fooinfo">Route 221</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/fist-plate.png"></td>
+		<td class="fooinfo">Fist Plate </font></td>
+		<td class="fooinfo">Raises power of Fighting moves</font></td>
+		<td class="fooinfo">Route 215<br>
+		The Underground</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/flame-orb.png"></td>
+		<td class="fooinfo">Flame Orb </font></td>
+		<td class="fooinfo">Induces Burn status to holder</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/fire-plate.png"></td>
+		<td class="fooinfo">Flame Plate </font></td>
+		<td class="fooinfo">Raises power of Fire moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/focus-band.gif"></td>
+		<td class="fooinfo">Focus Band</td>
+		<td class="fooinfo">May prevent fainting by leaving the user with 1 HP from a KOing move</td>
+		<td class="fooinfo">Battle Park (48 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/focus-strip.png"></td>
+		<td class="fooinfo">Focus Sash</font></td>
+		<td class="fooinfo">Leaves 1 HP if hit by a KOing move when HP is full</font></td>
+		<td class="fooinfo">Route 221<br>
+		Battle Park (48 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/full-stomach-incense.png"></td>
+		<td class="fooinfo">Full Incense </font></td>
+		<td class="fooinfo">Holder always attacks last</font></td>
+		<td class="fooinfo">Veilstone City</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/green-scarf.gif"></td>
+		<td class="fooinfo">Green Scarf</td>
+		<td class="fooinfo">When attached, raises Smart stat in Super Contests</td>
+		<td class="fooinfo">Pastoria City (Leading Pokémon's Smart stat must be 200 or more)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/scythe-claw.png"></td>
+		<td class="fooinfo">Grip Claw </font></td>
+		<td class="fooinfo">Prolongs number of turns of trapping attacks</font></td>
+		<td class="fooinfo">Wayward Cave<br>
+		Wild Sneasel</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/hard-stone.gif"></td>
+		<td class="fooinfo">Hard Stone</td>
+		<td class="fooinfo">	Any Rock-type move's power is increased by 10%</td>
+		<td class="fooinfo">The Underground<br>
+		Wild Corsola, Aron and Nosepass (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/hot-rock.png"></td>
+		<td class="fooinfo">Heat Rock </font></td>
+		<td class="fooinfo">Prolongs number of turns of Sunny Day</font></td>
+		<td class="fooinfo">The Underground (fewer found in Pearl post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/icicle-plate.png"></td>
+		<td class="fooinfo">Icicle Plate </font></td>
+		<td class="fooinfo">Raises power of Ice moves</font></td>
+		<td class="fooinfo">Route 217<br>
+		The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/cold-rock.png"></td>
+		<td class="fooinfo">Icy Rock </font></td>
+		<td class="fooinfo">Prolongs number of turns of Hail</font></td>
+		<td class="fooinfo">The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/larva-plate.png"></td>
+		<td class="fooinfo">Insect Plate </font></td>
+		<td class="fooinfo">Raises power of Bug moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/black-steel-orb.png"></td>
+		<td class="fooinfo">Iron Ball</font></td>
+		<td class="fooinfo">Lowers speed of holder, also makes Flying-types and Levitate Ability using Pokémon vulnerable to Ground moves when equipped to them</font></td>
+		<td class="fooinfo">Iron Island<br>
+		The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/iron-plate.png"></td>
+		<td class="fooinfo">Iron Plate </font></td>
+		<td class="fooinfo">Raises power of Steel moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/kings-rock.gif"></td>
+		<td class="fooinfo">King's Rock</td>
+		<td class="fooinfo">May cause opponent to Flinch</td>
+		<td class="fooinfo">Wild Poliwhirl (Post-National Dex)<br>
+		Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/shining-tail.png"></td>
+		<td class="fooinfo">Lagging Tail </font></td>
+		<td class="fooinfo">Holder always attacks last</font></td>
+		<td class="fooinfo">Route 226<br>
+		Wild Lickitung and Slowpoke (Post-National Dex)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/lax-incense.gif"></td>
+		<td class="fooinfo">Lax Incense</td>
+		<td class="fooinfo">Enemy's chance of landing a Critical Hit is lowered by 5%; attach to a female Wobbuffet and breed to get Wynaut</td>
+		<td class="fooinfo">Route 225</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/leftovers.gif"></td>
+		<td class="fooinfo">Leftovers</td>
+		<td class="fooinfo">HP Increases by 1/16th each turn</td>
+		<td class="fooinfo">Victory Road<br>
+		Wild Munchlax<br>
+		Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/life-orb.png"></td>
+		<td class="fooinfo">Life Orb </font></td>
+		<td class="fooinfo">Increases attack damage but decreases HP whenever you deal damage</font></td>
+		<td class="fooinfo">Stark Mountain</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/light-ball.gif"></td>
+		<td class="fooinfo">Light Ball</td>
+		<td class="fooinfo">Pikachu's Special Attack increases by x2</td>
+		<td class="fooinfo">Wild Pikachu</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/light-clay.png"></td>
+		<td class="fooinfo">Light Clay </font></td>
+		<td class="fooinfo">Prolongs effect of Reflect and Light Screen</font></td>
+		<td class="fooinfo">The Underground<br>
+		Mt. Coronet</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/lucky-incense.png"></td>
+		<td class="fooinfo">Luck Incense </font></td>
+		<td class="fooinfo">Doubles amount of money rewards when equipped to a Pokemon in the party</font></td>
+		<td class="fooinfo">Ravaged Path</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/lucky-egg.gif"></td>
+		<td class="fooinfo">Lucky Egg</td>
+		<td class="fooinfo">Pokémon this item is attached to gets more EXP in battle</td>
+		<td class="fooinfo">Wild Chansey</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/lucky-punch.gif"></td>
+		<td class="fooinfo">Lucky Punch</td>
+		<td class="fooinfo">If attached to Chansey, Critical Hit ratio rises</td>
+		<td class="fooinfo">Wild Happiny</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/pearl-orb.png"></td>
+		<td class="fooinfo">Lustrous Orb</font></td>
+		<td class="fooinfo">Raises the Water and Dragon-type moves of Palkia</font></td>
+		<td class="fooinfo">Spearl Pillar (Pearl Only)</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/macho-brace.gif"></td>
+		<td class="fooinfo">Macho Brace</td>
+		<td class="fooinfo">Cuts Speed in half but increases Effort Values</td>
+		<td class="fooinfo">Pastoria City (show three variations of Burmy)</td>
+
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/magnet.gif"></td>
+		<td class="fooinfo">Magnet</td>
+		<td class="fooinfo">Any Electric-type move's power is increased by 10%</td>
+		<td class="fooinfo">Iron Island</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/green-plate.png"></td>
+		<td class="fooinfo">Meadow Plate </font></td>
+		<td class="fooinfo">Raises power of Grass moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/mental-herb.gif"></td>
+		<td class="fooinfo">Mental Herb</td>
+		<td class="fooinfo">Removes Infatuation status; can only be used once</td>
+		<td class="fooinfo">Route 216</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/metal-coat.gif"></td>
+		<td class="fooinfo">Metal Coat</td>
+		<td class="fooinfo">Any Steel-type move's power is increased by 10%</td>
+		<td class="fooinfo">Iron Island<br>
+		Wild Magnemite and Beldum (Post-National Dex)<br>
+		Wild Steelix, Bronzor and Bronzong</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/metal-powder.gif"></td>
+		<td class="fooinfo">Metal Powder</td>
+		<td class="fooinfo">If attached to Ditto, its Defense and Sp. Defense are raised by x2</td>
+		<td class="fooinfo">Wild Ditto</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/metronome.png"></td>
+		<td class="fooinfo">Metronome </font></td>
+		<td class="fooinfo">Raises power of move if used consecutively</font></td>
+		<td class="fooinfo">Veilstone Game Corner (1,000 Coins)<br>
+		Wild Kricketot, Kricketune and Chatot</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/mysterious-plate.png"></td>
+		<td class="fooinfo">Mind Plate </font></td>
+		<td class="fooinfo">Raises power of Psychic moves</font></td>
+		<td class="fooinfo">Solaceon Ruins<br>
+		The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/miracle-seed.gif"></td>
+		<td class="fooinfo">Miracle Seed</td>
+		<td class="fooinfo">Any Grass-type move's power is increased by 10%</td>
+		<td class="fooinfo">Floaroma Meadow<br>
+		Wild Cherubi</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/concentration-band.png"></td>
+		<td class="fooinfo">Muscle Band </font></td>
+		<td class="fooinfo">Slightly raises power of Physical moves</font></td>
+		<td class="fooinfo">Battle Park (48 Battle Points)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/mystic-water.gif"></td>
+		<td class="fooinfo">Mystic Water</td>
+		<td class="fooinfo">Any Water-type move's power is increased by 10%</td>
+		<td class="fooinfo">Pastoria City<br>
+		Wild Castform (Post-National Dex)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/nevermeltice.gif"></td>
+		<td class="fooinfo">Nevermelt Ice</td>
+		<td class="fooinfo">Any Ice-type move's power is increased by 10%</td>
+		<td class="fooinfo">Snowpoint Temple<br>
+		Wild Snover and Abomasnow</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/eerie-incense.png"></td>
+		<td class="fooinfo">Odd Incense </font></td>
+		<td class="fooinfo">Raises power of Psychic attacks</font></td>
+		<td class="fooinfo">Solaceon Ruins</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/pink-scarf.gif"></td>
+		<td class="fooinfo">Pink Scarf</td>
+		<td class="fooinfo">When attached, raises Cute stat in Super Contests</td>
+		<td class="fooinfo">Pastoria City (Leading Pokémon's Cute stat must be 200 or more)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/poison-barb.gif"></td>
+		<td class="fooinfo">Poison Barb</td>
+		<td class="fooinfo">Any Poison-type move's power is increased by 10%</td>
+		<td class="fooinfo">Route 206<br>
+		Wild Tentacool, Tentacruel, Roselia, Budew, Skorupi and Drapion<br>
+		Wild Qwilfish (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-ankle.png"></td>
+		<td class="fooinfo">Power Anklet </font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for Speed</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-band.png"></td>
+		<td class="fooinfo">Power Band </font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for Sp.Defense</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-belt.png"></td>
+		<td class="fooinfo">Power Belt </font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for Defense</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-wrist.png"></td>
+		<td class="fooinfo">Power Bracer</font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for Attack</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/powerful-herb.png"></td>
+		<td class="fooinfo">Power Herb </font></td>
+		<td class="fooinfo">Allows user to omit first turn of charge-up required moves; can only be used once</font></td>
+		<td class="fooinfo">Battle Park (32 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-lens.png"></td>
+		<td class="fooinfo">Power Lens </font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for Sp.Attack</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/power-waist.png"></td>
+		<td class="fooinfo">Power Weight </font></td>
+		<td class="fooinfo">Lowers Speed, increases EV for HP</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/clear-incense.png"></td>
+		<td class="fooinfo">Pure Incense </font></td>
+		<td class="fooinfo">Lowers encounter rate of wild Pokémon if equipped to first Pokémon of party</font></td>
+		<td class="fooinfo">Route 221</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/quick-claw.gif"></td>
+		<td class="fooinfo">Quick Claw</td>
+		<td class="fooinfo">The Pokémon holding this may attack first</td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/energypowder.gif"></td>
+		<td class="fooinfo">Quick Powder</td>
+		<td class="fooinfo">If attached to Ditto, its Speed is raised by x2</td>
+		<td class="fooinfo">Wild Ditto</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sharp-claw.png"></td>
+		<td class="fooinfo">Razor Claw </font></td>
+		<td class="fooinfo">Raises chances of landing a Critical Hit</font></td>
+		<td class="fooinfo">Route 224<br>
+		Victory Road<br>
+		Battle Park</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sharp-fang.png"></td>
+		<td class="fooinfo">Razor Fang </font></td>
+		<td class="fooinfo">Raises chance of causing the foe to Flinch</font></td>
+		<td class="fooinfo">Battle Park</font></td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/red-scarf.gif"></td>
+		<td class="fooinfo">Red Scarf</td>
+		<td class="fooinfo">When attached, raises Cool stat in Super Contests</td>
+		<td class="fooinfo">Pastoria City (Leading Pokémon's Cool stat must be 200 or more)</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/rock-incense.png"></td>
+		<td class="fooinfo">Rock Incense </font></td>
+		<td class="fooinfo">Raises power of Rock attacks</font></td>
+		<td class="fooinfo">Fuego Ironworks</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/flower-incense.png"></td>
+		<td class="fooinfo">Rose Incense </font></td>
+		<td class="fooinfo">Raises power of Grass attacks</font></td>
+		<td class="fooinfo">Route 212</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/scope-lens.gif"></td>
+		<td class="fooinfo">Scope Lens</td>
+		<td class="fooinfo">Increases chances of landing a Critical Hit</td>
+		<td class="fooinfo">Battle Park</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/sea-incense.gif"></td>
+		<td class="fooinfo">Sea Incense</td>
+		<td class="fooinfo">Any Water-type move's power is increased by 5%; attach to female Marill and breed to get Azurill</td>
+		<td class="fooinfo">Route 204</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/sharp-beak.gif"></td>
+		<td class="fooinfo">Sharp Beak</td>
+		<td class="fooinfo">Any Flying-type move's power is increased by 10%</td>
+		<td class="fooinfo">Wild Fearow and Doduo (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/beautiful-skin.png"></td>
+		<td class="fooinfo">Shed Shell</font></td>
+		<td class="fooinfo">Always allows holder to switch out</font></td>
+		<td class="fooinfo">Route 228<br>
+		Wild Venomoth (Post-National Dex)<br>
+		Wild Beautifly and Dustox</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/shell-bell.gif"></td>
+		<td class="fooinfo">Shell Bell</td>
+		<td class="fooinfo">	User restores 1/8th of maximum HP when damage is inflicted onto the opponent</td>
+		<td class="fooinfo">Hearthome City</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/shoal-salt.gif"></td>
+		<td class="fooinfo">Shoal Salt</td>
+		<td class="fooinfo">When equipped, the user recovers a small amount of HP every turn.</td>
+		<td class="fooinfo">Must transfer from Ruby, Sapphire or Emerald (Shoal Cave)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/shoal-shell.gif"></td>
+		<td class="fooinfo">Shoal Shell</td>
+		<td class="fooinfo">Has no effect or purpose in the Sinnoh region; useful only in the Hoenn region.</td>
+		<td class="fooinfo">Must transfer from Ruby, Sapphire or Emerald (Shoal Cave)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/silk-scarf.gif"></td>
+		<td class="fooinfo">Silk Scarf</td>
+		<td class="fooinfo">Any Normal-type move's power is increased by 10%</td>
+		<td class="fooinfo">Veilstone Game Corner (1,000 Coins)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/silverpowder.gif"></td>
+		<td class="fooinfo">Silver Powder</td>
+		<td class="fooinfo">Any Bug-type move's power is increased by 10%</td>
+		<td class="fooinfo">Eterna Forest</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/blue-sky-plate.png"></td>
+		<td class="fooinfo">Sky Plate </font></td>
+		<td class="fooinfo">Raises power of Flying moves</font></td>
+		<td class="fooinfo">Pokémon League<br>
+		The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/smoke-ball.gif"></td>
+		<td class="fooinfo">Smoke Ball</td>
+		<td class="fooinfo">You will always run from Wild Pokémon without fail</td>
+		<td class="fooinfo">Route 210<br>
+		Wild Weezing (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sandy-rock.png"></td>
+		<td class="fooinfo">Smooth Rock </font></td>
+		<td class="fooinfo">Prolongs number of turns of Sandstorm</font></td>
+		<td class="fooinfo">The Underground</font></td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/soft-sand.gif"></td>
+		<td class="fooinfo">Soft Sand</td>
+		<td class="fooinfo">Any Ground-type move's power is increased by 10%</td>
+		<td class="fooinfo">Mt. Coronet<br>
+		Wild Diglett, Dugtrio and Trapinch (Post-National Dex)</font></td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/soothe-bell.gif"></td>
+		<td class="fooinfo">Soothe Bell</td>
+		<td class="fooinfo">Raises Happiness easier</td>
+		<td class="fooinfo">Pokémon Mansion</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/soul-dew.gif"></td>
+		<td class="fooinfo">Soul Dew</td>
+		<td class="fooinfo">Raises Latios & Latias' Sp. Attack and Sp. Defense by 50%.</td>
+		<td class="fooinfo">Must transfer from Ruby, Sapphire or Emerald (Attached to Latias/Latios on Southern Island)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/spell-tag.gif"></td>
+		<td class="fooinfo">Spell Tag</td>
+		<td class="fooinfo">Any Ghost-type move's power is increased by 10%</td>
+		<td class="fooinfo">Route 217<br>
+		Wild Banette (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/water-drop-plate.png"></td>
+		<td class="fooinfo">Splash Plate </font></td>
+		<td class="fooinfo">Raises power of Water moves</font></td>
+		<td class="fooinfo">Route 219<br>
+		The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/spirit-plate.png"></td>
+		<td class="fooinfo">Spooky Plate </font></td>
+		<td class="fooinfo">Raises power of Ghost moves</font></td>
+		<td class="fooinfo">Amity Square<br>
+		The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/stick.gif"></td>
+		<td class="fooinfo">Stick</td>
+		<td class="fooinfo">If attached to Farfetch'd, Critical Hit ratio rises</td>
+		<td class="fooinfo">Wild Farfetch'd (Post-National Dex)<br>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/hooked-spikes.png"></td>
+		<td class="fooinfo">Sticky Barb</font></td>
+		<td class="fooinfo">When equipped, the user receives damage every turn; the opponent will receive damage every turn instead if they use a physical attack</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (5th Floor trainer)<br>
+		Wild Cacnea and Cacturne (Post-National Dex)</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/boulder-plate.png"></td>
+		<td class="fooinfo">Stone Plate </font></td>
+		<td class="fooinfo">Raises power of Rock moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/thick-club.gif"></td>
+		<td class="fooinfo">Thick Club</td>
+		<td class="fooinfo">If attached to Cubone or Marowak, their Attack rises by x2</td>
+		<td class="fooinfo">Wild Cubone</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/toxic-orb.png"></td>
+		<td class="fooinfo">Toxic Orb </font></td>
+		<td class="fooinfo">Induces Poison status to holder</font></td>
+		<td class="fooinfo">Battle Park (16 Battle Points)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/poisonooze-plate.png"></td>
+		<td class="fooinfo">Toxic Plate </font></td>
+		<td class="fooinfo">Raises power of Poison moves</font></td>
+		<td class="fooinfo">Great Marsh<br>
+            The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/twistedspoon.gif"></td>
+		<td class="fooinfo">Twistedspoon</td>
+		<td class="fooinfo">	Any Psychic-type move's power is increased by 10%</td>
+		<td class="fooinfo">Wild Abra and Kadabra</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/small-wave-incense.png"></td>
+		<td class="fooinfo">Wave Incense </font></td>
+		<td class="fooinfo">Raises power of Water attacks</font></td>
+		<td class="fooinfo">Route 210</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/white-herb.gif"></td>
+		<td class="fooinfo">White Herb</td>
+		<td class="fooinfo">Cures any status effect; can only be used once</td>
+		<td class="fooinfo">Battle Park (32 Battle Points)<br>
+            Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/magnifying-glass.png"></td>
+		<td class="fooinfo">Wide Lens </font></td>
+		<td class="fooinfo">Slightly raises accuracy of moves</font></td>
+		<td class="fooinfo">Veilstone Game Corner (1,000 Coins)<br>
+            Wild Yanma (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/wisdom-glasses.png"></td>
+		<td class="fooinfo">Wise Glasses </font></td>
+		<td class="fooinfo">Slightly raises power of special moves</font></td>
+		<td class="fooinfo">Celestic Town (8:00am - 3:59pm)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/yellow-scarf.gif"></td>
+		<td class="fooinfo">Yellow Scarf</td>
+		<td class="fooinfo">When attached, raises Tough stat in Super Contests</td>
+		<td class="fooinfo">Pastoria City (Leading Pokémon's Tough stat must be 200 or more)</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/thunder-plate.png"></td>
+		<td class="fooinfo">Zap Plate </font></td>
+		<td class="fooinfo">Raises power of Electric moves</font></td>
+		<td class="fooinfo">The Underground<br>
+		Using Dowsing Machine Pokétch App.</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/focus-lens.png"></td>
+		<td class="fooinfo">Zoom Lens </font></td>
+		<td class="fooinfo">Accuracy increases if user is attacked by foe first in a turn</font></td>
+		<td class="fooinfo">Veilstone Game Corner (1,000 Coins)</td>
+	</tr>
+</table><p>
+
+<a name="attach"><font size="4"><b><u>Misc. Items</u></b></font></a><p>
+<p>
+<table class="dextable" align="center">
+	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+            <td class="fooevo">Cost</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/calcium.gif"></td>
+		<td class="fooinfo">Calcium</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base Special Attack stat</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 209<br>
+                            Snowpoint Temple<br>
+                            Stark Mountain<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/carbos.gif"></td>
+		<td class="fooinfo">Carbos</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base Speed stat</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 208<br>
+                            Route 220<br>
+                            Route 222<br>
+                            Route 226<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/hp-up.gif"></td>
+		<td class="fooinfo">HP Up</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base HP</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 204<br>
+                            Route 216<br>
+                            Route 225<br>
+                            Iron Island<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/iron.gif"></td>
+		<td class="fooinfo">Iron</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base Defense stat</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 207<br>
+                            Route 217<br>
+                            Route 228<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/pp-max.gif"></td>
+		<td class="fooinfo">PP Max</font></td>
+		<td class="fooinfo">Maximizes the PP of one move of a selected Pokémon</font></td>
+		<td class="fooinfo">Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/pp-up.gif"></td>
+		<td class="fooinfo">PP Up</font></td>
+		<td class="fooinfo">Raises the maximum PP for one move of a selected Pokémon</font></td>
+		<td class="fooinfo">Route 213<br>
+                            Veilstone City<br>
+                            Route 221<br>
+                            Stark Mountain<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">N/A</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/protein.gif"></td>
+		<td class="fooinfo">Protein</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base Attack stat</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 213<br>
+                            Route 221<br>
+                            Route 229<br>
+                            Mt. Coronet<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+		<td class="cen"><img src="/diamondpearl/items/rare-candy.gif"></td>
+		<td class="fooinfo">Rare Candy</font></td>
+		<td class="fooinfo">Raises a single Pokémon's Level by one</font></td>
+		<td class="fooinfo">Route 214<br>
+                            Route 218<br>
+                            Route 224<br>
+                            Route 225<br>
+                            Route 230<br>
+                            Wayward Cave<br>
+                            Solaceon Ruins<br>
+                            Mt. Coronet<br>
+                            Victory Road<br>
+                            Stark Mountain<br>
+                            Battle Park<br>
+                            Pickup Ability<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">48 Battle Points</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/zinc.gif"></td>
+		<td class="fooinfo">Zinc</font></td>
+		<td class="fooinfo">Raises a single Pokémon's base Special Defense stat</font></td>
+		<td class="fooinfo">Veilstone Dept. Store (2nd Floor)<br>
+                            Route 212<br>
+                            Route 227<br>
+                            Galactic HQ<br>
+                            Victory Road<br>
+                            Battle Park<br>
+		Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo">9,800 or 1 Battle Point</td>
+	</tr>
+</table><p>
+
+<a name="attach"><font size="4"><b><u>Evolution Inducing Items</u></b></font></a><p>
+
+<table class="dextable" align="center">
+	<tr>
+		<td class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/awakening-stone.png"></td>
+		<td class="fooinfo">Dawn Stone </font></td>
+		<td class="fooinfo">Evolves a male Kirlia and female Snowrunt into Gallade and Froslass</font></td>
+		<td class="fooinfo">Mt. Coronet<br>
+		Pickup Ability</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/deepseascale.gif"></td>
+		<td class="fooinfo">Deepseascale</td>
+		<td class="fooinfo">Evolves Clamperl to Gorebyss when equipped and traded</td>
+		<td class="fooinfo">Wild Relicanth, Chinchou and Lanturn (Post-National Dex)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/deepseatooth.gif"></td>
+		<td class="fooinfo">Deepseatooth</td>
+		<td class="fooinfo">Evolves Clamperl to Huntail when equipped and traded</td>
+		<td class="fooinfo">Wild Carvanha and Sharpedo (Post-National Dex)</td>
+	</tr>
+	<tr>
+		<td class="cen"><img src="/diamondpearl/items/dragon-scale.gif"></td>
+		<td class="fooinfo">Dragon Scale</td>
+		<td class="fooinfo">Evolves Seadra into Kingdra when equipped and traded</td>
+		<td class="fooinfo">Wild Horsea, Seadra, Dratini and Dragonair (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/eerie-patch.png"></td>
+		<td class="fooinfo">Dubious Disc</font></td>
+		<td class="fooinfo">Evolves Porygon2 into Porygon-Z when equipped and traded</font></td>
+		<td class="fooinfo">Route 225</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/dark-stone.png"></td>
+		<td class="fooinfo">Dusk Stone </font></td>
+		<td class="fooinfo">Evolves Murkrow and Misdreavus into Honchkrow and Mismagius</font></td>
+		<td class="fooinfo">Galactic Warehouse<br>
+		Victory Road<br>
+		Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/electricbooster.png"></td>
+		<td class="fooinfo">Electrizer </font></td>
+		<td class="fooinfo">Evolves Electabuzz into Electivire when equipped and traded</font></td>
+		<td class="fooinfo">Wild Elekid (Post-National Dex; FireRed must be in GBA slot to encounter; more common in Pearl)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/firestone.gif"></td>
+		<td class="fooinfo">Fire Stone </font></td>
+		<td class="fooinfo">A stone that can be used to evolve Growlithe, Vulpix and Eevee</font></td>
+		<td class="fooinfo">Fuego Ironworks<br>
+		The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/kings-rock.gif"></td>
+		<td class="fooinfo">King's Rock</td>
+		<td class="fooinfo">Used to evolve Poliwhirl and Slowpoke into Politoed and Slowking when equipped and traded</td>
+		<td class="fooinfo">Wild Poliwhirl (Post-National Dex)<br>
+		Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/leafstone.gif"></td>
+		<td class="fooinfo">Leaf Stone </font></td>
+		<td class="fooinfo">A stone that can be used to evolve Gloom, Weepinbell, Exeggcute, and Nuzleaf</font></td>
+		<td class="fooinfo">Floaroma Meadow<br>
+		The Underground</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/magmabooster.png"></td>
+		<td class="fooinfo">Magmarizer </font></td>
+		<td class="fooinfo">Evolves Magmar into Magmortar when equipped and traded</font></td>
+		<td class="fooinfo">Wild Magby (Post-National Dex; LeafGreen must be in GBA slot to encounter; more common in Diamond)</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/metal-coat.gif"></td>
+		<td class="fooinfo">Metal Coat</td>
+		<td class="fooinfo">Evolves Onix and Scyther into Steelix and Scizor when equipped and traded</td>
+		<td class="fooinfo">Iron Island<br>
+		Wild Magnemite and Beldum (Post-National Dex)<br>
+		Wild Steelix, Bronzor and Bronzong</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/moonstone.gif"></td>
+		<td class="fooinfo">Moon Stone </font></td>
+		<td class="fooinfo">A stone that can be used to evolve Nidorina, Nidorino, Clefairy, Jigglypuff and Skitty</font></td>
+		<td class="fooinfo">The Underground<br>
+		Wild Celfairy and Cleffa<br>
+            Wild Lunatone (Post-National Dex; Sapphire must be in GBA slot to encounter)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/round-stone.png"></td>
+		<td class="fooinfo">Oval Stone</font></td>
+		<td class="fooinfo">Evolves Happiny into Chansey when equipped and leveled at Morning or Day (4:00am - 7:59pm)</font></td>
+		<td class="fooinfo">Lost Tower<br>
+		Wild Chansey and Happiny</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/protector.png"></td>
+		<td class="fooinfo">Protector </font></td>
+		<td class="fooinfo">Evolves Rhydon into Rhyperior when equipped and traded</font></td>
+		<td class="fooinfo">Route 228</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sharp-claw.png"></td>
+		<td class="fooinfo">Razor Claw </font></td>
+		<td class="fooinfo">Evolves Sneasel into Weavile when equipped and leveled up at Night (8:00pm - 4:00am)</font></td>
+		<td class="fooinfo">Route 224<br>
+		Victory Road<br>
+		Battle Park</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sharp-fang.png"></td>
+		<td class="fooinfo">Razor Fang </font></td>
+		<td class="fooinfo">Evolves Gligar into Gliscor when equipped and leveled up at Night (8:00pm - 4:00am)</font></td>
+		<td class="fooinfo">Battle Park</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/spirit-world-cloth.png"></td>
+		<td class="fooinfo">Reaper Cloth </font></td>
+		<td class="fooinfo">Evolves Dusclops into Dusknoir when equipped and traded</font></td>
+		<td class="fooinfo">Route 229<br>
+		Turnback Cave</font></td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/light-stone.png"></td>
+		<td class="fooinfo">Shiny Stone</td>
+		<td class="fooinfo">	Evolves Togetic and Roselia into Togekiss and Roserade</td>
+		<td class="fooinfo">Route 228<br>
+		Iron Island<br>
+		Pickup Ability</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sunstone.gif"></td>
+		<td class="fooinfo">Sun Stone </font></td>
+		<td class="fooinfo">A stone that can be used to evolve Gloom and Sunkern</font></td>
+		<td class="fooinfo">The Underground<br>
+            Wild Solrock (Post-National Dex; Ruby must be in GBA slot to encounter)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/thunderstone.gif"></td>
+		<td class="fooinfo">Thunderstone</font></td>
+		<td class="fooinfo">A stone that can be used to evolve Pikachu and Eevee</font></td>
+		<td class="fooinfo">Sunnyshore City<br>
+            The Underground</td>
+	</tr>
+	<tr>
+		<td  align="center"><img src="/diamondpearl/items/upgrade.gif"></td>
+		<td class="fooinfo">Up-Grade</td>
+		<td class="fooinfo">Evolves Porygon into Porygon2 when equipped and traded</td>
+		<td class="fooinfo">Eterna City (Prof. Oak hands this to you after you visit the Pal Park)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/waterstone.gif"></td>
+		<td class="fooinfo">Water Stone</font></td>
+		<td class="fooinfo">A stone that can be used to evolve Poliwhirl, Shellder, Staryu, Eevee and Lombre</font></td>
+		<td class="fooinfo">Sunnyshore City<br>
+            The Underground</td>
+	</tr>
+</table><p>
+
+<a name="ball"><font size="4"><b><u>Poké Balls</u></b></font></a><p>
+
+<table class="dextable" align="center">
+	<tr>
+		<td class="fooevo"><font size="1" >Picture</td>
+		<td class="fooevo"><font size="1" >Name</td>
+		<td class="fooevo"><font size="1" >Effect</td>
+            <td class="fooevo"><font size="1" >Location</td>
+            <td class="fooevo"><font size="1" >Cost</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/preciousball.png"></td>
+		<td class="fooinfo">Cherish Ball</font></td>
+		<td class="fooinfo">Normal chance of catching a Pokémon</font></td>
+		<td class="fooinfo">Unobtainable within the game; holds Pokémon given away at official events</font></td>
+		<td class="fooinfo">N/A</font></td>            
+	</tr>
+      <tr>
+		<td  align="center"><font size="1" ><img src="/diamondpearl/items/dive-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Dive Ball</td>
+		<td class="fooinfo"><font size="1" >If underwater, a 3.5 times chance of catching a Pokémon; otherwise it's a normal chance of catching a Pokémon</td>
+		<td class="fooinfo">Solaceon Town</font></td>
+		<td class="fooinfo">N/A</font></td>
+	</tr>
+	
+      <tr >
+		<td class="cen"><img src="/diamondpearl/items/darkball.png"></td>
+		<td class="fooinfo"><font size="1" >Dusk Ball</font></td>
+		<td class="fooinfo"><font size="1" >x4 catch rate if Night-time or in dark areas</font></td>
+		<td class="fooinfo">Oreburgh City<br>
+            Solaceon Town<br>
+            Pokémart (Some)</font></td>
+		<td class="fooinfo">1,000</font></td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/greatball.gif"></td>
+		<td class="fooinfo"><font size="1" >Great Ball</td>
+		<td class="fooinfo"><font size="1" >x1.5 chance of catching a Pokémon than using a standard Poké Ball</td>
+		<td class="fooinfo"><font size="1" >Pokémart (Must have at least 3 Badges)<br>
+            Route 210<br>
+            Eterna Forest<br>
+            Pokémon Mansion<br>
+            Great Marsh<br>
+            Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo"><font size="1" >600</font></td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/healthball.png"></td>
+		<td class="fooinfo"><font size="1" >Heal Ball</font></td>
+		<td class="fooinfo"><font size="1" >Heals the Pokémon and removes status effects upon capture</font></td>
+		<td class="fooinfo"><font size="1" >Oreburgh City<br>
+            Solaceon Town<br>
+            Pokémart (Some)</font></td>
+		<td class="fooinfo"><font size="1" >300</font></td>
+	</tr>
+	<tr>
+		<td  align="center"><font size="1" ><img src="/diamondpearl/items/luxury-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Luxury Ball</td>
+		<td class="fooinfo"><font size="1" >Normal chance of catching a Pokémon; raises the captured Pokémon's Happiness rating once caught
+		<td class="fooinfo"><font size="1" >Pokémart (Some)<br>
+            Solaceon Town</font></td>
+		<td class="fooinfo"><font size="1" >1,000</font></td>
+		</td>
+	</tr>
+	<tr>
+		<td  align="center"><font size="1" ><img src="/diamondpearl/items/masterball.gif"></td>
+		<td class="fooinfo"><font size="1" >Master Ball</td>
+		<td class="fooinfo"><font size="1" >Captures wild Pokémon without fail</td>
+		<td class="fooinfo"><font size="1" >Galactic HQ<br>
+            Jubilife TV Station (ID must match with lotto numbers)</font></td>
+		<td class="fooinfo"><font size="1" >N/A</td>
+	</tr>
+	<tr>
+		<td  align="center"><font size="1" ><img src="/diamondpearl/items/nest-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Nest Ball</td>
+		<td class="fooinfo"><font size="1" >The lower the Pokémon's level, the higher the chance of capture is</td>
+		<td class="fooinfo"><font size="1" >Pokémart (Some)<br>
+            Solaceon Town</td>
+		<td class="fooinfo"><font size="1" >1,000</td>
+	</tr>
+	<tr>
+		<td  align="center"><font size="1" ><img src="/diamondpearl/items/net-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Net Ball</td>
+		<td class="fooinfo"><font size="1" >Normal Chance of Catching a Pokémon unless it's a Bug or Water type in which it's a 3x normal chance</td>
+		<td class="fooinfo"><font size="1" >Pokémart<br>
+                Solaceon Town<br>
+                Route 222</td>
+		<td class="fooinfo"><font size="1" >1,000</td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/safari-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Park Ball</td>
+		<td class="fooinfo"><font size="1" >Captures Pal Park-transfered Pokémon without fail</td>
+		<td class="fooinfo"><font size="1" >Pal Park (Cannot be used outside Pal Park)</td>
+		<td class="fooinfo"><font size="1" >N/A</td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/pokeball.gif"></td>
+		<td class="fooinfo"><font size="1" >Poké Ball</td>
+		<td class="fooinfo"><font size="1" >Normal chance of catching a Pokémon</td>
+		<td class="fooinfo"><font size="1" >Pokémart<br>
+Route 203<br>
+Route 205<br>
+Route 207 & 208<br>
+Great Marsh<br>
+Using Dowsing Machine Pokétch App.</td>
+		<td class="fooinfo"><font size="1" >200</td>
+
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/premium-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Premier Ball</td>
+		<td class="fooinfo"><font size="1" >Normal chance of catching a Pokémon</td>
+		<td class="fooinfo"><font size="1" >Purchase 10 Poké Balls to receive 1 Premier Ball</td>
+		<td class="fooinfo"><font size="1" >N/A</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/quickball.png"></td>
+		<td class="fooinfo">Quick Ball</font></td>
+		<td class="fooinfo">For every 5 turns in Battle, the capture rate decreases</font></td>
+		<td class="fooinfo"><font size="1" >Pokémart (Some)<br>
+            Solaceon Town</td>
+		<td class="fooinfo"><font size="1" >1,000</td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/repeat-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Repeat Ball</td>
+		<td class="fooinfo"><font size="1" >A 3x chance of capturing Pokémon if you already have one of the same breed, otherwise it's a normal chance of catching a Pokémon</td>
+		<td class="fooinfo"><font size="1" >Pokémart (Some)<br>
+            Solaceon Town</td>
+		<td class="fooinfo"><font size="1" >1,000</td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/safari-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Safari Ball</td>
+		<td class="fooinfo"><font size="1" >1.5x chance of catching a Pokémon</td>
+		<td class="fooinfo"><font size="1" >Great Marsh (Cannot be used outside Great Marsh)</td>
+		<td class="fooinfo"><font size="1" >N/A</td>
+
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/timer-ball.gif"></td>
+		<td class="fooinfo"><font size="1" >Timer Ball</td>
+		<td class="fooinfo"><font size="1" >For every ten turns in battle, the chance of catching the Pokémon rises</td>
+		<td class="fooinfo"><font size="1" >Pokémart (Some)<br>
+            Solaceon Town</td>
+		<td class="fooinfo"><font size="1" >1,000</td>
+	</tr>
+	<tr>
+		<td class="cen"><font size="1" ><img src="/diamondpearl/items/ultraball.gif"></td>
+		<td class="fooinfo"><font size="1" >Ultra Ball</td>
+		<td class="fooinfo"><font size="1" >2x chance of catching a Pokémon than using a standard Poké Ball</td>
+		<td class="fooinfo"><font size="1" >Pokémart (Must have at least 5 Badges)<br>
+            Route 210<br>
+            Route 225<br>
+            Iron Island<br>
+            Acuity Lakefront<br>
+            Stark Mountain<br>
+            Using Dowsing Machine Pokétch App.</font></td>
+		<td class="fooinfo"><font size="1" >1,200</td>
+	</tr>
+</table><p>
+<a name="key"><font size="4"><b><u>Key Items</u></b></font></a><p>
+
+<table class="dextable" align="center">
+	<tr>
+		<td width="32">
+		<b><font size="1" >Picture</td>
+		<td class="fooevo"><font size="1" >Name</td>
+		<td class="fooevo"><font size="1" >Effect</td>
+		<td class="fooevo"><font size="1" >Location</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/heavens-pipe.png"></td>
+		<td class="fooinfo">Azure Flute</font></td>
+		<td class="fooinfo">Plays a melody that's beyond this world; opens the stairway to Arceus</font></td>
+		<td class="fooinfo">N/A - Requires Nintendo Mystery Gift Event</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/bike.png"></td>
+		<td class="fooinfo">Bicycle</font></td>
+		<td class="fooinfo">Allows for faster travel. Press B to change gears</font></td>
+		<td class="fooinfo">Eterna City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/coin-case.png"></td>
+		<td class="fooinfo">Coin Case</font></td>
+		<td class="fooinfo">Used for storing Game Corner Coins</font></td>
+		<td class="fooinfo">Veilstone City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/coupon1.png"></td>
+		<td class="fooinfo">Coupon 1</font></td>
+		<td class="fooinfo">Coupon 1 of 3 for redeeming the Pokétch</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/coupon2.png"></td>
+		<td class="fooinfo">Coupon 2</font></td>
+		<td class="fooinfo">Coupon 2 of 3 for redeeming the Pokétch</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/coupon3.png"></td>
+		<td class="fooinfo">Coupon 3</font></td>
+		<td class="fooinfo">Coupon 3 of 3 for redeeming the Pokétch</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/explore-set.png"></td>
+		<td class="fooinfo">Explorer Kit</font></td>
+		<td class="fooinfo">Used for going into the Sinnoh Underground</font></td>
+		<td class="fooinfo">Eterna City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/accessory-box.png"></td>
+		<td class="fooinfo">Fashion Case</font></td>
+		<td class="fooinfo">Stores the Accessories for the Super Contests</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/galaxy-key.png"></td>
+		<td class="fooinfo">Galactic Key</font></td>
+		<td class="fooinfo">Opens the door to Team Galactic HQ</font></td>
+		<td class="fooinfo">Galactic HQ (Veilstone City)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/good-rod.png"></td>
+		<td class="fooinfo">Good Rod</font></td>
+		<td class="fooinfo">Hooks Water Pokémon of higher levels</font></td>
+		<td class="fooinfo">Route 209</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/adventure-notebook.png"></td>
+		<td class="fooinfo">Journal</font></td>
+		<td class="fooinfo">Records the in-game progress</font></td>
+		<td class="fooinfo">Twinleaf Town</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/crescent-feather.png"></td>
+		<td class="fooinfo">Lunar Wing</font</td>
+		<td class="fooinfo">Used for warding off the nightmares of child in Canalave City</font></td>
+		<td class="fooinfo">Fullmoon Island</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/members-card.png"></td>
+		<td class="fooinfo">Member Card</font></td>
+		<td class="fooinfo">A 50-year old Key for accessing the motel in Canalave City; allows access to battle Darkrai</i></font></td>
+		<td class="fooinfo">N/A - Requires Nintendo Mystery Gift Event</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/oaks-letter.png"></td>
+		<td class="fooinfo">Oak's Letter</font></td>
+		<td class="fooinfo">A Letter from Professor Oak to be taken to Route 224; allows access to battle Shaymin</i></font></td>
+		<td class="fooinfo">N/A - Requires Nintendo Mystery Gift Event</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/ancient-charm.png"></td>
+		<td class="fooinfo">Old Charm</font></td>
+		<td class="fooinfo">An ancient item for delivery to the elders in Celestic Town. Made from Pokémon bones</font></td>
+		<td class="fooinfo">Route 210</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/old-rod.png"></td>
+		<td class="fooinfo">Old Rod</font></td>
+		<td class="fooinfo">Hooks Water Pokémon</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/friends-album.png"></td>
+		<td class="fooinfo">Pal Pad</font></td>
+		<td class="fooinfo">Stores your friends Friend Codes</font></td>
+		<td class="fooinfo">Oreburgh City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/parcel.png"></td>
+		<td class="fooinfo">Parcel</font></td>
+		<td class="fooinfo">A parcel for your rival</font></td>
+		<td class="fooinfo">Twinleaf Town</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/pofin-case.png"></td>
+		<td class="fooinfo">Poffin Case</font></td>
+		<td class="fooinfo">Stores the Poffin (Pokébread) that you create from Berries</font></td>
+		<td class="fooinfo">Hearthome City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/point-card.png"></td>
+		<td class="fooinfo">Point Card</font></td>
+		<td class="fooinfo">Records your Battle Points from the Battle Tower</font></td>
+		<td class="fooinfo">Battle Park</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/poketore.png"></td>
+		<td class="fooinfo">Poké Radar</font></td>
+		<td class="fooinfo">Locates hidden Pokémon in the grass; requires 50 steps to charge</font></td>
+		<td class="fooinfo">Sandgem Town (Post-National Dex)</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/stickerpack.png"></td>
+		<td class="fooinfo">Seal Case</font></td>
+		<td class="fooinfo">Stores Seals for Poké Ball decorations</font></td>
+		<td class="fooinfo">Solaceon Town</td>
+
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/secret-potion.png"></td>
+		<td class="fooinfo">Secret Potion</font></td>
+		<td class="fooinfo">Used to heal Psyduck flock</font></td>
+		<td class="fooinfo">Valor Lakefront</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/psyduck-pail.png"></td>
+		<td class="fooinfo">Sprayduck</font></td>
+		<td class="fooinfo">Used to water Berry Trees</font></td>
+		<td class="fooinfo">Floaroma Town</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/warehouse-key.png"></td>
+		<td class="fooinfo">Storage Key</font></td>
+		<td class="fooinfo">Opens the door to Team Galactic Warehouse</font></td>
+		<td class="fooinfo">Veilstone City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/room-key.png"></td>
+		<td class="fooinfo">Suite Key</font></td>
+		<td class="fooinfo">Opens door at Grand Lake Hotel</font></td>
+		<td class="fooinfo">Route 213</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/super-rod.png"></td>
+		<td class="fooinfo">Super Rod</font></td>
+		<td class="fooinfo">Hooks Water Pokémon of much higher levels and different breeds</font></td>
+		<td class="fooinfo">Fight Area</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/town-map.png"></td>
+		<td class="fooinfo">Town Map</font></td>
+		<td class="fooinfo">Allows you to check the many areas of Sinnoh</font></td>
+		<td class="fooinfo">Jubilife City</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/vs-seeker.png"></td>
+		<td class="fooinfo">VS Seeker</font></td>
+		<td class="fooinfo">Allows you to rebattle trainers</font></td>
+		<td class="fooinfo">Route 207</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/powerplant-key.png"></td>
+		<td class="fooinfo">Works Key</font></td>
+		<td class="fooinfo">The key for accessing the Valley Windworks</font></td>
+		<td class="fooinfo">Floaroma Meadow</td>
+	</tr>
+</table><p>
+<a name="unob-key"><font size="4"><b><u>Unobtainable Key Items</u></b></font></a><p>
+
+<table class="dextable" align="center">
+	<tr>
+		<td width="32">
+		<b><font size="1" >Picture</b> 
+		</td>
+		<td class="fooinfo">
+		<b><font size="1" >Name</b> 
+		</td>
+		<td class="fooinfo">
+		<b><font size="1" >Effect</b> 
+		</td>
+		<td class="fooinfo">
+		<b><font size="1" >N/A Because</b> 
+		</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/boat-ticket.png"></td>
+		<td class="fooinfo">Boat Ticket</font></td>
+		<td class="fooinfo">Ticket for the Luxury Liner SS Anne</font></td>
+		<td class="fooinfo">The SS Anne is not in Sinnoh</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/contest-pass.png"></td>
+		<td class="fooinfo">Contest Pass</font></td>
+		<td class="fooinfo">Allows entry into Pokémon Contests</font></td>
+		<td class="fooinfo">Super Contests do not require passes to enter</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/volcano-rock.png"></td>
+		<td class="fooinfo">Magma Rock</font></td>
+		<td class="fooinfo">Mystical item that maintains the Stark Mountain's volcanic activity</font></td>
+		<td class="fooinfo">No actual purpose known</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/red-chain.png"></td>
+		<td class="fooinfo">Red Chain</font></td>
+		<td class="fooinfo">A mythical item created by the Sinnoh Legendary Trio to awaken Dialga/Palkia</font></td>
+		<td class="fooinfo">Dialga/Palkia awaken on their own</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/rule-book.png"></td>
+		<td class="fooinfo">Rule Book</font></td>
+		<td class="fooinfo">User's guide to online trading</font></td>
+		<td class="fooinfo">Users set guidelines for trading</td>
+        </tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/sticker-sack.png"></td>
+		<td class="fooinfo">Seal Sack</font></td>
+		<td class="fooinfo">Holds up to 10 Seals</font></td>
+		<td class="fooinfo">Replaced with Seal Case</td>
+	</tr>
+	<tr >
+		<td class="cen"><img src="/diamondpearl/items/treasure-sack.png"></td>
+		<td class="fooinfo">Treasure Sack</font></td>
+		<td class="fooinfo">Holds treasures found Underground</font></td>
+		<td class="fooinfo">Replaced with selections usable only in The Undergound</td>
+	</tr>
+</table><p>
+
+</main></div><!-- END id="content" -->
+
+
+<aside id="rbar">
+	<div class="navheader">Game Names</div>
+<div><a href="#">Pokémon Diamond<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12480;&#12452;&#12516;&#12514;&#12531;&#12489;</a><br />
+<a href="#">Pokémon Pearl<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12497;&#12540;&#12523;</a></div>
+	<div class="navheader">Console</div>
+<div><a href="/games/consoles/nintendods.shtml"><img src="/Toolbar/nds.png"" border=0><br />Nintendo DS</a></div>
+	<div class="navheader">Game Sections</div>
+<div><ul><li><a href="/diamondpearl/">Information</a></li>
+<li><a href="/pokedex-dp/">DPP Pokédex</a></li>
+<li><b>Pokémon</b></li>
+<li><a href="/diamondpearl/newpokes.shtml">New Pokémon</a></li>
+<li><a href="/diamondpearl/shinoudex.shtml">Sinnoh Pokédex</a></li>
+<li><a href="/diamondpearl/exclusives.shtml">DP Version Exclusives</a></li>
+<li><a href="/diamondpearl/national.shtml">National Pokédex</a></li>
+<li><a href="/diamondpearl/wildnonshinou.shtml">Wild Non-Sinnoh Pkmn</a></li>
+<li><a href="/diamondpearl/poketore.shtml">-Pokéradar Pokémon</a></li>
+<li><a href="/diamondpearl/swarms.shtml">-Swarming Pokémon</a></li>
+<li><a href="/diamondpearl/mansion.shtml">-Mansion Pokémon</a></li>
+<li><a href="/diamondpearl/gbapokemon.shtml">-GBA Pokémon Insertion</a></li>
+<li><a href="/diamondpearl/legendaries.shtml">Legendary Pokémon</a></li>
+<li><a href="/diamondpearl/unobtainables.shtml">Unobtainable Pokémon</a></li>
+<li><a href="/diamondpearl/sweethoney.shtml">Sweet Honey</a></li>
+<li><a href="/diamondpearl/evolution.shtml">New Evolution Methods</a></li>
+<li><a href="/diamondpearl/manaphy.shtml">The Manaphy Factor</a></li>
+<li><a href="/diamondpearl/deoxys.shtml">The Deoxys Factor</a></li>
+<li><a href="/diamondpearl/minomucchi.shtml">The Burmy Factor</a></li>
+<li><a href="/diamondpearl/rotom.shtml">The Rotom Factor</a></li>
+<li><a href="/diamondpearl/arceus.shtml">The Arceus Factor</a></li>
+<li><a href="/diamondpearl/mikaruge.shtml">The Spiritomb Factor</a></li>
+<li><a href="/games/feebas.shtml">The Feebas Factor</a></li>
+<li><b>Items & Moves</b></li>
+<li><a href="/diamondpearl/abilities.shtml">New Abilities</a></li>
+<li><a href="/diamondpearl/attacks.shtml">New Attacks</a></li>
+<li><a href="/diamondpearl/allattacks.shtml">All Attacks</a></li>
+<li><a href="/diamondpearl/items.shtml">Items</a></li>
+<li><a href="/diamondpearl/wilditems.shtml">Wild Hold Items</a></li>
+<li><a href="/diamondpearl/wilddouble.shtml">Wild Double Battles</a></li>
+<li><a href="/diamondpearl/tmhm.shtml">TMs & HMs</a></li>
+<li><a href="/diamondpearl/berries.shtml">Berries</a></li>
+<li><a href="/diamondpearl/pickup.shtml">PickUp Items</a></li>
+<li><b>Region & Characters</b></li>
+<li><a href="/diamondpearl/gymleaders.shtml">Sinnoh Gym Leaders</a></li>
+<li><a href="/diamondpearl/elite4.shtml">Sinnoh Elite Four</a></li>
+<li><a href="/diamondpearl/contest.shtml">Pokémon Super Contests</a></li>
+<li><a href="/diamondpearl/accessories.shtml">-Accessories</a></li>
+<li><a href="/diamondpearl/amity.shtml">Amity Square</a></li>
+<li><a href="/diamondpearl/tower.shtml">The Battle Tower</a></li>
+<li><a href="/diamondpearl/daily.shtml">Daily/Weekly Events</a></li>
+<li><a href="/diamondpearl/safari.shtml">Safari Zone</a></li>
+<li><a href="/diamondpearl/palpark.shtml">Pal Park</a></li>
+<li><a href="/diamondpearl/underground.shtml">Sinnoh Underground</a></li>
+<li><b>Features & Mechanics</b></li>
+<li><a href="/diamondpearl/mysterygift.shtml">Mystery Gift</a></li>
+<li><a href="/diamondpearl/battlechange.shtml">Battle Changes</a></li>
+<li><a href="/diamondpearl/breed.shtml">Breeding Changes</a></li>
+<li><a href="/diamondpearl/gender.shtml">Gender Differences</a></li>
+<li><a href="/diamondpearl/poketch.shtml">The Pokétch</a></li>
+<li><a href="/diamondpearl/stickers.shtml">PokéBall Seals</a></li>
+<li><a href="/diamondpearl/foreign.shtml">Foreign Dex Entries</a></li>
+<li><a href="/diamondpearl/time.shtml">The Time of Day</a></li>
+<li><a href="/diamondpearl/tutor.shtml">Move Tutors</a></li>
+<li><a href="/diamondpearl/trainercard.shtml">The Trainer Card</a></li>
+<li><a href="/diamondpearl/multiavatar.shtml">Multiplayer Avatars</a></li>
+<li><a href="/diamondpearl/mrgoods.shtml">Mr E Goods</a></li>
+<li><a href="/diamondpearl/massage.shtml">Massages</a></li>
+<li><a href="/diamondpearl/resort.shtml">The Ribbon Society</a></li>
+<li><a href="/diamondpearl/pofin.shtml">Baking Pofin</a></li>
+<li><a href="/diamondpearl/pokedex.shtml">New Pokédex Features</a></li>
+<li><a href="/diamondpearl/battlecontrol.shtml">Controlling Battle</a></li>
+<li><a href="/diamondpearl/wifi.shtml">WiFi</a></li>
+<li><a href="/diamondpearl/3rdgentrade.shtml">Cross-Gen Trading</a></li>
+<li>Pre-Release</li>
+<li><a href="/diamondpearl/pics.shtml">Pre-Release Pictures</a></li>
+<li><a href="/diamondpearl/pre-pokemon.shtml">Pre-Release New Pokémon Page</a></li></ul></div>
+	<div class="navheader">Picture</div>
+<div><img src="/diamondpearl/battle.jpg"" width="140"></div>
+	<div class="navheader">Details</div>
+<div><b>Developer:</b><div align="right">GameFreak</div>
+<b>Genre:</b><div align="right">RPG</div>
+<b>Players:</b><div align="right">1-4</div>
+<b>Menu Icon</b><br /><div align="center"><img src="/Toolbar/icon/diamond.png"" alt="Icon" title="Icon" /> <img src="/Toolbar/icon/pearl.png"" alt="Icon" title="Icon" /></div></div>
+	<div class="navheader">Release Date</div>
+<div><b>Japan</b>: September 28th 2006<br />
+<b>US</b>: April 22nd 2007<br />
+<b>Europe</b>: July 27th 2007</div>
+
+	</aside>
+</div><!-- END id="wrapper" -->
+
+
+
+
+
+<footer id="footer">
+	<div class="copyright">
+		<a href="#top" alt="Top of Page" title="Top of Page" class="totop"></a>
+
+		All Content is &copy; Copyright of Serebii.net 1999-2026. |
+		<a href="/privacy.shtml">Privacy Policy</a> |
+		<a class="nn-cmp-show" href="#">Manage Cookie Settings</a><br/>
+		Pokémon and All Respective Names are Trademark &amp; &copy; of Nintendo 1996-2026<br /><br />
+<a href="https://www.patreon.com/serebiinet" target="blank" rel="nofollow"></u>Support us on Patreon</u></a>
+	</div>
+
+	<div style="height:102px">
+		<div id="nn_lb2"></div><div id="nn_mobile_lb2"></div>
+<div id="celtra-reveal-wrapper" style="position:fixed; height: auto; width: 100%">
+<div id="nn_1by1"></div>
+</div>
+	</div>
+<script data-cfasync="false" async src="//cdn.intergient.com/1025662/76683/ramp.js"></script>
+</footer>
+
+<!-- 
+#######################################
+###############START Page #############
+#######################################
+-->
+
+</body>
+
+</html>

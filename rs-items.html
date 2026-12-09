@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>Pokémon Ruby & Sapphire - Items</title>
+
+<script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+
+<meta http-equiv="imagetoolbar" CONTENT="no">
+	<link rel="stylesheet" type="text/css" href="/style/layout.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1" id="viewport-meta">
+
+<!-- GDPR Compliancy -->
+<style>
+body {
+	--cmpBgColor: #507C36;
+	--cmpTextColor: #000000;
+	--cmpLinkColor: #ffffff;
+	--cmpPurposesColor: #000000;
+	--cmpBrandColor: #000000;
+	--cmpLogo: url('https://www.serebii.net/extralogo.png');
+}
+</style>
+<!-- GDPR Compliancy -->
+
+<link rel="search" href="/serebii-opensearch.xml" type="application/opensearchdescription+xml" title="Serebii Open Search" />
+<link rel="shortcut icon" href="/favicon.ico" />
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-128947957-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-128947957-1');
+</script>
+<!-- Place the below code anywhere you like in the <head> (higher is better) -->
+
+
+
+<link rel="stylesheet" href="/style/tablenew.css" type="text/css" media="screen" />
+
+
+</head>
+<body>
+<script type="text/javascript">
+	var viewport_meta = document.getElementById('viewport-meta');
+	var viewport_timer;
+
+	// these body*Class are reused in the lbar mobile menu
+	function bodyAddClass(className){
+		if(document.body) document.body.classList.add(className);
+	}
+	function bodyRemoveClass(className){
+		if(document.body) document.body.className = document.body.className.replace(className,"");
+	}
+
+	function viewport_set() {
+		// Define our viewport meta values
+		var viewports = {
+			default: viewport_meta.getAttribute('content'),
+			mobileL: 'width=device-width,initial-scale=0.75',
+			mobileM: 'width=device-width,initial-scale=0.5',
+			mobileS: 'width=device-width,initial-scale=0.4'
+		};
+
+		// Change the viewport value based on screen.width
+		if(screen.width < 370){
+			viewport_meta.setAttribute('content', viewports.mobileS);
+			bodyAddClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if(screen.width < 505){
+			viewport_meta.setAttribute('content', viewports.mobileM);
+			bodyRemoveClass("nav_mobileS");
+			bodyAddClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if (screen.width < 760){
+			viewport_meta.setAttribute('content', viewports.mobileL);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyAddClass("nav_mobileL");
+		} else{
+			viewport_meta.setAttribute('content', viewports.default);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		}
+	}
+
+	// Set the correct viewport value on page load
+	viewport_set();
+
+	/* attach listener to (delay) set the correct viewport after device orientation change or resize. also onload so the nav_mobile* class gets added to body AFTER <body> has loaded */
+	if(window.addEventListener){
+		window.addEventListener('load', viewport_set);
+		window.addEventListener('resize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	} else{
+		window.attachEvent('onload', viewport_set)
+		window.attachEvent('onresize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	}
+
+</script>
+
+
+<header id="header">
+	<div class="banner">
+		<a href="/"><img src="/Banner.jpg" alt="Serebii.net Header" style="height:139px"></a>
+	</div>
+
+	<nav class="quicklinks">
+		<ul>
+			<li><b>Quick Links</b></li>
+			<li><a href="/index2.shtml">Home</a></li>
+			<li><a href="https://forums.serebii.net/" target="blank">Forums</a></li>
+			<li><a href="mailto:webmaster@serebii.net">Contact</a></li>
+			<li><a href="/discord.shtml">Discord</a></li>
+			<li><a href="/pokemon">Pokédex Hub</a></li>
+			<li><a href="/pokedex-sv">Scarlet & Violet Pokédex</a></li>
+			<li><a href="/pokedex-champions">Champions Pokédex</a></li>
+			<li><a href="/pokearth">Pokéarth</a></li>
+
+			<li class="search">
+				<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+					<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+					<input type="hidden" name="cof" value="FORID:11" />
+					<input name="q" type="text" size="20" />
+					<input type="submit" name="sa" value="Search" />
+				</form>
+				<script type="text/javascript" src="//www.google.com/coop/cse/brand?form=searchbox_018410473690156091934%3A6gahkiyodbi"></script>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+
+
+<div id="wrapper">
+
+<ul id="tbar_sticky">
+	<li>
+		<a href="#lbar" class="navheader" id="tbar_lbar_open"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+	<li>
+		<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+			<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+			<input type="hidden" name="cof" value="FORID:11" />
+			<input name="q" type="search" placeholder="Search Serebii.net..." />
+		</form>
+	</li>
+	<li>
+		<a href="#rbar" class="navheader" id="tbar_rbar_open" style="padding-right:20px"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+</ul>
+<div id="tbar_backdrop"></div>
+
+<nav id="lbar">
+	<ul id="lbar_ul">
+		<li>
+			<a href="/" class="navheader">Databases</a>
+			<ul>
+				<li><a href="/index2.shtml">News</a>
+				<li><a href="/archive.shtml">Archived news</a></li>
+				<li><a href="/pokemon/"><b>Pokédex</b></a></li>
+				<li><a href="/pokedex/">-Red/Blue Pokédex</a></li>
+				<li><a href="/pokedex-gs/">-Gold/Silver Pokédex</a></li>
+				<li><a href="/pokedex-rs/">-Ruby/Sapphire Pokédex</a></li>
+				<li><a href="/pokedex-dp/">-Diamond/Pearl Pokédex</a></li>
+				<li><a href="/pokedex-bw/">-Black/White Pokédex</a></li>
+				<li><a href="/pokedex-xy/">-X & Y Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Sun & Moon Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Let's Go Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Sword & Shield Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-BDSP Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Legends: Arceus Pokédex</a></li>
+				<li><a href="/pokemongo/pokemon/">-GO Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Scarlet & Violet Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Legends: Z-A Pokédex</a></li>
+				<li><a href="/pokedex-champions/">-Champions Pokédex</a></li>
+
+				<li><strong>Attackdex</strong></li>
+				<li><a href="/attackdex-rby/">-Gen 1 Attackdex</a></li>
+				<li><a href="/attackdex-gs/">-Gen 2 Attackdex</a></li>
+				<li><a href="/attackdex/">-Gen 3 Attackdex</a></li>
+				<li><a href="/attackdex-dp/">-Gen 4 Attackdex</a></li>
+				<li><a href="/attackdex-bw/">-Gen 5 Attackdex</a></li>
+				<li><a href="/attackdex-xy/">-Gen 6 Attackdex</a></li>
+				<li><a href="/attackdex-sm/">-Gen 7 Attackdex</a></li>
+				<li><a href="/attackdex-swsh/">-Gen 8 Attackdex</a></li>
+				<li><a href="/attackdex-sv/">-Gen 9 Attackdex</a></li>
+				<li><a href="/attackdex-champions/">-Champions Attackdex</a></li>
+				<li><a href="/itemdex/">ItemDex</a></li>
+				<li><a href="/pokearth/">Pokéarth</a></li>
+				<li><a href="/abilitydex/">Abilitydex</a></li>
+				<li><a href="/spindex/">Spin-Off Pokédex</a></li>
+				<li><a href="/spindex-dp/">Spin-Off Pokédex DP</a></li>
+				<li><a href="/spindex-bw/">Spin-Off Pokédex BW</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/movies/dex/">Cinematic Pokédex</a></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/games/iv-calcsv.shtml">-Scarlet/Violet IV Calc.</a></li>
+				<li><a href="/potw-champions">Pokémon of the Week</a></li>
+				<li><a href="/potw-champions/">-Champions</a></li>
+				<li><a href="/potw-sv/">-9th Gen</a></li>
+				<li><a href="/potw-swsh/">-8th Gen</a></li>
+				<li><a href="/potw-sm/">-7th Gen</a></li>
+				<li><a href="/pokemon/timeline.shtml">Pokémon Timeline</a></li>
+				<li><a href="/pokemoncenter/">Pokémon Centers</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/pokemonxp/">PokémonXP</a></li>
+
+				<li><a href="/music/projectvoltage">Hatsune Miku Project Voltage</a></li>
+				<li><a href="/museums/">Pokémon in Museums & Exhibitions</a></li>
+				<li><a href="/pokemon/vangoghmuseum/">-Pokémon x Van Gogh</a></li>
+				<li><a href="/pokemonday/">Pokémon Day</a></li>
+				<li><a href="/presentations">Pokémon Presentations</a></li>
+				<li><a href="/lego/">LEGO Pokémon</a></li>
+				<li><a href="/pokemonshirts/">Pokémon Shirts</a></li>
+				<li><a href="/themeparks/">Theme Parks</a></li>
+				<li><a href="https://advent.serebii.net" target="blank">Advent Calendar</a></li>
+				<li><a href="https://forums.serebii.net" target="blank">Forums</a></li>
+				<li><a href="/discord.shtml">Discord Chat</a></li>		
+				<li><a href="/games/currentevents.shtml">Current & Upcoming Events</a></li>
+				<li><a href="/events">Event Database</a></li>
+				<li><a href="/scarletviolet/pokemon.shtml">9th Generation Pokémon</a></li>
+				<li><a href="/scarletviolet/dlc-pokemon.shtml">-New Pokémon in DLC</a></li>
+				<li><a href="/scarletviolet/paldeanforms.shtml">-Paldean Form Pokémon</a></li>
+
+			</ul>
+		</li>
+
+
+		<li>
+			<a href="/anime/" class="navheader">Anime & TV</a>
+			<ul>
+				<li><a href="/anime/epiguide/">Episode Listings & Pictures</a></li>
+				<li><a href="/anime/dex/">AniméDex</a></li>
+				<li><a href="/anime/characters/">Character Bios</a></li>
+				<li><a href="/anime/epiguide/indigo/">The Indigo League</a></li>
+				<li><a href="/anime/epiguide/orange/">The Orange League</a></li>
+				<li><a href="/anime/epiguide/johto/">The Johto Saga</a></li>
+				<li><a href="/anime/epiguide/houen/">The Saga in Hoenn!</a></li>
+				<li><a href="/anime/epiguide/kanto/">Kanto Battle Frontier Saga!</a></li>
+				<li><a href="/anime/epiguide/shinou/">The Sinnoh Saga!</a></li>
+				<li><a href="/anime/epiguide/bestwishes/">Best Wishes - Unova Saga</a></li>
+				<li><a href="/anime/epiguide/xy/">XY - Kalos Saga</a></li>
+				<li><a href="/anime/epiguide/sunmoon/">Sun & Moon - Alola Saga</a></li>
+				<li><a href="/anime/epiguide/pokemon/">Pokémon Journeys - Galar Saga</a></li>
+				<li><a href="/anime/epiguide/pokemonmaster/">Pokémon Aim To Be A Pokémon Master</a></li>
+				<li><a href="/anime/epiguide/pokemon2023/">Pokémon Horizons - Paldea Saga</a></li>
+				<li><a href="/anime/epiguide/chronicles/">Pokémon Chronicles</a></li>	
+				<li><a href="/anime/epiguide/specials/">The Special Episodes</a></li>
+				<li><a href="/anime/banned.shtml">The Banned Episodes</a></li>
+				<li><a href="/anime/shiny/">Shiny Pokémon</a></li>
+<li><b>Other Web Series</b></li>
+				<li><a href="/anime/epiguide/generations/">Pokémon Generations</a></li>
+				<li><a href="/anime/epiguide/twilightwings/">Pokémon Twilight Wings</a></li>
+				<li><a href="/anime/epiguide/evolutions/">Pokémon Evolutions</a></li>
+				<li><a href="/anime/hisuiansnow/">Pokémon: Hisuian Snow</a></li>
+				<li><a href="/anime/paldeanwinds/">Pokémon: Paldean Winds</a></li>
+				<li><a href="/anime/poketoon/">PokéToon</a></li>
+				<li><a href="/anime/other/pathtothepeak/">Path to the Peak</a></li>
+				<li><a href="/anime/other/pokeminutes/">PokéMinutes</a></li>
+				<li><a href="/anime/other/pokevideodex/">PokéVideoDex</a></li>
+				<li><a href="/anime/other/goodmorningwithpokemon/">Good Morning with Pokémon</a></li>
+				<li><a href="/anime/other/">Other Animations</a></li>
+				<li><b>Other Series</b></li>
+				<li><a href="/pokemonconcierge/">Pokémon Concierge</a></li>
+				<li><a href="/pokemontales/">Pokémon Tales: The Misadventures of Sirfetch'd & Pichu</a></li>
+
+				<li><b>Live Action</b></li>
+				<li><a href="/poketsume/">PokéTsume</a></li>
+
+
+			</ul>
+		</li>
+
+		<li>
+			<a href="/games/" class="navheader">Video Games</a>
+			<ul>
+				<li><a href="/pokemon/generation10.shtml"><b>Gen X</b></li>
+				<li><a href="/windswaves/">Winds & Waves</a></li>
+
+				<li><a href="/pokemon/generation9.shtml"><b>Gen IX</b></a></li>
+				<li><a href="/scarletviolet/">Scarlet & Violet</a></li>
+				<li><a href="/legendsz-a/">Legends: Z-A</a></li>
+				<li><a href="/pokemonchampions/">Pokémon Champions</a></li>
+				<li><a href="/pokemonpokopia/">Pokémon Pokopia</a></li>
+				<li><a href="/pokemonfriends/">Pokémon Friends</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/pokemonsleep/">Pokémon Sleep</a></li>
+				<li><a href="/detectivepikachureturns/">Detective Pikachu Returns</a></li>
+				<li><a href="/tcgpocket/">Pokémon TCG Pocket</a></li>
+
+				<li><a href="/pokemon/generation8.shtml"><b>Gen VIII</b></a></li>
+				<li><a href="/swordshield/">Sword & Shield</a></li>
+				<li><a href="/brilliantdiamondshiningpearl/">Brilliant Diamond & Shining Pearl</a></li>
+				<li><a href="/legendsarceus/">Pokémon Legends: Arceus</a></li>
+				<li><a href="/pokemonhome/">Pokémon HOME</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/dungeonrescueteamdx/">Pokémon Mystery Dungeon Rescue Team DX</a></li>
+				<li><a href="/pokemonsmile/">Pokémon Smile</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/newpokemonsnap/">New Pokémon Snap</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+
+				<li><a href="/pokemon/generation7.shtml"><b>Gen VII</b></a></li>
+				<li><a href="/sunmoon/">Sun & Moon</a></li>
+				<li><a href="/ultrasunultramoon/">Ultra Sun & Ultra Moon</a></li>
+				<li><a href="/letsgopikachueevee/">Let's Go, Pikachu! & Let's Go, Eevee!</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/magikarpjump/">Pokémon: Magikarp Jump</a></li>
+				<li><a href="/rumblerush/">Pokémon Rumble Rush</a></li>
+				<li><a href="/pokkendx/">Pokkén Tournament DX</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/quest/">Pokémon Quest</a></li>
+				<li><a href="/smashbrosultimate/">Super Smash Bros. Ultimate</a></li>
+				<li><a href="/pokemon/generation6.shtml"><b>Gen VI</b></a></li>
+				<li><a href="/xy/">X & Y</a></li>
+				<li><a href="/omegarubyalphasapphire/">Omega Ruby & Alpha Sapphire</a></li>
+				<li><a href="/bank/">Pokémon Bank</a></li>
+				<li><a href="/battletrozei/">Pokémon Battle TrozeiPokémon Link: Battle</a></li>
+				<li><a href="/artacademy/">Pokémon Art Academy</a></li>
+				<li><a href="/bandofthieves/">The Band of Thieves & 1000 Pokémon</a></li>
+				<li><a href="/shuffle/">Pokémon Shuffle</a></li>
+				<li><a href="/rumbleworld/">Pokémon Rumble World</a></li>
+				<li><a href="/supermysterydungeon/">Pokémon Super Mystery Dungeon</a></li>
+				<li><a href="/picross/">Pokémon Picross</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/pokken/">Pokkén Tournament</a></li>
+				<li><a href="/duel/">Pokémon Duel</a></li>
+				<li><a href="/smashbros3dswiiu/">Smash Bros for 3DS/Wii U</a></li>
+				<li><a href="/games/badge/">Nintendo Badge Arcade</a></li>
+				<li><a href="/pokemon/generation5.shtml"><b>Gen V</b></a></li>
+				<li><a href="/blackwhite/">Black & White</a></li>
+				<li><a href="/black2white2/">Black 2 & White 2</a></li>
+				<li><a href="/dreamradar/">Pokémon Dream Radar</a></li>
+				<li><a href="/trettalab/">Pokémon Tretta Lab</a></li>
+				<li><a href="/rumbleu/">Pokémon Rumble U</a></li>
+				<li><a href="/dungeoninfinity/">Mystery Dungeon: Gates to Infinity</a></li>
+				<li><a href="/conquest/">Pokémon Conquest</a></li>
+				<li><a href="/pokepark2/">PokéPark 2: Wonders Beyond</a></li>
+				<li><a href="/rumble2/">Pokémon Rumble Blast</a></li>
+				<li><a href="/pokedex3d/">Pokédex 3D</a></li>
+				<li><a href="/pokedex3dpro/">Pokédex 3D Pro</a></li>
+				<li><a href="/typingds/">Learn With Pokémon: Typing Adventure</a></li>
+				<li><a href="/card/howtoplayds/">TCG How to Play DS</a></li>
+				<li><a href="/pokedexios/">Pokédex for iOS</a></li>
+				<li><a href="/pokemon/generation4.shtml"><b>Gen IV</b></a></li>
+				<li><a href="/diamondpearl/">Diamond & Pearl</a></li>
+				<li><a href="/platinum/">Platinum</a></li>
+				<li><a href="/heartgoldsoulsilver/">Heart Gold & Soul Silver</a></li>
+				<li><a href="/ranger3/">Pokémon Ranger: Guardian Signs</a></li>
+				<li><a href="/melee/">Pokémon Rumble</a></li>
+				<li><a href="/dungeon3/">Mystery Dungeon: Blazing, Stormy & Light Adventure Squad</a></li>
+				<li><a href="/pokepark/">PokéPark Wii - Pikachu's  Adventure</a></li>
+				<li><a href="/battle/">Pokémon Battle Revolution</a></li>
+				<li><a href="/dungeonsky/">Mystery Dungeon - Explorers of Sky</a></li>
+				<li><a href="/ranger2/">Pokémon Ranger: Shadows of Almia</a></li>
+				<li><a href="/dungeon2/">Mystery Dungeon - Explorers of Time & Darkness</a></li>
+				<li><a href="/ranch/">My Pokémon Ranch</a></li>
+				<li><a href="/ssbb/">Smash Bros Brawl</a></li>
+				<li><a href="/pokemon/generation3.shtml"><b>Gen III</b></a></li>
+				<li><a href="/rubysapphire/">Ruby & Sapphire</a></li>
+				<li><a href="/fireredleafgreen/">Fire Red & Leaf Green</a></li>
+				<li><a href="/emerald/">Emerald</a></li>
+				<li><a href="/colosseum/">Pokémon Colosseum</a></li>
+				<li><a href="/xd/">Pokémon XD: Gale of Darkness</a></li>
+				<li><a href="/dash/">Pokémon Dash</a></li>
+				<li><a href="/pokemon_channel/">Pokémon Channel</a></li>
+				<li><a href="/pokemon_box/">Pokémon Box: RS</a></li>
+				<li><a href="/pinball_rs/">Pokémon Pinball RS</a></li>
+				<li><a href="/ranger/">Pokémon Ranger</a></li>
+				<li><a href="/mysteriousdungeon/">Mystery Dungeon Red & Blue</a></li>
+				<li><a href="/torouze/">PokémonTrozei</a></li>
+				<li><a href="/pikachu/">Pikachu DS Tech Demo</a></li>
+				<li><a href="/pokeparkfish/">PokéPark Fishing Rally</a></li>
+				<li><a href="/e-reader/">The E-Reader</a></li>
+				<li><a href="/pokemate/">PokéMate</a></li>
+				<li><a href="/pokemon/generation2.shtml"><b>Gen II</b></a></li>
+				<li><a href="/gs/">Gold/Silver</a></li>
+				<li><a href="/crystal/">Crystal</a></li>
+				<li><a href="/stadium2/">Pokémon Stadium 2</a></li>
+				<li><a href="/puzzlechallenge/">Pokémon Puzzle Challenge</a></li>
+				<li><a href="/mini/">Pokémon Mini</a></li>
+				<li><a href="/smash_bros_2/">Super Smash Bros. Melee</a></li>
+				<li><a href="/pokemon/generation1.shtml"><b>Gen I</b></a></li>
+				<li><a href="/rb/">Red, Blue & Green</a></li>
+				<li><a href="/yellow/">Yellow</a></li>
+				<li><a href="/puzzleleague/">Pokémon Puzzle League</a></li>
+				<li><a href="/snap/">Pokémon Snap</a></li>
+				<li><a href="/pinball/">Pokémon Pinball</a></li>
+				<li><a href="/stadiumjp/">Pokémon Stadium (Japanese)</a></li>
+				<li><a href="/stadium/">Pokémon Stadium</a></li>
+				<li><a href="/tradingcardgamegb/">Pokémon Trading Card Game GB</a></li>
+				<li><a href="/smash_bros/">Super Smash Bros.</a></li>
+
+				<li><strong>Miscellaneous</strong></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/games/others.shtml">In Other Games</a></li>
+				<li><a href="/games/virtualconsole.shtml">Virtual Console</a></li>
+				<li><a href="/games/consoles.shtml">Special Edition Consoles</a></li>
+				<li><a href="/games/themes.shtml">Pokémon 3DS Themes</a></li>
+				<li><a href="/apps">Smartphone & Tablet Apps</a></li>
+				<li><a href="/virtualpet">Virtual Pets</a></li>
+				<li><a href="/amiibo">amiibo</a></li>
+				<li><a href="/nintendoswitchonline/">Nintendo Switch Online & Icons</a></li>
+				<li><strong>Board Game</strong></li>
+				<li><a href="/pokemongoita">Pokémon Goita</a></li>
+				<li><strong>Arcade</strong></li>
+				<li><a href="/frienda">Pokémon FRIENDA</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/manga/" class="navheader">Manga</a>
+			<ul>
+				<li><a href="/manga/">General Information</a>
+				<li><a href="/manga/dex">MangaDex</a></li>
+				<li><a href="/manga/characters">Character BIOs</a></li>
+				<li><a href="/manga/characters-new">Detailed BIOs</a></li>
+				<li><a href="/manga/chapter.shtml">Chapter Guides</a></li>
+				<li><a href="/manga/volume.shtml">Volume Guides</a></li>
+				<li><a href="/manga/rby/">RBG Series</a></li>
+				<li><a href="/manga/yellow/">Yellow Series</a></li>
+				<li><a href="/manga/gsc/">GSC Series</a></li>
+				<li><a href="/manga/rs/">RS Series</a></li>
+				<li><a href="/manga/frlg/">FRLG Series</a></li>
+				<li><a href="/manga/bf/">Emerald Series</a></li>
+				<li><a href="/manga/dp/">DP Series</a></li>
+				<li><a href="/manga/pt/">Platinum Series</a></li>
+				<li><a href="/manga/hgss/">HGSS Series</a></li>
+				<li><a href="/manga/bw/">BW Series</a></li>
+				<li><a href="/manga/b2w2/">B2W2 Series</a></li>
+				<li><a href="/manga/xy/">XY Series</a></li>
+				<li><a href="/manga/oras/">ORAS Series</a></li>
+				<li><a href="/manga/sunmoon/">SM Series</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Movies</a>
+			<ul>
+				<li><strong>Anime</strong></li>
+				<li><a href="/movies/mewtwo/origin/">The Origin of Mewtwo</a></li>
+				<li><a href="/movies/mewtwo/">Mewtwo Strikes Back</a></li>
+				<li><a href="/movies/lugia/">The Power of One</a></li>
+				<li><a href="/movies/entei/">Spell Of The Unown</a></li>
+				<li><a href="/anime/epiguide/specials/002.shtml">Mewtwo Returns</a></li>
+				<li><a href="/movies/serebii/">Celebi: Voice of the Forest</a></li>
+				<li><a href="/movies/latias_latios/">Pokémon Heroes</a></li>
+				<li><a href="/movies/jirachi/">Jirachi - Wish Maker</a></li>
+				<li><a href="/movies/deoxys/">Destiny Deoxys!</a></li>
+				<li><a href="/movies/mew/">Lucario and the Mystery of Mew!</a></li>
+				<li><a href="/movies/kyogre/">Pokémon Ranger & The Temple of the Sea!</a></li>
+				<li><a href="/movies/dp/">The Rise of Darkrai!</a></li>
+				<li><a href="/movies/giratina/">Giratina & The Sky Warrior!</a></li>
+				<li><a href="/movies/arceus/">Arceus and the Jewel of Life</a></li>
+				<li><a href="/movies/celebi/">Zoroark - Master of Illusions</a></li>
+				<li><a href="/movies/victini/">Black: Victini & ReshiramWhite: Victini & Zekrom</a></li>
+				<li><a href="/movies/kyurem/">Kyurem VS The Sword of Justice</a></li>
+				<li><a href="/movies/meloetta/">-Meloetta's Midnight Serenade</a></li>
+				<li><a href="/movies/genesect/">Genesect and the Legend Awakened</a></li>
+				<li><a href="/movies/xy/">Diancie & The Cocoon of Destruction</a></li>
+				<li><a href="/movies/hoopa/">Hoopa & The Clash of Ages</a></li>
+				<li><a href="/movies/volcanion/">Volcanion and the Mechanical Marvel</a></li>
+				<li><a href="/movies/pokemon20/">Pokémon I Choose You!</a></li>
+				<li><a href="/movies/thepowerofus/">Pokémon The Power of Us</a></li>
+				<li><a href="/movies/mewtwoevolution/">Mewtwo Strikes Back Evolution</a></li>
+				<li><a href="/movies/secretsofthejungle/">Secrets of the Jungle</a></li>
+				<li><a href="/movies/pokemonwildcard/">Wild Card</a></li>
+				<li><strong>Live Action</strong></li>
+				<li><a href="/movies/detectivepikachu/">Pokémon Detective Pikachu</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Pikachu Shorts</a>
+			<ul>
+				<li><a href="/movies/pikachu1/">Pikachu's Summer Vacation</a></li>
+				<li><a href="/movies/pikachu2/">Pikachu's Rescue Adventure</a></li>
+				<li><a href="/movies/pikachu3/">Pikachu And Pichu</a></li>
+				<li><a href="/movies/pikachu4/">Pikachu's PikaBoo</a></li>
+				<li><a href="/movies/pikachu5/">Camp Pikachu!</a></li>
+				<li><a href="/movies/pikachu6/">Gotta Dance!!</a></li>
+				<li><a href="/movies/pikachu7/">Pikachu's Summer Festival!</a></li>
+				<li><a href="/movies/pikachu8/">Pikachu's Ghost Festival!</a></li>
+				<li><a href="/movies/pikachu9/">Pikachu's Island Adventure!</a></li>
+				<li><a href="/movies/pikachu10/">Pikachu's Exploration Club</a></li>
+				<li><a href="/movies/pikachu11/">Pikachu's Great Ice Adventure</a></li>
+				<li><a href="/movies/pikachu12/">Pikachu's Sparkling Search</a></li>
+				<li><a href="/movies/pikachu13/">Pikachu's Really Mysterious Adventure</a></li>
+				<li><a href="/movies/eevee/">Eevee & Friends</a></li>
+				<li><a href="/movies/klefki/">Pikachu, What's This Key?</a></li>
+				<li><a href="/movies/pikachumusic/">Pikachu & The Pokémon Music Squad</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/card/" class="navheader">Trading Cards</a>
+			<ul>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/card/dex/extra">-Extra Pokémon Types</a></li>
+				<li><a href="/card/dex/trainers">Trainer Cards</a></li>
+				<li><a href="/card/dex/energy">Energy Cards</a></li>
+				<li><a href="/card/dex/extra/altart.shtml">Alternate Art Cards</a></li>
+				<li><a href="/card/raidbattles">Raid Battles</a></li>
+				<li><a href="/card/classic/">Pokémon TCG Classic</a></li>
+				<li><a href="/card/english.shtml"><b>English Sets</b></a></li>
+				<li><a href="/card/flowingfists/">-Flowing Fists</a></li>
+				<li><a href="/card/deltareign/">-Delta Reign</a></li>
+				<li><a href="/card/30thcelebration/">-30th Celebration</a></li>
+				<li><a href="/card/pitchblack/">-Pitch Black</a></li>
+				<li><a href="/card/chaosrising/">-Chaos Rising</a></li>
+				<li><a href="/card/perfectorder/">-Perfect Order</a></li>
+				<li><a href="/card/ascendedheroes/">-Ascended Heroes</a></li>
+				<li><a href="/card/phantasmalflames/">-Phantasmal Flames</a></li>
+				<li><a href="/card/megaevolution/">-Mega Evolution</a></li>
+				<li><a href="/card/blackbolt/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare/">-White Flare</a></li>
+				<li><a href="/card/destinedrivals/">-Destined Rivals</a></li>
+				<li><a href="/card/journeytogether/">-Journey Together</a></li>
+				<li><a href="/card/prismaticevolutions/">-Prismatic Evolutions</a></li>
+				<li><a href="/card/surgingsparks/">-Surging Sparks</a></li>
+				<li><a href="/card/stellarcrown/">-Stellar Crown</a></li>
+				<li><a href="/card/shroudedfable/">-Shrouded Fable</a></li>
+				<li><a href="/card/twilightmasquerade/">-Twilight Masquerade</a></li>
+				<li><a href="/card/temporalforces/">-Temporal Forces</a></li>
+				<li><a href="/card/paldeanfates/">-Paldean Fates</a></li>
+				<li><a href="/card/paradoxrift/">-Paradox Rift</a></li>
+				<li><a href="/card/151/">-151</a></li>
+				<li><a href="/card/obsidianflames/">-Obsidian Flames</a></li>
+				<li><a href="/card/paldeaevolved/">-Paldea Evolved</a></li>
+				<li><a href="/card/scarletviolet/">-Scarlet Violet</a></li>
+				<li><a href="/card/swsh.shtml">-SWSH Series</a></li>
+				<li><a href="/card/sm.shtml">-SM Series</a></li>
+				<li><a href="/card/xy.shtml">-XY Series</a></li>
+				<li><a href="/card/bw.shtml">-BW Series</a></li>
+				<li><a href="/card/dpt.shtml">-DPtHS Series</a></li>
+				<li><a href="/card/ex.shtml">-EX Series</a></li>
+				<li><a href="/card/neo.shtml">-Neo/eSeries</a></li>
+				<li><a href="/card/first.shtml">-First Gen Series</a></li>
+				<li><a href="/card/engpromo.shtml"><b>English Promos</b></a></li>
+				<li><a href="/card/megapromos">-Mega Promos</a></li>
+				<li><a href="/card/svpromos">-SV Promos</a></li>
+				<li><a href="/card/swshpromos">-SWSH Promos</a></li>
+				<li><a href="/card/smpromos">-SM Promos</a></li>
+				<li><a href="/card/xypromos">-XY Promos</a></li>
+				<li><a href="/card/popseries.shtml">-POP Series</a></li>
+				<li><a href="/card/japanese.shtml"><b>Japanese Sets</b></a></li>
+				<li><a href="/card/auraseeker/">-Aura Seeker</a></li>
+				<li><a href="/card/stormemeralda/">-Storm Emeralda</a></li>
+				<li><a href="/card/abysseye/">-Abyss Eye</a></li>
+				<li><a href="/card/ninjaspinner/">-Ninja Spinner</a></li>
+				<li><a href="/card/nihilzero/">-Nihil Zero</a></li>
+				<li><a href="/card/megadreamex/">-Mega Dream ex</a></li>
+				<li><a href="/card/infernox/">-Inferno X</a></li>
+				<li><a href="/card/megabrave/">-Mega Brave</a></li>
+				<li><a href="/card/megasymphonia/">-Mega Symphonia</a></li>
+				<li><a href="/card/blackbolt-jp/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare-jp/">-White Flare</a></li>
+				<li><a href="/card/gloryofteamrocket/">-Glory of Team Rocket</a></li>
+				<li><a href="/card/hotairarena/">-Hot Air Arena</a></li>
+				<li><a href="/card/battlepartners/">-Battle Partners</a></li>
+				<li><a href="/card/terastalfestivalex/">-Terastal Festival ex</a></li>
+				<li><a href="/card/superelectricbreaker/">-Super Electric Breaker</a></li>
+				<li><a href="/card/paradisedragona/">-Paradise Dragona</a></li>
+				<li><a href="/card/stellarmiracle/">-Stellar Miracle</a></li>
+				<li><a href="/card/nightwanderer/">-Night Wanderer</a></li>
+				<li><a href="/card/maskofchange/">-Mask of Change</a></li>
+				<li><a href="/card/crimsonhaze/">-Crimson Haze</a></li>
+				<li><a href="/card/wildforce/">-Wild Force</a></li>
+				<li><a href="/card/cyberjudge/">-Cyber Judge</a></li>
+				<li><a href="/card/vstaruniverse/">-VSTAR Universe</a></li>
+				<li><a href="/card/vs">-Pokémon VS</a></li>
+				<li><a href="/card/jppromo.shtml"><b>Japanese Promos</b></a></li>
+				<li><a href="/card/svpromo">-SV Promos</a></li>
+				<li><a href="/card/spromo">-S Promos</a></li>
+				<li><a href="/card/smpromo">-SM Promos</a></li>
+
+			</ul>
+		</li>
+	</ul>
+</nav>
+
+
+<script type="text/javascript">
+
+function loadMobileLbar(){
+	var tbar_lbar_open=document.getElementById('tbar_lbar_open'),
+		tbar_backdrop=document.getElementById('tbar_backdrop'),
+		lbar=document.getElementById('lbar'),
+		lbarLIs=document.querySelectorAll("#lbar_ul>li .navheader"),
+		lbarLIULs=document.querySelectorAll("#lbar_ul>li>ul");
+
+	/* lbar display/hide */
+	tbar_lbar_open.onclick=function() {
+		if (lbar.className.indexOf("show") > -1){//hide
+			lbar.className = lbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			lbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+
+
+	/* background clicked when bar shown */
+	tbar_backdrop.onclick=function() {// if the backdrop is clicked, hide menus
+		lbar.className = lbar.className.replace("show","");
+		rbar.className = rbar.className.replace("show","");
+		bodyRemoveClass("nav_modal");
+		return false;
+	}
+
+	/* handle expand/collapse sub-menus in lbar by attaching click events */
+	for(i=0; i<lbarLIs.length; i++){
+		lbarLIs[i].onclick=function(i) {
+			var elem=this.parentNode.getElementsByTagName("UL")[0];
+			var elemDisp=(elem.className.indexOf("show") === -1)
+
+			// hide all ul, then open one if clicked
+			for(i2=0; i2<lbarLIULs.length; i2++){
+				lbarLIULs[i2].className = lbarLIULs[i2].className.replace("show","");
+			}
+
+			if(elemDisp){
+				elem.classList.add("show");
+			}
+
+			return false;
+		}
+	}
+}
+function loadMobileRbar(){
+	var tbar_rbar_open=document.getElementById('tbar_rbar_open'),
+		rbar=document.getElementById('rbar');
+
+	/* rbar display/hide */
+	tbar_rbar_open.onclick=function() {
+		if (rbar.className.indexOf("show") > -1){//hide
+			rbar.className = rbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			rbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+}
+
+loadMobileLbar();
+
+/* attach listener to for rbar events AFTER page loads (because #rbar hasn't loaded at this point in page ) */
+if(window.addEventListener){
+	window.addEventListener('load', loadMobileRbar)
+} else{
+	window.attachEvent('onload', loadMobileRbar)
+}
+</script>
+
+
+
+<div id="content">
+		<div class="center" style="margin-top:16px;height:100px"><div id="nn_lb1"></div><div id="nn_mobile_lb1"></div></div>
+<main>
+
+
+
+
+
+<div align="center"><font size="4"><b><u>PokéBalls</u></b></font></div><p>PokéBalls are one of the most vital items that a Pokémon trainer can have. These items are used to capture the Pokémon. Each PokéBall has a different special effect that can help make capturing more likely or even give special bonuses to any Pokémon caught within that particular ball.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/diveball.shtml"><img src="/itemdex/sprites/diveball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/diveball.shtml">Dive Ball</a></td>
+<td class="fooinfo">A ball that works better on Pokémon on the ocean floor.</td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/greatball.shtml"><img src="/itemdex/sprites/greatball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/greatball.shtml">Great Ball</a></td>
+<td class="fooinfo">A good ball with a higher catch rate than a Poké Ball.</td><td class="fooinfo"><a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/route110.shtml">Route 110</a>, <a href="/pokearth/hoenn/route115.shtml">Route 115</a>, <a href="/pokearth/hoenn/route117.shtml">Route 117</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a> <i>(Man)</i>, <a href="/pokearth/hoenn/jaggedpass.shtml">Jagged Pass</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/luxuryball.shtml"><img src="/itemdex/sprites/luxuryball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/luxuryball.shtml">Luxury Ball</a></td>
+<td class="fooinfo">A cozy ball that makes Pokémon more friendly.</td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/masterball.shtml"><img src="/itemdex/sprites/masterball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/masterball.shtml">Master Ball</a></td>
+<td class="fooinfo">The best ball that catches a Pokémon without fail.</td><td class="fooinfo"><a href="/pokearth/hoenn/aquahideout.shtml">Magma/Aqua Hideout</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/nestball.shtml"><img src="/itemdex/sprites/nestball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/nestball.shtml">Nest Ball</a></td>
+<td class="fooinfo">A ball that works better on weaker Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route120.shtml">Route 120</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/netball.shtml"><img src="/itemdex/sprites/netball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/netball.shtml">Net Ball</a></td>
+<td class="fooinfo">A ball that works well on Water- and Bug-type Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pokeball.shtml"><img src="/itemdex/sprites/pokeball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pokeball.shtml">Poké Ball</a></td>
+<td class="fooinfo">A tool for catching wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route106.shtml">Route 106</a>, <a href="/pokearth/hoenn/route110.shtml">Route 110</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/route126.shtml">Route 126</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a>, <a href="/pokearth/hoenn/rusturftunnel.shtml">Rusturf Tunnel</a>, <a href="/pokearth/hoenn/granitecave.shtml">Granite Cave</a>, <a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/premierball.shtml"><img src="/itemdex/sprites/premierball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/premierball.shtml">Premier Ball</a></td>
+<td class="fooinfo">A rare ball made in commemoration of some event.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/repeatball.shtml"><img src="/itemdex/sprites/repeatball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/repeatball.shtml">Repeat Ball</a></td>
+<td class="fooinfo">A ball that works better on Pokémon caught before.</td><td class="fooinfo"><a href="/pokearth/hoenn/route116.shtml">Route 116</a> <i>(Devon Employee)</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/safariball.shtml"><img src="/itemdex/sprites/safariball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/safariball.shtml">Safari Ball</a></td>
+<td class="fooinfo">A special ball that is used only in the Safari Zone.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/timerball.shtml"><img src="/itemdex/sprites/timerball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/timerball.shtml">Timer Ball</a></td>
+<td class="fooinfo">More effective as more turns are taken in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a> <i>(Trick House 2)</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/ultraball.shtml"><img src="/itemdex/sprites/ultraball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/ultraball.shtml">Ultra Ball</a></td>
+<td class="fooinfo">A better ball with a higher catch rate than a Great Ball.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Evolutionary Items</u></b></font></div><p>Some Pokémon evolve by Levelling up, some at specific levels, some if they're happy. Others however evolve when they are holding or subjected to a special item. These items are all dotted around the various regions and are necessary in order to evolve specific Pokémon. These items are all 1 use per item.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/deepseascale.shtml"><img src="/itemdex/sprites/deepseascale.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/deepseascale.shtml">DeepSeaScale</a></td>
+<td class="fooinfo">A hold item that raises the SP. DEF of CLAMPERL.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a> <i>(Capt Stern)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/deepseatooth.shtml"><img src="/itemdex/sprites/deepseatooth.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/deepseatooth.shtml">DeepSeaTooth</a></td>
+<td class="fooinfo">A hold item that raises the SP. ATK of CLAMPERL.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a> <i>(Capt Stern)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/dragonscale.shtml"><img src="/itemdex/sprites/dragonscale.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/dragonscale.shtml">Dragon Scale</a></td>
+<td class="fooinfo">A strange scale held by DRAGON- type Pokémon.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/firestone.shtml"><img src="/itemdex/sprites/firestone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/firestone.shtml">Fire Stone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/route124.shtml">Route 124</a> <i>(Trade for Red Shard)</i>, <a href="/pokearth/hoenn/fierypath.shtml">Fiery Path</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/kingsrock.shtml"><img src="/itemdex/sprites/king'srock.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/kingsrock.shtml">King's Rock</a></td>
+<td class="fooinfo">A hold item that may cause flinching when the foe is hit.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/leafstone.shtml"><img src="/itemdex/sprites/leafstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/leafstone.shtml">Leaf Stone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route124.shtml">Route 124</a> <i>(Trade for Green Shard)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/metalcoat.shtml"><img src="/itemdex/sprites/metalcoat.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/metalcoat.shtml">Metal Coat</a></td>
+<td class="fooinfo">A hold item that raises the power of STEEL-type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/moonstone.shtml"><img src="/itemdex/sprites/moonstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/moonstone.shtml">Moon Stone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/meteorfalls.shtml">Meteor Falls</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sunstone.shtml"><img src="/itemdex/sprites/sunstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sunstone.shtml">Sun Stone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a> <i>(Space Center)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/thunderstone.shtml"><img src="/itemdex/sprites/thunderstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/thunderstone.shtml">Thunderstone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/route124.shtml">Route 124</a> <i>(Trade for Yellow Shard)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/up-grade.shtml"><img src="/itemdex/sprites/up-grade.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/up-grade.shtml">Up-Grade</a></td>
+<td class="fooinfo">A peculiar box made by SILPH CO.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/waterstone.shtml"><img src="/itemdex/sprites/waterstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/waterstone.shtml">Water Stone</a></td>
+<td class="fooinfo">Makes certain species of Pokémon evolve.</td><td class="fooinfo"><a href="/pokearth/hoenn/route124.shtml">Route 124</a> <i>(Trade for Blue Shard)</i>, <a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Key Items</u></b></font></div><p>Key Items are a very varied and complex batch of items. These items are usually story based and can be used at specific points in the game. Some items give you access to certain areas, some cause certain Pokémon to appear and some just allow you to hold and check other items. These items cannot be given to Pokémon to hold and you can only have one of each item.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/acrobike.shtml"><img src="/itemdex/sprites/acrobike.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/acrobike.shtml">Acro Bike</a></td>
+<td class="fooinfo">A folding bicycle capable of jumps and wheelies.</td><td class="fooinfo"><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/basementkey.shtml"><img src="/itemdex/sprites/basementkey.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/basementkey.shtml">Basement Key</a></td>
+<td class="fooinfo">The key for NEW MAUVILLE beneath MAUVILLE CITY.</td><td class="fooinfo"><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blueorb.shtml"><img src="/itemdex/sprites/blueorb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blueorb.shtml">Blue Orb</a></td>
+<td class="fooinfo">A blue, glowing orb said to contain an ancient power.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a> - <i>Ruby & Sapphire</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/coincase.shtml"><img src="/itemdex/sprites/coincase.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/coincase.shtml">Coin Case</a></td>
+<td class="fooinfo">A case that holds up to 9,999 COINS.</td><td class="fooinfo"><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/devongoods.shtml"><img src="/itemdex/sprites/devongoods.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/devongoods.shtml">Devon Goods</a></td>
+<td class="fooinfo">A package that contains DEVON's machine parts.</td><td class="fooinfo"><a href="/pokearth/hoenn/rusturftunnel.shtml">Rusturf Tunnel</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/devonscope.shtml"><img src="/itemdex/sprites/devonscope.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/devonscope.shtml">Devon Scope</a></td>
+<td class="fooinfo">A device by DEVON that signals any unseeable Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route120.shtml">Route 120</a> <i>(Steven)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/eonticket.shtml"><img src="/itemdex/sprites/eonticket.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/eonticket.shtml">Eon Ticket</a></td>
+<td class="fooinfo">The ticket for a ferry to a distant southern island.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/exp.share.shtml"><img src="/itemdex/sprites/exp.share.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/exp.share.shtml">Exp. Share</a></td>
+<td class="fooinfo">A hold item that gets EXP. points from battles.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/go-goggles.shtml"><img src="/itemdex/sprites/go-goggles.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/go-goggles.shtml">Go-Goggles</a></td>
+<td class="fooinfo">Nifty goggles that protect eyes from desert sandstorms.</td><td class="fooinfo"><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a> <i>(Rival)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/goodrod.shtml"><img src="/itemdex/sprites/goodrod.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/goodrod.shtml">Good Rod</a></td>
+<td class="fooinfo">A decent fishing rod for catching wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route118.shtml">Route 118</a> <i>(Fisherman)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/itemfinder.shtml"><img src="/itemdex/sprites/itemfinder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/itemfinder.shtml">Itemfinder</a></td>
+<td class="fooinfo">A device that signals an invisible item by sound.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/letter.shtml"><img src="/itemdex/sprites/letter.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/letter.shtml">Letter</a></td>
+<td class="fooinfo">A letter to Steven from the President of the DEVON CORP.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/machbike.shtml"><img src="/itemdex/sprites/machbike.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/machbike.shtml">Mach Bike</a></td>
+<td class="fooinfo">A folding bicycle that more than doubles foot speed.</td><td class="fooinfo"><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/meteorite.shtml"><img src="/itemdex/sprites/meteorite.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/meteorite.shtml">Meteorite</a></td>
+<td class="fooinfo">A meteorite found at Meteor Falls. </td><td class="fooinfo"><a href="/pokearth/hoenn/mt.chimney.shtml">Mt. Chimney</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/oldrod.shtml"><img src="/itemdex/sprites/oldrod.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/oldrod.shtml">Old Rod</a></td>
+<td class="fooinfo">Use by any body of water to fish for wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/dewfordtown.shtml">Dewford Town</a> <i>(Fisherman)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/oldseamap.shtml"><img src="/itemdex/sprites/oldseamap.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/oldseamap.shtml">Old Sea Map</a></td>
+<td class="fooinfo">A chart that can take you to Faraway Island.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pokeblockcase.shtml"><img src="/itemdex/sprites/pokeblockcase.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pokeblockcase.shtml">PokéBlock Case</a></td>
+<td class="fooinfo">A case for holding POKéBLOCKS made with a BERRY BLENDER.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a> <i>(Contest House Girl)</i> - <i>Ruby & Sapphire</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/redorb.shtml"><img src="/itemdex/sprites/redorb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/redorb.shtml">Red Orb</a></td>
+<td class="fooinfo">A red, glowing orb said to contain an ancient power.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a> - <i>Ruby & Sapphire</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rm.1key.shtml"><img src="/itemdex/sprites/rm.1key.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rm.1key.shtml">Rm. 1 Key</a></td>
+<td class="fooinfo">A key that opens a door inside the Abandoned Ship. </td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rm.2key.shtml"><img src="/itemdex/sprites/rm.2key.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rm.2key.shtml">Rm. 2 Key</a></td>
+<td class="fooinfo">A key that opens a door inside the Abandoned Ship. </td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rm.4key.shtml"><img src="/itemdex/sprites/rm.4key.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rm.4key.shtml">Rm. 4 Key</a></td>
+<td class="fooinfo">A key that opens a door inside the Abandoned Ship. </td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rm.6key.shtml"><img src="/itemdex/sprites/rm.6key.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rm.6key.shtml">Rm. 6 Key</a></td>
+<td class="fooinfo">A key that opens a door inside the Abandoned Ship. </td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/s.s.ticket.shtml"><img src="/itemdex/sprites/s.s.ticket.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/s.s.ticket.shtml">S.S. Ticket</a></td>
+<td class="fooinfo">The ticket required for sailing on a ferry.</td><td class="fooinfo"><a href="/pokearth/hoenn/littleroottown.shtml">LittleRoot Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/scanner.shtml"><img src="/itemdex/sprites/scanner.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/scanner.shtml">Scanner</a></td>
+<td class="fooinfo">A device found inside the Abandoned Ship. </td><td class="fooinfo"><a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a>, <a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sootsack.shtml"><img src="/itemdex/sprites/sootsack.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sootsack.shtml">Soot Sack</a></td>
+<td class="fooinfo">A sack used to gather and hold volcanic ash.</td><td class="fooinfo"><a href="/pokearth/hoenn/route113.shtml">Route 113</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/superrod.shtml"><img src="/itemdex/sprites/superrod.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/superrod.shtml">Super Rod</a></td>
+<td class="fooinfo">The best fishing rod for catching wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a> <i>(Fisherman)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/wailmerpail.shtml"><img src="/itemdex/sprites/wailmerpail.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/wailmerpail.shtml">Wailmer Pail</a></td>
+<td class="fooinfo">A tool used for watering BERRIES and plants.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a> <i>(Flower Shop)</i></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Miscellaneous Items</u></b></font></div><p>The items listed here are the various items that are of a single or no use in game. These include items you can only use outside or battle, items you can only sell and so forth. Some of these items are one use only, while others can be used unlimited times.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/bigmushroom.shtml"><img src="/itemdex/sprites/bigmushroom.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/bigmushroom.shtml">Big Mushroom</a></td>
+<td class="fooinfo">A rare mushroom that would sell at a high price.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/bigpearl.shtml"><img src="/itemdex/sprites/bigpearl.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/bigpearl.shtml">Big Pearl</a></td>
+<td class="fooinfo">A lovely large pearl that would sell at a high price.</td><td class="fooinfo"><a href="/pokearth/hoenn/route105.shtml">Route 105</a>, <a href="/pokearth/hoenn/route124.shtml">Route 124</a>, <a href="/pokearth/hoenn/route125.shtml">Route 125</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/route126.shtml">Route 126</a>, <a href="/pokearth/hoenn/route133.shtml">Route 133</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blackflute.shtml"><img src="/itemdex/sprites/blackflute.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blackflute.shtml">Black Flute</a></td>
+<td class="fooinfo">A glass flute that keeps away wild Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route112.shtml">Route 112</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blueflute.shtml"><img src="/itemdex/sprites/blueflute.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blueflute.shtml">Blue Flute</a></td>
+<td class="fooinfo">A glass flute that awakens sleeping Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route112.shtml">Route 112</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blueshard.shtml"><img src="/itemdex/sprites/blueshard.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blueshard.shtml">Blue Shard</a></td>
+<td class="fooinfo">A shard from an ancient item. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/route126.shtml">Route 126</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/escaperope.shtml"><img src="/itemdex/sprites/escaperope.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/escaperope.shtml">Escape Rope</a></td>
+<td class="fooinfo">Use to escape instantly from a cave or a dungeon.</td><td class="fooinfo"><a href="/pokearth/hoenn/granitecave.shtml">Granite Cave</a>, <a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/fluffytail.shtml"><img src="/itemdex/sprites/fluffytail.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/fluffytail.shtml">Fluffy Tail</a></td>
+<td class="fooinfo">Use to flee from any battle with a wild Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/greenshard.shtml"><img src="/itemdex/sprites/greenshard.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/greenshard.shtml">Green Shard</a></td>
+<td class="fooinfo">A shard from an ancient item. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/route124.shtml">Route 124</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/heartscale.shtml"><img src="/itemdex/sprites/heartscale.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/heartscale.shtml">Heart Scale</a></td>
+<td class="fooinfo">A lovely scale. It is coveted by collectors.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route105.shtml">Route 105</a>, <a href="/pokearth/hoenn/route106.shtml">Route 106</a>, <a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/route115.shtml">Route 115</a>, <a href="/pokearth/hoenn/route118.shtml">Route 118</a>, <a href="/pokearth/hoenn/route124.shtml">Route 124</a>, <a href="/pokearth/hoenn/route124.shtml">Route 124</a>, <a href="/pokearth/hoenn/route126.shtml">Route 126</a>, <a href="/pokearth/hoenn/route127.shtml">Route 127</a>, <a href="/pokearth/hoenn/route128.shtml">Route 128</a>, <a href="/pokearth/hoenn/route128.shtml">Route 128</a>, <a href="/pokearth/hoenn/route128.shtml">Route 128</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/maxrepel.shtml"><img src="/itemdex/sprites/maxrepel.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/maxrepel.shtml">Max Repel</a></td>
+<td class="fooinfo">Repels weak wild Pokémon for 250 steps.</td><td class="fooinfo"><a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/nugget.shtml"><img src="/itemdex/sprites/nugget.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/nugget.shtml">Nugget</a></td>
+<td class="fooinfo">A nugget of pure gold. Can be sold at a high price.</td><td class="fooinfo"><a href="/pokearth/hoenn/route113.shtml">Route 113</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/miragetower.shtml">Mirage Tower</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pearl.shtml"><img src="/itemdex/sprites/pearl.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pearl.shtml">Pearl</a></td>
+<td class="fooinfo">A pretty pearl. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/route124.shtml">Route 124</a>, <a href="/pokearth/hoenn/route126.shtml">Route 126</a>, <a href="/pokearth/hoenn/route128.shtml">Route 128</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pokedoll.shtml"><img src="/itemdex/sprites/pokedoll.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pokedoll.shtml">Poké Doll</a></td>
+<td class="fooinfo">Use to flee from any battle with a wild Pokémon.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/redflute.shtml"><img src="/itemdex/sprites/redflute.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/redflute.shtml">Red Flute</a></td>
+<td class="fooinfo">A glass flute that snaps Pokémon out of attraction.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route112.shtml">Route 112</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/redshard.shtml"><img src="/itemdex/sprites/redshard.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/redshard.shtml">Red Shard</a></td>
+<td class="fooinfo">A shard from an ancient item. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/route127.shtml">Route 127</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/repel.shtml"><img src="/itemdex/sprites/repel.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/repel.shtml">Repel</a></td>
+<td class="fooinfo">Repels weak wild Pokémon for 100 steps.</td><td class="fooinfo"><a href="/pokearth/hoenn/route116.shtml">Route 116</a>, <a href="/pokearth/hoenn/route117.shtml">Route 117</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/shoalsalt.shtml"><img src="/itemdex/sprites/shoalsalt.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/shoalsalt.shtml">Shoal Salt</a></td>
+<td class="fooinfo">Salt obtained from deep inside the SHOAL CAVE.</td><td class="fooinfo"><a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/shoalshell.shtml"><img src="/itemdex/sprites/shoalshell.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/shoalshell.shtml">Shoal Shell</a></td>
+<td class="fooinfo">A seashell found deep inside the SHOAL CAVE.</td><td class="fooinfo"><a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/starpiece.shtml"><img src="/itemdex/sprites/starpiece.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/starpiece.shtml">Star Piece</a></td>
+<td class="fooinfo">A red gem shard. It would sell for a very high price.</td><td class="fooinfo"><a href="/pokearth/hoenn/route127.shtml">Route 127</a>, <a href="/pokearth/hoenn/route133.shtml">Route 133</a>, <a href="/pokearth/hoenn/route134.shtml">Route 134</a> - <i>Emerald</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/stardust.shtml"><img src="/itemdex/sprites/stardust.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/stardust.shtml">Stardust</a></td>
+<td class="fooinfo">Beautiful red sand. Can be sold at a high price.</td><td class="fooinfo"><a href="/pokearth/hoenn/route106.shtml">Route 106</a>, <a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route126.shtml">Route 126</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/superrepel.shtml"><img src="/itemdex/sprites/superrepel.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/superrepel.shtml">Super Repel</a></td>
+<td class="fooinfo">Repels weak wild Pokémon for 200 steps.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/tinymushroom.shtml"><img src="/itemdex/sprites/tinymushroom.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/tinymushroom.shtml">TinyMushroom</a></td>
+<td class="fooinfo">A plain, ordinary mushroom. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/whiteflute.shtml"><img src="/itemdex/sprites/whiteflute.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/whiteflute.shtml">White Flute</a></td>
+<td class="fooinfo">A glass flute that lures wild Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route112.shtml">Route 112</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/yellowflute.shtml"><img src="/itemdex/sprites/yellowflute.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/yellowflute.shtml">Yellow Flute</a></td>
+<td class="fooinfo">A glass flute that snaps Pokémon out of confusion.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route112.shtml">Route 112</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/yellowshard.shtml"><img src="/itemdex/sprites/yellowshard.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/yellowshard.shtml">Yellow Shard</a></td>
+<td class="fooinfo">A shard from an ancient item. Can be sold cheaply.</td><td class="fooinfo"><a href="/pokearth/hoenn/route126.shtml">Route 126</a></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Recovery Items</u></b></font></div><p>In battle, your Pokémon are going to get injured or use up all the power points. As such, if you are in-battle or far from a Pokémon Centre, you're going to need these Recovery Items. These items work in many ways and can heal your Pokémon's Hit Points, restore them from a status condition or event bring a fainted Pokémon back.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/antidote.shtml"><img src="/itemdex/sprites/antidote.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/antidote.shtml">Antidote</a></td>
+<td class="fooinfo">Heals a poisoned Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/oldaletown.shtml">Oldale Town</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/awakening.shtml"><img src="/itemdex/sprites/awakening.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/awakening.shtml">Awakening</a></td>
+<td class="fooinfo">Awakens a sleeping Pokémon.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/oldaletown.shtml">Oldale Town</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/berryjuice.shtml"><img src="/itemdex/sprites/berryjuice.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/berryjuice.shtml">Berry Juice</a></td>
+<td class="fooinfo">A 100% pure juice that restores HP by 20 points.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/burnheal.shtml"><img src="/itemdex/sprites/burnheal.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/burnheal.shtml">Burn Heal</a></td>
+<td class="fooinfo">Heals Pokémon of a burn.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/elixir.shtml"><img src="/itemdex/sprites/elixir.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/elixir.shtml">Elixir</a></td>
+<td class="fooinfo">Restores the PP of all moves by 10.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/energyroot.shtml"><img src="/itemdex/sprites/energyroot.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/energyroot.shtml">Energy Root</a></td>
+<td class="fooinfo">A bitter root that restores HP by 200 points.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/energypowder.shtml"><img src="/itemdex/sprites/energypowder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/energypowder.shtml">EnergyPowder</a></td>
+<td class="fooinfo">A bitter powder that restores HP by 50 points.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/ether.shtml"><img src="/itemdex/sprites/ether.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/ether.shtml">Ether</a></td>
+<td class="fooinfo">Restores the PP of a selected move by 10.</td><td class="fooinfo"><a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/route113.shtml">Route 113</a>, <a href="/pokearth/hoenn/route116.shtml">Route 116</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/freshwater.shtml"><img src="/itemdex/sprites/freshwater.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/freshwater.shtml">Fresh Water</a></td>
+<td class="fooinfo">A mineral water that restores HP by 50 points.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/fullheal.shtml"><img src="/itemdex/sprites/fullheal.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/fullheal.shtml">Full Heal</a></td>
+<td class="fooinfo">Heals all the status problems of one Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a>, <a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a>, <a href="/pokearth/hoenn/jaggedpass.shtml">Jagged Pass</a>, <a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/fullrestore.shtml"><img src="/itemdex/sprites/fullrestore.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/fullrestore.shtml">Full Restore</a></td>
+<td class="fooinfo">Fully restores the HP and status of a Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/safarizone.shtml">Safari Zone</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/healpowder.shtml"><img src="/itemdex/sprites/healpowder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/healpowder.shtml">Heal Powder</a></td>
+<td class="fooinfo">A bitter powder that heals all status problems.</td><td class="fooinfo"><a href="/pokearth/hoenn/route115.shtml">Route 115</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/hyperpotion.shtml"><img src="/itemdex/sprites/hyperpotion.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/hyperpotion.shtml">Hyper Potion</a></td>
+<td class="fooinfo">Restores the HP of a Pokémon by 200 points.</td><td class="fooinfo"><a href="/pokearth/hoenn/route118.shtml">Route 118</a>, <a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/iceheal.shtml"><img src="/itemdex/sprites/iceheal.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/iceheal.shtml">Ice Heal</a></td>
+<td class="fooinfo">Defrosts a frozen Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/lavacookie.shtml"><img src="/itemdex/sprites/lavacookie.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/lavacookie.shtml">Lava Cookie</a></td>
+<td class="fooinfo">A local specialty that heals all status problems.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mt.chimney.shtml">Mt. Chimney</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/lemonade.shtml"><img src="/itemdex/sprites/lemonade.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/lemonade.shtml">Lemonade</a></td>
+<td class="fooinfo">A very sweet drink that restores HP by 80 points.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/maxelixir.shtml"><img src="/itemdex/sprites/maxelixir.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/maxelixir.shtml">Max Elixir</a></td>
+<td class="fooinfo">Fully restores the PP of a Pokémon's moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a>, <a href="/pokearth/hoenn/victoryroad.shtml">Victory Road</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/maxether.shtml"><img src="/itemdex/sprites/maxether.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/maxether.shtml">Max Ether</a></td>
+<td class="fooinfo">Fully restores the PP of a selected move.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/rusturftunnel.shtml">Rusturf Tunnel</a>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/maxpotion.shtml"><img src="/itemdex/sprites/maxpotion.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/maxpotion.shtml">Max Potion</a></td>
+<td class="fooinfo">Fully restores the HP of a Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/maxrevive.shtml"><img src="/itemdex/sprites/maxrevive.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/maxrevive.shtml">Max Revive</a></td>
+<td class="fooinfo">Revives a fainted Pokémon with all its HP.</td><td class="fooinfo"><a href="/pokearth/hoenn/route121.shtml">Route 121</a>, <a href="/pokearth/hoenn/route133.shtml">Route 133</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/moomoomilk.shtml"><img src="/itemdex/sprites/moomoomilk.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/moomoomilk.shtml">Moomoo Milk</a></td>
+<td class="fooinfo">A nutritious milk that restores HP by 100 points.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/paralyzheal.shtml"><img src="/itemdex/sprites/paralyzheal.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/paralyzheal.shtml">Parlyz Heal</a></td>
+<td class="fooinfo">Heals a paralyzed Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/oldaletown.shtml">Oldale Town</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/potion.shtml"><img src="/itemdex/sprites/potion.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/potion.shtml">Potion</a></td>
+<td class="fooinfo">Restores the HP of a Pokémon by 20 points.</td><td class="fooinfo"><a href="/pokearth/hoenn/route102.shtml">Route 102</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route116.shtml">Route 116</a>, <a href="/pokearth/hoenn/oldaletown.shtml">Oldale Town</a>, <a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/oldaletown.shtml">Oldale Town</a>, <a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/revivalherb.shtml"><img src="/itemdex/sprites/revivalherb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/revivalherb.shtml">Revival Herb</a></td>
+<td class="fooinfo">A very bitter herb that revives a fainted Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> - <i>Emerald</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/revive.shtml"><img src="/itemdex/sprites/revive.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/revive.shtml">Revive</a></td>
+<td class="fooinfo">Revives a fainted Pokémon with half its HP.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a>, <a href="/pokearth/hoenn/route117.shtml">Route 117</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/abandonedship.shtml">Abandoned Ship</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a>, <a href="/pokearth/hoenn/evergrandecity.shtml">Evergrande City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sacredash.shtml"><img src="/itemdex/sprites/sacredash.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sacredash.shtml">Sacred Ash</a></td>
+<td class="fooinfo">Fully revives and restores all fainted Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/navelrock.shtml">Navel Rock</a> - <i>Emerald</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sodapop.shtml"><img src="/itemdex/sprites/sodapop.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sodapop.shtml">Soda Pop</a></td>
+<td class="fooinfo">A fizzy soda drink that restores HP by 60 points.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/route109.shtml">Route 109</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/superpotion.shtml"><img src="/itemdex/sprites/superpotion.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/superpotion.shtml">Super Potion</a></td>
+<td class="fooinfo">Restores the HP of a Pokémon by 50 points.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route115.shtml">Route 115</a>, <a href="/pokearth/hoenn/route116.shtml">Route 116</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Battle Effect Items</u></b></font></div><p>In battle, you may wish to temporarily boost your Pokémon's stats. This can be done by using the below items, which each boost the Pokémon's stats while they are in battle. These items are all one-use only but you can find them in a variety of places.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/direhit.shtml"><img src="/itemdex/sprites/direhit.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/direhit.shtml">Dire Hit</a></td>
+<td class="fooinfo">Raises the critical-hit ratio during one battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a> - <i>Ruby & Sapphire</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/guardspec..shtml"><img src="/itemdex/sprites/guardspec..png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/guardspec..shtml">Guard Spec.</a></td>
+<td class="fooinfo">Prevents stat reduction when used in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route103.shtml">Route 103</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/xaccuracy.shtml"><img src="/itemdex/sprites/xaccuracy.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/xaccuracy.shtml">X Accuracy</a></td>
+<td class="fooinfo">Raises accuracy of attack moves during one battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a> - <i>Emerald</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/xattack.shtml"><img src="/itemdex/sprites/xattack.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/xattack.shtml">X Attack</a></td>
+<td class="fooinfo">Raises the stat ATTACK during one battle.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/xdefend.shtml"><img src="/itemdex/sprites/xdefend.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/xdefend.shtml">X Defend</a></td>
+<td class="fooinfo">Raises the stat DEFENSE during one battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a>, <a href="/pokearth/hoenn/mossdeepcity.shtml">Mossdeep City</a>, <a href="/pokearth/hoenn/sootopoliscity.shtml">Sootopolis City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/xsp.atk.shtml"><img src="/itemdex/sprites/xsp.atk.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/xsp.atk.shtml">X Special</a></td>
+<td class="fooinfo">Raises the stat SP. ATK during one battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route116.shtml">Route 116</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/verdanturftown.shtml">Verdanturf Town</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/xspeed.shtml"><img src="/itemdex/sprites/xspeed.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/xspeed.shtml">X Speed</a></td>
+<td class="fooinfo">Raises the stat SPEED during one battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/petalburgcity.shtml">Petalburg City</a>, <a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a>, <a href="/pokearth/hoenn/mauvillecity.shtml">Mauville City</a>, <a href="/pokearth/hoenn/fallabortown.shtml">Fallabor Town</a>, <a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a>, <a href="/pokearth/hoenn/lilycovecity.shtml">Lilycove City</a></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Fossils</u></b></font></div><p>In the games, you may find one of several fossils of long extinct Pokémon. These fossils can be taken to specific plates, specifically the Cinnabar Island, Pewter City & Oreburgh Mining Museums as well as Devon Corp., where they will be revived into the Pokémon that became extinct.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/clawfossil.shtml"><img src="/itemdex/sprites/clawfossil.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/clawfossil.shtml">Claw Fossil</a></td>
+<td class="fooinfo">A fossil of an ancient, seafloor- dwelling Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a> - <i>Ruby & Sapphire</i>, <a href="/pokearth/hoenn/desertunderpass.shtml">Desert Underpass</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/miragetower.shtml">Mirage Tower</a> - <i>Emerald</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rootfossil.shtml"><img src="/itemdex/sprites/rootfossil.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rootfossil.shtml">Root Fossil</a></td>
+<td class="fooinfo">A fossil of an ancient, seafloor- dwelling Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a> - <i>Ruby & Sapphire</i>, <a href="/pokearth/hoenn/desertunderpass.shtml">Desert Underpass</a> - <i>Emerald</i>, <a href="/pokearth/hoenn/miragetower.shtml">Mirage Tower</a> - <i>Emerald</i></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Berries</u></b></font></div><p>Berries have a variety of uses. These berries can all be used and crushed in order to make other items, PokéBlocks & Poffin that are used to boost your Pokémon's Contest statistics. In addition to that, some berries have in-battle effects such as healing Pokémon and some even reduce the Effort Values your Pokémon have gained. Berries can be given to your Pokémon to be held and can be reproduced by growing them in loamy soil around the regions or in the Berry Pots item. All berries however are one-use so use them wisely.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/aguavberry.shtml"><img src="/itemdex/sprites/aguavberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/aguavberry.shtml">Aguav Berry</a></td>
+<td class="fooinfo">If held by a Pok&eacute;mon, it restores the user's HP in a pinch, but it will cause confusion if the user hates the taste.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/apicotberry.shtml"><img src="/itemdex/sprites/apicotberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/apicotberry.shtml">Apicot Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its Sp. Def stat will increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/aspearberry.shtml"><img src="/itemdex/sprites/aspearberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/aspearberry.shtml">Aspear Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from being frozen on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/belueberry.shtml"><img src="/itemdex/sprites/belueberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/belueberry.shtml">Belue Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master's Wife)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blukberry.shtml"><img src="/itemdex/sprites/blukberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blukberry.shtml">Bluk Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a> <i>(Daily Berry)</i>, <a href="/pokearth/hoenn/route115.shtml">Route 115</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/cheriberry.shtml"><img src="/itemdex/sprites/cheriberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/cheriberry.shtml">Cheri Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from paralysis on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route103.shtml">Route 103</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/chestoberry.shtml"><img src="/itemdex/sprites/chestoberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/chestoberry.shtml">Chesto Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from sleep on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route116.shtml">Route 116</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/cornnberry.shtml"><img src="/itemdex/sprites/cornnberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/cornnberry.shtml">Cornn Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/durinberry.shtml"><img src="/itemdex/sprites/durinberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/durinberry.shtml">Durin Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master's Wife)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/enigmaberry.shtml"><img src="/itemdex/sprites/enigmaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/enigmaberry.shtml">Enigma Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, being hit by a supereffective attack will restore its HP.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/figyberry.shtml"><img src="/itemdex/sprites/figyberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/figyberry.shtml">Figy Berry</a></td>
+<td class="fooinfo">If held by a Pok&eacute;mon, it restores the user's HP in a pinch, but it will cause confusion if the user hates the taste.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/ganlonberry.shtml"><img src="/itemdex/sprites/ganlonberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/ganlonberry.shtml">Ganlon Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its Defense stat will increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/grepaberry.shtml"><img src="/itemdex/sprites/grepaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/grepaberry.shtml">Grepa Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base Sp. Def.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/hondewberry.shtml"><img src="/itemdex/sprites/hondewberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/hondewberry.shtml">Hondew Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base Sp. Atk.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/iapapaberry.shtml"><img src="/itemdex/sprites/iapapaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/iapapaberry.shtml">Iapapa Berry</a></td>
+<td class="fooinfo">If held by a Pok&eacute;mon, it restores the user's HP in a pinch, but it will cause confusion if the user hates the taste.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/kelpsyberry.shtml"><img src="/itemdex/sprites/kelpsyberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/kelpsyberry.shtml">Kelpsy Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base Attack.</td><td class="fooinfo"><a href="/pokearth/hoenn/route115.shtml">Route 115</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/lansatberry.shtml"><img src="/itemdex/sprites/lansatberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/lansatberry.shtml">Lansat Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its critical-hit ratio will increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/leppaberry.shtml"><img src="/itemdex/sprites/leppaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/leppaberry.shtml">Leppa Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can restore 10 PP to a depleted move during battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route103.shtml">Route 103</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/liechiberry.shtml"><img src="/itemdex/sprites/liechiberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/liechiberry.shtml">Liechi Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its Attack stat will increase when it's in a pinch.</td><td class="fooinfo"><a href="/pokearth/hoenn/mirageisland.shtml">Mirage Island</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/lumberry.shtml"><img src="/itemdex/sprites/lumberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/lumberry.shtml">Lum Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from any status condition during battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/magoberry.shtml"><img src="/itemdex/sprites/magoberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/magoberry.shtml">Mago Berry</a></td>
+<td class="fooinfo">If held by a Pok&eacute;mon, it restores the user's HP in a pinch, but it will cause confusion if the user hates the taste.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/magostberry.shtml"><img src="/itemdex/sprites/magostberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/magostberry.shtml">Magost Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/nanabberry.shtml"><img src="/itemdex/sprites/nanabberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/nanabberry.shtml">Nanab Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a> <i>(Daily Berry)</i>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/nomelberry.shtml"><img src="/itemdex/sprites/nomelberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/nomelberry.shtml">Nomel Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/oranberry.shtml"><img src="/itemdex/sprites/oranberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/oranberry.shtml">Oran Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can restore its own HP by 10 points during battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route102.shtml">Route 102</a>, <a href="/pokearth/hoenn/route104.shtml">Route 104</a>, <a href="/pokearth/hoenn/route111.shtml">Route 111</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pamtreberry.shtml"><img src="/itemdex/sprites/pamtreberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pamtreberry.shtml">Pamtre Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master's Wife)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pechaberry.shtml"><img src="/itemdex/sprites/pechaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pechaberry.shtml">Pecha Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from poisoning on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route102.shtml">Route 102</a>, <a href="/pokearth/hoenn/route112.shtml">Route 112</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/persimberry.shtml"><img src="/itemdex/sprites/persimberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/persimberry.shtml">Persim Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from confusion on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route114.shtml">Route 114</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/petayaberry.shtml"><img src="/itemdex/sprites/petayaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/petayaberry.shtml">Petaya Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its Sp. Atk stat will increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pinapberry.shtml"><img src="/itemdex/sprites/pinapberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pinapberry.shtml">Pinap Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a> <i>(Daily Berry)</i>, <a href="/pokearth/hoenn/route116.shtml">Route 116</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pomegberry.shtml"><img src="/itemdex/sprites/pomegberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pomegberry.shtml">Pomeg Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base HP.</td><td class="fooinfo"><a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/qualotberry.shtml"><img src="/itemdex/sprites/qualotberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/qualotberry.shtml">Qualot Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base Defense.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rabutaberry.shtml"><img src="/itemdex/sprites/rabutaberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rabutaberry.shtml">Rabuta Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/rawstberry.shtml"><img src="/itemdex/sprites/rawstberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/rawstberry.shtml">Rawst Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can recover from a burn on its own in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route112.shtml">Route 112</a>, <a href="/pokearth/hoenn/route121.shtml">Route 121</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/razzberry.shtml"><img src="/itemdex/sprites/razzberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/razzberry.shtml">Razz Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a> <i>(Daily Berry)</i>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/salacberry.shtml"><img src="/itemdex/sprites/salacberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/salacberry.shtml">Salac Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, its Speed stat will increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sitrusberry.shtml"><img src="/itemdex/sprites/sitrusberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sitrusberry.shtml">Sitrus Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, it can restore its own HP by a small amount during battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/route118.shtml">Route 118</a>, <a href="/pokearth/hoenn/route119.shtml">Route 119</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a>, <a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/spelonberry.shtml"><img src="/itemdex/sprites/spelonberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/spelonberry.shtml">Spelon Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master's Wife)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/starfberry.shtml"><img src="/itemdex/sprites/starfberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/starfberry.shtml">Starf Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. If a Pok&eacute;mon holds one, one of its stats will sharply increase when it's in a pinch.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/tamatoberry.shtml"><img src="/itemdex/sprites/tamatoberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/tamatoberry.shtml">Tamato Berry</a></td>
+<td class="fooinfo">A Berry to be consumed by Pok&eacute;mon. Using it on a Pok&eacute;mon makes it more friendly but lowers its base Speed.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/watmelberry.shtml"><img src="/itemdex/sprites/watmelberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/watmelberry.shtml">Watmel Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route123.shtml">Route 123</a> <i>(Berry Master's Wife)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/wepearberry.shtml"><img src="/itemdex/sprites/wepearberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/wepearberry.shtml">Wepear Berry</a></td>
+<td class="fooinfo">A Berry to be used in cooking. This Berry is very rare and hard to obtain in the Unova region.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a>, <a href="/pokearth/hoenn/route114.shtml">Route 114</a> <i>(Daily Berry)</i>, <a href="/pokearth/hoenn/route117.shtml">Route 117</a>, <a href="/pokearth/hoenn/route120.shtml">Route 120</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/wikiberry.shtml"><img src="/itemdex/sprites/wikiberry.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/wikiberry.shtml">Wiki Berry</a></td>
+<td class="fooinfo">If held by a Pok&eacute;mon, it restores the user's HP in a pinch, but it will cause confusion if the user hates the taste.</td><td class="fooinfo"></tr></table>
+
+
+
+<div align="center"><font size="4"><b><u>Hold Items</u></b></font></div><p>In the games, there are a variety of items that give your Pokémon added perks if they have these items attached. Each item has different effects, some affecting the Pokémon's status condition, some boosting stats and some powering up moves. Some of these items are gone if used in battle, while others will remain now matter how many battles the Pokémon is in.</p><table class="dextable" align="center" >
+	<tr>
+		<td width="32" class="fooevo">Picture</td>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	<tr height="32">
+<td class="cen"><a href="/itemdex/amuletcoin.shtml"><img src="/itemdex/sprites/amuletcoin.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/amuletcoin.shtml">Amulet Coin</a></td>
+<td class="fooinfo">Doubles money in battle if the holder takes part.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blackbelt.shtml"><img src="/itemdex/sprites/blackbelt.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blackbelt.shtml">Black Belt</a></td>
+<td class="fooinfo">A hold item that boosts FIGHTING- type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route115.shtml">Route 115</a> <i>(Thief from Blackbelt Nob)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/blackglasses.shtml"><img src="/itemdex/sprites/blackglasses.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/blackglasses.shtml">BlackGlasses</a></td>
+<td class="fooinfo">A hold item that raises the power of DARK-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route116.shtml">Route 116</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/bluescarf.shtml"><img src="/itemdex/sprites/bluescarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/bluescarf.shtml">Blue Scarf</a></td>
+<td class="fooinfo">A hold item that raises BEAUTY in CONTESTS.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/brightpowder.shtml"><img src="/itemdex/sprites/brightpowder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/brightpowder.shtml">BrightPowder</a></td>
+<td class="fooinfo">A hold item that casts a glare to reduce accuracy.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/charcoal.shtml"><img src="/itemdex/sprites/charcoal.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/charcoal.shtml">Charcoal</a></td>
+<td class="fooinfo">A hold item that raises the power of FIRE-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/lavaridgetown.shtml">Lavaridge Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/choiceband.shtml"><img src="/itemdex/sprites/choiceband.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/choiceband.shtml">Choice Band</a></td>
+<td class="fooinfo">Raises a move's power, but permits only that move.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/cleansetag.shtml"><img src="/itemdex/sprites/cleansetag.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/cleansetag.shtml">Cleanse Tag</a></td>
+<td class="fooinfo">A hold item that helps repel wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/deepseascale.shtml"><img src="/itemdex/sprites/deepseascale.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/deepseascale.shtml">DeepSeaScale</a></td>
+<td class="fooinfo">A hold item that raises the SP. DEF of CLAMPERL.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a> <i>(Capt Stern)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/deepseatooth.shtml"><img src="/itemdex/sprites/deepseatooth.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/deepseatooth.shtml">DeepSeaTooth</a></td>
+<td class="fooinfo">A hold item that raises the SP. ATK of CLAMPERL.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a> <i>(Capt Stern)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/dragonfang.shtml"><img src="/itemdex/sprites/dragonfang.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/dragonfang.shtml">Dragon Fang</a></td>
+<td class="fooinfo">A hold item that raises the power of DRAGON-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/meteorfalls.shtml">Meteor Falls</a> <i>(Thief from Dragon Tamer Nicolas)</i>, <a href="/pokearth/hoenn/meteorfalls.shtml">Meteor Falls</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/everstone.shtml"><img src="/itemdex/sprites/everstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/everstone.shtml">Everstone</a></td>
+<td class="fooinfo">A wondrous stone & a hold item that prevents evolution.</td><td class="fooinfo"><a href="/pokearth/hoenn/granitecave.shtml">Granite Cave</a>, <a href="/pokearth/hoenn/granitecave.shtml">Granite Cave</a>, <a href="/pokearth/hoenn/granitecave.shtml">Granite Cave</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/exp.share.shtml"><img src="/itemdex/sprites/exp.share.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/exp.share.shtml">Exp. Share</a></td>
+<td class="fooinfo">A hold item that gets EXP. points from battles.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/focusband.shtml"><img src="/itemdex/sprites/focusband.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/focusband.shtml">Focus Band</a></td>
+<td class="fooinfo">A hold item that occasionally prevents fainting.</td><td class="fooinfo"><a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/greenscarf.shtml"><img src="/itemdex/sprites/greenscarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/greenscarf.shtml">Green Scarf</a></td>
+<td class="fooinfo">A hold item that raises SMART in CONTESTS.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/hardstone.shtml"><img src="/itemdex/sprites/hardstone.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/hardstone.shtml">Hard Stone</a></td>
+<td class="fooinfo">A hold item that raises the power of ROCK-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a> <i>(Trick House 3)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/kingsrock.shtml"><img src="/itemdex/sprites/king'srock.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/kingsrock.shtml">King's Rock</a></td>
+<td class="fooinfo">A hold item that may cause flinching when the foe is hit.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/laxincense.shtml"><img src="/itemdex/sprites/laxincense.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/laxincense.shtml">Lax Incense</a></td>
+<td class="fooinfo">A hold item that slightly lowers the foe's accuracy.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/leftovers.shtml"><img src="/itemdex/sprites/leftovers.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/leftovers.shtml">Leftovers</a></td>
+<td class="fooinfo">A hold item that gradually restores HP in battle.</td><td class="fooinfo"><a href="/pokearth/hoenn/sstidal.shtml">SS Tidal</a>, <a href="/pokearth/hoenn/sstidal.shtml">SS Tidal</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/lightball.shtml"><img src="/itemdex/sprites/lightball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/lightball.shtml">Light Ball</a></td>
+<td class="fooinfo">A hold item that raises the SP. ATK of PIKACHU.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/luckyegg.shtml"><img src="/itemdex/sprites/luckyegg.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/luckyegg.shtml">Lucky Egg</a></td>
+<td class="fooinfo">A hold item that boosts EXP. points earned in battle.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/luckypunch.shtml"><img src="/itemdex/sprites/luckypunch.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/luckypunch.shtml">Lucky Punch</a></td>
+<td class="fooinfo">A hold item that raises CHANSEY's critical-hit rate.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/machobrace.shtml"><img src="/itemdex/sprites/machobrace.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/machobrace.shtml">Macho Brace</a></td>
+<td class="fooinfo">A hold item that promotes growth, but reduces SPEED.</td><td class="fooinfo"><a href="/pokearth/hoenn/route111.shtml">Route 111</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/magnet.shtml"><img src="/itemdex/sprites/magnet.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/magnet.shtml">Magnet</a></td>
+<td class="fooinfo">A hold item that boosts ELECTRIC- type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a> <i>(Trick House 6)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/mentalherb.shtml"><img src="/itemdex/sprites/mentalherb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/mentalherb.shtml">Mental Herb</a></td>
+<td class="fooinfo">A hold item that snaps Pokémon out of infatuation.</td><td class="fooinfo"><a href="/pokearth/hoenn/fortreecity.shtml">Fortree City</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/metalcoat.shtml"><img src="/itemdex/sprites/metalcoat.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/metalcoat.shtml">Metal Coat</a></td>
+<td class="fooinfo">A hold item that raises the power of STEEL-type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/metalpowder.shtml"><img src="/itemdex/sprites/metalpowder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/metalpowder.shtml">Metal Powder</a></td>
+<td class="fooinfo">A hold item that raises DEFENSE.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/miracleseed.shtml"><img src="/itemdex/sprites/miracleseed.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/miracleseed.shtml">Miracle Seed</a></td>
+<td class="fooinfo">A hold item that raises the power of GRASS-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/petalburgwoods.shtml">Petalburg Woods</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/mysticwater.shtml"><img src="/itemdex/sprites/mysticwater.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/mysticwater.shtml">Mystic Water</a></td>
+<td class="fooinfo">A hold item that raises the power of WATER-type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/nevermeltice.shtml"><img src="/itemdex/sprites/nevermeltice.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/nevermeltice.shtml">NeverMeltIce</a></td>
+<td class="fooinfo">A hold item that raises the power of ICE-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/pinkscarf.shtml"><img src="/itemdex/sprites/pinkscarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/pinkscarf.shtml">Pink Scarf</a></td>
+<td class="fooinfo">A hold item that raises CUTE in CONTESTS.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/poisonbarb.shtml"><img src="/itemdex/sprites/poisonbarb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/poisonbarb.shtml">Poison Barb</a></td>
+<td class="fooinfo">A hold item that raises the power of POISON-type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/quickclaw.shtml"><img src="/itemdex/sprites/quickclaw.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/quickclaw.shtml">Quick Claw</a></td>
+<td class="fooinfo">A hold item that occasionally allows the first strike.</td><td class="fooinfo"><a href="/pokearth/hoenn/rustborocity.shtml">Rustboro City</a><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/redscarf.shtml"><img src="/itemdex/sprites/redscarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/redscarf.shtml">Red Scarf</a></td>
+<td class="fooinfo">A hold item that raises COOL in CONTESTS.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/scopelens.shtml"><img src="/itemdex/sprites/scopelens.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/scopelens.shtml">Scope Lens</a></td>
+<td class="fooinfo">A hold item that raises the critical- hit rate.</td><td class="fooinfo"><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/seaincense.shtml"><img src="/itemdex/sprites/seaincense.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/seaincense.shtml">Sea Incense</a></td>
+<td class="fooinfo">A hold item that slightly boosts WATER-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/shoalcave.shtml">Shoal Cave</a> <i>(Trade for Shoal Salts & Shoal Shells)</i>, <a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/sharpbeak.shtml"><img src="/itemdex/sprites/sharpbeak.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/sharpbeak.shtml">Sharp Beak</a></td>
+<td class="fooinfo">A hold item that raises the power of FLYING-type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/shellbell.shtml"><img src="/itemdex/sprites/shellbell.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/shellbell.shtml">Shell Bell</a></td>
+<td class="fooinfo">A hold item that restores HP upon striking the foe.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/silkscarf.shtml"><img src="/itemdex/sprites/silkscarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/silkscarf.shtml">Silk Scarf</a></td>
+<td class="fooinfo">A hold item that raises the power of NORMAL-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/dewfordtown.shtml">Dewford Town</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/silverpowder.shtml"><img src="/itemdex/sprites/silverpowder.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/silverpowder.shtml">SilverPowder</a></td>
+<td class="fooinfo">A hold item that raises the power of BUG-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route120.shtml">Route 120</a> <i>(Thief from Bug Maniac Brandon)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/smokeball.shtml"><img src="/itemdex/sprites/smokeball.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/smokeball.shtml">Smoke Ball</a></td>
+<td class="fooinfo">A hold item that can be used to flee from a wild Pokémon.</td><td class="fooinfo"><a href="/pokearth/hoenn/route110.shtml">Route 110</a> <i>(Trick House 4)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/softsand.shtml"><img src="/itemdex/sprites/softsand.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/softsand.shtml">Soft Sand</a></td>
+<td class="fooinfo">A hold item that raises the power of GROUND-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/route109.shtml">Route 109</a> <i>(Youngster)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/soothebell.shtml"><img src="/itemdex/sprites/soothebell.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/soothebell.shtml">Soothe Bell</a></td>
+<td class="fooinfo">A hold item that calms spirits and fosters friendship.</td><td class="fooinfo"><a href="/pokearth/hoenn/slateportcity.shtml">Slateport City</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/souldew.shtml"><img src="/itemdex/sprites/souldew.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/souldew.shtml">Soul Dew</a></td>
+<td class="fooinfo">Hold item Raises SP. ATK & SP. DEF of LATIOS & LATIAS.</td><td class="fooinfo"><a href="/pokearth/hoenn/southernisland.shtml">Southern Island</a> <i>(Attached to Latios/Latias)</i></tr><tr height="32">
+<td class="cen"><a href="/itemdex/spelltag.shtml"><img src="/itemdex/sprites/spelltag.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/spelltag.shtml">Spell Tag</a></td>
+<td class="fooinfo">A hold item that raises the power of GHOST-type moves.</td><td class="fooinfo"><a href="/pokearth/hoenn/mt.pyre.shtml">Mt. Pyre</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/stick.shtml"><img src="/itemdex/sprites/stick.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/stick.shtml">Stick</a></td>
+<td class="fooinfo">A stick of leek. It can be sold cheaply.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/thickclub.shtml"><img src="/itemdex/sprites/thickclub.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/thickclub.shtml">Thick Club</a></td>
+<td class="fooinfo">A bone of some sort. It can be sold cheaply.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/twistedspoon.shtml"><img src="/itemdex/sprites/twistedspoon.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/twistedspoon.shtml">TwistedSpoon</a></td>
+<td class="fooinfo">A hold item that boosts PSYCHIC- type moves.</td><td class="fooinfo"></tr><tr height="32">
+<td class="cen"><a href="/itemdex/whiteherb.shtml"><img src="/itemdex/sprites/whiteherb.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/whiteherb.shtml">White Herb</a></td>
+<td class="fooinfo">A hold item that restores any lowered stat.</td><td class="fooinfo"><a href="/pokearth/hoenn/route104.shtml">Route 104</a> <i>(Woman)</i><br /><b>Shop</b><br /><a href="/pokearth/hoenn/battlefrontier.shtml">Battle Frontier</a></tr><tr height="32">
+<td class="cen"><a href="/itemdex/yellowscarf.shtml"><img src="/itemdex/sprites/yellowscarf.png" class="pkmn" /></a></td>
+<td class="fooinfo"><a href="/itemdex/yellowscarf.shtml">Yellow Scarf</a></td>
+<td class="fooinfo">A hold item that raises TOUGH in CONTESTS.</td><td class="fooinfo"></tr></table>
+
+
+
+     </center>
+      </td>
+
+</main></div><!-- END id="content" -->
+
+
+<aside id="rbar">
+	<div class="navheader">Game Names</div>
+<div><a href="#">Pokémon Ruby<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12523;&#12499;&#12540;</a><br />
+<a href="#">Pokémon Sapphire<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12469;&#12501;&#12449;&#12452;&#12450;</a></div>
+	<div class="navheader">Console</div>
+<div><a href="/games/consoles/gameboyadvance.shtml"><img src="/pokemon_advance/gba.gif" border=0 width=132><br />Gameboy Advance</a><br /></div>
+	<div class="navheader">Game Sections</div>
+<div><ul><li><a href="/rubysapphire/">Information</a></li>
+<li><a href="/omegarubyalphasapphire/">Remakes</a></li>
+<li><b>Pokémon</b></li>
+<li><a href="/rubysapphire/newpokemon.shtml">New Pokémon Listings</a></li>
+<li><a href="/rubysapphire/hoennpokedex.shtml">Hoenn Pokédex</a></li>
+<li><a href="/rubysapphire/unobtainable.shtml">Unobtainable Pokémon</a></li>
+<li><a href="/rubysapphire/legendary.shtml">Legendary Pokémon</a></li>
+<li><a href="/rubysapphire/gift.shtml">Gift Pokémon</a></li>
+<li><a href="/rubysapphire/interactable.shtml">Interactable Pokémon</a></li>
+<li><a href="/rubysapphire/trade.shtml">In-Game Trades</a></li>
+<li><a href="/rubysapphire/spinda.shtml">Spinda Mechanics</a></li>
+<li><a href="/rubysapphire/exclusives.shtml"><b>Version Exclusives</b></a></li>
+<li><a href="/rubysapphire/exclusives.shtml">-Pokémon</a></li>
+<li><b>Region & Characters</b></li>
+<li><a href="/pokearth/hoenn">The Hoenn Region</a></li>
+<li><a href="/rubysapphire/gyms.shtml">Gym Leaders</a></li>
+<li><a href="/rubysapphire/elitefour.shtml">Elite Four</a></li>
+<li><a href="/rubysapphire/rivals.shtml">Brendan & May</a></li>
+<li><a href="/rubysapphire/wally.shtml">Wally</a></li>
+<li><a href="/rubysapphire/teamaquamagma.shtml">Team Aqua & Team Magma</a></li>
+<li><b>Items & Moves</b></li>
+<li><a href="/rubysapphire/attacks.shtml">New Attacks</a></li>
+<li><a href="/rubysapphire/tmhm.shtml">TMs & HMs</a></li>
+<li><a href="/rubysapphire/abilities.shtml">Abilities</a></li>
+<li><a href="/rubysapphire/items.shtml">Item Listings</a></li>
+<li><a href="/rubysapphire/newpokeballs.shtml">New PokéBalls</a></li>
+<li><b>Mechanics & Features</b></li>
+<li><a href="/rubysapphire/contests.shtml">Pokémon Contests</a></li>
+<li><a href="/rubysapphire/pokeblocks.shtml">PokéBlocks</a></li>
+<li><a href="/rubysapphire/gamecorner.shtml">Game Corner</a></li>
+<li><a href="/rubysapphire/pokenav.shtml">Pokémon Navigator</a></li>
+<li><a href="/rubysapphire/trainer">-Trainer's Eye</a></li>
+<li><a href="/rubysapphire/trickhouse.shtml">Trick House</a></li>
+<li><a href="/rubysapphire/mirageisland.shtml">Mirage Island</a></li>
+<li><a href="/rubysapphire/battletower.shtml">Battle Tower</a></li>
+<li><a href="/rubysapphire/secretbase.shtml">Secret Bases</a></li>
+<li><a href="/rubysapphire/dailyevents.shtml">Daily Events</a></li>
+<li><a href="/rubysapphire/trainercard.shtml">Trainer Card</a></li>
+<li><a href="/rubysapphire/mysteryevent.shtml">Mystery Event</a></li>
+<li><a href="/rubysapphire/berryglitch.shtml">The Berry Glitch</a></li></ul></div>
+	<div class="navheader">Picture</div>
+<div><img src="/pokearth/maps/hoenn-th/3.png"" width="140" /></div>
+	<div class="navheader">Details</div>
+<div><b>Developer:</b><div align="right">GameFreak</div>
+<b>Genre:</b><div align="right">RPG</div>
+<b>Players:</b><div align="right">1-4</div></div>
+	<div class="navheader">Release Date</div>
+<div><b>Japan</b>: November 21st 2002<br />
+<b>US</b>: March 17th 2003<br />
+<b>Europe</b>: July 25th 2003</div>
+
+	</aside>
+</div><!-- END id="wrapper" -->
+
+
+
+
+
+
+<footer id="footer">
+	<div class="copyright">
+		<a href="#top" alt="Top of Page" title="Top of Page" class="totop"></a>
+
+		All Content is &copy; Copyright of Serebii.net 1999-2026. |
+		<a href="/privacy.shtml">Privacy Policy</a> |
+		<a class="nn-cmp-show" href="#">Manage Cookie Settings</a><br/>
+		Pokémon and All Respective Names are Trademark &amp; &copy; of Nintendo 1996-2026<br /><br />
+<a href="https://www.patreon.com/serebiinet" target="blank" rel="nofollow"></u>Support us on Patreon</u></a>
+	</div>
+
+	<div style="height:102px">
+		<div id="nn_lb2"></div><div id="nn_mobile_lb2"></div>
+<div id="celtra-reveal-wrapper" style="position:fixed; height: auto; width: 100%">
+<div id="nn_1by1"></div>
+</div>
+	</div>
+<script data-cfasync="false" async src="//cdn.intergient.com/1025662/76683/ramp.js"></script>
+</footer>
+
+
+
+</body>
+
+</html>

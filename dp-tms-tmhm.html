@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>Pokémon Diamond/Pearl - New Attacks</title>
+
+<script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+
+<meta http-equiv="imagetoolbar" CONTENT="no">
+	<link rel="stylesheet" type="text/css" href="/style/layout.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1" id="viewport-meta">
+
+<!-- GDPR Compliancy -->
+<style>
+body {
+	--cmpBgColor: #507C36;
+	--cmpTextColor: #000000;
+	--cmpLinkColor: #ffffff;
+	--cmpPurposesColor: #000000;
+	--cmpBrandColor: #000000;
+	--cmpLogo: url('https://www.serebii.net/extralogo.png');
+}
+</style>
+<!-- GDPR Compliancy -->
+
+<link rel="search" href="/serebii-opensearch.xml" type="application/opensearchdescription+xml" title="Serebii Open Search" />
+<link rel="shortcut icon" href="/favicon.ico" />
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-128947957-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-128947957-1');
+</script>
+<!-- Place the below code anywhere you like in the <head> (higher is better) -->
+
+
+
+<link rel="stylesheet" href="/style/tablenew.css" type="text/css" media="screen" />
+
+</head>
+<body>
+<script type="text/javascript">
+	var viewport_meta = document.getElementById('viewport-meta');
+	var viewport_timer;
+
+	// these body*Class are reused in the lbar mobile menu
+	function bodyAddClass(className){
+		if(document.body) document.body.classList.add(className);
+	}
+	function bodyRemoveClass(className){
+		if(document.body) document.body.className = document.body.className.replace(className,"");
+	}
+
+	function viewport_set() {
+		// Define our viewport meta values
+		var viewports = {
+			default: viewport_meta.getAttribute('content'),
+			mobileL: 'width=device-width,initial-scale=0.75',
+			mobileM: 'width=device-width,initial-scale=0.5',
+			mobileS: 'width=device-width,initial-scale=0.4'
+		};
+
+		// Change the viewport value based on screen.width
+		if(screen.width < 370){
+			viewport_meta.setAttribute('content', viewports.mobileS);
+			bodyAddClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if(screen.width < 505){
+			viewport_meta.setAttribute('content', viewports.mobileM);
+			bodyRemoveClass("nav_mobileS");
+			bodyAddClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if (screen.width < 760){
+			viewport_meta.setAttribute('content', viewports.mobileL);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyAddClass("nav_mobileL");
+		} else{
+			viewport_meta.setAttribute('content', viewports.default);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		}
+	}
+
+	// Set the correct viewport value on page load
+	viewport_set();
+
+	/* attach listener to (delay) set the correct viewport after device orientation change or resize. also onload so the nav_mobile* class gets added to body AFTER <body> has loaded */
+	if(window.addEventListener){
+		window.addEventListener('load', viewport_set);
+		window.addEventListener('resize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	} else{
+		window.attachEvent('onload', viewport_set)
+		window.attachEvent('onresize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	}
+
+</script>
+
+
+<header id="header">
+	<div class="banner">
+		<a href="/"><img src="/Banner.jpg" alt="Serebii.net Header" style="height:139px"></a>
+	</div>
+
+	<nav class="quicklinks">
+		<ul>
+			<li><b>Quick Links</b></li>
+			<li><a href="/index2.shtml">Home</a></li>
+			<li><a href="https://forums.serebii.net/" target="blank">Forums</a></li>
+			<li><a href="mailto:webmaster@serebii.net">Contact</a></li>
+			<li><a href="/discord.shtml">Discord</a></li>
+			<li><a href="/pokemon">Pokédex Hub</a></li>
+			<li><a href="/pokedex-sv">Scarlet & Violet Pokédex</a></li>
+			<li><a href="/pokedex-champions">Champions Pokédex</a></li>
+			<li><a href="/pokearth">Pokéarth</a></li>
+
+			<li class="search">
+				<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+					<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+					<input type="hidden" name="cof" value="FORID:11" />
+					<input name="q" type="text" size="20" />
+					<input type="submit" name="sa" value="Search" />
+				</form>
+				<script type="text/javascript" src="//www.google.com/coop/cse/brand?form=searchbox_018410473690156091934%3A6gahkiyodbi"></script>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+
+
+<div id="wrapper">
+
+<ul id="tbar_sticky">
+	<li>
+		<a href="#lbar" class="navheader" id="tbar_lbar_open"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+	<li>
+		<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+			<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+			<input type="hidden" name="cof" value="FORID:11" />
+			<input name="q" type="search" placeholder="Search Serebii.net..." />
+		</form>
+	</li>
+	<li>
+		<a href="#rbar" class="navheader" id="tbar_rbar_open" style="padding-right:20px"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+</ul>
+<div id="tbar_backdrop"></div>
+
+<nav id="lbar">
+	<ul id="lbar_ul">
+		<li>
+			<a href="/" class="navheader">Databases</a>
+			<ul>
+				<li><a href="/index2.shtml">News</a>
+				<li><a href="/archive.shtml">Archived news</a></li>
+				<li><a href="/pokemon/"><b>Pokédex</b></a></li>
+				<li><a href="/pokedex/">-Red/Blue Pokédex</a></li>
+				<li><a href="/pokedex-gs/">-Gold/Silver Pokédex</a></li>
+				<li><a href="/pokedex-rs/">-Ruby/Sapphire Pokédex</a></li>
+				<li><a href="/pokedex-dp/">-Diamond/Pearl Pokédex</a></li>
+				<li><a href="/pokedex-bw/">-Black/White Pokédex</a></li>
+				<li><a href="/pokedex-xy/">-X & Y Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Sun & Moon Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Let's Go Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Sword & Shield Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-BDSP Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Legends: Arceus Pokédex</a></li>
+				<li><a href="/pokemongo/pokemon/">-GO Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Scarlet & Violet Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Legends: Z-A Pokédex</a></li>
+				<li><a href="/pokedex-champions/">-Champions Pokédex</a></li>
+
+				<li><strong>Attackdex</strong></li>
+				<li><a href="/attackdex-rby/">-Gen 1 Attackdex</a></li>
+				<li><a href="/attackdex-gs/">-Gen 2 Attackdex</a></li>
+				<li><a href="/attackdex/">-Gen 3 Attackdex</a></li>
+				<li><a href="/attackdex-dp/">-Gen 4 Attackdex</a></li>
+				<li><a href="/attackdex-bw/">-Gen 5 Attackdex</a></li>
+				<li><a href="/attackdex-xy/">-Gen 6 Attackdex</a></li>
+				<li><a href="/attackdex-sm/">-Gen 7 Attackdex</a></li>
+				<li><a href="/attackdex-swsh/">-Gen 8 Attackdex</a></li>
+				<li><a href="/attackdex-sv/">-Gen 9 Attackdex</a></li>
+				<li><a href="/attackdex-champions/">-Champions Attackdex</a></li>
+				<li><a href="/itemdex/">ItemDex</a></li>
+				<li><a href="/pokearth/">Pokéarth</a></li>
+				<li><a href="/abilitydex/">Abilitydex</a></li>
+				<li><a href="/spindex/">Spin-Off Pokédex</a></li>
+				<li><a href="/spindex-dp/">Spin-Off Pokédex DP</a></li>
+				<li><a href="/spindex-bw/">Spin-Off Pokédex BW</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/movies/dex/">Cinematic Pokédex</a></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/games/iv-calcsv.shtml">-Scarlet/Violet IV Calc.</a></li>
+				<li><a href="/potw-champions">Pokémon of the Week</a></li>
+				<li><a href="/potw-champions/">-Champions</a></li>
+				<li><a href="/potw-sv/">-9th Gen</a></li>
+				<li><a href="/potw-swsh/">-8th Gen</a></li>
+				<li><a href="/potw-sm/">-7th Gen</a></li>
+				<li><a href="/pokemon/timeline.shtml">Pokémon Timeline</a></li>
+				<li><a href="/pokemoncenter/">Pokémon Centers</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/pokemonxp/">PokémonXP</a></li>
+
+				<li><a href="/music/projectvoltage">Hatsune Miku Project Voltage</a></li>
+				<li><a href="/museums/">Pokémon in Museums & Exhibitions</a></li>
+				<li><a href="/pokemon/vangoghmuseum/">-Pokémon x Van Gogh</a></li>
+				<li><a href="/pokemonday/">Pokémon Day</a></li>
+				<li><a href="/presentations">Pokémon Presentations</a></li>
+				<li><a href="/lego/">LEGO Pokémon</a></li>
+				<li><a href="/pokemonshirts/">Pokémon Shirts</a></li>
+				<li><a href="/themeparks/">Theme Parks</a></li>
+				<li><a href="https://advent.serebii.net" target="blank">Advent Calendar</a></li>
+				<li><a href="https://forums.serebii.net" target="blank">Forums</a></li>
+				<li><a href="/discord.shtml">Discord Chat</a></li>		
+				<li><a href="/games/currentevents.shtml">Current & Upcoming Events</a></li>
+				<li><a href="/events">Event Database</a></li>
+				<li><a href="/scarletviolet/pokemon.shtml">9th Generation Pokémon</a></li>
+				<li><a href="/scarletviolet/dlc-pokemon.shtml">-New Pokémon in DLC</a></li>
+				<li><a href="/scarletviolet/paldeanforms.shtml">-Paldean Form Pokémon</a></li>
+
+			</ul>
+		</li>
+
+
+		<li>
+			<a href="/anime/" class="navheader">Anime & TV</a>
+			<ul>
+				<li><a href="/anime/epiguide/">Episode Listings & Pictures</a></li>
+				<li><a href="/anime/dex/">AniméDex</a></li>
+				<li><a href="/anime/characters/">Character Bios</a></li>
+				<li><a href="/anime/epiguide/indigo/">The Indigo League</a></li>
+				<li><a href="/anime/epiguide/orange/">The Orange League</a></li>
+				<li><a href="/anime/epiguide/johto/">The Johto Saga</a></li>
+				<li><a href="/anime/epiguide/houen/">The Saga in Hoenn!</a></li>
+				<li><a href="/anime/epiguide/kanto/">Kanto Battle Frontier Saga!</a></li>
+				<li><a href="/anime/epiguide/shinou/">The Sinnoh Saga!</a></li>
+				<li><a href="/anime/epiguide/bestwishes/">Best Wishes - Unova Saga</a></li>
+				<li><a href="/anime/epiguide/xy/">XY - Kalos Saga</a></li>
+				<li><a href="/anime/epiguide/sunmoon/">Sun & Moon - Alola Saga</a></li>
+				<li><a href="/anime/epiguide/pokemon/">Pokémon Journeys - Galar Saga</a></li>
+				<li><a href="/anime/epiguide/pokemonmaster/">Pokémon Aim To Be A Pokémon Master</a></li>
+				<li><a href="/anime/epiguide/pokemon2023/">Pokémon Horizons - Paldea Saga</a></li>
+				<li><a href="/anime/epiguide/chronicles/">Pokémon Chronicles</a></li>	
+				<li><a href="/anime/epiguide/specials/">The Special Episodes</a></li>
+				<li><a href="/anime/banned.shtml">The Banned Episodes</a></li>
+				<li><a href="/anime/shiny/">Shiny Pokémon</a></li>
+<li><b>Other Web Series</b></li>
+				<li><a href="/anime/epiguide/generations/">Pokémon Generations</a></li>
+				<li><a href="/anime/epiguide/twilightwings/">Pokémon Twilight Wings</a></li>
+				<li><a href="/anime/epiguide/evolutions/">Pokémon Evolutions</a></li>
+				<li><a href="/anime/hisuiansnow/">Pokémon: Hisuian Snow</a></li>
+				<li><a href="/anime/paldeanwinds/">Pokémon: Paldean Winds</a></li>
+				<li><a href="/anime/poketoon/">PokéToon</a></li>
+				<li><a href="/anime/other/pathtothepeak/">Path to the Peak</a></li>
+				<li><a href="/anime/other/pokeminutes/">PokéMinutes</a></li>
+				<li><a href="/anime/other/pokevideodex/">PokéVideoDex</a></li>
+				<li><a href="/anime/other/goodmorningwithpokemon/">Good Morning with Pokémon</a></li>
+				<li><a href="/anime/other/">Other Animations</a></li>
+				<li><b>Other Series</b></li>
+				<li><a href="/pokemonconcierge/">Pokémon Concierge</a></li>
+				<li><a href="/pokemontales/">Pokémon Tales: The Misadventures of Sirfetch'd & Pichu</a></li>
+
+				<li><b>Live Action</b></li>
+				<li><a href="/poketsume/">PokéTsume</a></li>
+
+
+			</ul>
+		</li>
+
+		<li>
+			<a href="/games/" class="navheader">Video Games</a>
+			<ul>
+				<li><a href="/pokemon/generation10.shtml"><b>Gen X</b></li>
+				<li><a href="/windswaves/">Winds & Waves</a></li>
+
+				<li><a href="/pokemon/generation9.shtml"><b>Gen IX</b></a></li>
+				<li><a href="/scarletviolet/">Scarlet & Violet</a></li>
+				<li><a href="/legendsz-a/">Legends: Z-A</a></li>
+				<li><a href="/pokemonchampions/">Pokémon Champions</a></li>
+				<li><a href="/pokemonpokopia/">Pokémon Pokopia</a></li>
+				<li><a href="/pokemonfriends/">Pokémon Friends</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/pokemonsleep/">Pokémon Sleep</a></li>
+				<li><a href="/detectivepikachureturns/">Detective Pikachu Returns</a></li>
+				<li><a href="/tcgpocket/">Pokémon TCG Pocket</a></li>
+
+				<li><a href="/pokemon/generation8.shtml"><b>Gen VIII</b></a></li>
+				<li><a href="/swordshield/">Sword & Shield</a></li>
+				<li><a href="/brilliantdiamondshiningpearl/">Brilliant Diamond & Shining Pearl</a></li>
+				<li><a href="/legendsarceus/">Pokémon Legends: Arceus</a></li>
+				<li><a href="/pokemonhome/">Pokémon HOME</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/dungeonrescueteamdx/">Pokémon Mystery Dungeon Rescue Team DX</a></li>
+				<li><a href="/pokemonsmile/">Pokémon Smile</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/newpokemonsnap/">New Pokémon Snap</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+
+				<li><a href="/pokemon/generation7.shtml"><b>Gen VII</b></a></li>
+				<li><a href="/sunmoon/">Sun & Moon</a></li>
+				<li><a href="/ultrasunultramoon/">Ultra Sun & Ultra Moon</a></li>
+				<li><a href="/letsgopikachueevee/">Let's Go, Pikachu! & Let's Go, Eevee!</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/magikarpjump/">Pokémon: Magikarp Jump</a></li>
+				<li><a href="/rumblerush/">Pokémon Rumble Rush</a></li>
+				<li><a href="/pokkendx/">Pokkén Tournament DX</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/quest/">Pokémon Quest</a></li>
+				<li><a href="/smashbrosultimate/">Super Smash Bros. Ultimate</a></li>
+				<li><a href="/pokemon/generation6.shtml"><b>Gen VI</b></a></li>
+				<li><a href="/xy/">X & Y</a></li>
+				<li><a href="/omegarubyalphasapphire/">Omega Ruby & Alpha Sapphire</a></li>
+				<li><a href="/bank/">Pokémon Bank</a></li>
+				<li><a href="/battletrozei/">Pokémon Battle TrozeiPokémon Link: Battle</a></li>
+				<li><a href="/artacademy/">Pokémon Art Academy</a></li>
+				<li><a href="/bandofthieves/">The Band of Thieves & 1000 Pokémon</a></li>
+				<li><a href="/shuffle/">Pokémon Shuffle</a></li>
+				<li><a href="/rumbleworld/">Pokémon Rumble World</a></li>
+				<li><a href="/supermysterydungeon/">Pokémon Super Mystery Dungeon</a></li>
+				<li><a href="/picross/">Pokémon Picross</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/pokken/">Pokkén Tournament</a></li>
+				<li><a href="/duel/">Pokémon Duel</a></li>
+				<li><a href="/smashbros3dswiiu/">Smash Bros for 3DS/Wii U</a></li>
+				<li><a href="/games/badge/">Nintendo Badge Arcade</a></li>
+				<li><a href="/pokemon/generation5.shtml"><b>Gen V</b></a></li>
+				<li><a href="/blackwhite/">Black & White</a></li>
+				<li><a href="/black2white2/">Black 2 & White 2</a></li>
+				<li><a href="/dreamradar/">Pokémon Dream Radar</a></li>
+				<li><a href="/trettalab/">Pokémon Tretta Lab</a></li>
+				<li><a href="/rumbleu/">Pokémon Rumble U</a></li>
+				<li><a href="/dungeoninfinity/">Mystery Dungeon: Gates to Infinity</a></li>
+				<li><a href="/conquest/">Pokémon Conquest</a></li>
+				<li><a href="/pokepark2/">PokéPark 2: Wonders Beyond</a></li>
+				<li><a href="/rumble2/">Pokémon Rumble Blast</a></li>
+				<li><a href="/pokedex3d/">Pokédex 3D</a></li>
+				<li><a href="/pokedex3dpro/">Pokédex 3D Pro</a></li>
+				<li><a href="/typingds/">Learn With Pokémon: Typing Adventure</a></li>
+				<li><a href="/card/howtoplayds/">TCG How to Play DS</a></li>
+				<li><a href="/pokedexios/">Pokédex for iOS</a></li>
+				<li><a href="/pokemon/generation4.shtml"><b>Gen IV</b></a></li>
+				<li><a href="/diamondpearl/">Diamond & Pearl</a></li>
+				<li><a href="/platinum/">Platinum</a></li>
+				<li><a href="/heartgoldsoulsilver/">Heart Gold & Soul Silver</a></li>
+				<li><a href="/ranger3/">Pokémon Ranger: Guardian Signs</a></li>
+				<li><a href="/melee/">Pokémon Rumble</a></li>
+				<li><a href="/dungeon3/">Mystery Dungeon: Blazing, Stormy & Light Adventure Squad</a></li>
+				<li><a href="/pokepark/">PokéPark Wii - Pikachu's  Adventure</a></li>
+				<li><a href="/battle/">Pokémon Battle Revolution</a></li>
+				<li><a href="/dungeonsky/">Mystery Dungeon - Explorers of Sky</a></li>
+				<li><a href="/ranger2/">Pokémon Ranger: Shadows of Almia</a></li>
+				<li><a href="/dungeon2/">Mystery Dungeon - Explorers of Time & Darkness</a></li>
+				<li><a href="/ranch/">My Pokémon Ranch</a></li>
+				<li><a href="/ssbb/">Smash Bros Brawl</a></li>
+				<li><a href="/pokemon/generation3.shtml"><b>Gen III</b></a></li>
+				<li><a href="/rubysapphire/">Ruby & Sapphire</a></li>
+				<li><a href="/fireredleafgreen/">Fire Red & Leaf Green</a></li>
+				<li><a href="/emerald/">Emerald</a></li>
+				<li><a href="/colosseum/">Pokémon Colosseum</a></li>
+				<li><a href="/xd/">Pokémon XD: Gale of Darkness</a></li>
+				<li><a href="/dash/">Pokémon Dash</a></li>
+				<li><a href="/pokemon_channel/">Pokémon Channel</a></li>
+				<li><a href="/pokemon_box/">Pokémon Box: RS</a></li>
+				<li><a href="/pinball_rs/">Pokémon Pinball RS</a></li>
+				<li><a href="/ranger/">Pokémon Ranger</a></li>
+				<li><a href="/mysteriousdungeon/">Mystery Dungeon Red & Blue</a></li>
+				<li><a href="/torouze/">PokémonTrozei</a></li>
+				<li><a href="/pikachu/">Pikachu DS Tech Demo</a></li>
+				<li><a href="/pokeparkfish/">PokéPark Fishing Rally</a></li>
+				<li><a href="/e-reader/">The E-Reader</a></li>
+				<li><a href="/pokemate/">PokéMate</a></li>
+				<li><a href="/pokemon/generation2.shtml"><b>Gen II</b></a></li>
+				<li><a href="/gs/">Gold/Silver</a></li>
+				<li><a href="/crystal/">Crystal</a></li>
+				<li><a href="/stadium2/">Pokémon Stadium 2</a></li>
+				<li><a href="/puzzlechallenge/">Pokémon Puzzle Challenge</a></li>
+				<li><a href="/mini/">Pokémon Mini</a></li>
+				<li><a href="/smash_bros_2/">Super Smash Bros. Melee</a></li>
+				<li><a href="/pokemon/generation1.shtml"><b>Gen I</b></a></li>
+				<li><a href="/rb/">Red, Blue & Green</a></li>
+				<li><a href="/yellow/">Yellow</a></li>
+				<li><a href="/puzzleleague/">Pokémon Puzzle League</a></li>
+				<li><a href="/snap/">Pokémon Snap</a></li>
+				<li><a href="/pinball/">Pokémon Pinball</a></li>
+				<li><a href="/stadiumjp/">Pokémon Stadium (Japanese)</a></li>
+				<li><a href="/stadium/">Pokémon Stadium</a></li>
+				<li><a href="/tradingcardgamegb/">Pokémon Trading Card Game GB</a></li>
+				<li><a href="/smash_bros/">Super Smash Bros.</a></li>
+
+				<li><strong>Miscellaneous</strong></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/games/others.shtml">In Other Games</a></li>
+				<li><a href="/games/virtualconsole.shtml">Virtual Console</a></li>
+				<li><a href="/games/consoles.shtml">Special Edition Consoles</a></li>
+				<li><a href="/games/themes.shtml">Pokémon 3DS Themes</a></li>
+				<li><a href="/apps">Smartphone & Tablet Apps</a></li>
+				<li><a href="/virtualpet">Virtual Pets</a></li>
+				<li><a href="/amiibo">amiibo</a></li>
+				<li><a href="/nintendoswitchonline/">Nintendo Switch Online & Icons</a></li>
+				<li><strong>Board Game</strong></li>
+				<li><a href="/pokemongoita">Pokémon Goita</a></li>
+				<li><strong>Arcade</strong></li>
+				<li><a href="/frienda">Pokémon FRIENDA</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/manga/" class="navheader">Manga</a>
+			<ul>
+				<li><a href="/manga/">General Information</a>
+				<li><a href="/manga/dex">MangaDex</a></li>
+				<li><a href="/manga/characters">Character BIOs</a></li>
+				<li><a href="/manga/characters-new">Detailed BIOs</a></li>
+				<li><a href="/manga/chapter.shtml">Chapter Guides</a></li>
+				<li><a href="/manga/volume.shtml">Volume Guides</a></li>
+				<li><a href="/manga/rby/">RBG Series</a></li>
+				<li><a href="/manga/yellow/">Yellow Series</a></li>
+				<li><a href="/manga/gsc/">GSC Series</a></li>
+				<li><a href="/manga/rs/">RS Series</a></li>
+				<li><a href="/manga/frlg/">FRLG Series</a></li>
+				<li><a href="/manga/bf/">Emerald Series</a></li>
+				<li><a href="/manga/dp/">DP Series</a></li>
+				<li><a href="/manga/pt/">Platinum Series</a></li>
+				<li><a href="/manga/hgss/">HGSS Series</a></li>
+				<li><a href="/manga/bw/">BW Series</a></li>
+				<li><a href="/manga/b2w2/">B2W2 Series</a></li>
+				<li><a href="/manga/xy/">XY Series</a></li>
+				<li><a href="/manga/oras/">ORAS Series</a></li>
+				<li><a href="/manga/sunmoon/">SM Series</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Movies</a>
+			<ul>
+				<li><strong>Anime</strong></li>
+				<li><a href="/movies/mewtwo/origin/">The Origin of Mewtwo</a></li>
+				<li><a href="/movies/mewtwo/">Mewtwo Strikes Back</a></li>
+				<li><a href="/movies/lugia/">The Power of One</a></li>
+				<li><a href="/movies/entei/">Spell Of The Unown</a></li>
+				<li><a href="/anime/epiguide/specials/002.shtml">Mewtwo Returns</a></li>
+				<li><a href="/movies/serebii/">Celebi: Voice of the Forest</a></li>
+				<li><a href="/movies/latias_latios/">Pokémon Heroes</a></li>
+				<li><a href="/movies/jirachi/">Jirachi - Wish Maker</a></li>
+				<li><a href="/movies/deoxys/">Destiny Deoxys!</a></li>
+				<li><a href="/movies/mew/">Lucario and the Mystery of Mew!</a></li>
+				<li><a href="/movies/kyogre/">Pokémon Ranger & The Temple of the Sea!</a></li>
+				<li><a href="/movies/dp/">The Rise of Darkrai!</a></li>
+				<li><a href="/movies/giratina/">Giratina & The Sky Warrior!</a></li>
+				<li><a href="/movies/arceus/">Arceus and the Jewel of Life</a></li>
+				<li><a href="/movies/celebi/">Zoroark - Master of Illusions</a></li>
+				<li><a href="/movies/victini/">Black: Victini & ReshiramWhite: Victini & Zekrom</a></li>
+				<li><a href="/movies/kyurem/">Kyurem VS The Sword of Justice</a></li>
+				<li><a href="/movies/meloetta/">-Meloetta's Midnight Serenade</a></li>
+				<li><a href="/movies/genesect/">Genesect and the Legend Awakened</a></li>
+				<li><a href="/movies/xy/">Diancie & The Cocoon of Destruction</a></li>
+				<li><a href="/movies/hoopa/">Hoopa & The Clash of Ages</a></li>
+				<li><a href="/movies/volcanion/">Volcanion and the Mechanical Marvel</a></li>
+				<li><a href="/movies/pokemon20/">Pokémon I Choose You!</a></li>
+				<li><a href="/movies/thepowerofus/">Pokémon The Power of Us</a></li>
+				<li><a href="/movies/mewtwoevolution/">Mewtwo Strikes Back Evolution</a></li>
+				<li><a href="/movies/secretsofthejungle/">Secrets of the Jungle</a></li>
+				<li><a href="/movies/pokemonwildcard/">Wild Card</a></li>
+				<li><strong>Live Action</strong></li>
+				<li><a href="/movies/detectivepikachu/">Pokémon Detective Pikachu</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Pikachu Shorts</a>
+			<ul>
+				<li><a href="/movies/pikachu1/">Pikachu's Summer Vacation</a></li>
+				<li><a href="/movies/pikachu2/">Pikachu's Rescue Adventure</a></li>
+				<li><a href="/movies/pikachu3/">Pikachu And Pichu</a></li>
+				<li><a href="/movies/pikachu4/">Pikachu's PikaBoo</a></li>
+				<li><a href="/movies/pikachu5/">Camp Pikachu!</a></li>
+				<li><a href="/movies/pikachu6/">Gotta Dance!!</a></li>
+				<li><a href="/movies/pikachu7/">Pikachu's Summer Festival!</a></li>
+				<li><a href="/movies/pikachu8/">Pikachu's Ghost Festival!</a></li>
+				<li><a href="/movies/pikachu9/">Pikachu's Island Adventure!</a></li>
+				<li><a href="/movies/pikachu10/">Pikachu's Exploration Club</a></li>
+				<li><a href="/movies/pikachu11/">Pikachu's Great Ice Adventure</a></li>
+				<li><a href="/movies/pikachu12/">Pikachu's Sparkling Search</a></li>
+				<li><a href="/movies/pikachu13/">Pikachu's Really Mysterious Adventure</a></li>
+				<li><a href="/movies/eevee/">Eevee & Friends</a></li>
+				<li><a href="/movies/klefki/">Pikachu, What's This Key?</a></li>
+				<li><a href="/movies/pikachumusic/">Pikachu & The Pokémon Music Squad</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/card/" class="navheader">Trading Cards</a>
+			<ul>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/card/dex/extra">-Extra Pokémon Types</a></li>
+				<li><a href="/card/dex/trainers">Trainer Cards</a></li>
+				<li><a href="/card/dex/energy">Energy Cards</a></li>
+				<li><a href="/card/dex/extra/altart.shtml">Alternate Art Cards</a></li>
+				<li><a href="/card/raidbattles">Raid Battles</a></li>
+				<li><a href="/card/classic/">Pokémon TCG Classic</a></li>
+				<li><a href="/card/english.shtml"><b>English Sets</b></a></li>
+				<li><a href="/card/flowingfists/">-Flowing Fists</a></li>
+				<li><a href="/card/deltareign/">-Delta Reign</a></li>
+				<li><a href="/card/30thcelebration/">-30th Celebration</a></li>
+				<li><a href="/card/pitchblack/">-Pitch Black</a></li>
+				<li><a href="/card/chaosrising/">-Chaos Rising</a></li>
+				<li><a href="/card/perfectorder/">-Perfect Order</a></li>
+				<li><a href="/card/ascendedheroes/">-Ascended Heroes</a></li>
+				<li><a href="/card/phantasmalflames/">-Phantasmal Flames</a></li>
+				<li><a href="/card/megaevolution/">-Mega Evolution</a></li>
+				<li><a href="/card/blackbolt/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare/">-White Flare</a></li>
+				<li><a href="/card/destinedrivals/">-Destined Rivals</a></li>
+				<li><a href="/card/journeytogether/">-Journey Together</a></li>
+				<li><a href="/card/prismaticevolutions/">-Prismatic Evolutions</a></li>
+				<li><a href="/card/surgingsparks/">-Surging Sparks</a></li>
+				<li><a href="/card/stellarcrown/">-Stellar Crown</a></li>
+				<li><a href="/card/shroudedfable/">-Shrouded Fable</a></li>
+				<li><a href="/card/twilightmasquerade/">-Twilight Masquerade</a></li>
+				<li><a href="/card/temporalforces/">-Temporal Forces</a></li>
+				<li><a href="/card/paldeanfates/">-Paldean Fates</a></li>
+				<li><a href="/card/paradoxrift/">-Paradox Rift</a></li>
+				<li><a href="/card/151/">-151</a></li>
+				<li><a href="/card/obsidianflames/">-Obsidian Flames</a></li>
+				<li><a href="/card/paldeaevolved/">-Paldea Evolved</a></li>
+				<li><a href="/card/scarletviolet/">-Scarlet Violet</a></li>
+				<li><a href="/card/swsh.shtml">-SWSH Series</a></li>
+				<li><a href="/card/sm.shtml">-SM Series</a></li>
+				<li><a href="/card/xy.shtml">-XY Series</a></li>
+				<li><a href="/card/bw.shtml">-BW Series</a></li>
+				<li><a href="/card/dpt.shtml">-DPtHS Series</a></li>
+				<li><a href="/card/ex.shtml">-EX Series</a></li>
+				<li><a href="/card/neo.shtml">-Neo/eSeries</a></li>
+				<li><a href="/card/first.shtml">-First Gen Series</a></li>
+				<li><a href="/card/engpromo.shtml"><b>English Promos</b></a></li>
+				<li><a href="/card/megapromos">-Mega Promos</a></li>
+				<li><a href="/card/svpromos">-SV Promos</a></li>
+				<li><a href="/card/swshpromos">-SWSH Promos</a></li>
+				<li><a href="/card/smpromos">-SM Promos</a></li>
+				<li><a href="/card/xypromos">-XY Promos</a></li>
+				<li><a href="/card/popseries.shtml">-POP Series</a></li>
+				<li><a href="/card/japanese.shtml"><b>Japanese Sets</b></a></li>
+				<li><a href="/card/auraseeker/">-Aura Seeker</a></li>
+				<li><a href="/card/stormemeralda/">-Storm Emeralda</a></li>
+				<li><a href="/card/abysseye/">-Abyss Eye</a></li>
+				<li><a href="/card/ninjaspinner/">-Ninja Spinner</a></li>
+				<li><a href="/card/nihilzero/">-Nihil Zero</a></li>
+				<li><a href="/card/megadreamex/">-Mega Dream ex</a></li>
+				<li><a href="/card/infernox/">-Inferno X</a></li>
+				<li><a href="/card/megabrave/">-Mega Brave</a></li>
+				<li><a href="/card/megasymphonia/">-Mega Symphonia</a></li>
+				<li><a href="/card/blackbolt-jp/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare-jp/">-White Flare</a></li>
+				<li><a href="/card/gloryofteamrocket/">-Glory of Team Rocket</a></li>
+				<li><a href="/card/hotairarena/">-Hot Air Arena</a></li>
+				<li><a href="/card/battlepartners/">-Battle Partners</a></li>
+				<li><a href="/card/terastalfestivalex/">-Terastal Festival ex</a></li>
+				<li><a href="/card/superelectricbreaker/">-Super Electric Breaker</a></li>
+				<li><a href="/card/paradisedragona/">-Paradise Dragona</a></li>
+				<li><a href="/card/stellarmiracle/">-Stellar Miracle</a></li>
+				<li><a href="/card/nightwanderer/">-Night Wanderer</a></li>
+				<li><a href="/card/maskofchange/">-Mask of Change</a></li>
+				<li><a href="/card/crimsonhaze/">-Crimson Haze</a></li>
+				<li><a href="/card/wildforce/">-Wild Force</a></li>
+				<li><a href="/card/cyberjudge/">-Cyber Judge</a></li>
+				<li><a href="/card/vstaruniverse/">-VSTAR Universe</a></li>
+				<li><a href="/card/vs">-Pokémon VS</a></li>
+				<li><a href="/card/jppromo.shtml"><b>Japanese Promos</b></a></li>
+				<li><a href="/card/svpromo">-SV Promos</a></li>
+				<li><a href="/card/spromo">-S Promos</a></li>
+				<li><a href="/card/smpromo">-SM Promos</a></li>
+
+			</ul>
+		</li>
+	</ul>
+</nav>
+
+
+<script type="text/javascript">
+
+function loadMobileLbar(){
+	var tbar_lbar_open=document.getElementById('tbar_lbar_open'),
+		tbar_backdrop=document.getElementById('tbar_backdrop'),
+		lbar=document.getElementById('lbar'),
+		lbarLIs=document.querySelectorAll("#lbar_ul>li .navheader"),
+		lbarLIULs=document.querySelectorAll("#lbar_ul>li>ul");
+
+	/* lbar display/hide */
+	tbar_lbar_open.onclick=function() {
+		if (lbar.className.indexOf("show") > -1){//hide
+			lbar.className = lbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			lbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+
+
+	/* background clicked when bar shown */
+	tbar_backdrop.onclick=function() {// if the backdrop is clicked, hide menus
+		lbar.className = lbar.className.replace("show","");
+		rbar.className = rbar.className.replace("show","");
+		bodyRemoveClass("nav_modal");
+		return false;
+	}
+
+	/* handle expand/collapse sub-menus in lbar by attaching click events */
+	for(i=0; i<lbarLIs.length; i++){
+		lbarLIs[i].onclick=function(i) {
+			var elem=this.parentNode.getElementsByTagName("UL")[0];
+			var elemDisp=(elem.className.indexOf("show") === -1)
+
+			// hide all ul, then open one if clicked
+			for(i2=0; i2<lbarLIULs.length; i2++){
+				lbarLIULs[i2].className = lbarLIULs[i2].className.replace("show","");
+			}
+
+			if(elemDisp){
+				elem.classList.add("show");
+			}
+
+			return false;
+		}
+	}
+}
+function loadMobileRbar(){
+	var tbar_rbar_open=document.getElementById('tbar_rbar_open'),
+		rbar=document.getElementById('rbar');
+
+	/* rbar display/hide */
+	tbar_rbar_open.onclick=function() {
+		if (rbar.className.indexOf("show") > -1){//hide
+			rbar.className = rbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			rbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+}
+
+loadMobileLbar();
+
+/* attach listener to for rbar events AFTER page loads (because #rbar hasn't loaded at this point in page ) */
+if(window.addEventListener){
+	window.addEventListener('load', loadMobileRbar)
+} else{
+	window.attachEvent('onload', loadMobileRbar)
+}
+</script>
+
+
+
+<div id="content">
+		<div class="center" style="margin-top:16px;height:100px"><div id="nn_lb1"></div><div id="nn_mobile_lb1"></div></div>
+<main>
+
+<table border="0" width="100%" cellspacing="1" cellpadding="1">
+	<tr>
+		<td width="99%">
+As with all new games in each Generation, Diamond & Pearl have TMs and HMs to allow you to teach your Pokémon attacks that they wouldn't normally know. However unlike in past games, there are 92 TMs and 8 HMs bringing it up to a total of 100 TMs & HMs together. Here is a list of all the TMs, the attacks they represent and their Location in Diamond & Pearl. Click the attacks to go to their Attackdex Page:
+	</td>
+	<td width="200">
+			<table border="1" width="200" cellspacing="1" cellpadding="1">
+			<tr><td class="cen"><div align="center"><b>Key:</b><p>
+			<table border="0" width="90%" cellspacing="0" cellpadding="0">
+				<tr>
+					<td width="30" align="center">
+					<img src="/attackdex/type/physical.png">
+					</td>
+					<td class="cen">
+					Physical Attack
+					</td>
+				</tr>
+				<tr>
+					<td width="30" align="center">
+					<img src="/attackdex/type/special.png">
+					</td>
+					<td class="cen">
+					Special Attack
+					</td>
+				</tr>
+				<tr>
+					<td width="30" align="center">
+					<img src="/attackdex/type/other.png">
+					</td>
+					<td class="cen">
+					Other
+					</td>
+				</tr>
+
+			</table>
+			</div>
+			</td></tr></table>
+	</td>
+</tr>
+</table><p>
+
+<table  width="98%" border="1" bordercolor="#868686" cellspacing="0" cellpadding="4">
+<td class="fooevo">No.</td>
+  <td class="fooevo">Move Name</td>
+  <td class="fooevo">Effect</td>
+  <td align="center" width="50"><b>Type</td>
+  <td align="center" width="50"><b>Kind</td>
+  <td class="fooevo">Att.</td>
+  <td class="fooevo">Acc.</td>
+  <td class="fooevo">PP</td>
+  <td class="fooevo">Location</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM01</td>
+	<td class="fooinfo"><a href="/attackdex-dp/focuspunch.shtml">Focus Punch</a></td>
+	<td class="fooinfo">A powerful loyalty attack. The user flinches if hit.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">150</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Oreburgh Gate</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM02</td>
+	<td class="fooinfo"><a href="/attackdex-dp/dragonclaw.shtml">Dragon Claw</a></td>
+	<td class="fooinfo">Slashes the foe with sharp claws.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dragon.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Mt. Coronet</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM03</td>
+	<td class="fooinfo"><a href="/attackdex-dp/waterpulse.shtml">Water Pulse</a></td>
+	<td class="fooinfo">Attacks with ultrasonic waves. May confuse the foe</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/water.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Deserted Escape Path</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM04</td>
+	<td class="fooinfo"><a href="/attackdex-dp/calmmind.shtml">Calm Mind</a></td>
+	<td class="fooinfo">Raises SP. ATK and SP. DEF by focusing the mind.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Battle Tower prize</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM05</td>
+	<td class="fooinfo"><a href="/attackdex-dp/roar.shtml">Roar</a></td>
+	<td class="fooinfo">Makes the foe flee to end the battle.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Route 213</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM06</td>
+	<td class="fooinfo"><a href="/attackdex-dp/toxic.shtml">Toxic</a></td>
+	<td class="fooinfo">Poisons the foe with an intensifying toxin.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/poison.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">85</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Battle Tower prize</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM07</td>
+	<td class="fooinfo"><a href="/attackdex-dp/hail.shtml">Hail</a></td>
+	<td class="fooinfo">Summons a hailstorm that strikes every turn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ice.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 217</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM08</td>
+	<td class="fooinfo"><a href="/attackdex-dp/bulkup.shtml">Bulk Up</a></td>
+	<td class="fooinfo">Bulks up the body to boost both ATTACK and DEFENSE.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Battle Tower prize</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM09</td>
+	<td class="fooinfo"><a href="/attackdex-dp/bulletseed.shtml">Bullet Seed</a></td>
+	<td class="fooinfo">Shoots 2 to 5 seeds in a row to strike the foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/grass.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">10</td>
+	<td class="cen">100</td>
+	<td class="cen">30</td>
+	<td class="fooinfo">Route 204</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM10</td>
+	<td class="fooinfo"><a href="/attackdex-dp/hiddenpower.shtml">Hidden Power</a></td>
+	<td class="fooinfo">The effectiveness varies with the user.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Jubilife City</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM11</td>
+	<td class="fooinfo"><a href="/attackdex-dp/sunnyday.shtml">Sunny Day</a></td>
+	<td class="fooinfo">Boosts the power of FIRE- type moves for 5 turns.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fire.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Route 212</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM12</td>
+	<td class="fooinfo"><a href="/attackdex-dp/taunt.shtml">Taunt</a></td>
+	<td class="fooinfo">Taunts the foe into only using attack moves.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Route 211</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM13</td>
+	<td class="fooinfo"><a href="/attackdex-dp/icebeam.shtml">Ice Beam</a></td>
+	<td class="fooinfo">Blasts the foe with an icy beam that may freeze it.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ice.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">95</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 216</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM14</td>
+	<td class="fooinfo"><a href="/attackdex-dp/blizzard.shtml">Blizzard</a></td>
+	<td class="fooinfo">Hits the foe with an icy storm that may freeze it.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ice.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">120</td>
+	<td class="cen">70</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM15</td>
+	<td class="fooinfo"><a href="/attackdex-dp/hyperbeam.shtml">Hyper Beam</a></td>
+	<td class="fooinfo">Powerful, but leaves the user immobile the next turn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">150</td>
+	<td class="cen">90</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM16</td>
+	<td class="fooinfo"><a href="/attackdex-dp/lightscreen.shtml">Light Screen</a></td>
+	<td class="fooinfo">Creates a wall of light that lowers SP. ATK damage.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">30</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM17</td>
+	<td class="fooinfo"><a href="/attackdex-dp/protect.shtml">Protect</a></td>
+	<td class="fooinfo">Evades attack, but may fail if used in succession.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM18</td>
+	<td class="fooinfo"><a href="/attackdex-dp/raindance.shtml">Rain Dance</a></td>
+	<td class="fooinfo">Boosts the power of WATER- type moves for 5 turns.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/water.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Water Route 213</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM19</td>
+	<td class="fooinfo"><a href="/attackdex-dp/gigadrain.shtml">Giga Drain</a></td>
+	<td class="fooinfo">An attack that steals half the damage inflicted.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/grass.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 209</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM20</td>
+	<td class="fooinfo"><a href="/attackdex-dp/safeguard.shtml">Safeguard</a></td>
+	<td class="fooinfo">A mystical force prevents all status problems.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">25</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM21</td>
+	<td class="fooinfo"><a href="/attackdex-dp/frustration.shtml">Frustration</a></td>
+	<td class="fooinfo">An attack that is stronger if the TRAINER is disliked.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Team Galactic Warehouse</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM22</td>
+	<td class="fooinfo"><a href="/attackdex-dp/solarbeam.shtml">Solarbeam</a></td>
+	<td class="fooinfo">Absorbs light in one turn, then attacks next turn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/grass.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">120</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM23</td>
+	<td class="fooinfo"><a href="/attackdex-dp/irontail.shtml">Iron Tail</a></td>
+	<td class="fooinfo">Attacks with a rock-hard tail. May lower DEFENSE.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/steel.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">100</td>
+	<td class="cen">75</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Iron Mountain</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM24</td>
+	<td class="fooinfo"><a href="/attackdex-dp/thunderbolt.shtml">Thunderbolt</a></td>
+	<td class="fooinfo">A strong electrical attack that may paralyze the foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/electric.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">95</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Above the Power Plant</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM25</td>
+	<td class="fooinfo"><a href="/attackdex-dp/thunder.shtml">Thunder</a></td>
+	<td class="fooinfo">A lightning attack that may cause paralysis.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/electric.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">120</td>
+	<td class="cen">70</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM26</td>
+	<td class="fooinfo"><a href="/attackdex-dp/earthquake.shtml">Earthquake</a></td>
+	<td class="fooinfo">A powerful quake, but has no effect on flying foes.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ground.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">100</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Wayward Cave</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM27</td>
+	<td class="fooinfo"><a href="/attackdex-dp/return.shtml">Return</a></td>
+	<td class="fooinfo">An attack that increases in power with friendship.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Lost Tower</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM28</td>
+	<td class="fooinfo"><a href="/attackdex-dp/dig.shtml">Dig</a></td>
+	<td class="fooinfo">Digs underground the first turn and strikes next turn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ground.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 214</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM29</td>
+	<td class="fooinfo"><a href="/attackdex-dp/psychic.shtml">Psychic</a></td>
+	<td class="fooinfo">A powerful psychic attack that may lower SP. DEF.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">90</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Exchange from Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM30</td>
+	<td class="fooinfo"><a href="/attackdex-dp/shadowball.shtml">Shadow Ball</a></td>
+	<td class="fooinfo">Hurls a black blob that may lower the foe's SP. DEF.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ghost.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Route 210</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM31</td>
+	<td class="fooinfo"><a href="/attackdex-dp/brickbreak.shtml">Brick Break</a></td>
+	<td class="fooinfo">Destroys barriers such as REFLECT and causes damage.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">75</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Battle Tower prize</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM32</td>
+	<td class="fooinfo"><a href="/attackdex-dp/doubleteam.shtml">Double Team</a></td>
+	<td class="fooinfo">Creates illusory copies to raise evasiveness.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Exchange from Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM33</td>
+	<td class="fooinfo"><a href="/attackdex-dp/reflect.shtml">Reflect</a></td>
+	<td class="fooinfo">Creates a wall of light that weakens physical attacks.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM34</td>
+	<td class="fooinfo"><a href="/attackdex-dp/shockwave.shtml">Shock Wave</a></td>
+	<td class="fooinfo">A fast and unavoidable electric attack.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/electric.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Route 215</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM35</td>
+	<td class="fooinfo"><a href="/attackdex-dp/flamethrower.shtml">Flamethrower</a></td>
+	<td class="fooinfo">A powerful fire attack that may inflict a burn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fire.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">95</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Exchange from Game Arcade    </td>
+</tr>
+<tr>
+	<td class="fooinfo">TM36</td>
+	<td class="fooinfo"><a href="/attackdex-dp/sludgebomb.shtml">Sludge Bomb</a></td>
+	<td class="fooinfo">Sludge is hurled to inflict damage. May also poison.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/poison.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">90</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Team Galactic Warehouse</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM37</td>
+	<td class="fooinfo"><a href="/attackdex-dp/sandstorm.shtml">Sandstorm</a></td>
+	<td class="fooinfo">Causes a sandstorm that rages for several turns.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 228</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM38</td>
+	<td class="fooinfo"><a href="/attackdex-dp/fireblast.shtml">Fire Blast</a></td>
+	<td class="fooinfo">A fiery blast that scorches all. May cause a burn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fire.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">120</td>
+	<td class="cen">85</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Lake Verity</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM39</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rocktomb.shtml">Rock Tomb</a></td>
+	<td class="fooinfo">Stops the foe from moving with rocks and cuts SPEED.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">50</td>
+	<td class="cen">80</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Deserted Escape Path</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM40</td>
+	<td class="fooinfo"><a href="/attackdex-dp/aerialace.shtml">Aerial Ace</a></td>
+	<td class="fooinfo">An extremely speedy and unavoidable attack.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/flying.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Route 213</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM41</td>
+	<td class="fooinfo"><a href="/attackdex-dp/torment.shtml">Torment</a></td>
+	<td class="fooinfo">Torments the foe and stops successive use of a move.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Victory Road</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM42</td>
+	<td class="fooinfo"><a href="/attackdex-dp/facade.shtml">Facade</a></td>
+	<td class="fooinfo">Boosts ATTACK when burned, paralyzed, or poisoned.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">70</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Solaceon Town</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM43</td>
+	<td class="fooinfo"><a href="/attackdex-dp/secretpower.shtml">Secret Power</a></td>
+	<td class="fooinfo">An attack with effects that vary by location.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">70</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Contact Square</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM44</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rest.shtml">Rest</a></td>
+	<td class="fooinfo">The user sleeps for 2 turns, restoring HP and status.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Exchange from Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM45</td>
+	<td class="fooinfo"><a href="/attackdex-dp/attract.shtml">Attract</a></td>
+	<td class="fooinfo">Makes the opposite Gender less likely to attack.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Battle Tower price</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM46</td>
+	<td class="fooinfo"><a href="/attackdex-dp/thief.shtml">Thief</a></td>
+	<td class="fooinfo">While attacking, it may steal the foe's held item.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">40</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Eterna City</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM47</td>
+	<td class="fooinfo"><a href="/attackdex-dp/steelwing.shtml">Steel Wing</a></td>
+	<td class="fooinfo">Strikes the foe with hard wings spread wide.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/steel.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">70</td>
+	<td class="cen">90</td>
+	<td class="cen">25</td>
+	<td class="fooinfo">Route 209</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM48</td>
+	<td class="fooinfo"><a href="/attackdex-dp/skillswap.shtml">Skill Swap</a></td>
+	<td class="fooinfo">The user swaps special abilities with the target.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Canalave City Resident</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM49</td>
+	<td class="fooinfo"><a href="/attackdex-dp/snatch.shtml">Snatch</a></td>
+	<td class="fooinfo">Steals the effects of the move the foe uses next.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Team Galactic Warehouse</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM50</td>
+	<td class="fooinfo"><a href="/attackdex-dp/overheat.shtml">Overheat</a></td>
+	<td class="fooinfo">Allows a full-power attack, but sharply lowers SP. ATK.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fire.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">140</td>
+	<td class="cen">90</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Stark Mountain</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM51</td>
+	<td class="fooinfo"><a href="/attackdex-dp/roost.shtml">Roost</a></td>
+	<td class="fooinfo">Restores half of max HP</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/flying.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 210</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM52</td>
+	<td class="fooinfo"><a href="/attackdex-dp/focusblast.shtml">Focus Blast</a></td>
+	<td class="fooinfo">May lower foe's SP.DEF one stage</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">120</td>
+	<td class="cen">70</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM53</td>
+	<td class="fooinfo"><a href="/attackdex-dp/energyball.shtml">Energy Ball</a></td>
+	<td class="fooinfo">May lower foe's SP.DEF one stage</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/grass.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Exchange at Fight Area with Battle Points</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM54</td>
+	<td class="fooinfo"><a href="/attackdex-dp/falseswipe.shtml">False Swipe</a></td>
+	<td class="fooinfo">An attack that leaves the foe with at least 1 HP.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">40</td>
+	<td class="cen">100</td>
+	<td class="cen">40</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM55</td>
+	<td class="fooinfo"><a href="/attackdex-dp/brine.shtml">Brine</a></td>
+	<td class="fooinfo">Power doubles if foe's HP is less than half</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/water.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">65</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Pastoria Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM56</td>
+	<td class="fooinfo"><a href="/attackdex-dp/fling.shtml">Fling</a></td>
+	<td class="fooinfo">Hurls out held item, power depends on held item</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 222</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM57</td>
+	<td class="fooinfo"><a href="/attackdex-dp/chargebeam.shtml">Charge Beam</a></td>
+	<td class="fooinfo">High chance of raising user's SP.ATT one stage</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/electric.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">50</td>
+	<td class="cen">90</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Sunyshore Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM58</td>
+	<td class="fooinfo"><a href="/attackdex-dp/endure.shtml">Endure</a></td>
+	<td class="fooinfo">Endures any attack for 1 turn, leaving at least 1HP.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Exchange at Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM59</td>
+	<td class="fooinfo"><a href="/attackdex-dp/dragonpulse.shtml">Dragon Pulse</a></td>
+	<td class="fooinfo">No Added Effect</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dragon.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">90</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Victory Road</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM60</td>
+	<td class="fooinfo"><a href="/attackdex-dp/drainpunch.shtml">Drain Punch</a></td>
+	<td class="fooinfo">User recovers half the damage inflicted</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Veilstone Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM61</td>
+	<td class="fooinfo"><a href="/attackdex-dp/will-o-wisp.shtml">Will-o-wisp</a></td>
+	<td class="fooinfo">Inflicts a burn on the foe with intense fire.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fire.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">75</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Exchange at Fight Area with Battle Points</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM62</td>
+	<td class="fooinfo"><a href="/attackdex-dp/silverwind.shtml">Silver Wind</a></td>
+	<td class="fooinfo">A powdery attack that may raise abilities.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/bug.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Route 212</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM63</td>
+	<td class="fooinfo"><a href="/attackdex-dp/embargo.shtml">Embargo</a></td>
+	<td class="fooinfo">Foe is unable to use held items</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Veilstone City</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM64</td>
+	<td class="fooinfo"><a href="/attackdex-dp/explosion.shtml">Explosion</a></td>
+	<td class="fooinfo">Inflicts severe damage but makes the user faint.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">250</td>
+	<td class="cen">100</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Slot Game</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM65</td>
+	<td class="fooinfo"><a href="/attackdex-dp/shadowclaw.shtml">Shadow Claw</a></td>
+	<td class="fooinfo">High critical hit ratio</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ghost.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">70</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Hearthome Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM66</td>
+	<td class="fooinfo"><a href="/attackdex-dp/payback.shtml">Payback</a></td>
+	<td class="fooinfo">Power doubles if user receives damage first</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">50</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 215</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM67</td>
+	<td class="fooinfo"><a href="/attackdex-dp/recycle.shtml">Recycle</a></td>
+	<td class="fooinfo">Recycles a used item for one more use.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Eterna Mansion</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM68</td>
+	<td class="fooinfo"><a href="/attackdex-dp/gigaimpact.shtml">Giga Impact</a></td>
+	<td class="fooinfo">User cannot attack next turn</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">150</td>
+	<td class="cen">90</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Exchange at Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM69</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rockpolish.shtml">Rock Polish</a></td>
+	<td class="fooinfo">Raises users SPEED two stages</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Mt. Coronet</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM70</td>
+	<td class="fooinfo"><a href="/attackdex-dp/flash.shtml">Flash</a></td>
+	<td class="fooinfo">Looses a powerful blast of light that cuts accuracy.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM71</td>
+	<td class="fooinfo"><a href="/attackdex-dp/stoneedge.shtml">Stone Edge</a></td>
+	<td class="fooinfo">High critical hit ratio</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">100</td>
+	<td class="cen">80</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Exchange at Fight Area with Battle Points</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM72</td>
+	<td class="fooinfo"><a href="/attackdex-dp/avalanche.shtml">Avalanche</a></td>
+	<td class="fooinfo">Power doubles if user receives damage first</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/ice.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Snowpoint Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM73</td>
+	<td class="fooinfo"><a href="/attackdex-dp/thunderwave.shtml">Thunder Wave</a></td>
+	<td class="fooinfo">A weak jolt of electricity that paralyzes the foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/electric.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Exchange at Fight Area with Battle Points</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM74</td>
+	<td class="fooinfo"><a href="/attackdex-dp/gyroball.shtml">Gyro Ball</a></td>
+	<td class="fooinfo">Power depends on foe's SPEED</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/steel.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Exchange at Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM75</td>
+	<td class="fooinfo"><a href="/attackdex-dp/swordsdance.shtml">Swords Dance</a></td>
+	<td class="fooinfo">A fighting dance that sharply raises ATTACK.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">30</td>
+	<td class="fooinfo">Exchange at Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM76</td>
+	<td class="fooinfo"><a href="/attackdex-dp/stealthrock.shtml">Stealth Rock</a></td>
+	<td class="fooinfo">Causes damage when foe switches Pokémon</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Oreburgh Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM77</td>
+	<td class="fooinfo"><a href="/attackdex-dp/psychup.shtml">Psych Up</a></td>
+	<td class="fooinfo">Copies the foe's effect(s) and gives to the user.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Route 211</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM78</td>
+	<td class="fooinfo"><a href="/attackdex-dp/captivate.shtml">Captivate</a></td>
+	<td class="fooinfo">Lowers opposite Gender foe's SP.ATT two stages</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Victory Road</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM79</td>
+	<td class="fooinfo"><a href="/attackdex-dp/darkpulse.shtml">Dark Pulse</a></td>
+	<td class="fooinfo">May cause foe to flinch</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/dark.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Victory Road</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM80</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rockslide.shtml">Rock Slide</a></td>
+	<td class="fooinfo">Large boulders are hurled. May cause flinching.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/rock.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">75</td>
+	<td class="cen">90</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Mt. Coronet</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM81</td>
+	<td class="fooinfo"><a href="/attackdex-dp/x-scissor.shtml">X-Scissor</a></td>
+	<td class="fooinfo">No Added Effect</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/bug.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Exchange at Fight Area with Battle Points</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM82</td>
+	<td class="fooinfo"><a href="/attackdex-dp/sleeptalk.shtml">Sleep Talk</a></td>
+	<td class="fooinfo">Uses an own move randomly while asleep.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Eterna Forest</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM83</td>
+	<td class="fooinfo"><a href="/attackdex-dp/naturalgift.shtml">Natural Gift</a></td>
+	<td class="fooinfo">Power and type of move depends on the held berry</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Veilstone Department Store</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM84</td>
+	<td class="fooinfo"><a href="/attackdex-dp/poisonjab.shtml">Poison Jab</a></td>
+	<td class="fooinfo">May poison foe</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/poison.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Route 212</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM85</td>
+	<td class="fooinfo"><a href="/attackdex-dp/dreameater.shtml">Dream Eater</a></td>
+	<td class="fooinfo">Takes one half the damage inflicted on a sleeping foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">100</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Lake Valor Side</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM86</td>
+	<td class="fooinfo"><a href="/attackdex-dp/grassknot.shtml">Grass Knot</a></td>
+	<td class="fooinfo">Power increases if foe is heavy</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/grass.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">??</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Eterna Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM87</td>
+	<td class="fooinfo"><a href="/attackdex-dp/swagger.shtml">Swagger</a></td>
+	<td class="fooinfo">Confuses the foe, but also sharply raises ATTACK.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">90</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Pokemon Mansion</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM88</td>
+	<td class="fooinfo"><a href="/attackdex-dp/pluck.shtml">Pluck</a></td>
+	<td class="fooinfo">Power doubles if foe is holding a berry</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/flying.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">60</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Floaroma Town</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM89</td>
+	<td class="fooinfo"><a href="/attackdex-dp/u-turn.shtml">U-Turn</a></td>
+	<td class="fooinfo">User switches out automatically after attack</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/bug.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">70</td>
+	<td class="cen">100</td>
+	<td class="cen">20</td>
+	<td class="fooinfo">Exchange at Game Arcade</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM90</td>
+	<td class="fooinfo"><a href="/attackdex-dp/substitute.shtml">Substitute</a></td>
+	<td class="fooinfo">Creates a decoy using 1/4 of the user's maximum HP.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Forest Manor</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM91</td>
+	<td class="fooinfo"><a href="/attackdex-dp/flashcannon.shtml">Flash Cannon</a></td>
+	<td class="fooinfo">May lower foe's SP.ATT one stage</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/steel.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">10</td>
+	<td class="fooinfo">Canalave Gym</td>
+</tr>
+<tr>
+	<td class="fooinfo">TM92</td>
+	<td class="fooinfo"><a href="/attackdex-dp/trickroom.shtml">Trick Room</a></td>
+	<td class="fooinfo">Slower Pokémon attacks first in 5 turns</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/psychic.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">5</td>
+	<td class="fooinfo">Route 213</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM01</td>
+	<td class="fooinfo"><a href="/attackdex-dp/cut.shtml">Cut</a></td>
+	<td class="fooinfo">Cuts the foe with sharp scythes, claws, etc.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">50</td>
+	<td class="cen">95</td>
+	<td class="cen">30</td>
+	<td class="fooinfo">Shirona in Eterna Forest</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM02</td>
+	<td class="fooinfo"><a href="/attackdex-dp/fly.shtml">Fly</a></td>
+	<td class="fooinfo">Flies up on the first turn, then strikes the next turn.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/flying.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">90</td>
+	<td class="cen">95</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Team Galactic Warehouse</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM03</td>
+	<td class="fooinfo"><a href="/attackdex-dp/surf.shtml">Surf</a></td>
+	<td class="fooinfo">Creates a huge wave, then crashes it down on the foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/water.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/special.png"></td>
+	<td class="cen">95</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Celestic Town Shrine</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM04</td>
+	<td class="fooinfo"><a href="/attackdex-dp/strength.shtml">Strength</a></td>
+	<td class="fooinfo">Builds enormous power, then slams the foe.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Top Floor of the Lost Tower</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM05</td>
+	<td class="fooinfo"><a href="/attackdex-dp/defog.shtml">De Fog</a></td>
+	<td class="fooinfo">Lowers foe's evasiveness</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/flying.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/other.png"></td>
+	<td class="cen">--</td>
+	<td class="cen">--</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Person in Safari Game</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM06</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rocksmash.shtml">Rock Smash</a></td>
+	<td class="fooinfo">A rock-crushing attack that may lower DEFENSE.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/fighting.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">40</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Hiker at Mt. Coronet Range Entrance</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM07</td>
+	<td class="fooinfo"><a href="/attackdex-dp/waterfall.shtml">Waterfall</a></td>
+	<td class="fooinfo">Charges the foe with speed to climb waterfalls.</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/water.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">80</td>
+	<td class="cen">100</td>
+	<td class="cen">15</td>
+	<td class="fooinfo">Jasmine in Sunyshore City</td>
+</tr>
+<tr>
+	<td class="fooinfo">HM08</td>
+	<td class="fooinfo"><a href="/attackdex-dp/rockclimb.shtml">Rock Climb</a></td>
+	<td class="fooinfo">May induce confusion</td>
+	<td class="cen"><div align="center"><img src="/pokedex-dp/type/normal.gif"></div></td>
+	<td class="cen"><img src="/pokedex-dp/type/physical.png"></td>
+	<td class="cen">90</td>
+	<td class="cen">85</td>
+	<td class="cen">20</td>
+	<td class="cen">Route 217</td></tr></tbody></table>
+
+
+
+</main></div><!-- END id="content" -->
+
+
+<aside id="rbar">
+	<div class="navheader">Game Names</div>
+<div><a href="#">Pokémon Diamond<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12480;&#12452;&#12516;&#12514;&#12531;&#12489;</a><br />
+<a href="#">Pokémon Pearl<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#12497;&#12540;&#12523;</a></div>
+	<div class="navheader">Console</div>
+<div><a href="/games/consoles/nintendods.shtml"><img src="/Toolbar/nds.png"" border=0><br />Nintendo DS</a></div>
+	<div class="navheader">Game Sections</div>
+<div><ul><li><a href="/diamondpearl/">Information</a></li>
+<li><a href="/pokedex-dp/">DPP Pokédex</a></li>
+<li><b>Pokémon</b></li>
+<li><a href="/diamondpearl/newpokes.shtml">New Pokémon</a></li>
+<li><a href="/diamondpearl/shinoudex.shtml">Sinnoh Pokédex</a></li>
+<li><a href="/diamondpearl/exclusives.shtml">DP Version Exclusives</a></li>
+<li><a href="/diamondpearl/national.shtml">National Pokédex</a></li>
+<li><a href="/diamondpearl/wildnonshinou.shtml">Wild Non-Sinnoh Pkmn</a></li>
+<li><a href="/diamondpearl/poketore.shtml">-Pokéradar Pokémon</a></li>
+<li><a href="/diamondpearl/swarms.shtml">-Swarming Pokémon</a></li>
+<li><a href="/diamondpearl/mansion.shtml">-Mansion Pokémon</a></li>
+<li><a href="/diamondpearl/gbapokemon.shtml">-GBA Pokémon Insertion</a></li>
+<li><a href="/diamondpearl/legendaries.shtml">Legendary Pokémon</a></li>
+<li><a href="/diamondpearl/unobtainables.shtml">Unobtainable Pokémon</a></li>
+<li><a href="/diamondpearl/sweethoney.shtml">Sweet Honey</a></li>
+<li><a href="/diamondpearl/evolution.shtml">New Evolution Methods</a></li>
+<li><a href="/diamondpearl/manaphy.shtml">The Manaphy Factor</a></li>
+<li><a href="/diamondpearl/deoxys.shtml">The Deoxys Factor</a></li>
+<li><a href="/diamondpearl/minomucchi.shtml">The Burmy Factor</a></li>
+<li><a href="/diamondpearl/rotom.shtml">The Rotom Factor</a></li>
+<li><a href="/diamondpearl/arceus.shtml">The Arceus Factor</a></li>
+<li><a href="/diamondpearl/mikaruge.shtml">The Spiritomb Factor</a></li>
+<li><a href="/games/feebas.shtml">The Feebas Factor</a></li>
+<li><b>Items & Moves</b></li>
+<li><a href="/diamondpearl/abilities.shtml">New Abilities</a></li>
+<li><a href="/diamondpearl/attacks.shtml">New Attacks</a></li>
+<li><a href="/diamondpearl/allattacks.shtml">All Attacks</a></li>
+<li><a href="/diamondpearl/items.shtml">Items</a></li>
+<li><a href="/diamondpearl/wilditems.shtml">Wild Hold Items</a></li>
+<li><a href="/diamondpearl/wilddouble.shtml">Wild Double Battles</a></li>
+<li><a href="/diamondpearl/tmhm.shtml">TMs & HMs</a></li>
+<li><a href="/diamondpearl/berries.shtml">Berries</a></li>
+<li><a href="/diamondpearl/pickup.shtml">PickUp Items</a></li>
+<li><b>Region & Characters</b></li>
+<li><a href="/diamondpearl/gymleaders.shtml">Sinnoh Gym Leaders</a></li>
+<li><a href="/diamondpearl/elite4.shtml">Sinnoh Elite Four</a></li>
+<li><a href="/diamondpearl/contest.shtml">Pokémon Super Contests</a></li>
+<li><a href="/diamondpearl/accessories.shtml">-Accessories</a></li>
+<li><a href="/diamondpearl/amity.shtml">Amity Square</a></li>
+<li><a href="/diamondpearl/tower.shtml">The Battle Tower</a></li>
+<li><a href="/diamondpearl/daily.shtml">Daily/Weekly Events</a></li>
+<li><a href="/diamondpearl/safari.shtml">Safari Zone</a></li>
+<li><a href="/diamondpearl/palpark.shtml">Pal Park</a></li>
+<li><a href="/diamondpearl/underground.shtml">Sinnoh Underground</a></li>
+<li><b>Features & Mechanics</b></li>
+<li><a href="/diamondpearl/mysterygift.shtml">Mystery Gift</a></li>
+<li><a href="/diamondpearl/battlechange.shtml">Battle Changes</a></li>
+<li><a href="/diamondpearl/breed.shtml">Breeding Changes</a></li>
+<li><a href="/diamondpearl/gender.shtml">Gender Differences</a></li>
+<li><a href="/diamondpearl/poketch.shtml">The Pokétch</a></li>
+<li><a href="/diamondpearl/stickers.shtml">PokéBall Seals</a></li>
+<li><a href="/diamondpearl/foreign.shtml">Foreign Dex Entries</a></li>
+<li><a href="/diamondpearl/time.shtml">The Time of Day</a></li>
+<li><a href="/diamondpearl/tutor.shtml">Move Tutors</a></li>
+<li><a href="/diamondpearl/trainercard.shtml">The Trainer Card</a></li>
+<li><a href="/diamondpearl/multiavatar.shtml">Multiplayer Avatars</a></li>
+<li><a href="/diamondpearl/mrgoods.shtml">Mr E Goods</a></li>
+<li><a href="/diamondpearl/massage.shtml">Massages</a></li>
+<li><a href="/diamondpearl/resort.shtml">The Ribbon Society</a></li>
+<li><a href="/diamondpearl/pofin.shtml">Baking Pofin</a></li>
+<li><a href="/diamondpearl/pokedex.shtml">New Pokédex Features</a></li>
+<li><a href="/diamondpearl/battlecontrol.shtml">Controlling Battle</a></li>
+<li><a href="/diamondpearl/wifi.shtml">WiFi</a></li>
+<li><a href="/diamondpearl/3rdgentrade.shtml">Cross-Gen Trading</a></li>
+<li>Pre-Release</li>
+<li><a href="/diamondpearl/pics.shtml">Pre-Release Pictures</a></li>
+<li><a href="/diamondpearl/pre-pokemon.shtml">Pre-Release New Pokémon Page</a></li></ul></div>
+	<div class="navheader">Picture</div>
+<div><img src="/diamondpearl/battle.jpg"" width="140"></div>
+	<div class="navheader">Details</div>
+<div><b>Developer:</b><div align="right">GameFreak</div>
+<b>Genre:</b><div align="right">RPG</div>
+<b>Players:</b><div align="right">1-4</div>
+<b>Menu Icon</b><br /><div align="center"><img src="/Toolbar/icon/diamond.png"" alt="Icon" title="Icon" /> <img src="/Toolbar/icon/pearl.png"" alt="Icon" title="Icon" /></div></div>
+	<div class="navheader">Release Date</div>
+<div><b>Japan</b>: September 28th 2006<br />
+<b>US</b>: April 22nd 2007<br />
+<b>Europe</b>: July 27th 2007</div>
+
+	</aside>
+</div><!-- END id="wrapper" -->
+
+
+
+
+
+<footer id="footer">
+	<div class="copyright">
+		<a href="#top" alt="Top of Page" title="Top of Page" class="totop"></a>
+
+		All Content is &copy; Copyright of Serebii.net 1999-2026. |
+		<a href="/privacy.shtml">Privacy Policy</a> |
+		<a class="nn-cmp-show" href="#">Manage Cookie Settings</a><br/>
+		Pokémon and All Respective Names are Trademark &amp; &copy; of Nintendo 1996-2026<br /><br />
+<a href="https://www.patreon.com/serebiinet" target="blank" rel="nofollow"></u>Support us on Patreon</u></a>
+	</div>
+
+	<div style="height:102px">
+		<div id="nn_lb2"></div><div id="nn_mobile_lb2"></div>
+<div id="celtra-reveal-wrapper" style="position:fixed; height: auto; width: 100%">
+<div id="nn_1by1"></div>
+</div>
+	</div>
+<script data-cfasync="false" async src="//cdn.intergient.com/1025662/76683/ramp.js"></script>
+</footer>
+
+
+
+</body>
+
+</html>

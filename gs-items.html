@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>Pokémon Gold & Silver - Items</title>
+<script data-cfasync="false">
+  window.ramp = window.ramp || {};
+  window.ramp.que = window.ramp.que || [];
+</script>
+
+<meta http-equiv="imagetoolbar" CONTENT="no">
+	<link rel="stylesheet" type="text/css" href="/style/layout.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1" id="viewport-meta">
+
+<!-- GDPR Compliancy -->
+<style>
+body {
+	--cmpBgColor: #507C36;
+	--cmpTextColor: #000000;
+	--cmpLinkColor: #ffffff;
+	--cmpPurposesColor: #000000;
+	--cmpBrandColor: #000000;
+	--cmpLogo: url('https://www.serebii.net/extralogo.png');
+}
+</style>
+<!-- GDPR Compliancy -->
+
+<link rel="search" href="/serebii-opensearch.xml" type="application/opensearchdescription+xml" title="Serebii Open Search" />
+<link rel="shortcut icon" href="/favicon.ico" />
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-128947957-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-128947957-1');
+</script>
+<!-- Place the below code anywhere you like in the <head> (higher is better) -->
+
+
+<meta name="keywords" content="Serebii, Pokemon, Pokémon, Gold, Silver, Johto, Kanto,  Items" />
+<link rel="stylesheet" href="/style/tablenew.css" type="text/css" media="screen" />
+
+</head>
+<body>
+<script type="text/javascript">
+	var viewport_meta = document.getElementById('viewport-meta');
+	var viewport_timer;
+
+	// these body*Class are reused in the lbar mobile menu
+	function bodyAddClass(className){
+		if(document.body) document.body.classList.add(className);
+	}
+	function bodyRemoveClass(className){
+		if(document.body) document.body.className = document.body.className.replace(className,"");
+	}
+
+	function viewport_set() {
+		// Define our viewport meta values
+		var viewports = {
+			default: viewport_meta.getAttribute('content'),
+			mobileL: 'width=device-width,initial-scale=0.75',
+			mobileM: 'width=device-width,initial-scale=0.5',
+			mobileS: 'width=device-width,initial-scale=0.4'
+		};
+
+		// Change the viewport value based on screen.width
+		if(screen.width < 370){
+			viewport_meta.setAttribute('content', viewports.mobileS);
+			bodyAddClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if(screen.width < 505){
+			viewport_meta.setAttribute('content', viewports.mobileM);
+			bodyRemoveClass("nav_mobileS");
+			bodyAddClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		} else if (screen.width < 760){
+			viewport_meta.setAttribute('content', viewports.mobileL);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyAddClass("nav_mobileL");
+		} else{
+			viewport_meta.setAttribute('content', viewports.default);
+			bodyRemoveClass("nav_mobileS");
+			bodyRemoveClass("nav_mobileM");
+			bodyRemoveClass("nav_mobileL");
+		}
+	}
+
+	// Set the correct viewport value on page load
+	viewport_set();
+
+	/* attach listener to (delay) set the correct viewport after device orientation change or resize. also onload so the nav_mobile* class gets added to body AFTER <body> has loaded */
+	if(window.addEventListener){
+		window.addEventListener('load', viewport_set);
+		window.addEventListener('resize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	} else{
+		window.attachEvent('onload', viewport_set)
+		window.attachEvent('onresize', function(){
+			clearTimeout(viewport_timer);
+			viewport_timer = setTimeout(viewport_set, 100);
+		})
+	}
+
+</script>
+
+
+<header id="header">
+	<div class="banner">
+		<a href="/"><img src="/Banner.jpg" alt="Serebii.net Header" style="height:139px"></a>
+	</div>
+
+	<nav class="quicklinks">
+		<ul>
+			<li><b>Quick Links</b></li>
+			<li><a href="/index2.shtml">Home</a></li>
+			<li><a href="https://forums.serebii.net/" target="blank">Forums</a></li>
+			<li><a href="mailto:webmaster@serebii.net">Contact</a></li>
+			<li><a href="/discord.shtml">Discord</a></li>
+			<li><a href="/pokemon">Pokédex Hub</a></li>
+			<li><a href="/pokedex-sv">Scarlet & Violet Pokédex</a></li>
+			<li><a href="/pokedex-champions">Champions Pokédex</a></li>
+			<li><a href="/pokearth">Pokéarth</a></li>
+
+			<li class="search">
+				<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+					<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+					<input type="hidden" name="cof" value="FORID:11" />
+					<input name="q" type="text" size="20" />
+					<input type="submit" name="sa" value="Search" />
+				</form>
+				<script type="text/javascript" src="//www.google.com/coop/cse/brand?form=searchbox_018410473690156091934%3A6gahkiyodbi"></script>
+			</li>
+		</ul>
+	</nav>
+</header>
+
+<!--
+#######################################
+###############START LBAR #############
+#######################################
+-->
+
+<div id="wrapper">
+
+<ul id="tbar_sticky">
+	<li>
+		<a href="#lbar" class="navheader" id="tbar_lbar_open"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+	<li>
+		<form id="searchbox_018410473690156091934:6gahkiyodbi" action="/search.shtml" style="margin:0px;">
+			<input type="hidden" name="cx" value="018410473690156091934:6gahkiyodbi" />
+			<input type="hidden" name="cof" value="FORID:11" />
+			<input name="q" type="search" placeholder="Search Serebii.net..." />
+		</form>
+	</li>
+	<li>
+		<a href="#rbar" class="navheader" id="tbar_rbar_open" style="padding-right:20px"><img src="/hidden/2019-04/burger.svg"></a>
+	</li>
+</ul>
+<div id="tbar_backdrop"></div>
+
+<nav id="lbar">
+	<ul id="lbar_ul">
+		<li>
+			<a href="/" class="navheader">Databases</a>
+			<ul>
+				<li><a href="/index2.shtml">News</a>
+				<li><a href="/archive.shtml">Archived news</a></li>
+				<li><a href="/pokemon/"><b>Pokédex</b></a></li>
+				<li><a href="/pokedex/">-Red/Blue Pokédex</a></li>
+				<li><a href="/pokedex-gs/">-Gold/Silver Pokédex</a></li>
+				<li><a href="/pokedex-rs/">-Ruby/Sapphire Pokédex</a></li>
+				<li><a href="/pokedex-dp/">-Diamond/Pearl Pokédex</a></li>
+				<li><a href="/pokedex-bw/">-Black/White Pokédex</a></li>
+				<li><a href="/pokedex-xy/">-X & Y Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Sun & Moon Pokédex</a></li>
+				<li><a href="/pokedex-sm/">-Let's Go Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Sword & Shield Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-BDSP Pokédex</a></li>
+				<li><a href="/pokedex-swsh/">-Legends: Arceus Pokédex</a></li>
+				<li><a href="/pokemongo/pokemon/">-GO Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Scarlet & Violet Pokédex</a></li>
+				<li><a href="/pokedex-sv/">-Legends: Z-A Pokédex</a></li>
+				<li><a href="/pokedex-champions/">-Champions Pokédex</a></li>
+
+				<li><strong>Attackdex</strong></li>
+				<li><a href="/attackdex-rby/">-Gen 1 Attackdex</a></li>
+				<li><a href="/attackdex-gs/">-Gen 2 Attackdex</a></li>
+				<li><a href="/attackdex/">-Gen 3 Attackdex</a></li>
+				<li><a href="/attackdex-dp/">-Gen 4 Attackdex</a></li>
+				<li><a href="/attackdex-bw/">-Gen 5 Attackdex</a></li>
+				<li><a href="/attackdex-xy/">-Gen 6 Attackdex</a></li>
+				<li><a href="/attackdex-sm/">-Gen 7 Attackdex</a></li>
+				<li><a href="/attackdex-swsh/">-Gen 8 Attackdex</a></li>
+				<li><a href="/attackdex-sv/">-Gen 9 Attackdex</a></li>
+				<li><a href="/attackdex-champions/">-Champions Attackdex</a></li>
+				<li><a href="/itemdex/">ItemDex</a></li>
+				<li><a href="/pokearth/">Pokéarth</a></li>
+				<li><a href="/abilitydex/">Abilitydex</a></li>
+				<li><a href="/spindex/">Spin-Off Pokédex</a></li>
+				<li><a href="/spindex-dp/">Spin-Off Pokédex DP</a></li>
+				<li><a href="/spindex-bw/">Spin-Off Pokédex BW</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/movies/dex/">Cinematic Pokédex</a></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/games/iv-calcsv.shtml">-Scarlet/Violet IV Calc.</a></li>
+				<li><a href="/potw-champions">Pokémon of the Week</a></li>
+				<li><a href="/potw-champions/">-Champions</a></li>
+				<li><a href="/potw-sv/">-9th Gen</a></li>
+				<li><a href="/potw-swsh/">-8th Gen</a></li>
+				<li><a href="/potw-sm/">-7th Gen</a></li>
+				<li><a href="/pokemon/timeline.shtml">Pokémon Timeline</a></li>
+				<li><a href="/pokemoncenter/">Pokémon Centers</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/pokemonxp/">PokémonXP</a></li>
+
+				<li><a href="/music/projectvoltage">Hatsune Miku Project Voltage</a></li>
+				<li><a href="/museums/">Pokémon in Museums & Exhibitions</a></li>
+				<li><a href="/pokemon/vangoghmuseum/">-Pokémon x Van Gogh</a></li>
+				<li><a href="/pokemonday/">Pokémon Day</a></li>
+				<li><a href="/presentations">Pokémon Presentations</a></li>
+				<li><a href="/lego/">LEGO Pokémon</a></li>
+				<li><a href="/pokemonshirts/">Pokémon Shirts</a></li>
+				<li><a href="/themeparks/">Theme Parks</a></li>
+				<li><a href="https://advent.serebii.net" target="blank">Advent Calendar</a></li>
+				<li><a href="https://forums.serebii.net" target="blank">Forums</a></li>
+				<li><a href="/discord.shtml">Discord Chat</a></li>		
+				<li><a href="/games/currentevents.shtml">Current & Upcoming Events</a></li>
+				<li><a href="/events">Event Database</a></li>
+				<li><a href="/scarletviolet/pokemon.shtml">9th Generation Pokémon</a></li>
+				<li><a href="/scarletviolet/dlc-pokemon.shtml">-New Pokémon in DLC</a></li>
+				<li><a href="/scarletviolet/paldeanforms.shtml">-Paldean Form Pokémon</a></li>
+
+			</ul>
+		</li>
+
+
+		<li>
+			<a href="/anime/" class="navheader">Anime & TV</a>
+			<ul>
+				<li><a href="/anime/epiguide/">Episode Listings & Pictures</a></li>
+				<li><a href="/anime/dex/">AniméDex</a></li>
+				<li><a href="/anime/characters/">Character Bios</a></li>
+				<li><a href="/anime/epiguide/indigo/">The Indigo League</a></li>
+				<li><a href="/anime/epiguide/orange/">The Orange League</a></li>
+				<li><a href="/anime/epiguide/johto/">The Johto Saga</a></li>
+				<li><a href="/anime/epiguide/houen/">The Saga in Hoenn!</a></li>
+				<li><a href="/anime/epiguide/kanto/">Kanto Battle Frontier Saga!</a></li>
+				<li><a href="/anime/epiguide/shinou/">The Sinnoh Saga!</a></li>
+				<li><a href="/anime/epiguide/bestwishes/">Best Wishes - Unova Saga</a></li>
+				<li><a href="/anime/epiguide/xy/">XY - Kalos Saga</a></li>
+				<li><a href="/anime/epiguide/sunmoon/">Sun & Moon - Alola Saga</a></li>
+				<li><a href="/anime/epiguide/pokemon/">Pokémon Journeys - Galar Saga</a></li>
+				<li><a href="/anime/epiguide/pokemonmaster/">Pokémon Aim To Be A Pokémon Master</a></li>
+				<li><a href="/anime/epiguide/pokemon2023/">Pokémon Horizons - Paldea Saga</a></li>
+				<li><a href="/anime/epiguide/chronicles/">Pokémon Chronicles</a></li>	
+				<li><a href="/anime/epiguide/specials/">The Special Episodes</a></li>
+				<li><a href="/anime/banned.shtml">The Banned Episodes</a></li>
+				<li><a href="/anime/shiny/">Shiny Pokémon</a></li>
+<li><b>Other Web Series</b></li>
+				<li><a href="/anime/epiguide/generations/">Pokémon Generations</a></li>
+				<li><a href="/anime/epiguide/twilightwings/">Pokémon Twilight Wings</a></li>
+				<li><a href="/anime/epiguide/evolutions/">Pokémon Evolutions</a></li>
+				<li><a href="/anime/hisuiansnow/">Pokémon: Hisuian Snow</a></li>
+				<li><a href="/anime/paldeanwinds/">Pokémon: Paldean Winds</a></li>
+				<li><a href="/anime/poketoon/">PokéToon</a></li>
+				<li><a href="/anime/other/pathtothepeak/">Path to the Peak</a></li>
+				<li><a href="/anime/other/pokeminutes/">PokéMinutes</a></li>
+				<li><a href="/anime/other/pokevideodex/">PokéVideoDex</a></li>
+				<li><a href="/anime/other/goodmorningwithpokemon/">Good Morning with Pokémon</a></li>
+				<li><a href="/anime/other/">Other Animations</a></li>
+				<li><b>Other Series</b></li>
+				<li><a href="/pokemonconcierge/">Pokémon Concierge</a></li>
+				<li><a href="/pokemontales/">Pokémon Tales: The Misadventures of Sirfetch'd & Pichu</a></li>
+
+				<li><b>Live Action</b></li>
+				<li><a href="/poketsume/">PokéTsume</a></li>
+
+
+			</ul>
+		</li>
+
+		<li>
+			<a href="/games/" class="navheader">Video Games</a>
+			<ul>
+				<li><a href="/pokemon/generation10.shtml"><b>Gen X</b></li>
+				<li><a href="/windswaves/">Winds & Waves</a></li>
+
+				<li><a href="/pokemon/generation9.shtml"><b>Gen IX</b></a></li>
+				<li><a href="/scarletviolet/">Scarlet & Violet</a></li>
+				<li><a href="/legendsz-a/">Legends: Z-A</a></li>
+				<li><a href="/pokemonchampions/">Pokémon Champions</a></li>
+				<li><a href="/pokemonpokopia/">Pokémon Pokopia</a></li>
+				<li><a href="/pokemonfriends/">Pokémon Friends</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/pokemonsleep/">Pokémon Sleep</a></li>
+				<li><a href="/detectivepikachureturns/">Detective Pikachu Returns</a></li>
+				<li><a href="/tcgpocket/">Pokémon TCG Pocket</a></li>
+
+				<li><a href="/pokemon/generation8.shtml"><b>Gen VIII</b></a></li>
+				<li><a href="/swordshield/">Sword & Shield</a></li>
+				<li><a href="/brilliantdiamondshiningpearl/">Brilliant Diamond & Shining Pearl</a></li>
+				<li><a href="/legendsarceus/">Pokémon Legends: Arceus</a></li>
+				<li><a href="/pokemonhome/">Pokémon HOME</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/pokemonmasters/">Pokémon Masters EX</a></li>
+				<li><a href="/dungeonrescueteamdx/">Pokémon Mystery Dungeon Rescue Team DX</a></li>
+				<li><a href="/pokemonsmile/">Pokémon Smile</a></li>
+				<li><a href="/cafemix/">Pokémon Café ReMix</a></li>
+				<li><a href="/newpokemonsnap/">New Pokémon Snap</a></li>
+				<li><a href="/pokemonunite/">Pokémon UNITE</a></li>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+
+				<li><a href="/pokemon/generation7.shtml"><b>Gen VII</b></a></li>
+				<li><a href="/sunmoon/">Sun & Moon</a></li>
+				<li><a href="/ultrasunultramoon/">Ultra Sun & Ultra Moon</a></li>
+				<li><a href="/letsgopikachueevee/">Let's Go, Pikachu! & Let's Go, Eevee!</a></li>
+				<li><a href="/pokemongo/">Pokémon GO</a></li>
+				<li><a href="/magikarpjump/">Pokémon: Magikarp Jump</a></li>
+				<li><a href="/rumblerush/">Pokémon Rumble Rush</a></li>
+				<li><a href="/pokkendx/">Pokkén Tournament DX</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/quest/">Pokémon Quest</a></li>
+				<li><a href="/smashbrosultimate/">Super Smash Bros. Ultimate</a></li>
+				<li><a href="/pokemon/generation6.shtml"><b>Gen VI</b></a></li>
+				<li><a href="/xy/">X & Y</a></li>
+				<li><a href="/omegarubyalphasapphire/">Omega Ruby & Alpha Sapphire</a></li>
+				<li><a href="/bank/">Pokémon Bank</a></li>
+				<li><a href="/battletrozei/">Pokémon Battle TrozeiPokémon Link: Battle</a></li>
+				<li><a href="/artacademy/">Pokémon Art Academy</a></li>
+				<li><a href="/bandofthieves/">The Band of Thieves & 1000 Pokémon</a></li>
+				<li><a href="/shuffle/">Pokémon Shuffle</a></li>
+				<li><a href="/rumbleworld/">Pokémon Rumble World</a></li>
+				<li><a href="/supermysterydungeon/">Pokémon Super Mystery Dungeon</a></li>
+				<li><a href="/picross/">Pokémon Picross</a></li>
+				<li><a href="/detective/">Detective Pikachu</a></li>
+				<li><a href="/pokken/">Pokkén Tournament</a></li>
+				<li><a href="/duel/">Pokémon Duel</a></li>
+				<li><a href="/smashbros3dswiiu/">Smash Bros for 3DS/Wii U</a></li>
+				<li><a href="/games/badge/">Nintendo Badge Arcade</a></li>
+				<li><a href="/pokemon/generation5.shtml"><b>Gen V</b></a></li>
+				<li><a href="/blackwhite/">Black & White</a></li>
+				<li><a href="/black2white2/">Black 2 & White 2</a></li>
+				<li><a href="/dreamradar/">Pokémon Dream Radar</a></li>
+				<li><a href="/trettalab/">Pokémon Tretta Lab</a></li>
+				<li><a href="/rumbleu/">Pokémon Rumble U</a></li>
+				<li><a href="/dungeoninfinity/">Mystery Dungeon: Gates to Infinity</a></li>
+				<li><a href="/conquest/">Pokémon Conquest</a></li>
+				<li><a href="/pokepark2/">PokéPark 2: Wonders Beyond</a></li>
+				<li><a href="/rumble2/">Pokémon Rumble Blast</a></li>
+				<li><a href="/pokedex3d/">Pokédex 3D</a></li>
+				<li><a href="/pokedex3dpro/">Pokédex 3D Pro</a></li>
+				<li><a href="/typingds/">Learn With Pokémon: Typing Adventure</a></li>
+				<li><a href="/card/howtoplayds/">TCG How to Play DS</a></li>
+				<li><a href="/pokedexios/">Pokédex for iOS</a></li>
+				<li><a href="/pokemon/generation4.shtml"><b>Gen IV</b></a></li>
+				<li><a href="/diamondpearl/">Diamond & Pearl</a></li>
+				<li><a href="/platinum/">Platinum</a></li>
+				<li><a href="/heartgoldsoulsilver/">Heart Gold & Soul Silver</a></li>
+				<li><a href="/ranger3/">Pokémon Ranger: Guardian Signs</a></li>
+				<li><a href="/melee/">Pokémon Rumble</a></li>
+				<li><a href="/dungeon3/">Mystery Dungeon: Blazing, Stormy & Light Adventure Squad</a></li>
+				<li><a href="/pokepark/">PokéPark Wii - Pikachu's  Adventure</a></li>
+				<li><a href="/battle/">Pokémon Battle Revolution</a></li>
+				<li><a href="/dungeonsky/">Mystery Dungeon - Explorers of Sky</a></li>
+				<li><a href="/ranger2/">Pokémon Ranger: Shadows of Almia</a></li>
+				<li><a href="/dungeon2/">Mystery Dungeon - Explorers of Time & Darkness</a></li>
+				<li><a href="/ranch/">My Pokémon Ranch</a></li>
+				<li><a href="/ssbb/">Smash Bros Brawl</a></li>
+				<li><a href="/pokemon/generation3.shtml"><b>Gen III</b></a></li>
+				<li><a href="/rubysapphire/">Ruby & Sapphire</a></li>
+				<li><a href="/fireredleafgreen/">Fire Red & Leaf Green</a></li>
+				<li><a href="/emerald/">Emerald</a></li>
+				<li><a href="/colosseum/">Pokémon Colosseum</a></li>
+				<li><a href="/xd/">Pokémon XD: Gale of Darkness</a></li>
+				<li><a href="/dash/">Pokémon Dash</a></li>
+				<li><a href="/pokemon_channel/">Pokémon Channel</a></li>
+				<li><a href="/pokemon_box/">Pokémon Box: RS</a></li>
+				<li><a href="/pinball_rs/">Pokémon Pinball RS</a></li>
+				<li><a href="/ranger/">Pokémon Ranger</a></li>
+				<li><a href="/mysteriousdungeon/">Mystery Dungeon Red & Blue</a></li>
+				<li><a href="/torouze/">PokémonTrozei</a></li>
+				<li><a href="/pikachu/">Pikachu DS Tech Demo</a></li>
+				<li><a href="/pokeparkfish/">PokéPark Fishing Rally</a></li>
+				<li><a href="/e-reader/">The E-Reader</a></li>
+				<li><a href="/pokemate/">PokéMate</a></li>
+				<li><a href="/pokemon/generation2.shtml"><b>Gen II</b></a></li>
+				<li><a href="/gs/">Gold/Silver</a></li>
+				<li><a href="/crystal/">Crystal</a></li>
+				<li><a href="/stadium2/">Pokémon Stadium 2</a></li>
+				<li><a href="/puzzlechallenge/">Pokémon Puzzle Challenge</a></li>
+				<li><a href="/mini/">Pokémon Mini</a></li>
+				<li><a href="/smash_bros_2/">Super Smash Bros. Melee</a></li>
+				<li><a href="/pokemon/generation1.shtml"><b>Gen I</b></a></li>
+				<li><a href="/rb/">Red, Blue & Green</a></li>
+				<li><a href="/yellow/">Yellow</a></li>
+				<li><a href="/puzzleleague/">Pokémon Puzzle League</a></li>
+				<li><a href="/snap/">Pokémon Snap</a></li>
+				<li><a href="/pinball/">Pokémon Pinball</a></li>
+				<li><a href="/stadiumjp/">Pokémon Stadium (Japanese)</a></li>
+				<li><a href="/stadium/">Pokémon Stadium</a></li>
+				<li><a href="/tradingcardgamegb/">Pokémon Trading Card Game GB</a></li>
+				<li><a href="/smash_bros/">Super Smash Bros.</a></li>
+
+				<li><strong>Miscellaneous</strong></li>
+				<li><a href="/games/mechanics.shtml">Game Mechanics</a></li>
+				<li><a href="/playpokemon">Pokémon Championship Series</a></li>
+				<li><a href="/games/others.shtml">In Other Games</a></li>
+				<li><a href="/games/virtualconsole.shtml">Virtual Console</a></li>
+				<li><a href="/games/consoles.shtml">Special Edition Consoles</a></li>
+				<li><a href="/games/themes.shtml">Pokémon 3DS Themes</a></li>
+				<li><a href="/apps">Smartphone & Tablet Apps</a></li>
+				<li><a href="/virtualpet">Virtual Pets</a></li>
+				<li><a href="/amiibo">amiibo</a></li>
+				<li><a href="/nintendoswitchonline/">Nintendo Switch Online & Icons</a></li>
+				<li><strong>Board Game</strong></li>
+				<li><a href="/pokemongoita">Pokémon Goita</a></li>
+				<li><strong>Arcade</strong></li>
+				<li><a href="/frienda">Pokémon FRIENDA</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/manga/" class="navheader">Manga</a>
+			<ul>
+				<li><a href="/manga/">General Information</a>
+				<li><a href="/manga/dex">MangaDex</a></li>
+				<li><a href="/manga/characters">Character BIOs</a></li>
+				<li><a href="/manga/characters-new">Detailed BIOs</a></li>
+				<li><a href="/manga/chapter.shtml">Chapter Guides</a></li>
+				<li><a href="/manga/volume.shtml">Volume Guides</a></li>
+				<li><a href="/manga/rby/">RBG Series</a></li>
+				<li><a href="/manga/yellow/">Yellow Series</a></li>
+				<li><a href="/manga/gsc/">GSC Series</a></li>
+				<li><a href="/manga/rs/">RS Series</a></li>
+				<li><a href="/manga/frlg/">FRLG Series</a></li>
+				<li><a href="/manga/bf/">Emerald Series</a></li>
+				<li><a href="/manga/dp/">DP Series</a></li>
+				<li><a href="/manga/pt/">Platinum Series</a></li>
+				<li><a href="/manga/hgss/">HGSS Series</a></li>
+				<li><a href="/manga/bw/">BW Series</a></li>
+				<li><a href="/manga/b2w2/">B2W2 Series</a></li>
+				<li><a href="/manga/xy/">XY Series</a></li>
+				<li><a href="/manga/oras/">ORAS Series</a></li>
+				<li><a href="/manga/sunmoon/">SM Series</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Movies</a>
+			<ul>
+				<li><strong>Anime</strong></li>
+				<li><a href="/movies/mewtwo/origin/">The Origin of Mewtwo</a></li>
+				<li><a href="/movies/mewtwo/">Mewtwo Strikes Back</a></li>
+				<li><a href="/movies/lugia/">The Power of One</a></li>
+				<li><a href="/movies/entei/">Spell Of The Unown</a></li>
+				<li><a href="/anime/epiguide/specials/002.shtml">Mewtwo Returns</a></li>
+				<li><a href="/movies/serebii/">Celebi: Voice of the Forest</a></li>
+				<li><a href="/movies/latias_latios/">Pokémon Heroes</a></li>
+				<li><a href="/movies/jirachi/">Jirachi - Wish Maker</a></li>
+				<li><a href="/movies/deoxys/">Destiny Deoxys!</a></li>
+				<li><a href="/movies/mew/">Lucario and the Mystery of Mew!</a></li>
+				<li><a href="/movies/kyogre/">Pokémon Ranger & The Temple of the Sea!</a></li>
+				<li><a href="/movies/dp/">The Rise of Darkrai!</a></li>
+				<li><a href="/movies/giratina/">Giratina & The Sky Warrior!</a></li>
+				<li><a href="/movies/arceus/">Arceus and the Jewel of Life</a></li>
+				<li><a href="/movies/celebi/">Zoroark - Master of Illusions</a></li>
+				<li><a href="/movies/victini/">Black: Victini & ReshiramWhite: Victini & Zekrom</a></li>
+				<li><a href="/movies/kyurem/">Kyurem VS The Sword of Justice</a></li>
+				<li><a href="/movies/meloetta/">-Meloetta's Midnight Serenade</a></li>
+				<li><a href="/movies/genesect/">Genesect and the Legend Awakened</a></li>
+				<li><a href="/movies/xy/">Diancie & The Cocoon of Destruction</a></li>
+				<li><a href="/movies/hoopa/">Hoopa & The Clash of Ages</a></li>
+				<li><a href="/movies/volcanion/">Volcanion and the Mechanical Marvel</a></li>
+				<li><a href="/movies/pokemon20/">Pokémon I Choose You!</a></li>
+				<li><a href="/movies/thepowerofus/">Pokémon The Power of Us</a></li>
+				<li><a href="/movies/mewtwoevolution/">Mewtwo Strikes Back Evolution</a></li>
+				<li><a href="/movies/secretsofthejungle/">Secrets of the Jungle</a></li>
+				<li><a href="/movies/pokemonwildcard/">Wild Card</a></li>
+				<li><strong>Live Action</strong></li>
+				<li><a href="/movies/detectivepikachu/">Pokémon Detective Pikachu</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/movies/" class="navheader">Pikachu Shorts</a>
+			<ul>
+				<li><a href="/movies/pikachu1/">Pikachu's Summer Vacation</a></li>
+				<li><a href="/movies/pikachu2/">Pikachu's Rescue Adventure</a></li>
+				<li><a href="/movies/pikachu3/">Pikachu And Pichu</a></li>
+				<li><a href="/movies/pikachu4/">Pikachu's PikaBoo</a></li>
+				<li><a href="/movies/pikachu5/">Camp Pikachu!</a></li>
+				<li><a href="/movies/pikachu6/">Gotta Dance!!</a></li>
+				<li><a href="/movies/pikachu7/">Pikachu's Summer Festival!</a></li>
+				<li><a href="/movies/pikachu8/">Pikachu's Ghost Festival!</a></li>
+				<li><a href="/movies/pikachu9/">Pikachu's Island Adventure!</a></li>
+				<li><a href="/movies/pikachu10/">Pikachu's Exploration Club</a></li>
+				<li><a href="/movies/pikachu11/">Pikachu's Great Ice Adventure</a></li>
+				<li><a href="/movies/pikachu12/">Pikachu's Sparkling Search</a></li>
+				<li><a href="/movies/pikachu13/">Pikachu's Really Mysterious Adventure</a></li>
+				<li><a href="/movies/eevee/">Eevee & Friends</a></li>
+				<li><a href="/movies/klefki/">Pikachu, What's This Key?</a></li>
+				<li><a href="/movies/pikachumusic/">Pikachu & The Pokémon Music Squad</a></li>
+			</ul>
+		</li>
+
+		<li>
+			<a href="/card/" class="navheader">Trading Cards</a>
+			<ul>
+				<li><a href="/tcglive/">Pokémon TCG Live</a></li>
+				<li><a href="/card/dex/">Cardex</a></li>
+				<li><a href="/card/dex/extra">-Extra Pokémon Types</a></li>
+				<li><a href="/card/dex/trainers">Trainer Cards</a></li>
+				<li><a href="/card/dex/energy">Energy Cards</a></li>
+				<li><a href="/card/dex/extra/altart.shtml">Alternate Art Cards</a></li>
+				<li><a href="/card/raidbattles">Raid Battles</a></li>
+				<li><a href="/card/classic/">Pokémon TCG Classic</a></li>
+				<li><a href="/card/english.shtml"><b>English Sets</b></a></li>
+				<li><a href="/card/flowingfists/">-Flowing Fists</a></li>
+				<li><a href="/card/deltareign/">-Delta Reign</a></li>
+				<li><a href="/card/30thcelebration/">-30th Celebration</a></li>
+				<li><a href="/card/pitchblack/">-Pitch Black</a></li>
+				<li><a href="/card/chaosrising/">-Chaos Rising</a></li>
+				<li><a href="/card/perfectorder/">-Perfect Order</a></li>
+				<li><a href="/card/ascendedheroes/">-Ascended Heroes</a></li>
+				<li><a href="/card/phantasmalflames/">-Phantasmal Flames</a></li>
+				<li><a href="/card/megaevolution/">-Mega Evolution</a></li>
+				<li><a href="/card/blackbolt/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare/">-White Flare</a></li>
+				<li><a href="/card/destinedrivals/">-Destined Rivals</a></li>
+				<li><a href="/card/journeytogether/">-Journey Together</a></li>
+				<li><a href="/card/prismaticevolutions/">-Prismatic Evolutions</a></li>
+				<li><a href="/card/surgingsparks/">-Surging Sparks</a></li>
+				<li><a href="/card/stellarcrown/">-Stellar Crown</a></li>
+				<li><a href="/card/shroudedfable/">-Shrouded Fable</a></li>
+				<li><a href="/card/twilightmasquerade/">-Twilight Masquerade</a></li>
+				<li><a href="/card/temporalforces/">-Temporal Forces</a></li>
+				<li><a href="/card/paldeanfates/">-Paldean Fates</a></li>
+				<li><a href="/card/paradoxrift/">-Paradox Rift</a></li>
+				<li><a href="/card/151/">-151</a></li>
+				<li><a href="/card/obsidianflames/">-Obsidian Flames</a></li>
+				<li><a href="/card/paldeaevolved/">-Paldea Evolved</a></li>
+				<li><a href="/card/scarletviolet/">-Scarlet Violet</a></li>
+				<li><a href="/card/swsh.shtml">-SWSH Series</a></li>
+				<li><a href="/card/sm.shtml">-SM Series</a></li>
+				<li><a href="/card/xy.shtml">-XY Series</a></li>
+				<li><a href="/card/bw.shtml">-BW Series</a></li>
+				<li><a href="/card/dpt.shtml">-DPtHS Series</a></li>
+				<li><a href="/card/ex.shtml">-EX Series</a></li>
+				<li><a href="/card/neo.shtml">-Neo/eSeries</a></li>
+				<li><a href="/card/first.shtml">-First Gen Series</a></li>
+				<li><a href="/card/engpromo.shtml"><b>English Promos</b></a></li>
+				<li><a href="/card/megapromos">-Mega Promos</a></li>
+				<li><a href="/card/svpromos">-SV Promos</a></li>
+				<li><a href="/card/swshpromos">-SWSH Promos</a></li>
+				<li><a href="/card/smpromos">-SM Promos</a></li>
+				<li><a href="/card/xypromos">-XY Promos</a></li>
+				<li><a href="/card/popseries.shtml">-POP Series</a></li>
+				<li><a href="/card/japanese.shtml"><b>Japanese Sets</b></a></li>
+				<li><a href="/card/auraseeker/">-Aura Seeker</a></li>
+				<li><a href="/card/stormemeralda/">-Storm Emeralda</a></li>
+				<li><a href="/card/abysseye/">-Abyss Eye</a></li>
+				<li><a href="/card/ninjaspinner/">-Ninja Spinner</a></li>
+				<li><a href="/card/nihilzero/">-Nihil Zero</a></li>
+				<li><a href="/card/megadreamex/">-Mega Dream ex</a></li>
+				<li><a href="/card/infernox/">-Inferno X</a></li>
+				<li><a href="/card/megabrave/">-Mega Brave</a></li>
+				<li><a href="/card/megasymphonia/">-Mega Symphonia</a></li>
+				<li><a href="/card/blackbolt-jp/">-Black Bolt</a></li>
+				<li><a href="/card/whiteflare-jp/">-White Flare</a></li>
+				<li><a href="/card/gloryofteamrocket/">-Glory of Team Rocket</a></li>
+				<li><a href="/card/hotairarena/">-Hot Air Arena</a></li>
+				<li><a href="/card/battlepartners/">-Battle Partners</a></li>
+				<li><a href="/card/terastalfestivalex/">-Terastal Festival ex</a></li>
+				<li><a href="/card/superelectricbreaker/">-Super Electric Breaker</a></li>
+				<li><a href="/card/paradisedragona/">-Paradise Dragona</a></li>
+				<li><a href="/card/stellarmiracle/">-Stellar Miracle</a></li>
+				<li><a href="/card/nightwanderer/">-Night Wanderer</a></li>
+				<li><a href="/card/maskofchange/">-Mask of Change</a></li>
+				<li><a href="/card/crimsonhaze/">-Crimson Haze</a></li>
+				<li><a href="/card/wildforce/">-Wild Force</a></li>
+				<li><a href="/card/cyberjudge/">-Cyber Judge</a></li>
+				<li><a href="/card/vstaruniverse/">-VSTAR Universe</a></li>
+				<li><a href="/card/vs">-Pokémon VS</a></li>
+				<li><a href="/card/jppromo.shtml"><b>Japanese Promos</b></a></li>
+				<li><a href="/card/svpromo">-SV Promos</a></li>
+				<li><a href="/card/spromo">-S Promos</a></li>
+				<li><a href="/card/smpromo">-SM Promos</a></li>
+
+			</ul>
+		</li>
+	</ul>
+</nav>
+
+
+<script type="text/javascript">
+
+function loadMobileLbar(){
+	var tbar_lbar_open=document.getElementById('tbar_lbar_open'),
+		tbar_backdrop=document.getElementById('tbar_backdrop'),
+		lbar=document.getElementById('lbar'),
+		lbarLIs=document.querySelectorAll("#lbar_ul>li .navheader"),
+		lbarLIULs=document.querySelectorAll("#lbar_ul>li>ul");
+
+	/* lbar display/hide */
+	tbar_lbar_open.onclick=function() {
+		if (lbar.className.indexOf("show") > -1){//hide
+			lbar.className = lbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			lbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+
+
+	/* background clicked when bar shown */
+	tbar_backdrop.onclick=function() {// if the backdrop is clicked, hide menus
+		lbar.className = lbar.className.replace("show","");
+		rbar.className = rbar.className.replace("show","");
+		bodyRemoveClass("nav_modal");
+		return false;
+	}
+
+	/* handle expand/collapse sub-menus in lbar by attaching click events */
+	for(i=0; i<lbarLIs.length; i++){
+		lbarLIs[i].onclick=function(i) {
+			var elem=this.parentNode.getElementsByTagName("UL")[0];
+			var elemDisp=(elem.className.indexOf("show") === -1)
+
+			// hide all ul, then open one if clicked
+			for(i2=0; i2<lbarLIULs.length; i2++){
+				lbarLIULs[i2].className = lbarLIULs[i2].className.replace("show","");
+			}
+
+			if(elemDisp){
+				elem.classList.add("show");
+			}
+
+			return false;
+		}
+	}
+}
+function loadMobileRbar(){
+	var tbar_rbar_open=document.getElementById('tbar_rbar_open'),
+		rbar=document.getElementById('rbar');
+
+	/* rbar display/hide */
+	tbar_rbar_open.onclick=function() {
+		if (rbar.className.indexOf("show") > -1){//hide
+			rbar.className = rbar.className.replace("show","");
+			bodyRemoveClass("nav_modal");
+		} else{//show
+			rbar.classList.add("show");
+			bodyAddClass("nav_modal");
+		}
+
+		return false;
+	}
+}
+
+loadMobileLbar();
+
+/* attach listener to for rbar events AFTER page loads (because #rbar hasn't loaded at this point in page ) */
+if(window.addEventListener){
+	window.addEventListener('load', loadMobileRbar)
+} else{
+	window.attachEvent('onload', loadMobileRbar)
+}
+</script>
+
+
+
+<div id="content">
+		<div class="center" style="margin-top:16px;height:100px"><div id="nn_lb1"></div><div id="nn_mobile_lb1"></div></div>
+<main>
+<!--
+#######################################
+###############START Page #############
+#######################################
+-->
+
+<div align="center"><font size="4"><b><u>PokéBalls</u></b></font></div><p>PokéBalls are one of the most vital items that a Pokémon trainer can have. These items are used to capture the Pokémon. Each PokéBall has a different special effect that can help make capturing more likely or even give special bonuses to any Pokémon caught within that particular ball.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/fastball.shtml">Fast Ball</a></td>
+<td class="fooinfo">A BALL for catching fast Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/friendball.shtml">Friend Ball</a></td>
+<td class="fooinfo">A BALL that makes Pokémon friendly.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/greatball.shtml">Great Ball</a></td>
+<td class="fooinfo">A Ball with a decent success rate.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route32.shtml">Route 32</a>, <a href="/pokearth/johto/route32.shtml">Route 32</a>, <a href="/pokearth/johto/unioncave.shtml">Union Cave</a>, <a href="/pokearth/johto/shininglighthouse.shtml">Shining Lighthouse</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/heavyball.shtml">Heavy Ball</a></td>
+<td class="fooinfo">A BALL for catching heavy Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/levelball.shtml">Level Ball</a></td>
+<td class="fooinfo">A BALL for lower level Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/loveball.shtml">Love Ball</a></td>
+<td class="fooinfo">For catching the opposite gender.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/lureball.shtml">Lure Ball</a></td>
+<td class="fooinfo">A Ball for Pokémon hooked by a rod.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/masterball.shtml">Master Ball</a></td>
+<td class="fooinfo">The best Ball. It never misses.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/newbarktown.shtml">New Bark Town</a> <i>(Prof. Elm)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/moonball.shtml">Moon Ball</a></td>
+<td class="fooinfo">A BALL for MOON STONE evolvers.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Kurt)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/parkball.shtml">Park Ball</a></td>
+<td class="fooinfo"></td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pokeball.shtml">Poké Ball</a></td>
+<td class="fooinfo">An item for catching Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route31.shtml">Route 31</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/cherrygrovecity.shtml">Cherrygrove City</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/safariball.shtml">Safari Ball</a></td>
+<td class="fooinfo"></td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/ultraball.shtml">Ultra Ball</a></td>
+<td class="fooinfo">A Ball with a high rate of success.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route42.shtml">Route 42</a>, <a href="/pokearth/johto/route44.shtml">Route 44</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/burnttower.shtml">Burnt Tower</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route4.shtml">Route 4</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Evolutionary Items</u></b></font></div><p>Some Pokémon evolve by Levelling up, some at specific levels, some if they're happy. Others however evolve when they are holding or subjected to a special item. These items are all dotted around the various regions and are necessary in order to evolve specific Pokémon. These items are all 1 use per item.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/dragonscale.shtml">Dragon Scale</a></td>
+<td class="fooinfo">A rare dragon-type item.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/firestone.shtml">Fire Stone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Bill's Grandfather)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/kingsrock.shtml">King's Rock</a></td>
+<td class="fooinfo">May make the foe flinch.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/slowpokewell.shtml">Slowpoke Well</a> <i>(Requires Surf)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/leafstone.shtml">Leaf Stone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Bill's Grandfather)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/metalcoat.shtml">Metal Coat</a></td>
+<td class="fooinfo">Powers up steel-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/ssaqua.shtml">SS Aqua</a> <i>(Man in lower right room)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/moonstone.shtml">Moon Stone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Johto</b>: <a href="/pokearth/johto/ruinsofalph.shtml">Ruins of Alph</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/mt.moon.shtml">Mt. Moon</a> <i>(Monday Night)</i></a>, <a href="/pokearth/kanto/tohjofalls.shtml">Tohjo Falls</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/sunstone.shtml">Sun Stone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/nationalpark.shtml">National Park</a> <i>(1st Prize in Bug Catching)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/thunderstone.shtml">Thunderstone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Bill's Grandfather)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/up-grade.shtml">Up-Grade</a></td>
+<td class="fooinfo">A mysterious box made by SILPH CO.</td><td class="fooinfo"><b>Kanto</b>: <a href="/pokearth/kanto/silphco.shtml">Silph Co</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/waterstone.shtml">Water Stone</a></td>
+<td class="fooinfo">Evolves certain kinds of Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Bill's Grandfather)</i></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Key Items</u></b></font></div><p>Key Items are a very varied and complex batch of items. These items are usually story based and can be used at specific points in the game. Some items give you access to certain areas, some cause certain Pokémon to appear and some just allow you to hold and check other items. These items cannot be given to Pokémon to hold and you can only have one of each item.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/basementkey.shtml">Basement Key</a></td>
+<td class="fooinfo">Opens doors.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/radiotower.shtml">Radio Tower</a> <i>(False Manager)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bicycle.shtml">Bicycle</a></td>
+<td class="fooinfo">A collapsible bike for fast movement.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a> <i>(Shop Owner)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bluecard.shtml">Blue Card</a></td>
+<td class="fooinfo">Card to save points.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/radiotower.shtml">Radio Tower</a> <i>(Buena)</i> - <i>Crystal</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/cardkey.shtml">Card Key</a></td>
+
+<td class="fooinfo">Opens shutters in the RADIO TOWER.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a> <i>(Manager)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/coincase.shtml">Coin Case</a></td>
+<td class="fooinfo">Holds up to 9,999 game coins.</td><td class="fooinfo"><b>Johto</b>: <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/goodrod.shtml">Good Rod</a></td>
+<td class="fooinfo">A good ROD for catching Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a> <i>(Sailor - House by the Pokemart)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/itemfinder.shtml">Itemfinder</a></td>
+<td class="fooinfo">Checks for unseen items in the area.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a> <i>(House to the right of the Gym)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/lostitem.shtml">Lost Item</a></td>
+<td class="fooinfo">The POKé DOLL lost by the COPY CAT.</td><td class="fooinfo"><b>Kanto</b>: <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/machinepart.shtml">Machine Part</a></td>
+<td class="fooinfo">A machine part for the POWER PLANT.</td><td class="fooinfo"><b>Kanto</b>: <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/mysteryegg.shtml">Mystery Egg</a></td>
+<td class="fooinfo">An EGG obtained from MR.Pokémon.</td><td class="fooinfo"><b>Johto</b>: <a href="/pokearth/johto/route30.shtml">Route 30</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/oldrod.shtml">Old Rod</a></td>
+<td class="fooinfo">Use by water to fish for Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route32.shtml">Route 32</a> <i>(Man inside Pokemon Center)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pass.shtml">Pass</a></td>
+<td class="fooinfo">A ticket for the MAGNET TRAIN.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a> <i>(Copycat Girl)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/rainbowwing.shtml">Rainbow Wing</a></td>
+<td class="fooinfo">A mystical feather of rainbow colors.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a> <i>(Wise Trio - All three Beasts caught)</i> - <i>Crystal</i>, <a href="/pokearth/johto/radiotower.shtml">Radio Tower</a> <i>(Manager)</i> - <i>Gold</i>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a> <i>(Old Man)</i> - <i>Silver</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/redscale.shtml">Red Scale</a></td>
+<td class="fooinfo">A scale from the red GYARADOS.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a> <i>(Attached to Red Gyarados)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/s.s.ticket.shtml">S.S. Ticket</a></td>
+<td class="fooinfo">A ticket for the S.S.AQUA.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/newbarktown.shtml">New Bark Town</a> <i>(Prof. Elm)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/secretpotion.shtml">SecretPotion</a></td>
+<td class="fooinfo">Fully heals any Pokémon.</td><td class="fooinfo"><b>Johto</b>: <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/silverwing.shtml">Silver Wing</a></td>
+<td class="fooinfo">A strange, silver-colored feather.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a> <i>(Old Man)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/slowpoketail.shtml">Slowpoketail</a></td>
+<td class="fooinfo">Very tasty. Sell high.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/squirtbottle.shtml">Squirtbottle</a></td>
+<td class="fooinfo">A bottle used for watering plants.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a> <i>(Building West of Gym - with Plain Badge)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/superrod.shtml">Super Rod</a></td>
+<td class="fooinfo">The best ROD for catching Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route12.shtml">Route 12</a> <i>(Fisherman in the house)</i></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Miscellaneous Items</u></b></font></div><p>The items listed here are the various items that are of a single or no use in game. These include items you can only use outside or battle, items you can only sell and so forth. Some of these items are one use only, while others can be used unlimited times.</p><table class="dextable" align="center" >
+	<tr>
+
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bigmushroom.shtml">Big Mushroom</a></td>
+<td class="fooinfo">A rare mushroom. Sell high.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bigpearl.shtml">Big Pearl</a></td>
+<td class="fooinfo">A big, beautiful pearl. Sell high.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/blkapricorn.shtml">Blk Apricorn</a></td>
+<td class="fooinfo">A black APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route37.shtml">Route 37</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bluapricorn.shtml">Blu Apricorn</a></td>
+
+<td class="fooinfo">A blue APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route37.shtml">Route 37</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/brickpiece.shtml">Brick Piece</a></td>
+<td class="fooinfo">A rare chunk of brick.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/escaperope.shtml">Escape Rope</a></td>
+<td class="fooinfo">Use for escaping from caves, etc.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/sprouttower.shtml">Sprout Tower</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/goldleaf.shtml">Gold Leaf</a></td>
+<td class="fooinfo">A strange, gold-colored leaf.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/gorgeousbox.shtml">Gorgeous Box</a></td>
+<td class="fooinfo">Open it and see what's inside.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/grnapricorn.shtml">Grn Apricorn</a></td>
+<td class="fooinfo">A green APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route42.shtml">Route 42</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/maxrepel.shtml">Max Repel</a></td>
+<td class="fooinfo">Repels weak Pokémon for 250 steps.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/normalbox.shtml">Normal Box</a></td>
+<td class="fooinfo">Open it and see what's inside.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/nugget.shtml">Nugget</a></td>
+<td class="fooinfo">Made of pure gold. Sell high.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route39.shtml">Route 39</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/route12.shtml">Route 12</a>, <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Beat All Trainers)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pearl.shtml">Pearl</a></td>
+<td class="fooinfo">A beautiful pearl. Sell low.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pnkapricorn.shtml">Pnk Apricorn</a></td>
+<td class="fooinfo">A pink APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route42.shtml">Route 42</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pokedoll.shtml">Poké Doll</a></td>
+
+<td class="fooinfo">Use to escape from a wild Pokémon.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/redapricorn.shtml">Red Apricorn</a></td>
+<td class="fooinfo">A red APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route37.shtml">Route 37</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/repel.shtml">Repel</a></td>
+<td class="fooinfo">Repels weak Pokémon for 100 steps.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/silverleaf.shtml">Silver Leaf</a></td>
+<td class="fooinfo">A strange, silver-colored leaf.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/starpiece.shtml">Star Piece</a></td>
+<td class="fooinfo">A hunk of red gem. Sell very high.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/stardust.shtml">Stardust</a></td>
+<td class="fooinfo">Pretty, red sand. Sell high.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/superrepel.shtml">Super Repel</a></td>
+<td class="fooinfo">Repels weak Pokémon for 200 steps.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/tinymushroom.shtml">TinyMushroom</a></td>
+<td class="fooinfo">An ordinary mushroom. Sell low.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/whtapricorn.shtml">Wht Apricorn</a></td>
+<td class="fooinfo">A white APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/ylwapricorn.shtml">Ylw Apricorn</a></td>
+
+<td class="fooinfo">A yellow APRICORN.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route42.shtml">Route 42</a></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Recovery Items</u></b></font></div><p>In battle, your Pokémon are going to get injured or use up all the power points. As such, if you are in-battle or far from a Pokémon Centre, you're going to need these Recovery Items. These items work in many ways and can heal your Pokémon's Hit Points, restore them from a status condition or event bring a fainted Pokémon back.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+
+		<td class="fooevo">Location</td>
+	</tr>
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/antidote.shtml">Antidote</a></td>
+<td class="fooinfo">Cures poisoned Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route31.shtml">Route 31</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/cherrygrovecity.shtml">Cherrygrove City</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/awakening.shtml">Awakening</a></td>
+<td class="fooinfo">Awakens sleeping Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/unioncave.shtml">Union Cave</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/cherrygrovecity.shtml">Cherrygrove City</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/berryjuice.shtml">Berry Juice</a></td>
+<td class="fooinfo">Restores Pokémon HP by 20.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a> <i>(Attached to Shuckle)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/burnheal.shtml">Burn Heal</a></td>
+<td class="fooinfo">Heals burned Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/burnttower.shtml">Burnt Tower</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/elixir.shtml">Elixir</a></td>
+<td class="fooinfo">Restores PP of all moves by 10.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route45.shtml">Route 45</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/route12.shtml">Route 12</a>, <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/energyroot.shtml">Energy Root</a></td>
+<td class="fooinfo">Restores Pokémon HP by 200. Bitter.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/energypowder.shtml">EnergyPowder</a></td>
+<td class="fooinfo">Restores Pokémon HP by 50. Bitter.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/ether.shtml">Ether</a></td>
+<td class="fooinfo">Restores PP of one move by 10.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route37.shtml">Route 37</a>, <a href="/pokearth/johto/unioncave.shtml">Union Cave</a> <i>(Requires Surf)</i>, <a href="/pokearth/johto/ilexforest.shtml">Ilex Forest</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a>, <a href="/pokearth/johto/shininglighthouse.shtml">Shining Lighthouse</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route9.shtml">Route 9</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/freshwater.shtml">Fresh Water</a></td>
+<td class="fooinfo">Restores Pokémon HP by 50.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/fullheal.shtml">Full Heal</a></td>
+<td class="fooinfo">Eliminates all status problems.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/ilexforest.shtml">Ilex Forest</a>, <a href="/pokearth/johto/nationalpark.shtml">National Park</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a>, <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/fullrestore.shtml">Full Restore</a></td>
+<td class="fooinfo">Fully restores Pokémon HP.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/undergroundpath5-6.shtml">Underground Path 5-6</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><b>Kanto</b>: <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/healpowder.shtml">Heal Powder</a></td>
+<td class="fooinfo">Cures all status problems. Bitter.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/hyperpotion.shtml">Hyper Potion</a></td>
+<td class="fooinfo">Restores Pokémon HP by 200.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route40.shtml">Route 40</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a> <i>(Requires Cut)</i>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/unioncave.shtml">Union Cave</a> <i>(Requires Surf)</i>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <a href="/pokearth/johto/shininglighthouse.shtml">Shining Lighthouse</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/iceheal.shtml">Ice Heal</a></td>
+<td class="fooinfo">Defrosts frozen Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/lemonade.shtml">Lemonade</a></td>
+<td class="fooinfo">Restores Pokémon HP by 80.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/maxelixir.shtml">Max Elixir</a></td>
+<td class="fooinfo">Fully restores the PP of one Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/dragon'sden.shtml">Dragon's Den</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route17.shtml">Route 17</a>, <a href="/pokearth/kanto/route26.shtml">Route 26</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/maxether.shtml">Max Ether</a></td>
+<td class="fooinfo">Fully restores PP of one move.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route40.shtml">Route 40</a>, <a href="/pokearth/johto/route43.shtml">Route 43</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/route17.shtml">Route 17</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/maxpotion.shtml">Max Potion</a></td>
+<td class="fooinfo">Fully restores Pokémon HP.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route42.shtml">Route 42</a>, <a href="/pokearth/johto/route45.shtml">Route 45</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/dragon'sden.shtml">Dragon's Den</a>, <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a>, <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/maxrevive.shtml">Max Revive</a></td>
+<td class="fooinfo">Fully restores a fainted Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route44.shtml">Route 44</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/diglett'scave.shtml">Diglett's Cave</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/moomoomilk.shtml">Moomoo Milk</a></td>
+<td class="fooinfo">Restores Pokémon HP by 100.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/parlyzheal.shtml">Parlyz Heal</a></td>
+<td class="fooinfo">Heals paralyzed Pokémon.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/potion.shtml">Potion</a></td>
+
+<td class="fooinfo">Restores Pokémon HP by 20.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route29.shtml">Route 29</a>, <a href="/pokearth/johto/route30.shtml">Route 30</a>, <a href="/pokearth/johto/route32.shtml">Route 32</a>, <a href="/pokearth/johto/newbarktown.shtml">New Bark Town</a> <i>(Prof. Elm)</i>, <a href="/pokearth/johto/sprouttower.shtml">Sprout Tower</a>, <a href="/pokearth/johto/unioncave.shtml">Union Cave</a>, <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/cherrygrovecity.shtml">Cherrygrove City</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/ragecandybar.shtml">Ragecandybar</a></td>
+<td class="fooinfo">Restores Pokémon HP by 20.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/revivalherb.shtml">Revival Herb</a></td>
+<td class="fooinfo">Revives fainted Pokémon. Bitter.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/revive.shtml">Revive</a></td>
+<td class="fooinfo">Restores a fainted Pokémon to 1/2 HP.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route45.shtml">Route 45</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a>, <a href="/pokearth/johto/dragon'sden.shtml">Dragon's Den</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a>, <a href="/pokearth/kanto/route11.shtml">Route 11</a>, <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/indigoplateau.shtml">Indigo Plateau</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/sacredash.shtml">Sacred Ash</a></td>
+<td class="fooinfo">Fully revives all fainted Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/tintower.shtml">Tin Tower</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/sodapop.shtml">Soda Pop</a></td>
+<td class="fooinfo">Restores Pokémon HP by 60.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/superpotion.shtml">Super Potion</a></td>
+<td class="fooinfo">Restores Pokémon HP by 50.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route32.shtml">Route 32</a>, <a href="/pokearth/johto/route34.shtml">Route 34</a>, <a href="/pokearth/johto/route42.shtml">Route 42</a>, <a href="/pokearth/johto/slowpokewell.shtml">Slowpoke Well</a>, <a href="/pokearth/johto/ilexforest.shtml">Ilex Forest</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/shininglighthouse.shtml">Shining Lighthouse</a>, <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/ecruteakcity.shtml">Ecruteak City</a>, <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a>, <a href="/pokearth/johto/cianwoodcity.shtml">Cianwood City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a>, <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/lavendertown.shtml">Lavender Town</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Battle Effect Items</u></b></font></div><p>In battle, you may wish to temporarily boost your Pokémon's stats. This can be done by using the below items, which each boost the Pokémon's stats while they are in battle. These items are all one-use only but you can find them in a variety of places.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/direhit.shtml">Dire Hit</a></td>
+<td class="fooinfo">Ups critical hit ratio.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route46.shtml">Route 46</a>, <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/guardspec..shtml">Guard Spec.</a></td>
+<td class="fooinfo">Prevents stat reduction.</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/xaccuracy.shtml">X Accuracy</a></td>
+<td class="fooinfo">Raises accuracy.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/mt.silver.shtml">Mt. Silver</a>, <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/xattack.shtml">X Attack</a></td>
+<td class="fooinfo">Raises ATTACK.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/unioncave.shtml">Union Cave</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/xdefend.shtml">X Defend</a></td>
+<td class="fooinfo">Raises DEFENSE.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/sprouttower.shtml">Sprout Tower</a>, <a href="/pokearth/johto/unioncave.shtml">Union Cave</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/xspecial.shtml">X Special</a></td>
+<td class="fooinfo">Raises SPECIAL stats.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route45.shtml">Route 45</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/undergroundpath5-6.shtml">Underground Path 5-6</a>, <a href="/pokearth/kanto/victoryroad.shtml">Victory Road</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/xspeed.shtml">X Speed</a></td>
+<td class="fooinfo">Raises SPEED.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/burnttower.shtml">Burnt Tower</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr></table>
+
+
+<div align="center"><font size="4"><b><u>GS Berries</u></b></font></div><p>The "GS Berries" are a brand of berries that were only included in Gold & Silver. These berries were all used for recovery purposes on Pokémon. These berries could be held by the Pokémon for in-battle effects. They are all one-use items but you can get new ones each day.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/berry.shtml">Berry</a></td>
+<td class="fooinfo">A self-restore item</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route29.shtml">Route 29</a>, <a href="/pokearth/johto/route30.shtml">Route 30</a>, <a href="/pokearth/johto/route39.shtml">Route 39</a>, <a href="/pokearth/johto/route46.shtml">Route 46</a>, <a href="/pokearth/johto/nationalpark.shtml">National Park</a> <i>(Consolation Prize in Bug Catching)</i>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route11.shtml">Route 11</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/bitterberry.shtml">Bitter Berry</a></td>
+<td class="fooinfo">A self-cure for confusion.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route31.shtml">Route 31</a>, <a href="/pokearth/johto/route43.shtml">Route 43</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route1.shtml">Route 1</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/burntberry.shtml">Burnt Berry</a></td>
+
+<td class="fooinfo">A self-cure for freezing.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route44.shtml">Route 44</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/goldberry.shtml">Gold Berry</a></td>
+<td class="fooinfo">A self-restore item</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a> <i>(Dept. Store - 5F Trade Drowze for Machop)</i> - <i>Gold & Silver</i>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a> <i>(Dept. Store - 5F Trade Abra for Machop)</i> - <i>Crystal</i>, <a href="/pokearth/johto/nationalpark.shtml">National Park</a> <i>(3rd Prize in Bug Catching)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/iceberry.shtml">Ice Berry</a></td>
+<td class="fooinfo">A self-cure for burn.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route36.shtml">Route 36</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route26.shtml">Route 26</a>, <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/mintberry.shtml">Mint Berry</a></td>
+
+<td class="fooinfo">A self-awakening for sleep.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route39.shtml">Route 39</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/pewtercity.shtml">Pewter City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/miracleberry.shtml">MiracleBerry</a></td>
+<td class="fooinfo">Cures all status problems.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/mysteryberry.shtml">MysteryBerry</a></td>
+
+<td class="fooinfo">A self-restore for PP.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route35.shtml">Route 35</a> <i>(Requires Surf)</i>, <a href="/pokearth/johto/route46.shtml">Route 46</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/przcureberry.shtml">PrzCureBerry</a></td>
+<td class="fooinfo">A self-cure for paralysis.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route46.shtml">Route 46</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route8.shtml">Route 8</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/psncureberry.shtml">PsnCureBerry</a></td>
+<td class="fooinfo">A self-cure for poison.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route30.shtml">Route 30</a>, <a href="/pokearth/johto/route33.shtml">Route 33</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Hold Items</u></b></font></div><p>In the games, there are a variety of items that give your Pokémon added perks if they have these items attached. Each item has different effects, some affecting the Pokémon's status condition, some boosting stats and some powering up moves. Some of these items are gone if used in battle, while others will remain now matter how many battles the Pokémon is in.</p><table class="dextable" align="center" >
+
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/amuletcoin.shtml">Amulet Coin</a></td>
+<td class="fooinfo">Doubles monetary earnings.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/berserkgene.shtml">Berserk Gene</a></td>
+<td class="fooinfo">Boosts ATTACK but causes confusion.</td><td class="fooinfo"><b>Kanto</b>: <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/blackbelt.shtml">Black Belt</a></td>
+<td class="fooinfo">Boosts fighting-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a> <i>(Wesley, Wednesday only)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/blackglasses.shtml">BlackGlasses</a></td>
+<td class="fooinfo">Powers up dark-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/darkcave.shtml">Dark Cave</a> <i>(Shady Guy)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/brightpowder.shtml">BrightPowder</a></td>
+<td class="fooinfo">Lowers the foe's accuracy.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/charcoal.shtml">Charcoal</a></td>
+<td class="fooinfo">Powers up fire-type moves</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a> <i>(Charcoal Maker, Save apprentice)</i><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/cleansetag.shtml">Cleanse Tag</a></td>
+
+<td class="fooinfo">Helps repel wild Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route5.shtml">Route 5</a> <i>(Woman inside House)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/dragonfang.shtml">Dragon Fang</a></td>
+<td class="fooinfo">Powers up dragon-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/dragon'sden.shtml">Dragon's Den</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/everstone.shtml">Everstone</a></td>
+<td class="fooinfo">Stops evolution.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/newbarktown.shtml">New Bark Town</a> <i>(Prof. Elm)</i>, <a href="/pokearth/johto/nationalpark.shtml">National Park</a> <i>(2nd Prize in Bug Catching)</i>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route25.shtml">Route 25</a> <i>(Bill's Grandfather)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/exp.share.shtml">Exp. Share</a></td>
+<td class="fooinfo">Shares battle EXP.points.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route30.shtml">Route 30</a> <i>(Mr. Pokemon, traded for Red Scale)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/focusband.shtml">Focus Band</a></td>
+<td class="fooinfo">May prevent fainting.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a> <i>(Dojo Master)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/hardstone.shtml">Hard Stone</a></td>
+<td class="fooinfo">Powers up rock-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route36.shtml">Route 36</a> <i>(Arthur, Thursday only)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/kingsrock.shtml">King's Rock</a></td>
+<td class="fooinfo">May make the foe flinch.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/slowpokewell.shtml">Slowpoke Well</a> <i>(Requires Surf)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/leftovers.shtml">Leftovers</a></td>
+<td class="fooinfo">Restores HP during battle.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/lightball.shtml">Light Ball</a></td>
+<td class="fooinfo">An odd, electrical orb.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/luckyegg.shtml">Lucky Egg</a></td>
+
+<td class="fooinfo">Earns extra EXP. points.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/luckypunch.shtml">Lucky Punch</a></td>
+<td class="fooinfo">Ups critical hit ratio of CHANSEY.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/magnet.shtml">Magnet</a></td>
+<td class="fooinfo">Boosts electric-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route37.shtml">Route 37</a> <i>(Sunny, Sunday only)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/metalcoat.shtml">Metal Coat</a></td>
+<td class="fooinfo">Powers up steel-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/ssaqua.shtml">SS Aqua</a> <i>(Man in lower right room)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/metalpowder.shtml">Metal Powder</a></td>
+<td class="fooinfo">Raises DEFENSE of DITTO.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/miracleseed.shtml">Miracle Seed</a></td>
+<td class="fooinfo">Powers up grass-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route32.shtml">Route 32</a> <i>(Trainer near the ruins)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/mysticwater.shtml">Mystic Water</a></td>
+<td class="fooinfo">Powers up water-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/cherrygrovecity.shtml">Cherrygrove City</a> <i>(Fisherman, Requires Surf)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/nevermeltice.shtml">NeverMeltIce</a></td>
+<td class="fooinfo">Powers up ice-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/icepath.shtml">Ice Path</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/pinkbow.shtml">Pink Bow</a></td>
+<td class="fooinfo">Powers up normal-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route29.shtml">Route 29</a> <i>(Tuscany, Tuesday only)</i>, <a href="/pokearth/johto/radiotower.shtml">Radio Tower</a> <i>(Woman after beating Team Rocket)</i></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/poisonbarb.shtml">Poison Barb</a></td>
+<td class="fooinfo">Powers up poison-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route32.shtml">Route 32</a> <i>(Frieda, Friday Only)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/polkadotbow.shtml">Polkadot Bow</a></td>
+<td class="fooinfo">Powers up normal-type moves.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/quickclaw.shtml">Quick Claw</a></td>
+<td class="fooinfo"> Raises 1st strike ratio.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/nationalpark.shtml">National Park</a> <i>(Woman at Park entrance)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/scopelens.shtml">Scope Lens</a></td>
+<td class="fooinfo">Raises critical hit ratio.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/sharpbeak.shtml">Sharp Beak</a></td>
+<td class="fooinfo">Powers up flying-type moves.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route40.shtml">Route 40</a> <i>(Monica - Monday only)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/silverpowder.shtml">SilverPowder</a></td>
+<td class="fooinfo">Powers up bug-type moves.</td><td class="fooinfo"></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/smokeball.shtml">Smoke Ball</a></td>
+<td class="fooinfo">Escape from wild Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/goldenrodunderground.shtml">Goldenrod Underground</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/softsand.shtml">Soft Sand</a></td>
+<td class="fooinfo">Powers up ground-type moves</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/spelltag.shtml">Spell Tag</a></td>
+
+<td class="fooinfo">Powers up ghost-type moves</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/blackthorncity.shtml">Blackthorn City</a> <i>(Santos, Saturday only)</i></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/stick.shtml">Stick</a></td>
+<td class="fooinfo">An ordinary stick. Sells low.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/thickclub.shtml">Thick Club</a></td>
+
+<td class="fooinfo">A bone of some sort. Sells low.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/twistedspoon.shtml">TwistedSpoon</a></td>
+<td class="fooinfo">Powers up psychic-type moves</td><td class="fooinfo"></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Mail</u></b></font></div><p>If you are trading a Pokémon to a friend and you wish to give them a message, you have the ability of attaching a mail to the Pokémon. The mail come in a variety of styles. In the original Gold & Silver games, you could manually write the mail and place anything you wanted on it. However, in later games, it got restricted to to a massive selection set phrases. The mail is all one-use only and if you remove it from a Pokémon, the mail gets sent to your in-game PC.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/blueskymail.shtml">BlueSky Mail</a></td>
+<td class="fooinfo">Sky-print MAIL.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/eonmail.shtml">Eon Mail</a></td>
+
+<td class="fooinfo">EEVEE-print MAIL</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/flowermail.shtml">Flower Mail</a></td>
+<td class="fooinfo">Flower-print MAIL</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/violetcity.shtml">Violet City</a>, <a href="/pokearth/johto/azaleatown.shtml">Azalea Town</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/mahoganytown.shtml">Mahogany Town</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/viridiancity.shtml">Viridian City</a>, <a href="/pokearth/kanto/saffroncity.shtml">Saffron City</a>, <a href="/pokearth/kanto/fuchsiacity.shtml">Fuchsia City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/litebluemail.shtml">LiteBlue Mail</a></td>
+<td class="fooinfo">DRATINI-print MAIL</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/lovelymail.shtml">Lovely Mail</a></td>
+<td class="fooinfo">Heart-print MAIL</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/miragemail.shtml">Mirage Mail</a></td>
+
+<td class="fooinfo">MEW-print MAIL</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/morphmail.shtml">Morph Mail</a></td>
+<td class="fooinfo">DITTO-print MAIL</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/musicmail.shtml">Music Mail</a></td>
+<td class="fooinfo">NATU-print MAIL.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/portraitmail.shtml">Portrait Mail</a></td>
+
+<td class="fooinfo">MAIL featuring the holder's likeness.</td><td class="fooinfo"></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/surfmail.shtml">Surf Mail</a></td>
+<td class="fooinfo">LAPRAS-print MAIL</td><td class="fooinfo"><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/olivinecity.shtml">Olivine City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/ceruleancity.shtml">Cerulean City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr></table>
+
+<div align="center"><font size="4"><b><u>Vitamins</u></b></font></div><p>If you are trying to train your Pokémon's Effort Values, Vitamins are a handy tool to utilise. Most vitamins add 10 Effort Values into a particular stat. There is a limit to how much you can do this, with the recent limit being that the Vitamins only add to the first 100 Effort Values in the stat. All vitamins are one-use only and they all slightly boost the Pokémon's happiness.</p><table class="dextable" align="center" >
+	<tr>
+		<td class="fooevo">Name</td>
+		<td class="fooevo">Effect</td>
+		<td class="fooevo">Location</td>
+	</tr>
+
+	
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/calcium.shtml">Calcium</a></td>
+<td class="fooinfo">Ups SPECIAL stats of one Pokémon.</td><td class="fooinfo"><b>Kanto:</b> <a href="/pokearth/kanto/route12.shtml">Route 12</a>, <a href="/pokearth/kanto/route13.shtml">Route 13</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a>, <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/carbos.shtml">Carbos</a></td>
+<td class="fooinfo">Raises the SPEED of one Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route2.shtml">Route 2</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/hpup.shtml">HP Up</a></td>
+
+<td class="fooinfo">Raises the HP of one Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route35.shtml">Route 35</a> <i>(Southern Guardhouse)</i>, <a href="/pokearth/johto/burnttower.shtml">Burnt Tower</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route4.shtml">Route 4</a>, <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a> <i>(Man by Snorelax)</i><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/iron.shtml">Iron</a></td>
+<td class="fooinfo">Raises the DEFENSE of one Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/vermillioncity.shtml">Vermillion City</a>, <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a><br /><b>Shop</b><br /><b>Johto</b>: <a href="/pokearth/johto/goldenrodcity.shtml">Goldenrod City</a><br /><b>Kanto</b>: <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/ppup.shtml">PP Up</a></td>
+<td class="fooinfo">Raises max PP of a selected move.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route45.shtml">Route 45</a>, <a href="/pokearth/johto/icepath.shtml">Ice Path</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route15.shtml">Route 15</a>, <a href="/pokearth/kanto/celadoncity.shtml">Celadon City</a>, <a href="/pokearth/kanto/rocktunnel.shtml">Rock Tunnel</a></td>	</tr>
+
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/protein.shtml">Protein</a></td>
+<td class="fooinfo">Raises the Attack of one Pokémon.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/rockethideout.shtml">Rocket Hideout</a></td>	</tr>
+	<tr height="32"><td class="fooinfo"><a href="/itemdex/rarecandy.shtml">Rare Candy</a></td>
+<td class="fooinfo">Raises level of a Pokémon by one.</td><td class="fooinfo"><b>Johto:</b> <a href="/pokearth/johto/route34.shtml">Route 34</a>, <a href="/pokearth/johto/violetcity.shtml">Violet City</a> <i>(Requires Surf)</i>, <a href="/pokearth/johto/mt.mortar.shtml">Mt. Mortar</a>, <a href="/pokearth/johto/tintower.shtml">Tin Tower</a>, <a href="/pokearth/johto/whirlislands.shtml">Whirl Islands</a>, <a href="/pokearth/johto/lakeofrage.shtml">Lake of Rage</a>, <a href="/pokearth/johto/shininglighthouse.shtml">Shining Lighthouse</a>, <br /><b>Kanto:</b> <a href="/pokearth/kanto/route28.shtml">Route 28</a>, <a href="/pokearth/kanto/cinnabarisland.shtml">Cinnabar Island</a></td>	</tr></table>
+
+</body>
+
+</html>
+</main></div><!-- END id="content" -->
+
+
+<aside id="rbar">
+	<div class="navheader">Game Names</div>
+<div><a href="#">Pokémon Gold<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#37329;</a><br />
+<a href="#">Pokémon Silver<br />&#12509;&#12465;&#12483;&#12488;&#12514;&#12531;&#12473;&#12479;&#12540; &#37504;</a></div>
+	<div class="navheader">Console</div>
+<div><a href="/games/consoles/gameboycolor.shtml"><img src="/Toolbar/gbc.gif" border="0"><br />Gameboy Color</a></div>
+	<div class="navheader">Game Sections</div>
+<div><ul><li><a href="/pokedex-gs">Pokédex</a></li>
+<li><a href="/pokearth/johto">Pokéarth - Johto</a></li>
+<li><a href="/pokearth/kanto">Pokéarth - Kanto</a></li>
+<li><b>Pokémon</b></li>
+<li><a href="/gs/pokemon.shtml">New Pokémon</a></li>
+<li><a href="/gs/exclusives.shtml">Version Exclusives</a></li>
+<li><a href="/gs/unobtainable.shtml">Unobtainable Pokémon</a></li>
+<li><a href="/gs/legends.shtml">Legendary Pokémon</a></li>
+<li><a href="/gs/interactable.shtml">Interactable Pokémon</a></li>
+<li><a href="/gs/gift.shtml">Gift Pokémon</a></li>
+<li><a href="/gs/trades.shtml">In-Game Trades</a></li>
+<li><a href="/gs/evolution.shtml">New Evolution Methods</a></li>
+<li><b>Items & Moves</b></li>
+<li><a href="/gs/items.shtml">Items</a></li>
+<li><a href="/gs/tmhm.shtml">TMs & HMs</a></li>
+<li><a href="/gs/holditems.shtml">Wild Hold Items</a></li>
+<li><a href="/gs/timecapsule.shtml">Time Capsule</a></li>
+<li><a href="/gs/timecapsule.shtml#gen1">-Gen I Hold Items</a></li>
+<li><a href="/gs/apricorn.shtml">Kurt's Apricorns & PokéBalls</a></li>
+<li><b>Region & Characters</b></li>
+<li><a href="/gs/gyms.shtml">Gym Leaders</a></li>
+<li><a href="/gs/elitefour.shtml">Elite Four</a></li>
+<li><a href="/gs/rival.shtml">Your Rival</a></li>
+<li><a href="/gs/teamrocket.shtml">Team Rocket</a></li>
+<li><a href="/gs/red.shtml">Pokémon Trainer Red</a></li>
+<li><b>Features</b></li>
+<li><a href="/gs/timecapsule.shtml">Time Capsule</a></li>
+<li><a href="/gs/gamecorner.shtml">Game Corner</a></li>
+<li><a href="/gs/bugcatching.shtml">Bug Catching Contest</a></li>
+<li><a href="/gs/dailyevent.shtml">Daily/Weekly Events</a></li>
+<li><a href="/gs/mysterygift.shtml">Mystery Gift</a></li>
+<li><a href="/gs/savings.shtml">Mother's Savings</a></li>
+<li><a href="/gs/room.shtml">Your Room</a></li>
+<li><a href="/gs/pokegear.shtml">The PokéGear</a></li>
+<li><a href="/gs/virtualconsole.shtml">Virtual Console Differences</a></li></ul></div>
+	<div class="navheader">Picture</div>
+<div><img src="/Toolbar/gs1.jpg"></div>
+	<div class="navheader">Details</div>
+<div>
+<b>Developer:</b><div align="right"><a href="/pokemon/companies/gamefreak.shtml">GAME FREAK</a></div>
+<b>Genre:</b><div align="right">RPG</div>
+<b>Players:</b><div align="right">1-2</div>
+<b>eShop Download Size:</b><div align="right">11MB<br />79 Blocks</div>
+<b>Menu Icon</b><br /><div align="center"><img src="/Toolbar/icon/gjp.png" alt="Icon" title="Icon" width="48" /> <img src="/Toolbar/icon/sjp.png" alt="Icon" title="Icon" width="48" /> <img src="/Toolbar/icon/gvc.png" alt="Icon" title="Icon" /><br /><img src="/Toolbar/icon/svc.png" alt="Icon" title="Icon" /></div></div>
+
+	<div class="navheader">Release Date</div>
+<div><b>Japan</b>: November 21st 1999<br />
+<b>US</b>: October 15th 2000<br />
+<b>Europe</b>: April 6th 2001<br />
+<b>Virtual Console</b><br />
+<b>Worldwide</b>: September 22nd 2017</div>
+
+
+	</aside>
+
+</div><!-- END id="wrapper" -->
+
+
+
+
+
+<footer id="footer">
+	<div class="copyright">
+		<a href="#top" alt="Top of Page" title="Top of Page" class="totop"></a>
+
+		All Content is &copy; Copyright of Serebii.net 1999-2026. |
+		<a href="/privacy.shtml">Privacy Policy</a> |
+		<a class="nn-cmp-show" href="#">Manage Cookie Settings</a><br/>
+		Pokémon and All Respective Names are Trademark &amp; &copy; of Nintendo 1996-2026<br /><br />
+<a href="https://www.patreon.com/serebiinet" target="blank" rel="nofollow"></u>Support us on Patreon</u></a>
+	</div>
+
+	<div style="height:102px">
+		<div id="nn_lb2"></div><div id="nn_mobile_lb2"></div>
+<div id="celtra-reveal-wrapper" style="position:fixed; height: auto; width: 100%">
+<div id="nn_1by1"></div>
+</div>
+	</div>
+<script data-cfasync="false" async src="//cdn.intergient.com/1025662/76683/ramp.js"></script>
+</footer>
+
+<!--
+#######################################
+###############START Page #############
+#######################################
+-->
+
+</body>
+
+</html>
