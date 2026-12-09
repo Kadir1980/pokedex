@@ -1,0 +1,10 @@
+/* trainer pictures */
+.tav{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--tb) 24%,var(--cell2))}
+.tav.plain{background:var(--fill)}
+.tav .tpic{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}
+.tfull{display:block;flex:none;background-repeat:no-repeat;image-rendering:pixelated}
+.bhero.pic{display:flex;align-items:flex-end;gap:12px;padding-bottom:0}
+.bhero.pic .bht{flex:1;min-width:0;padding-bottom:16px}
+.sh .tav{margin-right:8px;vertical-align:middle}
+.sh.withpic{display:flex;align-items:center;justify-content:flex-start}
+.sh.withpic .tav{margin-right:10px}

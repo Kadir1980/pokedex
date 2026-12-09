@@ -1,0 +1,20 @@
+/* team vs trainers */
+.vsf{padding-top:12px}
+.vstr{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 12px 6px 6px;border-bottom:.5px solid var(--line);text-align:left}
+.vstr:last-child{border-bottom:0}
+.vstr:active{background:var(--fill)}
+.vstr .grow{flex:1;min-width:0}
+.vstr .ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vstr b{font:650 16px/1.25 var(--round)}
+.vstr small{display:block;margin-top:1px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vstr .chev{transition:transform .2s}
+.vstr.open .chev{transform:rotate(90deg)}
+.score{flex:none;min-width:44px;height:26px;padding:0 8px;border-radius:13px;font:700 14px/26px var(--round);text-align:center;font-variant-numeric:tabular-nums}
+.score.full{background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1a7f46}
+.score.part{background:color-mix(in srgb,#E8A21B 22%,transparent);color:#9a6400}
+.score.low{background:color-mix(in srgb,#d1373a 16%,transparent);color:#b3261e}
+:root[data-theme=dark] .score.full{color:#4ade80}:root[data-theme=dark] .score.part{color:#fbbf24}:root[data-theme=dark] .score.low{color:#f87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score.full{color:#4ade80}:root:not([data-theme=light]) .score.part{color:#fbbf24}:root:not([data-theme=light]) .score.low{color:#f87171}}
+.vsdet{background:var(--cell2);border-bottom:.5px solid var(--line)}
+.vsdet:last-child{border-bottom:0}
+.vsdet .crow{border-bottom-color:var(--line)}

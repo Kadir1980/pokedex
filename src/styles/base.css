@@ -1,0 +1,20 @@
+/* VOICE: a pocket reference you thumb through mid-battle: quick, calm, iPhone-native, no ads.
+   IDEA: the in-game Pokédex rebuilt as an iOS app: red lid, white screen, type colours as the only loud ink.
+   PICTURE: every entry opens on a full-bleed panel in the Pokémon's own type colour, artwork over a Poké Ball watermark.
+   COLOUR and TYPE: Pokédex red, iOS grouped greys, the 18 type colours; SF Pro Rounded for names, SF Pro for text.
+   LAYOUT: tab bar + navigation stack, large titles, grouped lists; one column, capped at 760px on big screens. */
+:root{--red:#E3350D;--accent:#C92C0A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#7D7D86;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;--bad:#c62f32;--good:#1a7f46;
+--round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--gx:calc(16px + var(--sl));--gy:calc(16px + var(--sr));color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}}
+:root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:fixed;inset:0;max-width:760px;margin:0 auto;overflow:hidden;background:var(--bg)}
+@media (min-width:780px){#app{box-shadow:0 0 0 .5px var(--line)}}
+

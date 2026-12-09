@@ -1,0 +1,90 @@
+# Pokédex: working notes
+
+An ad-free Pokédex web app for the iPhone Home Screen, in English and German. No framework, no
+npm: plain HTML, CSS and JavaScript, served by GitHub Pages from `gh-pages` (a mirror of `main`).
+`README.md` describes the features and data sources for people; this file is for working on it.
+
+## Where the code lives
+
+The app ships as **one `index.html`**, because it also has to run as a single page inside Claude.
+It is written in small parts under `src/` and joined by `tools/build_app.py`:
+
+- `src/index.html`: the page skeleton; `@@STYLES@@` and `@@SCRIPTS@@` mark where the parts go.
+- `src/order.txt`: the order the parts are joined in. Every file in `src/styles` and `src/js`
+  must be listed there, and the build stops when one is missing.
+- `src/styles/*.css`: one file per area of the app.
+- `src/js/**/*.js`: pieces of **one** script. They share one scope inside a single
+  `{ 'use strict'; ... }` block, so there are no imports: a part can use anything declared in a
+  part above it, and code that runs at load time must come after what it uses. Functions are
+  hoisted across all parts, so calling a function from a later part inside another function is fine.
+- Never edit `index.html` or `files.json` by hand: edit `src/`, then run
+  `python3 tools/build_app.py`, and commit `src/`, `index.html` and `files.json` together.
+  `python3 tools/build_app.py --check` fails when they are out of date. The "Build app" workflow
+  also builds on every push to `main` and publishes to `gh-pages`.
+
+### Script parts (in load order)
+
+| Part | What it holds |
+| --- | --- |
+| `core/helpers.js` | `$`, `esc`, `pad`, `norm` and other tiny helpers |
+| `core/settings-store.js` | `store`: saved settings in localStorage |
+| `i18n/strings-en.js`, `i18n/strings-de.js` | all UI text (`T.en`, `T.de`); add every new key to both |
+| `i18n/translate.js` | `t()`, number and percent formatting |
+| `ui/icons-colors.js` | `ICON` SVGs, type colours `TCOL` |
+| `data/starters.js` | starter species per game |
+| `data/loading.js` | data globals (`C`, `G`, `GD`, `DE`, `FILES`, maps), `getJSON`, `vq`, loading a game |
+| `ui/renderers.js` | sprites and artwork (incl. each game's own sprites), cries, type pills |
+| `ui/navigation.js` | `View`, navigation stacks per tab, saving and restoring the screen |
+| `ui/taps.js` | tap handling |
+| `features/game-picker.js` | game and language picker sheet |
+| `features/home.js` | start page |
+| `features/champions/page.js` | Pokémon Champions page (season, regulation, meta) |
+| `features/champions/as-game.js` | Champions as a selectable game (moves, rules, builds) |
+| `features/battle/setup.js` | battle page, Showdown engine worker, opponent choice |
+| `features/battle/sounds.js` | battle sound effects |
+| `features/battle/playback.js` | plays the Showdown log back: text and animations |
+| `features/battle/fight.js` | HP boxes, starting the fight, stepping through the turns |
+| `features/battle/controls.js` | move buttons, end of battle, what is known about a Pokémon |
+| `features/quiz.js` | Who's that Pokémon? |
+| `features/pokedex/list.js` | Pokédex list and search |
+| `features/pokedex/detail.js` | Pokémon page |
+| `features/pokedex/breeding.js`, `shiny.js`, `gimmicks.js` | Pokémon page sections |
+| `features/pokedex/encounters.js` | encounter tables and in-game trades |
+| `features/pokedex/read-aloud.js` | reads the Pokédex entry aloud |
+| `features/moves.js` | moves list and move page |
+| `features/counters.js` | counter suggestions for trainers |
+| `features/run-tracker.js` | My run state (beaten trainers, level cap) |
+| `features/trainers/pictures.js`, `list.js` | trainer sprites, trainer list and pages |
+| `features/team/model.js` | saved teams, natures, IV/EV limits, stat formulas |
+| `features/team/sheets.js` | editing sheets (moves, nature, EVs…) |
+| `features/team/showdown.js` | Showdown import and export |
+| `features/team/share.js` | sharing teams as links |
+| `features/team/views.js` | team list and team page, battle overview |
+| `features/team/catch-chance.js` | catch chance per ball |
+| `features/team/damage-check.js` | damage calculator |
+| `features/team/compare.js` | comparing two teams |
+| `features/items.js` | items and TMs |
+| `features/settings/settings.js` | settings page |
+| `features/settings/offline.js` | save for offline, update notices |
+| `features/ev-training.js` | EV training spots |
+| `features/run-overview.js` | My run page |
+| `features/places/list.js`, `detail.js` | locations list and place pages |
+| `features/abilities.js`, `type-chart.js`, `exclusives.js`, `iv-calculator.js` | tools from the start page |
+| `features/pages.js` | natures, about, the `PAGES` table of start page tools |
+| `platform/claude-storage.js` | settings storage when running inside Claude |
+| `platform/cache-housekeeping.js` | removes old cached files |
+| `app/boot.js` | start-up; runs last |
+
+## Data
+
+- `data/*.json` is built by the scripts in `tools/` (see README for sources) and loaded at run time.
+  Per game: `game-<g>.json`, `de-game-<g>.json`, `items-<g>.json`, `routes-<g>.json`, `usage-*.json`.
+- `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
+  the app loads them from raw.githubusercontent.com.
+- `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.
+
+## Conventions
+
+- Every visible text goes through `t()` with an English and a German string.
+- Keep the iOS look: grouped lists, large titles, the type colours as the loud colour.
+- Test on a phone-sized screen (390×844) in light and dark mode.

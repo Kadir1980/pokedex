@@ -1,0 +1,48 @@
+name: Build app
+
+# The app is written in parts under src/ and shipped as one index.html (see tools/build_app.py).
+# On every push to main this joins the parts again, refreshes files.json, commits the result when
+# it changed, and publishes main to gh-pages, so a change in src/ goes live without a manual build.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that src/ and index.html agree
+        if: github.event_name == 'pull_request'
+        run: python3 -I tools/build_app.py --check
+
+      - name: Build index.html and files.json
+        if: github.event_name != 'pull_request'
+        run: python3 -I tools/build_app.py
+
+      - name: Commit and publish
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet -- index.html files.json; then
+            git add index.html files.json
+            git commit -m "Build index.html from src/"
+          fi
+          # the Champions job may have pushed while this ran: replay on top, then publish
+          for attempt in 1 2 3; do
+            git pull --rebase -q origin main && git push origin HEAD:main && break
+            sleep 10
+          done
+          git push origin HEAD:gh-pages  # gh-pages mirrors main
