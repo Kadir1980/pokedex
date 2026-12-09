@@ -1,5 +1,5 @@
 /* Pokémon Champions: deep teal, the colour the app already uses for Mega Evolution */
-.cban{position:relative;display:flex;align-items:stretch;gap:6px;width:auto;min-height:96px;margin:12px var(--gy) 0 var(--gx);padding:13px 10px 13px 16px;border-radius:18px;background:#1B5659;color:#fff;text-align:left;overflow:hidden}
+.cban{position:relative;display:flex;align-items:stretch;gap:6px;width:calc(100% - var(--gx) - var(--gy));min-height:96px;margin:12px var(--gy) 0 var(--gx);padding:13px 10px 13px 16px;border-radius:18px;background:#1B5659;color:#fff;text-align:left;overflow:hidden}
 .cban:active{filter:brightness(.93)}
 .cban .cbt{flex:1;display:flex;flex-direction:column;min-width:0}
 .cban .ck{font:600 12.5px/1.2 var(--sans);opacity:.78}
