@@ -64,7 +64,7 @@ function pickMove(mb, slot, done) {
     inp.addEventListener('input', () => {
       const q = norm(inp.value);
       for (const r of items) r.hidden = !!q && !r.dataset.q.includes(q);
-      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l) return; h.hidden = l.hidden = ![...l.querySelectorAll('[data-q]')].some((c) => !c.hidden); });
+      body.querySelectorAll('.sh').forEach((h) => { const l = h.nextElementSibling; if (!l) return; const n = [...l.querySelectorAll('[data-q]')].filter((c) => !c.hidden).length, b = h.querySelector('b'); h.hidden = l.hidden = !n; if (b) b.textContent = n; });
     });
   });
 }
