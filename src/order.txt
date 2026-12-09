@@ -36,6 +36,7 @@ js/data/loading.js
 js/ui/renderers.js
 js/ui/navigation.js
 js/ui/taps.js
+js/ui/haptics.js
 js/features/game-picker.js
 js/features/home.js
 js/features/champions/page.js
@@ -61,6 +62,7 @@ js/features/team/model.js
 js/features/team/sheets.js
 js/features/team/showdown.js
 js/features/team/share.js
+js/features/team/backup.js
 js/features/team/views.js
 js/features/team/catch-chance.js
 js/features/pokedex/read-aloud.js

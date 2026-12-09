@@ -17,6 +17,13 @@ function renderSettings(v) {
     <button class="lrow" data-act="livedex" role="switch" aria-checked="${liveDex()}"><span class="ic" style="background:#1f9d55"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.5"/></svg></span><span class="grow">${esc(t('liveDex'))}<small>${esc(t('liveDexSub'))}</small></span><span class="sw${liveDex() ? ' on' : ''}" aria-hidden="true"></span></button>
     <button class="lrow" data-act="era" role="switch" aria-checked="${eraOn()}"><span class="ic" style="background:#6D5BD0"><svg viewBox="0 0 20 20" fill="#fff" aria-hidden="true"><path d="M4 4h4v4H4zM8 8h4v4H8zM12 4h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4z"/></svg></span><span class="grow">${esc(t('eraSprites'))}<small>${esc(t('eraSpritesSub'))}</small></span><span class="sw${eraOn() ? ' on' : ''}" aria-hidden="true"></span></button>
     <button class="lrow" data-act="bsound" role="switch" aria-checked="${sndOn()}"><span class="ic" style="background:#E5345C"><svg viewBox="0 0 20 20" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" stroke="none"/><path d="M13 7a4 4 0 010 6M15.2 5a7 7 0 010 10" fill="none"/></svg></span><span class="grow">${esc(t('bSound'))}<small>${esc(t('bSoundSub'))}</small></span><span class="sw${sndOn() ? ' on' : ''}" aria-hidden="true"></span></button>
+    <button class="lrow" data-act="haptics" role="switch" aria-checked="${hapticsOn()}"><span class="ic" style="background:#0A84FF"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3" width="7" height="14" rx="1.8"/><path d="M3.5 7.5v5M16.5 7.5v5"/></svg></span><span class="grow">${esc(t('haptics'))}<small>${esc(t('hapticsSub'))}</small></span><span class="sw${hapticsOn() ? ' on' : ''}" aria-hidden="true"></span></button>
+  </div>
+  <div class="list" style="margin-top:24px">
+    <button class="lrow" data-act="backup"><span class="ic" style="background:#30B0C7"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3M6.5 6.5L10 3l3.5 3.5M4 11v5h12v-5"/></svg></span><span class="grow">${esc(t('backupTeams'))}<small>${esc(t('backupTeamsSub'))}</small></span>${ICON.chev}</button>
+    <button class="lrow" data-act="restore"><span class="ic" style="background:#30B0C7"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M6.5 9.5L10 13l3.5-3.5M4 11v5h12v-5"/></svg></span><span class="grow">${esc(t('restoreTeams'))}<small>${esc(t('restoreTeamsSub'))}</small></span>${ICON.chev}</button>
+  </div>
+  <div class="list" style="margin-top:24px">
     ${it('about', '#636366', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>', t('about'), t('aboutSub'))}
   </div>`;
   v.acts = {
@@ -24,6 +31,9 @@ function renderSettings(v) {
     livedex: () => { store.set('livedex', !liveDex()); rerenderAll(); },
     era: () => { const on = !eraOn(); store.set('eraSprites', on); if (on) eraLoad(); rerenderAll(); },
     runon: () => { store.set('runon', !runOn()); rerenderAll(); },
+    haptics: () => { store.set('haptics', !hapticsOn()); v.render(); },
+    backup: () => backupTeams(),
+    restore: () => restoreTeams(),
     bsound: () => { const on = !sndOn(); store.set('bsound', on); if (on) { sndInit(); sfx('toggle', { on: true }); } v.render(); },
     offline: (row) => {
       const sub = row.querySelector('.offsub');
