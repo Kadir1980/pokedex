@@ -86,6 +86,7 @@ def main():
             credits[f] = who
     except Exception as e:
         log('no credits list:', e)
+    log(f'{len(credits)} credited sprites')
 
     sheet = Image.open(os.path.join(ROOT, 'img', 'trainers.png')).convert('RGBA')
     cols, cell = tp['cols'], tp['cell']
@@ -102,7 +103,12 @@ def main():
             core = re.sub(r"'s?\s+trial$", '', re.sub(PREFIXES, '', name, flags=re.I), flags=re.I)
             if slug(core) in species:  # totem Pokémon and Titans: their own sprite shows instead
                 continue
-            pick = next((c for c in candidates(name, game) if c in avatars), None)
+            cands = candidates(name, game)
+            pick = next((c for c in cands if c in avatars), None)
+            if not pick:  # a variant of the name ("nemona-v"): the plainest one
+                pick = next(iter(sorted((a for a in avatars if a.startswith(cands[-1] + '-')), key=len)), None)
+            if pick:
+                log(f'  {game}: {name} -> {pick}')
             if not pick:
                 missing.append(f'{game}: {name}')
                 continue
