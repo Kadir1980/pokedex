@@ -42,6 +42,7 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/champions/as-game.js` | Champions as a selectable game (moves, rules, builds) |
 | `features/battle/setup.js` | battle page, Showdown engine worker, opponent choice |
 | `features/battle/text-de.js` | German battle text: matches Showdown's English lines to `data/battle-text-de.json` |
+| `features/battle/move-fx.js` | move animations: type particles, marks, beams, falls, waves, shields, tints |
 | `features/battle/sounds.js` | battle sound effects |
 | `features/battle/playback.js` | plays the Showdown log back: text and animations |
 | `features/battle/fight.js` | HP boxes, starting the fight, stepping through the turns |

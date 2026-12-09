@@ -198,6 +198,8 @@ async function bMoveFx(v, side, moveName, target, kw) {
   const pa = sidePan(side), pt = sidePan(foe);
   // the sound on contact: physical moves get a touch of their element, special moves the full sound of their type, status moves a softer one
   const land = () => {
+    if (land.done) return;
+    land.done = true;
     if (kw.miss) bSfx(v, 'miss', { pan: pt });
     else if (mv.cat === 2) { if (ELEMENT_TOUCH.has(mv.type)) bSfx(v, 'impact', { type: mv.type, pan: pt, k: 0.55 }); }
     else bSfx(v, 'impact', { type: mv.type, pan: pt, big, k: mv.cat === 1 ? 0.6 : 1 });
@@ -206,33 +208,19 @@ async function bMoveFx(v, side, moveName, target, kw) {
   else if (mv.cat === 2) bSfx(v, 'swoosh', { pan: pa, slash: SLASHY.test(mv.name) });
   else bSfx(v, 'shot', { pan: pa });
   if (!motionOK()) { if (!self) land(); return; }
-  const [x0, y0] = bCenter(v, me), [x1, y1] = bCenter(v, bPic(v, foe));
-  if (mv.cat === 2 && !self) {
-    const dx = (x1 - x0) * 0.24, dy = (y1 - y0) * 0.24;
-    await bAnim(v, me, [{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px)`, offset: 0.45 }, { transform: 'none' }], 380);
-    land();
-    if (!kw.miss) await bBurst(v, foe, col, big);
-  } else if (!self) {
-    const fx = bFx(v, 'orb', x0, y0, mv.cat === 3 ? (big ? 48 : 34) : 22, `--c:${col}`);
-    const k = kw.miss ? 1.35 : 1;
-    await bAnim(v, fx, [{ transform: 'translate(0,0) scale(.5)', opacity: 0.5 }, { transform: `translate(${(x1 - x0) * k}px,${(y1 - y0) * k}px) scale(1.1)`, opacity: kw.miss ? 0 : 1 }], mv.cat === 3 ? 440 : 360, { easing: 'ease-in' });
-    fx.remove();
-    land();
-    if (!kw.miss) await bBurst(v, foe, col, big);
-  } else {
-    const r1 = bFx(v, 'ring', x0, y0, 130, `--c:${col}`), r2 = bFx(v, 'ring', x0, y0, 130, `--c:${col}`);
-    const ring = [{ transform: 'scale(.2)', opacity: 0.9 }, { transform: 'scale(1.1)', opacity: 0 }];
-    await Promise.all([bAnim(v, r1, ring, 520), bAnim(v, r2, ring, 520, { delay: 160 })]);
-    r1.remove();
-    r2.remove();
-  }
+  // the look comes from move-fx.js; the sound of contact lands about when the move reaches its target
+  const tm = self ? 0 : setTimeout(land, mv.cat === 2 ? 170 : 400);
+  try { await bMoveAnim(v, side, mv, target, kw); } catch (e) { /* a broken effect must not stop the battle */ }
+  if (tm) { clearTimeout(tm); land(); }
 }
 async function bHitFx(v, side, kind) {
-  const big = kind === 'se' || kind === 'crit';
+  const big = kind === 'se' || kind === 'crit', pic = bPic(v, side);
   bSfx(v, 'hit', { kind, pan: sidePan(side) });
+  // a short freeze in a white flash, then the flicker; the field shakes harder the better the hit
+  await bAnim(v, pic, [{ filter: 'brightness(2.6)' }, { filter: 'brightness(2.6)' }], 90);
   await Promise.all([
-    bAnim(v, bPic(v, side), [{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], 420),
-    big ? bAnim(v, v.sc.querySelector('.bfield'), [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], 300) : null,
+    bAnim(v, pic, [{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], 420),
+    kind === 'weak' ? null : fxShake(v, big ? 8 : 3, big ? 340 : 220),
   ]);
 }
 async function bHealFx(v, side) {

@@ -1,0 +1,36 @@
+/* move animations (features/battle/move-fx.js): particles in the move's type, marks, beams, shields, tints */
+.bfx.p{background:var(--c);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
+.bfx.p.star{-webkit-mask:var(--m-star) center/contain no-repeat;mask:var(--m-star) center/contain no-repeat}
+.bfx.p.bolt{-webkit-mask:var(--m-bolt) center/100% 100% no-repeat;mask:var(--m-bolt) center/100% 100% no-repeat;filter:drop-shadow(0 0 6px #FFF59A) drop-shadow(0 0 12px rgba(255,220,60,.7))}
+.bfx.p.flame{-webkit-mask:var(--m-flame) center/contain no-repeat;mask:var(--m-flame) center/contain no-repeat;background:radial-gradient(circle at 50% 70%,#FFF6C8 0 18%,var(--c) 55%)}
+.bfx.p.drop{-webkit-mask:var(--m-drop) center/contain no-repeat;mask:var(--m-drop) center/contain no-repeat;background:radial-gradient(circle at 40% 60%,#fff 0 14%,var(--c) 50%)}
+.bfx.p.leaf,.bfx.p.feather{-webkit-mask:var(--m-leaf) center/contain no-repeat;mask:var(--m-leaf) center/contain no-repeat}
+.bfx.p.feather{background:#fff;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+.bfx.p.shard{-webkit-mask:var(--m-shard) center/contain no-repeat;mask:var(--m-shard) center/contain no-repeat;background:linear-gradient(135deg,#fff 0 30%,var(--c) 70%)}
+.bfx.p.rock{-webkit-mask:var(--m-rock) center/contain no-repeat;mask:var(--m-rock) center/contain no-repeat;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 60%,#000));filter:none}
+.bfx.p.sword{-webkit-mask:var(--m-sword) center/contain no-repeat;mask:var(--m-sword) center/contain no-repeat;background:linear-gradient(90deg,#8C98A8,#fff 45%,#7A8696);filter:drop-shadow(0 0 1px #1A2230) drop-shadow(0 0 1px #1A2230) drop-shadow(0 0 5px rgba(120,160,255,.8))}
+.bfx.p.seed{border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#D8F2A8,var(--c) 60%)}
+.bfx.p.bubble{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,transparent 16%),radial-gradient(circle,transparent 52%,var(--c) 58% 72%,transparent 76%);filter:none}
+.bfx.p.wisp,.bfx.p.dust{border-radius:50%;background:radial-gradient(circle,var(--c) 0 34%,color-mix(in srgb,var(--c) 55%,transparent) 58%,transparent 74%);filter:blur(.5px)}
+.bfx.p.ring{border-radius:50%;background:none;border:3px solid var(--c)}
+.bfx.mark{background:var(--c);filter:drop-shadow(0 0 4px rgba(0,0,0,.35))}
+.bfx.mark.claw{-webkit-mask:var(--m-claw) center/contain no-repeat;mask:var(--m-claw) center/contain no-repeat}
+.bfx.mark.bite{-webkit-mask:var(--m-bite) center/contain no-repeat;mask:var(--m-bite) center/contain no-repeat;background:#fff}
+.bfx.mark.fist,.bfx.mark.kick,.bfx.mark.hit{-webkit-mask:var(--m-hit) center/contain no-repeat;mask:var(--m-hit) center/contain no-repeat;background:radial-gradient(circle,#fff 0 35%,var(--c) 70%)}
+.bfx.beam{border-radius:999px;background:linear-gradient(180deg,transparent,var(--c) 22%,var(--c2) 45% 55%,var(--c) 78%,transparent);box-shadow:0 0 16px var(--c)}
+.bfx.shield{border-radius:50%;background:radial-gradient(circle,transparent 55%,color-mix(in srgb,var(--c) 30%,transparent) 70%,color-mix(in srgb,var(--c) 75%,#fff) 78%,transparent 82%)}
+.bfx.tint{inset:0;z-index:2;opacity:0;mix-blend-mode:normal}
+:root{
+  --m-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z'/%3E%3C/svg%3E");
+  --m-bolt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 60' preserveAspectRatio='none'%3E%3Cpath d='M12 0L3 26h7L4 60l14-34h-7l6-26z'/%3E%3C/svg%3E");
+  --m-flame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M10 0c2 6 9 9 9 16a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-9 2-13z'/%3E%3C/svg%3E");
+  --m-drop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M10 0C7 6 2 11 2 17a8 8 0 0 0 16 0c0-6-5-11-8-17z'/%3E%3C/svg%3E");
+  --m-leaf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M0 7C6-1 18-1 24 7 18 15 6 15 0 7z'/%3E%3C/svg%3E");
+  --m-shard:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cpath d='M6 0l6 12-6 12-6-12z'/%3E%3C/svg%3E");
+  --m-rock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M4 2l7-2 7 4 2 8-5 6H6L0 13l1-7z'/%3E%3C/svg%3E");
+  --m-sword:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 30'%3E%3Cpath d='M5 0l3 6v14H2V6zM0 20h10v2H6v8H4v-8H0z'/%3E%3C/svg%3E");
+  --m-claw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 2l26 30-3 3L3 6zM14 0l24 26-3 3L11 4zM0 12l26 26-3 2L0 17z'/%3E%3C/svg%3E");
+  --m-bite:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 4h36l-4 12-4-8-4 9-4-9-4 9-4-9-4 9-4-9-4 8zM2 36h36l-4-12-4 8-4-9-4 9-4-9-4 9-4-9-4 9-4-8z'/%3E%3C/svg%3E");
+  --m-hit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0l4 12 12-6-6 12 10 4-12 4 6 12-12-6-4 8-4-8-12 6 6-12L0 22l10-4L4 6l12 6z'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion:reduce){.bfx.p,.bfx.mark,.bfx.beam,.bfx.shield,.bfx.tint{display:none}}
