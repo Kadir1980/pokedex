@@ -36,7 +36,7 @@ function bSync(v) {
     if (!st.down[side]) fieldSub(v, side, (mon.vol || []).includes('substitute'));
   }
   const chip = v.sc.querySelector('.bturn');
-  if (chip) { chip.textContent = st.turn ? t('battleTurn', st.turn) : ''; }
+  if (chip) { chip.textContent = [st.replay ? t('bReplay') : '', st.turn ? t('battleTurn', st.turn) : ''].filter(Boolean).join(' · '); }
 }
 function bCount(v, el, side, to, max) {
   const st = v.state, from = st.hpShown[side] == null ? to : st.hpShown[side];
@@ -51,13 +51,14 @@ function bCount(v, el, side, to, max) {
   };
   requestAnimationFrame(tick);
 }
-function startFight(v) {
-  const st = v.state, msg = battleMsg(v);
+// replay: the input log of a simulated battle, played back on the field with nothing to choose
+function startFight(v, replay, simMsg) {
+  const st = v.state, msg = replay ? simMsg : battleMsg(v);
   if (!msg) return;
   sndInit();
   battleStop(v);
   const id = 'b' + Date.now();
-  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;
@@ -81,10 +82,10 @@ function startFight(v) {
       }
     }
     st.queue.push(...items);
-    if (m.request) st.req = st.lastReq = m.request;
+    if (m.request && !st.replay) st.req = st.lastReq = m.request;
     bRun(v);
   });
-  battleEngine().send({ t: 'start', id, ...msg });
+  battleEngine().send(replay ? { t: 'start', id, ...msg, replay } : { t: 'start', id, ...msg });
   v.render();
   v.sc.scrollTop = 0;
 }

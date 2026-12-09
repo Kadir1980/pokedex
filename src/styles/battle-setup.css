@@ -22,3 +22,8 @@ button.bcard:active{background:var(--cell2)}
 .bsbar i{display:block;height:100%;border-radius:4px;background:var(--good);transition:width .3s}
 .bsbar.run i{background:var(--accent)}
 .ssh{margin:16px var(--gy) 6px var(--gx);font:600 13px/1.2 var(--sans);color:var(--ink2)}
+/* watch the best simulated battle again */
+.bsim .bbest{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin-top:12px;padding:10px 14px;text-align:left;height:auto;min-height:52px}
+.bsim .bbest svg{flex:none;width:20px;height:20px;color:var(--accent)}
+.bsim .bbest span{display:flex;flex-direction:column;gap:2px;font-weight:600}
+.bsim .bbest small{font-weight:400;font-size:13px;color:var(--ink2)}

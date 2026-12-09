@@ -26,7 +26,7 @@ function bResult(v) {
   const mvp = Object.entries(st.ko).sort((x, y) => y[1] - x[1])[0];
   el.innerHTML = `<div class="bres ${st.over}"><b>${esc(st.over === 'win' ? t('battleWon') : st.over === 'loss' ? t('battleLost') : t('battleTie'))}</b>
     <div class="bresl"><span><b>${st.turn || 0}</b>${esc(t('bTurnsL'))}</span><span><b>${left}/${st.pids.p1.length}</b>${esc(t('bLeftL'))}</span>${mvp ? `<span><b>${esc(spName(MON.get(bPid(st, 'p1', mvp[0])).sid))}</b>${esc(t('bMvp', mvp[1]))}</span>` : ''}</div></div>
-    <div class="brow"><button class="btn" data-act="bagain">${esc(t('battleAgain'))}</button><button class="btn sec" data-act="bsetup">${esc(t('battleOther'))}</button></div>
+    <div class="brow"><button class="btn" data-act="bagain">${esc(st.replay ? t('bReplayAgain') : t('battleAgain'))}</button><button class="btn sec" data-act="bsetup">${esc(t('battleOther'))}</button></div>
     <button class="bmore" data-act="blog">${esc(t('bShowLog'))}</button>`;
   bAnim(v, el.querySelector('.bres'), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
 }
@@ -45,6 +45,7 @@ function bControls(v, wait) {
   const st = v.state, el = v.sc.querySelector('.bctl');
   if (!el) return;
   const req = st.req;
+  if (st.replay && !st.over) { el.innerHTML = `<div class="brow"><button class="btn sec" data-act="bsetup">${esc(t('bReplayEnd'))}</button></div>`; return; }
   if (wait || !req || req.wait || st.over) { el.innerHTML = '<div class="bwait"></div>'; return; }
   const auto = autoChoice(req);
   if (auto) {
@@ -174,7 +175,7 @@ function renderFight(v) {
       bControls(v, true);
       battleEngine().send({ t: 'forfeit', id: st.id });
     }),
-    bagain: () => startFight(v),
+    bagain: () => (st.replay ? startFight(v, st.replay, st.last) : startFight(v)),
     bsetup: () => { battleStop(v); st.phase = 'setup'; v.render(); v.sc.scrollTop = 0; },
   };
   // a tap on the field or the text shows the next message right away

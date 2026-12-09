@@ -144,7 +144,7 @@ function renderBattle(v) {
   h += `<div class="pad bgo"><button class="btn" data-act="bstart"${tm && b && !busy ? '' : ' disabled'}>${esc(t('battleStart'))}</button><button class="btn sec" data-act="bsim"${tm && b && !busy ? '' : ' disabled'}>${esc(busy ? t('battleSimming', 0, st.sim.n) : t('battleSim', 100))}</button></div>`;
   if (st.sim) {
     const r = st.sim;
-    h += r.done ? `<div class="card bsim"><div class="bsh"><b>${pct(Math.round((r.wins / r.n) * 100))}</b><span>${esc(t('battleSimRes', r.wins, r.n))}</span></div><div class="bsbar"><i style="width:${(r.wins / r.n) * 100}%"></i></div><p>${esc(t('battleSimTurns', Math.round(r.turns)))}${r.top ? ' ' + esc(t('battleSimTop', r.top[0], r.top[1])) : ''}</p></div>`
+    h += r.done ? `<div class="card bsim"><div class="bsh"><b>${pct(Math.round((r.wins / r.n) * 100))}</b><span>${esc(t('battleSimRes', r.wins, r.n))}</span></div><div class="bsbar"><i style="width:${(r.wins / r.n) * 100}%"></i></div><p>${esc(t('battleSimTurns', Math.round(r.turns)))}${r.top ? ' ' + esc(t('battleSimTop', r.top[0], r.top[1])) : ''}</p>${r.best ? `<button class="btn sec bbest" data-act="bbest">${ICON.play}<span>${esc(r.best.win ? t('bBestWin') : t('bBestTry'))}<small>${esc(r.best.win ? t('bBestWinSub', r.best.left, r.msg.p1.team.length, r.best.turns) : t('bBestTrySub', r.best.foeLeft, r.best.turns))}</small></span></button>` : ''}</div>`
       : `<div class="card bsim"><div class="bsh"><span>${esc(t('battleSimProg', r.prog || 0, r.n))}</span></div><div class="bsbar run"><i style="width:${((r.prog || 0) / r.n) * 100}%"></i></div></div>`;
   }
   v.sc.innerHTML = h + noteI(t('battleNoteShort'), t('battleNote'));
@@ -156,6 +156,7 @@ function renderBattle(v) {
     blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bstart: () => startFight(v),
     bsim: () => startSim(v),
+    bbest: () => { if (st.sim && st.sim.best) startFight(v, st.sim.best.log, st.sim.msg); },
   };
 }
 function openFoePicker(v) {
@@ -198,7 +199,7 @@ function startSim(v) {
   const st = v.state, msg = battleMsg(v);
   if (!msg) return;
   const id = 's' + Date.now();
-  st.sim = { id, n: 100, prog: 0, done: false };
+  st.sim = { id, n: 100, prog: 0, done: false, msg };
   const eng = battleEngine();
   const off = eng.on((m) => {
     if (m.id !== id) return;
@@ -206,7 +207,7 @@ function startSim(v) {
     else if (m.t === 'autoDone') {
       const top = Object.entries(m.koBy).sort((a, c) => c[1] - a[1])[0];
       const who = top && msg.p1.team.find((x) => bid(top[0]).startsWith(bid(x.species)));
-      Object.assign(st.sim, { done: true, wins: m.wins, turns: m.turns, top: top ? [who ? monName(who.pid) : top[0], top[1]] : null });
+      Object.assign(st.sim, { done: true, wins: m.wins, turns: m.turns, top: top ? [who ? monName(who.pid) : top[0], top[1]] : null, best: m.best && m.best.log ? m.best : null });
       off();
     } else if (m.t === 'error') { off(); st.sim = null; toast(m.msg || t('battleNoEngine')); }
     if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }

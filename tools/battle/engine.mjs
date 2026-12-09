@@ -204,8 +204,9 @@ function createEngine(post) {
     stop();
     const bs = new BattleStreams.BattleStream();
     const streams = BattleStreams.getPlayerStreams(bs);
-    const ai = new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form)));
-    void ai.start();
+    // a replay feeds a finished battle's input log back in: same seed, same choices, the same battle again
+    const replay = Array.isArray(msg.replay) ? msg.replay.filter((x) => /^>(start|player|p1|p2|forcetie|forcewin|forcelose|tiebreak|reseed) /.test(x + ' ')) : null;
+    if (!replay) void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form))).start();
     const client = new ClientBattle(gens);
     const fmt = new LogFormatter('p1', client);
     const me = {bs, streams, id: msg.id};
@@ -220,6 +221,7 @@ function createEngine(post) {
         for (const line of chunk.split('\n')) {
           if (line.startsWith('|request|')) {
             const req = JSON.parse(line.slice(9));
+            if (replay) continue;
             if (req.teamPreview) void streams.p1.write('default'); // the games have no team preview: lead with the first Pokémon
             else request = req;
             continue;
@@ -239,7 +241,7 @@ function createEngine(post) {
           const kw = {};
           for (const k of ['from', 'of', 'miss', 'still', 'upkeep', 'notarget', 'spread', 'silent']) if (kwArgs[k] !== undefined) kw[k] = kwArgs[k] === true ? 1 : String(kwArgs[k]);
           items.push({k: key, a: args.slice(1), kw, text, snap: snapshot(client)});
-          if (key === 'turn' && +args[1] > MAX_TURNS) void bs.write('>forcetie');
+          if (key === 'turn' && +args[1] > MAX_TURNS && !replay) void bs.write('>forcetie');
         }
         if (request) {
           try {
@@ -249,7 +251,7 @@ function createEngine(post) {
         post({t: 'log', id: me.id, items, request});
       }
     })().catch((e) => post({t: 'error', id: me.id, msg: String(e && e.message || e)}));
-    void streams.omniscient.write(cmd.text);
+    void streams.omniscient.write(replay ? replay.join('\n') : cmd.text);
   }
 
   function stop() {
@@ -263,7 +265,7 @@ function createEngine(post) {
   }
 
   async function auto(msg) {
-    let wins = 0, ties = 0, turns = 0, koBy = {};
+    let wins = 0, ties = 0, turns = 0, koBy = {}, best = null;
     const t0 = Date.now();
     for (let i = 0; i < msg.n; i++) {
       const bs = new BattleStreams.BattleStream();
@@ -288,13 +290,19 @@ function createEngine(post) {
       })();
       void streams.omniscient.write(cmd.text);
       await done;
+      // the battle worth watching again: a win with the most Pokémon and HP left, else the closest loss
+      const b = bs.battle, hp = (s) => s.pokemon.reduce((a, p) => a + (p.fainted ? 0 : p.hp / p.maxhp), 0);
+      if (b) {
+        const won = winner === msg.p1.name, score = (won ? 1000 : 0) + 20 * (b.p1.pokemonLeft - b.p2.pokemonLeft) + 5 * (hp(b.p1) - hp(b.p2));
+        if (!best || score > best.score) best = {score, win: won, left: b.p1.pokemonLeft, foeLeft: b.p2.pokemonLeft, turns: turn, log: b.inputLog.slice()};
+      }
       if (winner === msg.p1.name) wins++;
       else if (!winner) ties++;
       turns += turn;
       if ((i + 1) % 5 === 0 || i + 1 === msg.n) post({t: 'progress', id: msg.id, done: i + 1, wins});
       if (live && live.stopAuto === msg.id) break;
     }
-    post({t: 'autoDone', id: msg.id, n: msg.n, wins, ties, turns: turns / msg.n, koBy, ms: Date.now() - t0});
+    post({t: 'autoDone', id: msg.id, n: msg.n, wins, ties, turns: turns / msg.n, koBy, best, ms: Date.now() - t0});
   }
 
   return {
