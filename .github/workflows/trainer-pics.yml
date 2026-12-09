@@ -21,8 +21,8 @@ jobs:
 
       - name: Add trainer pictures
         run: |
-          pip install --quiet pillow==12.0.0
-          python3 -I tools/trainers/add_showdown_pics.py
+          python3 -m pip install --quiet pillow==12.0.0
+          python3 tools/trainers/add_showdown_pics.py
           python3 -I tools/build_app.py
 
       - name: Commit
