@@ -23,6 +23,20 @@ function closeSheet() {
   sh.classList.add('closing');
   sheetT = setTimeout(() => { sh.hidden = true; sh.classList.remove('closing'); sh.querySelector('.card2').style.transform = ''; }, 240);
 }
+// the on-screen keyboard: the sheet sits on top of it (--kb), a new search starts at the top of the
+// results, and dragging the list puts the keyboard away, like iOS
+{
+  const sh = $('#sheet'), body = $('#sheetBody'), vv = window.visualViewport;
+  const kb = () => { const h = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.setProperty('--kb', (h > 80 ? h : 0) + 'px'); };
+  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+  body.addEventListener('input', (e) => { if (e.target.type === 'search') body.scrollTop = 0; });
+  let ty = 0;
+  body.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener('touchmove', (e) => {
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && body.contains(a) && Math.abs(e.touches[0].clientY - ty) > 12) a.blur();
+  }, { passive: true });
+}
 {
   const card = $('#sheet .card2');
   let y0 = 0, dy = 0, on = false, lastY = 0, lastT = 0, vel = 0;

@@ -8,6 +8,7 @@ function openSheet(title, html, onClick, onOpen) {
   clearTimeout(sheetT);
   sh.classList.remove('closing');
   sh.querySelector('.card2').style.transform = '';
+  sh.querySelector('.card2').classList.toggle('tall', !!body.querySelector('input[type=search]'));
   sh.hidden = false;
   body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);

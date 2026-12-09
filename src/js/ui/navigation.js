@@ -14,6 +14,13 @@ function View(o) {
   if (b) b.addEventListener('click', () => { if (!(o.guard && o.guard(v))) pop(); });
   if (o.gear) el.querySelector('.nav .gear').addEventListener('click', () => push(viewSettings()));
   v.sc.addEventListener('click', (e) => onTap(e, v));
+  // dragging the page puts the keyboard away, so the results under a search aren't hidden behind it
+  let ty = 0;
+  v.sc.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  v.sc.addEventListener('touchmove', (e) => {
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && a.type === 'search' && v.sc.contains(a) && Math.abs(e.touches[0].clientY - ty) > 12) a.blur();
+  }, { passive: true });
   return v;
 }
 function push(v, tab = TAB, animate = true) {

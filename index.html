@@ -788,11 +788,14 @@ table.nat tr:last-child td{border-bottom:0}
 .sheet{position:absolute;inset:0;z-index:40}
 .sheet[hidden]{display:none}
 .sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.38);animation:fade .25s}
-.sheet .card2{position:absolute;left:0;right:0;bottom:0;max-height:88%;display:flex;flex-direction:column;border-radius:14px 14px 0 0;background:var(--bg);animation:rise .32s cubic-bezier(.22,.8,.24,1);padding-bottom:var(--sb)}
+.sheet .card2{position:absolute;left:0;right:0;bottom:var(--kb,0px);max-height:calc(88% - var(--kb,0px));display:flex;flex-direction:column;border-radius:14px 14px 0 0;background:var(--bg);animation:rise .32s cubic-bezier(.22,.8,.24,1);padding-bottom:var(--sb)}
 .sheet header{display:flex;align-items:center;justify-content:space-between;padding:16px var(--gy) 10px var(--gx)}
 .sheet header h2{margin:0;font:800 22px/1.2 var(--round)}
 .sheet header button{min-height:44px;padding:0 4px;color:var(--accent);font:600 17px var(--sans)}
 .sheet .body{overflow-y:auto;padding-bottom:20px;overscroll-behavior:contain}
+/* sheets with a search keep their full height, so the field stays put and fewer results don't sink behind the keyboard */
+.sheet .card2.tall{height:calc(88% - var(--kb,0px))}
+.sheet .card2.tall .body{flex:1}
 .check{width:20px;height:20px;color:var(--accent);flex:none}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(100%)}}
@@ -926,7 +929,7 @@ button.frow:active{background:var(--fill)}
 .srow .sf{font:800 17px var(--round);text-align:right;font-variant-numeric:tabular-nums}
 .srow.sfoot{display:flex;gap:6px}
 .srow.sfoot .chip{color:var(--accent)}
-.ta,.tinput{width:100%;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:15px/1.4 ui-monospace,Menlo,monospace;padding:12px}
+.ta,.tinput{width:100%;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:16px/1.4 ui-monospace,Menlo,monospace;padding:12px}
 .tinput{font:17px var(--sans);height:46px}
 .ta{resize:vertical}
 .upd{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(60px + var(--sb));z-index:30;display:flex;align-items:center;gap:10px;padding:12px 10px 12px 16px;border-radius:16px;background:var(--cell);box-shadow:0 8px 28px rgba(0,0,0,.2),0 0 0 .5px var(--line);animation:rise .3s cubic-bezier(.22,.8,.24,1)}
@@ -1937,6 +1940,13 @@ function View(o) {
   if (b) b.addEventListener('click', () => { if (!(o.guard && o.guard(v))) pop(); });
   if (o.gear) el.querySelector('.nav .gear').addEventListener('click', () => push(viewSettings()));
   v.sc.addEventListener('click', (e) => onTap(e, v));
+  // dragging the page puts the keyboard away, so the results under a search aren't hidden behind it
+  let ty = 0;
+  v.sc.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  v.sc.addEventListener('touchmove', (e) => {
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && a.type === 'search' && v.sc.contains(a) && Math.abs(e.touches[0].clientY - ty) > 12) a.blur();
+  }, { passive: true });
   return v;
 }
 function push(v, tab = TAB, animate = true) {
@@ -2119,6 +2129,20 @@ function closeSheet() {
   if (reduced()) { sh.hidden = true; return; }
   sh.classList.add('closing');
   sheetT = setTimeout(() => { sh.hidden = true; sh.classList.remove('closing'); sh.querySelector('.card2').style.transform = ''; }, 240);
+}
+// the on-screen keyboard: the sheet sits on top of it (--kb), a new search starts at the top of the
+// results, and dragging the list puts the keyboard away, like iOS
+{
+  const sh = $('#sheet'), body = $('#sheetBody'), vv = window.visualViewport;
+  const kb = () => { const h = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.setProperty('--kb', (h > 80 ? h : 0) + 'px'); };
+  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+  body.addEventListener('input', (e) => { if (e.target.type === 'search') body.scrollTop = 0; });
+  let ty = 0;
+  body.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener('touchmove', (e) => {
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && body.contains(a) && Math.abs(e.touches[0].clientY - ty) > 12) a.blur();
+  }, { passive: true });
 }
 {
   const card = $('#sheet .card2');
@@ -5543,6 +5567,7 @@ function openSheet(title, html, onClick, onOpen) {
   clearTimeout(sheetT);
   sh.classList.remove('closing');
   sh.querySelector('.card2').style.transform = '';
+  sh.querySelector('.card2').classList.toggle('tall', !!body.querySelector('input[type=search]'));
   sh.hidden = false;
   body.scrollTop = 0; // after showing: a hidden element keeps its old scroll position
   if (onOpen) onOpen(body);
