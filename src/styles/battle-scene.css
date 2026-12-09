@@ -8,3 +8,38 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bfield.bw::after{background:rgba(8,12,28,.34)}}
 /* weather darkens or lights the whole place, not only the air */
 .bfield.bw[data-w=rain]::after{background:rgba(30,50,90,.28)}.bfield.bw[data-w=sand]::after{background:rgba(150,110,50,.24)}.bfield.bw[data-w=snow]::after{background:rgba(220,235,255,.28)}.bfield.bw[data-w=sun]::after{background:rgba(255,200,90,.14)}
+/* what lies on the field (features/battle/field-state.js): hazards on the ground, screens in front, terrain, Trick Room */
+.bground{position:absolute;z-index:2;pointer-events:none}
+.bground.p2{right:2%;top:30%;width:46%;height:22%}
+.bground.p1{left:0;bottom:2%;width:52%;height:24%}
+.bground .hz{position:absolute;left:var(--x,50%);bottom:var(--y,4px);width:16px;height:14px;background:#8B7A62;-webkit-mask:var(--m-rock) center/contain no-repeat;mask:var(--m-rock) center/contain no-repeat;animation:hzbob 2.6s ease-in-out infinite alternate}
+.bground .hz.rock{width:18px;height:16px;background:linear-gradient(160deg,#C9B898,#7E6A50);bottom:calc(30% + var(--y,0px))}
+.bground .hz.steel{width:12px;height:20px;background:linear-gradient(135deg,#fff,#8FA4B4);-webkit-mask-image:var(--m-shard);mask-image:var(--m-shard)}
+.bground .hz.spike,.bground .hz.tspike{width:12px;height:10px;animation:none;-webkit-mask:none;mask:none;clip-path:polygon(50% 0,100% 100%,0 100%);background:#6E6A70}
+.bground .hz.tspike{background:#9141CB}
+.bground .hz.web{left:20%;right:20%;width:auto;height:18px;bottom:2px;-webkit-mask:none;mask:none;animation:none;background:repeating-linear-gradient(60deg,transparent 0 6px,rgba(255,255,255,.75) 6px 7px),repeating-linear-gradient(-60deg,transparent 0 6px,rgba(255,255,255,.75) 6px 7px);border-radius:50%;opacity:.8}
+.bground .wall{position:absolute;left:12%;right:12%;bottom:30%;height:150%;border-radius:10px 10px 4px 4px;opacity:.5;animation:wallshine 2.4s ease-in-out infinite}
+.bground.p1 .wall{bottom:36%;height:170%}
+.bground .wall.reflect{background:linear-gradient(115deg,rgba(255,214,90,.05) 30%,rgba(255,236,160,.55) 45%,rgba(255,214,90,.05) 60%),rgba(255,206,80,.18);box-shadow:inset 0 0 0 1.5px rgba(255,206,80,.55)}
+.bground .wall.lscreen{background:linear-gradient(115deg,rgba(255,120,190,.05) 30%,rgba(255,180,220,.55) 45%,rgba(255,120,190,.05) 60%),rgba(255,120,190,.16);box-shadow:inset 0 0 0 1.5px rgba(255,120,190,.5)}
+.bground .wall.veil{background:linear-gradient(115deg,rgba(120,220,255,.05) 30%,rgba(200,245,255,.6) 45%,rgba(120,220,255,.05) 60%),rgba(120,220,255,.18);box-shadow:inset 0 0 0 1.5px rgba(120,220,255,.55)}
+.bground .wall.guard{background:rgba(150,240,180,.16);box-shadow:inset 0 0 0 1.5px rgba(110,220,150,.45);border-radius:50% 50% 8px 8px}
+.bground .wall:nth-of-type(2){left:16%;right:16%}
+.bground .tail{position:absolute;inset:-20% 0 20%;background:repeating-linear-gradient(90deg,transparent 0 40px,rgba(255,255,255,.55) 40px 64px,transparent 64px 110px);background-size:220px 100%;-webkit-mask:linear-gradient(transparent,#000 30% 70%,transparent);mask:linear-gradient(transparent,#000 30% 70%,transparent);animation:tailwind 1.2s linear infinite;opacity:.6}
+.bground.p2 .tail{animation-direction:reverse}
+@keyframes hzbob{to{transform:translateY(-2px)}}
+@keyframes wallshine{0%,100%{opacity:.55}50%{opacity:.8}}
+@keyframes tailwind{to{background-position:220px 0}}
+.bfield.bw::before{content:'';position:absolute;left:0;right:0;bottom:0;height:56%;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s,background .6s}
+.bfield.bw[data-terrain=electric]::before{opacity:1;background:linear-gradient(transparent,rgba(255,230,60,.42));animation:terrain 1.4s ease-in-out infinite alternate}
+.bfield.bw[data-terrain=grassy]::before{opacity:1;background:linear-gradient(transparent,rgba(80,190,70,.42))}
+.bfield.bw[data-terrain=misty]::before{opacity:1;background:linear-gradient(transparent,rgba(255,170,230,.45))}
+.bfield.bw[data-terrain=psychic]::before{opacity:1;background:linear-gradient(transparent,rgba(200,90,230,.42))}
+@keyframes terrain{to{filter:brightness(1.25)}}
+.bfield.bw.room{box-shadow:inset 0 0 0 3px rgba(160,90,230,.55),inset 0 0 24px rgba(160,90,230,.35)}
+.bfield.bw.grav .bpic{translate:0 4px}
+/* the Substitute doll (Black & White sprite) stands in front while the Pokémon hides */
+.bpic.sub{opacity:0!important;transition:opacity .2s}
+.bsub{position:absolute;left:50%;bottom:2px;z-index:2;width:64px;height:64px;translate:-50% 0;background:no-repeat 47% 48.5%/320%;image-rendering:pixelated;pointer-events:none}
+.bfoe .bsub{width:52px;height:52px;bottom:10%}
+@media (prefers-reduced-motion:reduce){.bground *,.bfield.bw::before{animation:none!important}}

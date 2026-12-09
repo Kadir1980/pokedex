@@ -110,12 +110,12 @@ function bInfoSheet(v, side) {
   const pid = bPid(st, side, mon.species), m = MON.get(pid), rows = [], req = st.req || st.lastReq;
   const own = side === 'p1' && req && req.side.pokemon.find((p) => p.active);
   rows.push([t('bHp'), side === 'p1' ? `${mon.hp}/${mon.maxhp}` : pct(Math.round((mon.hp / (mon.maxhp || 1)) * 100))]);
-  if (own) rows.push([t('bStats'), BSTAT.slice(1).map((k) => `${BOOST_LABEL[k]} ${own.stats[k]}`).join(' · ')]);
+  if (own) rows.push([t('bStats'), BSTAT.slice(1).map((k) => `${boostLabel(k)} ${own.stats[k]}`).join(' · ')]);
   const ab = own ? own.ability || own.baseAbility : mon.ability, it = own ? own.item : mon.item;
   if (ab) rows.push([t('ability'), abilShown(ab)]);
   if (it) rows.push([t('item'), itemShown(it)]);
   const boosts = Object.entries(mon.boosts || {}).filter(([, x]) => x);
-  if (boosts.length) rows.push([t('bBoosts'), boosts.map(([k, x]) => `${BOOST_LABEL[k] || k} ${x > 0 ? '+' : '−'}${Math.abs(x)}`).join(' · ')]);
+  if (boosts.length) rows.push([t('bBoosts'), boosts.map(([k, x]) => `${boostLabel(k)} ${x > 0 ? '+' : '−'}${Math.abs(x)}`).join(' · ')]);
   if ((mon.vol || []).length) rows.push([t('bEffects'), mon.vol.map((x) => t('bVol_' + x)).join(' · ')]);
   const mv = [...new Set(own ? own.moves : mon.moves)];
   rows.push([side === 'p1' ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
@@ -127,7 +127,7 @@ function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');
   v.title(st.last ? st.last.p2.name : t('battle'));
-  v.sc.innerHTML = `<div class="bt"><div class="bfield bw" data-w="" style="--bg:url(${vq('img/battle-bg.webp')});--plat:url(${vq('img/battle-platform.webp')})"><div class="bwx" aria-hidden="true"></div>
+  v.sc.innerHTML = `<div class="bt"><div class="bfield bw" data-w="" style="--bg:url(${vq('img/battle-bg.webp')});--plat:url(${vq('img/battle-platform.webp')})"><div class="bwx" aria-hidden="true"></div><div class="bground p2" aria-hidden="true"></div><div class="bground p1" aria-hidden="true"></div>
       <div class="bfoe"><button class="binfo off" data-act="binfo" data-s="p2" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button><div class="bspot"><div class="bpic out"></div></div></div>
       <div class="bme"><div class="bspot"><div class="bpic out"></div></div><button class="binfo off" data-act="binfo" data-s="p1" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button></div></div>
     <div class="btext" aria-live="polite"><p>${esc(t('battleLoading'))}</p><div class="bside"><span class="bturn"></span><span class="bbtns"><button class="bsnd" data-act="bsnd" aria-pressed="${sndOn()}" aria-label="${esc(t('bSoundBtn'))}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="bspeed${st.fast ? ' on' : ''}" data-act="bspeed" aria-pressed="${!!st.fast}" aria-label="${esc(t('bSpeed'))}"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 2.5v11l8.5-5.5zM12.5 2.5v11L21 8z" fill="currentColor"/></svg></button></span></div></div>
@@ -139,6 +139,7 @@ function renderFight(v) {
   }
   st.hpShown = {};
   bSync(v);
+  fieldDraw(v);
   if (st.snap) bWeather(v, st.snap.weather, true);
   if (st.over && st.outro === 'done') { const el = bTrainerEl(v); if (el) el.hidden = false; }
   if (!st.playing) { if (st.over) bFinish(v); else bControls(v, !st.req); }
