@@ -13,12 +13,10 @@
 .cmprow.hd span:not(:first-child),.cmpv{text-align:center}
 .cmpl{font-size:14.5px}
 .cmpv{font:650 16px var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
-.cmpv.win{color:#1a7f46}
-:root[data-theme=dark] .cmpv.win{color:#4ade80}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cmpv.win{color:#4ade80}}
+.cmpv.win{color:var(--good)}
 .cmpv small{display:block;font:500 11px var(--sans);color:var(--ink3)}
 .cmpcell{font:650 13px var(--round);text-align:center}
-.cmpcell .w{color:#d1373a}.cmpcell .r{color:#1a7f46}
+.cmpcell .w{color:var(--bad)}.cmpcell .r{color:var(--good)}
 .cmpgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;border-bottom:.5px solid var(--line)}
 .cmpgrp:last-child{border-bottom:0}
 .cmpgrp>span:first-child{flex:0 0 100%;font-size:13px;color:var(--ink2)}

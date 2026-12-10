@@ -20,7 +20,7 @@
 .tile.tall{grid-row:span 2}
 .tile.wide{grid-column:span 2}
 .tile b{position:relative;z-index:1;font:800 18px/1.15 var(--round)}
-.tile small{position:relative;z-index:1;margin-top:2px;font:600 12.5px/1.25 var(--sans);opacity:.85}
+.tile small{position:relative;z-index:1;margin-top:2px;font:600 12.5px/1.25 var(--sans);opacity:.93}
 .tile .tart{position:absolute;right:11px;bottom:11px;display:flex;align-items:flex-end;gap:5px;color:var(--k)}
 .tile .tart .cat{width:27px;height:27px}
 .tile.tall .tart{left:13px;right:13px;bottom:13px}
