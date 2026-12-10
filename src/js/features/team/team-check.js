@@ -70,6 +70,17 @@ Object.assign(T.en, {
   ckRolePick: (n) => `Role of ${n}`,
   ckRoleMine: 'chosen by you',
   ckRolesNote: 'Tap a Pokémon to choose its role yourself; the suggestions follow it.',
+  ckItemDup: (it, a, n) => (n > 2 ? `${a} all hold ${it}` : `${a} both hold ${it}`),
+  ckItemDupSub: 'In Champions each item may be used only once per team.',
+  ckItemFits: (n, why) => `Best on ${n}: ${why}.`,
+  ckItemUse: (p, n) => `${p} of ${n} on Showdown hold it`,
+  ckItemRole: (r) => `fits its role (${r})`,
+  ckChoiceStatus: (n, it) => `${it} locks ${n} into one move`,
+  ckChoiceStatusSub: (ms) => `With a Choice item the first move chosen stays until it switches out, so ${ms} would waste the lock.`,
+  ckChoiceSide: (n, it) => `${it} doesn’t fit ${n}’s attacks`,
+  ckChoiceSideSub: (it, phys) => (phys ? `${it} boosts only physical attacks.` : `${it} boosts only special attacks.`),
+  ckVest: (n, it) => `${it} blocks ${n}’s status moves`,
+  ckVestSub: (it, ms) => `With ${it} only attacks can be chosen, so ${ms} can’t be used.`,
   ckSwapped: (a, b) => `${a} replaced by ${b}`,
   ckNoteShort: 'Tap a suggestion to swap it in.',
   ckNote: (champ) => (champ
@@ -143,6 +154,17 @@ Object.assign(T.de, {
   ckRolePick: (n) => `Rolle von ${n}`,
   ckRoleMine: 'selbst gewählt',
   ckRolesNote: 'Tippe auf ein Pokémon, um seine Rolle selbst zu wählen; die Vorschläge richten sich danach.',
+  ckItemDup: (it, a, n) => (n > 2 ? `${a} tragen alle ${it}` : `${a} tragen beide ${it}`),
+  ckItemDupSub: 'In Champions darf jedes Item pro Team nur einmal vorkommen.',
+  ckItemFits: (n, why) => `Am besten bei ${n}: ${why}.`,
+  ckItemUse: (p, n) => `${p} der ${n} auf Showdown tragen es`,
+  ckItemRole: (r) => `passt zur Rolle (${r})`,
+  ckChoiceStatus: (n, it) => `${it} sperrt ${n} auf eine Attacke`,
+  ckChoiceStatusSub: (ms) => `Mit einem Wahl-Item bleibt die erste gewählte Attacke, bis es ausgewechselt wird; ${ms} würde die Sperre verschenken.`,
+  ckChoiceSide: (n, it) => `${it} passt nicht zu den Attacken von ${n}`,
+  ckChoiceSideSub: (it, phys) => (phys ? `${it} stärkt nur physische Attacken.` : `${it} stärkt nur Spezial-Attacken.`),
+  ckVest: (n, it) => `${it} blockiert die Status-Attacken von ${n}`,
+  ckVestSub: (it, ms) => `Mit ${it} lassen sich nur Attacken wählen; ${ms} geht so nicht.`,
   ckSwapped: (a, b) => `${a} durch ${b} ersetzt`,
   ckNoteShort: 'Tippe auf einen Vorschlag, um ihn einzutauschen.',
   ckNote: (champ) => (champ
@@ -181,6 +203,36 @@ function ckRoleAuto(mb) {
   return CK_ROLES.reduce((b, k) => (sc[k] > sc[b] ? k : b), 'sweep');
 }
 const ckBulk = (mb) => { const s = MON.get(mb.pid).stats; return (s[0] + s[2] + s[4]) / 3 - Math.max(s[1], s[3]) / 2; };
+// items: what fits whom (English names, as Showdown and the item data use them)
+let CK_IT = null;
+const ckItemId = (en) => { if (!ITEMS) return 0; if (!CK_IT) { CK_IT = new Map(); ITEMS.byId.forEach((o) => CK_IT.set(o.en, o.id)); } return CK_IT.get(en) || 0; };
+const CK_CHOICE = ['Choice Band', 'Choice Specs', 'Choice Scarf'];
+const CK_ITEM_ROLE = {
+  sweep: ['Life Orb', 'Choice Scarf', 'Focus Sash', 'Expert Belt', 'Lum Berry'],
+  breaker: ['Choice Band', 'Choice Specs', 'Life Orb', 'Assault Vest', 'Expert Belt'],
+  wall: ['Leftovers', 'Rocky Helmet', 'Sitrus Berry', 'Heavy-Duty Boots', 'Black Sludge'],
+  support: ['Sitrus Berry', 'Leftovers', 'Light Clay', 'Mental Herb', 'Rocky Helmet'],
+};
+// how well an item suits a member: its role, and whether its moves work with it (a Choice item with status
+// moves, an Assault Vest with status moves or Choice Band on a special attacker count far below zero)
+function ckItemFit(mb, role, en) {
+  const ms = memberMoves(mb), atks = ms.filter(ckDmg), status = ms.filter((o) => o.cat === 1).length;
+  const np = atks.filter((o) => o.cat === 2).length, ns = atks.length - np, s = MON.get(mb.pid).stats;
+  const bulk = (s[0] + s[2] + s[4]) / 3, off = role === 'sweep' || role === 'breaker', tough = role === 'wall' || role === 'support';
+  if (CK_CHOICE.includes(en) && status) return -100;
+  switch (en) {
+    case 'Choice Band': return off && np >= 3 ? 35 : np >= ns && np ? 0 : -100;
+    case 'Choice Specs': return off && ns >= 3 ? 35 : ns >= np && ns ? 0 : -100;
+    case 'Choice Scarf': return off && atks.length >= 3 && s[5] >= 60 && s[5] <= 110 ? 35 : 0;
+    case 'Assault Vest': return status ? -100 : bulk >= 80 ? 25 : 5;
+    case 'Life Orb': case 'Expert Belt': return off ? 30 : -20;
+    case 'Leftovers': case 'Rocky Helmet': case 'Sitrus Berry': case 'Heavy-Duty Boots': return tough ? 30 : bulk >= 85 ? 10 : 0;
+    case 'Black Sludge': return memberTypes(mb).includes(4) ? (tough ? 35 : 10) : -100;
+    case 'Focus Sash': return off && bulk < 75 ? 30 : -10;
+    case 'Light Clay': return ms.some((o) => [115, 113, 694].includes(o.id)) ? 40 : -100;
+    default: return 0;
+  }
+}
 const ckAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${t('ckAnd')} ${xs[xs.length - 1]}`);
 const ckStatOf = (o) => (o.cat === 2 ? 1 : 3); // index into the stat names: Attack or Sp. Atk
 const ckDmg = (o) => !!(o && o.power && o.cat !== 1 && isAttack(o) && !CK_ODD.has(o.id) && o.id !== 237);
@@ -391,6 +443,50 @@ function teamCheck(team) {
     if (role === 'wall' && !has(CK_HEAL)) push('tip', t('ckHeal', names[i]), t('ckHealSub'), fixWith(i, slot(i, 1), CK_HEAL));
   });
 
+  // items: each one once in Champions (who keeps it, what the others hold instead), and items that fit the moves
+  if (canHold() && itemsReady(true)) {
+    const taken = new Set(team.map((mb) => mb.item).filter(Boolean)), avail = (id) => !IG[G.id] || IG[G.id].set.has(id);
+    const use = (mb, id) => { const u = usageOf(mb.pid); const r = u && (u[2] || []).find(([x]) => x === id); return r ? r[1] : 0; };
+    const score = (i, id) => use(team[i], id) + ckItemFit(team[i], roles[i], (itemObj(id) || {}).en || '');
+    // other items for a member: its own usage list and its role's usual items, none the team holds, all fitting its moves
+    const altItems = (i, without) => {
+      const u = usageOf(team[i].pid), ids = [...(u ? (u[2] || []).map(([x]) => x) : []), ...CK_ITEM_ROLE[roles[i]].map(ckItemId)];
+      return [...new Set(ids)].filter((id) => id && id !== without && !taken.has(id) && avail(id) && itemObj(id) && ckItemFit(team[i], roles[i], itemObj(id).en) > -50)
+        .sort((a, b) => score(i, b) - score(i, a)).slice(0, 2);
+    };
+    const itemFix = (i, items) => (items.length ? { i, item: team[i].item, items } : null);
+    if (isChamp()) {
+      const by = new Map();
+      team.forEach((mb, i) => { if (mb.item) { if (!by.has(mb.item)) by.set(mb.item, []); by.get(mb.item).push(i); } });
+      for (const [id, who] of by) {
+        if (who.length < 2) continue;
+        const rk = who.slice().sort((a, b) => score(b, id) - score(a, id)), best = rk[0], p = use(team[best], id);
+        const why = p >= 5 ? t('ckItemUse', pct(Math.round(p)), names[best]) : t('ckItemRole', t('ckRoleName', roles[best]));
+        F.push({ sev: 'warn', who: who.map((i) => team[i].pid), title: t('ckItemDup', itemName(id), ckAnd(who.map((i) => names[i])), who.length),
+          body: `${t('ckItemDupSub')} ${t('ckItemFits', names[best], why)}`, fixes: rk.slice(1).map((i) => itemFix(i, altItems(i, id))).filter(Boolean) });
+      }
+    }
+    team.forEach((mb, i) => {
+      const it = itemObj(mb.item), en = it ? it.en : '';
+      if (!en) return;
+      const ms = memberMoves(mb), status = ms.filter((o) => o.cat === 1), atks = atk[i];
+      const np = atks.filter((o) => o.cat === 2).length, ns = atks.length - np;
+      // a status move goes for an attack, or the item for one that works with the set
+      const moveFix = (o) => fix(i, o, newType(i));
+      if (CK_CHOICE.includes(en) && status.length) {
+        F.push({ sev: 'warn', who: [mb.pid], title: t('ckChoiceStatus', names[i], itemName(mb.item)), body: t('ckChoiceStatusSub', ckAnd(status.map((o) => o.name))),
+          fixes: [moveFix(status[0]), itemFix(i, altItems(i, mb.item))].filter(Boolean) });
+      } else if ((en === 'Choice Band' && ns > np) || (en === 'Choice Specs' && np > ns)) {
+        const other = ckItemId(en === 'Choice Band' ? 'Choice Specs' : 'Choice Band');
+        const items = [other, ...altItems(i, mb.item)].filter((x, k, a) => x && !taken.has(x) && avail(x) && a.indexOf(x) === k).slice(0, 2);
+        F.push({ sev: 'warn', who: [mb.pid], title: t('ckChoiceSide', names[i], itemName(mb.item)), body: t('ckChoiceSideSub', itemName(mb.item), en === 'Choice Band'), fixes: [itemFix(i, items)].filter(Boolean) });
+      } else if (en === 'Assault Vest' && status.length) {
+        F.push({ sev: 'warn', who: [mb.pid], title: t('ckVest', names[i], itemName(mb.item)), body: t('ckVestSub', itemName(mb.item), ckAnd(status.map((o) => o.name))),
+          fixes: [moveFix(status[0]), itemFix(i, altItems(i, mb.item))].filter(Boolean) });
+      }
+    });
+  }
+
   // 5. only physical or only special attacks
   const attackers = atk.map((ms, i) => ({ i, ms })).filter((x) => x.ms.length);
   if (attackers.length >= 3) {
@@ -477,7 +573,9 @@ function teamCheck(team) {
 
 function teamCheckHtml(team) {
   const { F, anyAtk, roles } = teamCheck(team);
-  const fixRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
+  const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(t('ckInstead', monName(team[f.i].pid), itemName(f.item)))}</span>
+    <div class="ckmv">${f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
+  const fixRow = (f) => f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
@@ -517,4 +615,14 @@ function ckRolePick(tm, i, done) {
     closeSheet();
     done();
   });
+}
+// an item suggestion tapped: the member holds it from now on
+function ckItemSwap(tm, b) {
+  const mb = tm.mons[+b.dataset.i], to = +b.dataset.to;
+  if (!mb || !to) return false;
+  const from = mb.item;
+  mb.item = to;
+  saveTeams();
+  toast(from ? t('ckSwapped', itemName(from), itemName(to)) : itemName(to));
+  return true;
 }

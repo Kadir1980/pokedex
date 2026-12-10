@@ -157,6 +157,21 @@ const tests = [
     expect(!(await v.locator('.covcell.gap').count()), 'types left that nobody hits super effectively');
     return p;
   }],
+  ['team check: items that fit the moves, and an item swap', async (b) => {
+    const M = (pid, mv, item) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];
+    const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tI']] } } });
+    const v = top(p, 'team');
+    await v.locator('[data-act=ckitem]').first().waitFor({ timeout: 15000 });
+    const txt = (await v.innerText()).replace(/\s+/g, ' ');
+    expect(/Wahlband passt nicht zu den Attacken von Guardevoir/.test(txt), 'Choice Band on a special attacker not found');
+    expect(/Wahlschal sperrt Knakrack auf eine Attacke/.test(txt), 'Choice Scarf with Swords Dance not found');
+    await v.locator('[data-act=ckitem][data-i="0"][data-to="274"]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].item) === 274, 'Choice Specs not given');
+    expect(!/Wahlband passt nicht/.test(await v.innerText()), 'the card should be gone after the swap');
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');

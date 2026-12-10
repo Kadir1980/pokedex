@@ -42,7 +42,7 @@ function renderTeam(v) {
   const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
   const rules = isChamp() && team.length ? champRules(team) : [];
-  if (team.some((mb) => mb.item) && canHold()) needItems(v);
+  if (team.some((mb) => mb.item) && canHold()) needItems(v, tab === 'check'); // the check also reads which items each Pokémon holds on Showdown
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
@@ -82,6 +82,7 @@ function renderTeam(v) {
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
     ckrole: (b) => ckRolePick(tm, +b.dataset.i, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
+    ckitem: (b) => { if (ckItemSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
