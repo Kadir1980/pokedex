@@ -144,6 +144,8 @@ const tests = [
     const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
     expect(!mons.some((m) => m.mv.includes(33)), 'Tackle left: ' + JSON.stringify(mons.map((m) => m.mv)));
     expect(mons.every((m) => new Set(m.mv).size === 4), 'a member ended with a move twice');
+    expect(mons.some((m) => m.mv.includes(14) || m.mv.includes(349)), 'no sweeper got a set-up move');
+    expect((await v.locator('.ckrk').allInnerTexts()).includes('Sweeper'), 'roles card missing');
     await p.locator('[data-act=tt][data-k=cov]').click();
     await p.waitForTimeout(300);
     expect(!(await v.locator('.covcell.gap').count()), 'types left that nobody hits super effectively');
