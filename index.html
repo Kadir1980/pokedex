@@ -1081,6 +1081,14 @@ button.frow:active{background:var(--fill)}
 .ckrole small{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2)}
 .ckrk{flex:none;padding:3px 8px;border-radius:7px;font:700 12px/1.2 var(--round);color:#fff;background:#5C5C66}
 .ckrk.sweep{background:#B8280A}.ckrk.breaker{background:#9A4A00}.ckrk.wall{background:#2457b3}.ckrk.support{background:#1a6e5c}
+.ckthreat .ckh .spr{margin:-6px 0 -6px -6px}
+.ckset{font-size:12.5px!important}
+.ckctr{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ckctr button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 4px;border-radius:10px;background:var(--fill);text-align:left}
+.ckctr b{display:block;font:650 14.5px/1.2 var(--round)}
+.ckctr small{display:block;font-size:12.5px;color:var(--ink2)}
+.ckcov{margin-top:4px}
+.ckctr .nw{white-space:nowrap}
 /* trainer pictures */
 .tav{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--tb) 24%,var(--cell2))}
 .tav.plain{background:var(--fill)}
@@ -6765,6 +6773,8 @@ function renderTeam(v) {
     addsug: (b) => add(+b.dataset.p),
     ckrole: (b) => ckRolePick(tm, +b.dataset.i, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
     ckitem: (b) => { if (ckItemSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    ckfmt: (b) => { store.set('ckfmt', b.dataset.f); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
@@ -6998,6 +7008,19 @@ Object.assign(T.en, {
   ckChoiceSideSub: (it, phys) => (phys ? `${it} boosts only physical attacks.` : `${it} boosts only special attacks.`),
   ckVest: (n, it) => `${it} blocks ${n}’s status moves`,
   ckVestSub: (it, ms) => `With ${it} only attacks can be chosen, so ${ms} can’t be used.`,
+  ckMeta: 'Meta threats',
+  ckMetaShort: 'Estimated from 1-on-1 duels; no team counters everything.',
+  ckMetaCov: (p, n) => `Your team has an answer to ${p} of the ${n} most used Pokémon, weighted by how often they are used.`,
+  ckMetaNone: 'No popular Pokémon beats most of your team.',
+  ckThreatUse: (u) => `on ${u} of teams`,
+  ckThreatBeats: (k, n) => (k >= n ? 'beats your whole team' : `beats ${k} of your ${n} Pokémon`),
+  ckThreatOnly: (a) => `only ${a} holds against it`,
+  ckCounter: 'Could counter it:',
+  ckCounterAdd: 'Add',
+  ckCounterFor: (n) => `instead of ${n}`,
+  ckCounterCov: (a, b) => `meta coverage ${a} → ${b}`,
+  ckCounterDone: (n) => `${n} joins the team with its meta build`,
+  ckMetaNote: 'A rough estimate from 1-on-1 duels against each Pokémon’s most used set. No team counters everything: a counter can open a new gap, so the coverage shows whether a swap pays off overall.',
   ckSwapped: (a, b) => `${a} replaced by ${b}`,
   ckNoteShort: 'Tap a suggestion to swap it in.',
   ckNote: (champ) => (champ
@@ -7082,6 +7105,19 @@ Object.assign(T.de, {
   ckChoiceSideSub: (it, phys) => (phys ? `${it} stärkt nur physische Attacken.` : `${it} stärkt nur Spezial-Attacken.`),
   ckVest: (n, it) => `${it} blockiert die Status-Attacken von ${n}`,
   ckVestSub: (it, ms) => `Mit ${it} lassen sich nur Attacken wählen; ${ms} geht so nicht.`,
+  ckMeta: 'Meta-Gefahren',
+  ckMetaShort: 'Geschätzt aus 1-gegen-1-Duellen; kein Team kontert alles.',
+  ckMetaCov: (p, n) => `Dein Team hat Antworten auf ${p} der ${n} meistgenutzten Pokémon, gewichtet nach ihrer Nutzung.`,
+  ckMetaNone: 'Kein beliebtes Pokémon schlägt den Großteil deines Teams.',
+  ckThreatUse: (u) => `in ${u} der Teams`,
+  ckThreatBeats: (k, n) => (k >= n ? 'schlägt dein ganzes Team' : `schlägt ${k} deiner ${n} Pokémon`),
+  ckThreatOnly: (a) => `nur ${a} hält dagegen`,
+  ckCounter: 'Könnte kontern:',
+  ckCounterAdd: 'Dazu',
+  ckCounterFor: (n) => `statt ${n}`,
+  ckCounterCov: (a, b) => `Meta-Abdeckung ${a} → ${b}`,
+  ckCounterDone: (n) => `${n} ist mit seinem Meta-Build im Team`,
+  ckMetaNote: 'Grobe Schätzung aus 1-gegen-1-Duellen gegen das meistgenutzte Set jedes Pokémon. Kein Team kontert alles: Ein Konter kann eine neue Lücke öffnen, darum zeigt die Abdeckung, ob sich ein Tausch unterm Strich lohnt.',
   ckSwapped: (a, b) => `${a} durch ${b} ersetzt`,
   ckNoteShort: 'Tippe auf einen Vorschlag, um ihn einzutauschen.',
   ckNote: (champ) => (champ
@@ -7496,7 +7532,7 @@ function teamCheckHtml(team) {
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
-  return `${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
+  return `${rolesCard}${ckMetaHtml(team)}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
   ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}`;
 }
@@ -7541,6 +7577,82 @@ function ckItemSwap(tm, b) {
   mb.item = to;
   saveTeams();
   toast(from ? t('ckSwapped', itemName(from), itemName(to)) : itemName(to));
+  return true;
+}
+
+/* ---------------- meta threats (Champions) ----------------
+   The most used Pokémon of a format with their most used set, 1-on-1 against each member: the ones that beat
+   most of the team are threats, weighted by how often they are used. Counters come from the Champions builds;
+   the coverage (usage-weighted share of the meta the team has an answer to) shows what a swap does overall. */
+const CK_META_N = 25;
+const ckStatsOf = (pid, nat, sp) => memberStats({ pid, lv: 50, nat: nat || 'Hardy', iv: Array(6).fill(31), ev: spArr(sp) });
+const ckMoveObjs = (names) => names.map((n) => moveOf(n)).filter(Boolean).map((o) => mv(o.id)).filter((o) => o && o.power && o.cat !== 1);
+function ckMetaList(fmt) {
+  const u = CGD && (CGD.usage || {})[fmt];
+  if (!u) return [];
+  return Object.entries(u.p).sort((a, b) => b[1][0] - a[1][0]).slice(0, CK_META_N).map(([name, e]) => {
+    const pid = CHPID.get(name) || chMon(name).pid;
+    if (!pid || !MON.has(pid)) return null;
+    const sp = (e[4] || [])[0] || [], moves = ckMoveObjs((e[3] || []).map(([n]) => n)).slice(0, 4);
+    if (!moves.length) return null;
+    return { pid, u: e[0], item: ((e[1] || [])[0] || [])[0] || '', f: fighter(pid, 50, ckStatsOf(pid, sp[0], sp[1]), moves, abilIdOf(((e[2] || [])[0] || [])[0] || '')) };
+  }).filter(Boolean);
+}
+function ckMeta(team, fmt) {
+  const meta = ckMetaList(fmt);
+  if (!meta.length || !team.length) return null;
+  const total = meta.reduce((a, m) => a + m.u, 0);
+  const wins = (f) => meta.map((m) => f.moves.length > 0 && duel(f, m.f).win); // does f beat each meta Pokémon
+  const mine = team.map((mb) => wins(memberFighter(mb)));
+  const cov = (rows) => meta.reduce((a, m, k) => a + (rows.some((r) => r[k]) ? m.u : 0), 0) / total;
+  const now = cov(mine);
+  // threats: few or none of the team beat them, the more common the worse
+  const threats = meta.map((m, k) => ({ ...m, k, ans: mine.map((r, i) => (r[k] ? i : -1)).filter((i) => i >= 0) }))
+    .filter((x) => x.ans.length <= Math.max(1, Math.floor(team.length / 3))).sort((a, b) => b.u * (2 - b.ans.length) - a.u * (2 - a.ans.length)).slice(0, 4);
+  if (!threats.length) return { now, n: meta.length, threats };
+  // the member the team misses least: the one whose answers others already cover
+  const loss = mine.map((_, i) => now - cov(mine.filter((__, j) => j !== i)));
+  const weakest = team.length >= 6 ? loss.indexOf(Math.min(...loss)) : -1;
+  const onTeam = new Set(team.map((mb) => MON.get(mb.pid).sid));
+  const cands = [];
+  for (const name in CGD.builds) {
+    const pid = CHPID.get(name) || chMon(name).pid, b = ((CGD.builds[name] || {})[fmt] || [])[0];
+    if (!pid || !MON.has(pid) || !b || onTeam.has(MON.get(pid).sid)) continue;
+    const f = fighter(pid, 50, ckStatsOf(pid, b.n, b.sp), ckMoveObjs(b.m), abilIdOf(b.a || ''));
+    if (!f.moves.length) continue;
+    const w = wins(f), rows = weakest >= 0 ? mine.filter((_, j) => j !== weakest).concat([w]) : mine.concat([w]);
+    cands.push({ pid, f, w, after: cov(rows) });
+  }
+  for (const th of threats) {
+    th.counters = cands.filter((c) => c.w[th.k]).map((c) => ({ ...c, d: duel(c.f, th.f) }))
+      .sort((a, b) => b.after - a.after || b.d.tier - a.d.tier || b.d.margin - a.d.margin).slice(0, 2)
+      .map((c) => ({ pid: c.pid, after: c.after, replace: weakest }));
+  }
+  return { now, n: meta.length, threats };
+}
+function ckMetaHtml(team) {
+  if (!isChamp() || !CGD || !CGD.usage) return '';
+  const fmt = store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'vgc', r = ckMeta(team, fmt);
+  if (!r) return '';
+  const seg = `<div class="pad"><div class="seg" style="margin-top:0" role="group" aria-label="${esc(t('ckMeta'))}">${['vgc', 'bss'].map((k) => `<button data-act="ckfmt" data-f="${k}" class="${k === fmt ? 'on' : ''}" aria-pressed="${k === fmt}">${esc(t(k === 'vgc' ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div>`;
+  const P = (x) => pct(Math.round(x * 100));
+  const row = (th) => {
+    const ans = th.ans.map((i) => monName(team[i].pid)), iid = th.item ? chItemId(th.item) : 0;
+    const set = [iid ? itemName(iid) : '', th.f.moves.map((o) => o.name).join(', ')].filter(Boolean).join(' · ');
+    const cs = (th.counters || []).map((c) => `<button data-act="ckmeta" data-cp="${c.pid}" data-r="${c.replace}">${spr(c.pid, 30)}<span><b>${esc(monName(c.pid))}</b><small>${esc(c.replace >= 0 ? t('ckCounterFor', monName(team[c.replace].pid)) : t('ckCounterAdd'))} · <span class="nw">${esc(t('ckCounterCov', P(r.now), P(c.after)))}</span></small></span></button>`).join('');
+    return `<div class="card ck warn ckthreat"><div class="ckh">${spr(th.pid, 44)}<div class="grow"><b>${esc(monName(th.pid))}</b><p>${esc(t('ckThreatUse', pct(Math.round(th.u))))} · ${esc(ans.length === 1 ? t('ckThreatOnly', ans[0]) : t('ckThreatBeats', team.length - ans.length, team.length))}</p><p class="ckset">${esc(set)}</p></div></div>${cs ? `<div class="ckfix"><div class="grow"><span class="ckfor">${esc(t('ckCounter'))}</span><div class="ckctr">${cs}</div></div></div>` : ''}</div>`;
+  };
+  return `<h3 class="sh">${esc(t('ckMeta'))}</h3>${seg}<p class="note ckcov">${esc(t('ckMetaCov', P(r.now), r.n))}</p>
+  ${r.threats.length ? r.threats.map(row).join('') : `<p class="note">${esc(t('ckMetaNone'))}</p>`}${noteI(t('ckMetaShort'), t('ckMetaNote'))}`;
+}
+// a counter tapped: it joins with its meta build, in place of the member the team misses least when full
+function ckMetaAdd(tm, b) {
+  const pid = +b.dataset.cp, r = +b.dataset.r, fmt = store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'vgc';
+  const mb = newMember(pid), build = champBuildsOf(pid, fmt)[0];
+  if (build) applyChampBuild(mb, build);
+  if (r >= 0 && tm.mons[r]) tm.mons[r] = mb; else if (tm.mons.length < 6) tm.mons.push(mb); else return false;
+  saveTeams();
+  toast(t('ckCounterDone', monName(pid)));
   return true;
 }
 /* catch chance per ball, from the catch rate, HP left and status (Generation 3+ formula; 1-2 approximated) */

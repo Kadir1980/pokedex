@@ -164,3 +164,11 @@ button.frow:active{background:var(--fill)}
 .ckrole small{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2)}
 .ckrk{flex:none;padding:3px 8px;border-radius:7px;font:700 12px/1.2 var(--round);color:#fff;background:#5C5C66}
 .ckrk.sweep{background:#B8280A}.ckrk.breaker{background:#9A4A00}.ckrk.wall{background:#2457b3}.ckrk.support{background:#1a6e5c}
+.ckthreat .ckh .spr{margin:-6px 0 -6px -6px}
+.ckset{font-size:12.5px!important}
+.ckctr{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.ckctr button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 4px;border-radius:10px;background:var(--fill);text-align:left}
+.ckctr b{display:block;font:650 14.5px/1.2 var(--round)}
+.ckctr small{display:block;font-size:12.5px;color:var(--ink2)}
+.ckcov{margin-top:4px}
+.ckctr .nw{white-space:nowrap}

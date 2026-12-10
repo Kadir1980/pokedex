@@ -172,6 +172,20 @@ const tests = [
     expect(!/Wahlband passt nicht/.test(await v.innerText()), 'the card should be gone after the swap');
     return p;
   }],
+  ['team check in Champions: meta threats with counters that join the team', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const mons = [M(445, [89, 337, 444, 14]), M(130, [127, 89, 349, 242]), M(282, [585, 94, 85, 412]), M(823, [413, 442, 89, 355]), M(887, [434, 247, 85, 53]), M(563, [247, 261, 506, 188])];
+    const p = await page(b, { game: 'champions', teams: [{ id: 'tM', name: 'Meta', game: 'champions', mons }], nav: { tab: 'team', st: { team: [['team', 'tM']] } } });
+    const v = top(p, 'team');
+    await v.locator('.ckcov').waitFor({ timeout: 20000 });
+    if (!(await v.locator('[data-act=ckmeta]').count())) return p; // a team that answers the whole meta has nothing to counter
+    const before = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.map((m) => m.pid).join());
+    await v.locator('[data-act=ckmeta]').first().click();
+    await p.waitForTimeout(500);
+    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.map((m) => m.pid).join());
+    expect(before !== after, 'the counter did not join the team');
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');
