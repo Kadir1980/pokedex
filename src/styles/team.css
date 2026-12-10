@@ -153,6 +153,7 @@ button.frow:active{background:var(--fill)}
 .ckmv button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 6px;border-radius:10px;background:var(--fill);font:600 14px var(--sans);color:var(--ink)}
 .ckmv button svg{width:15px;height:15px;color:var(--accent)}
 .ckmv .tp{min-width:0}
+.ckmv .iti{flex:none;margin:-2px 0}
 .ckok{margin-top:14px}
 .ckroles{margin-top:6px;padding:2px 0}
 .ckrole{display:flex;align-items:center;gap:8px;width:100%;padding:7px 12px 7px 8px;border-bottom:.5px solid var(--line);text-align:left}
