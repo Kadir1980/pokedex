@@ -27,3 +27,13 @@ button.bcard:active{background:var(--cell2)}
 .bsim .bbest svg{flex:none;width:20px;height:20px;color:var(--accent)}
 .bsim .bbest span{display:flex;flex-direction:column;gap:2px;font-weight:600}
 .bsim .bbest small{font-weight:400;font-size:13px;color:var(--ink2)}
+.bsper,.bcmp{padding:2px 0}
+.bsrow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 14px 6px 8px;border-bottom:.5px solid var(--line);text-align:left}
+.bsrow:last-child{border-bottom:0}
+.bsrow b{display:block;font:650 15px/1.25 var(--round)}
+.bsrow small{display:block;font-size:12.5px;color:var(--ink2)}
+.bcmp .bsrow{flex-wrap:wrap}
+.bcmon{display:flex;flex:none;width:100%;gap:0}
+.bcpct{flex:none;font:800 17px/1 var(--round);font-variant-numeric:tabular-nums}
+.bcmpall{width:100%;margin-top:12px}
+.bftm{display:flex;gap:0;margin-top:2px}

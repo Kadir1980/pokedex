@@ -58,7 +58,7 @@ function startFight(v, replay, simMsg) {
   sndInit();
   battleStop(v);
   const id = 'b' + Date.now();
-  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, gen: gameById(st.foeB.g || G.id).gen, fast: !!store.get('bfast', false) });
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, gen: +((msg.format.match(/^gen(\d+)/) || [0, 9])[1]), fast: !!store.get('bfast', false) });
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;

@@ -43,7 +43,7 @@ async function openExport(tm) {
     try { await navigator.clipboard.writeText(txt); toast(t('copied')); } catch (err) { ta.focus(); ta.select(); toast(t('copyManual'), 2500); }
   });
 }
-function openImport(intoTeam) {
+function openImport(intoTeam, onNew) {
   openSheet(t('importTeam'), `<div class="pad"><textarea class="ta" rows="12" placeholder="${esc('Pikachu @ Light Ball\nAbility: Static\nLevel: 50\n- Thunderbolt')}"></textarea><button class="btn" style="width:100%;margin-top:10px" data-x="go">${esc(t('importBtn'))}</button><p class="note" style="margin:8px 0 0">${esc(t('importHint'))}</p></div>`, async (e) => {
     if (!e.target.closest('[data-x="go"]')) return;
     try { await ensureItems(); } catch (err) { /* import without items */ }
@@ -59,7 +59,7 @@ function openImport(intoTeam) {
     saveTeams(arr);
     closeSheet();
     toast(t('imported', mons.length) + (skipped ? ' · ' + t('importSkipped', skipped) : ''), skipped ? 3500 : 1800);
-    if (intoTeam) rerenderAll(); else push(viewTeam(tm.id));
+    if (intoTeam) rerenderAll(); else if (onNew) onNew(tm); else push(viewTeam(tm.id));
   });
 }
 function openRename(tm, done) {
