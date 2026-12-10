@@ -19,11 +19,11 @@
    PICTURE: every entry opens on a full-bleed panel in the Pokémon's own type colour, artwork over a Poké Ball watermark.
    COLOUR and TYPE: Pokédex red, iOS grouped greys, the 18 type colours; SF Pro Rounded for names, SF Pro for text.
    LAYOUT: tab bar + navigation stack, large titles, grouped lists; one column, capped at 760px on big screens. */
-:root{--red:#E3350D;--accent:#C92C0A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#7D7D86;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;--bad:#c62f32;--good:#1a7f46;
+:root{--red:#E3350D;--accent:#B8280A;--btn:#B8280A;--bg:#F2F2F7;--cell:#fff;--cell2:#F7F7FA;--ink:#0B0B0F;--ink2:#5C5C66;--ink3:#6C6C73;--line:rgba(60,60,67,.17);--fill:rgba(118,118,128,.12);--bar:rgba(248,248,250,.9);--segon:#fff;--bad:#b3292c;--good:#17723f;
 --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--gx:calc(16px + var(--sl));--gy:calc(16px + var(--sr));color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}}
-:root[data-theme=dark]{--accent:#FF6347;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#FF6347;--btn:#CC4128;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}}
+:root[data-theme=dark]{--accent:#FF6347;--btn:#CC4128;--bg:#000;--cell:#1C1C1E;--cell2:#242427;--ink:#F5F5F7;--ink2:#A6A6AE;--ink3:#8A8A92;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.26);--bar:rgba(20,20,22,.88);--segon:#636366;--bad:#f87171;--good:#4ade80;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .tile.tall{grid-row:span 2}
 .tile.wide{grid-column:span 2}
 .tile b{position:relative;z-index:1;font:800 18px/1.15 var(--round)}
-.tile small{position:relative;z-index:1;margin-top:2px;font:600 12.5px/1.25 var(--sans);opacity:.85}
+.tile small{position:relative;z-index:1;margin-top:2px;font:600 12.5px/1.25 var(--sans);opacity:.93}
 .tile .tart{position:absolute;right:11px;bottom:11px;display:flex;align-items:flex-end;gap:5px;color:var(--k)}
 .tile .tart .cat{width:27px;height:27px}
 .tile.tall .tart{left:13px;right:13px;bottom:13px}
@@ -203,15 +203,15 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .cmv button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border-radius:17px;background:var(--cell);font:600 14px/1 var(--sans)}
 .cmv button:active{background:var(--fill)}
 .cmv button i{width:9px;height:9px;border-radius:50%;background:var(--tc)}
-.crow{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:3px 14px 3px 6px;border-bottom:.5px solid var(--line);text-align:left}
-.crow:last-child{border-bottom:0}
-.crow:active{background:var(--fill)}
-.crow .rk{width:22px;flex:none;font:700 13px/1 var(--round);color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
-.crow .grow{flex:1;min-width:0}
-.crow .nm{display:block;font:650 16px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crow small{display:block;margin-top:1px;font-size:12.5px;line-height:1.3;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crow .pc{flex:none;width:60px;text-align:right;font:700 15px/1 var(--round);font-variant-numeric:tabular-nums}
-.crow .pc i{display:block;height:4px;margin:6px 0 0 auto;border-radius:2px;background:#2F9E94}
+.cbrow{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:3px 14px 3px 6px;border-bottom:.5px solid var(--line);text-align:left}
+.cbrow:last-child{border-bottom:0}
+.cbrow:active{background:var(--fill)}
+.cbrow .rk{width:22px;flex:none;font:700 13px/1 var(--round);color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+.cbrow .grow{flex:1;min-width:0}
+.cbrow .nm{display:block;font:650 16px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbrow small{display:block;margin-top:1px;font-size:12.5px;line-height:1.3;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbrow .pc{flex:none;width:60px;text-align:right;font:700 15px/1 var(--round);font-variant-numeric:tabular-nums}
+.cbrow .pc i{display:block;height:4px;margin:6px 0 0 auto;border-radius:2px;background:#2F9E94}
 .cbtn{margin-top:10px}
 .ctag{flex:none;padding:3px 9px;border-radius:10px;background:var(--fill);color:var(--ink2);font:600 12px/1.25 var(--sans)}
 .ctag.now{background:#1B5659;color:#fff}
@@ -879,9 +879,7 @@ table.nat{width:100%;border-collapse:collapse;font-size:14.5px}
 table.nat th,table.nat td{padding:10px 12px;border-bottom:.5px solid var(--line);text-align:left;white-space:nowrap}
 table.nat th{font-size:12.5px;color:var(--ink2);font-weight:600}
 table.nat tr:last-child td{border-bottom:0}
-.up{color:#1f9d55;font-weight:650}.dn{color:#d1373a;font-weight:650}
-:root[data-theme=dark] .up{color:#4ade80}:root[data-theme=dark] .dn{color:#f87171}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .up{color:#4ade80}:root:not([data-theme=light]) .dn{color:#f87171}}
+.up{color:var(--good);font-weight:650}.dn{color:var(--bad);font-weight:650}
 .about p{margin:0;padding:12px 16px;font-size:15px;line-height:1.5;border-bottom:.5px solid var(--line)}
 .about p:last-child{border-bottom:0}
 .about a{color:var(--accent)}
@@ -890,7 +888,7 @@ table.nat tr:last-child td{border-bottom:0}
 .tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);height:calc(50px + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink3);font:600 10.5px/1 var(--sans)}
 .tabbar button svg{width:25px;height:25px}
-.tabbar button.on{color:var(--red)}
+.tabbar button.on{color:var(--accent)}
 :root[data-theme=dark] .tabbar button.on{color:var(--accent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar button.on{color:var(--accent)}}
 .sheet{position:absolute;inset:0;z-index:40}
@@ -908,7 +906,7 @@ table.nat tr:last-child td{border-bottom:0}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{transform:translateY(100%)}}
 /* team builder */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--accent);color:#fff;font:650 16px/1 var(--round);text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--btn);color:#fff;font:650 16px/1 var(--round);text-align:center}
 .btn.sm{min-height:36px;padding:0 14px;font-size:15px;flex:none}
 .btn.danger{background:#d1373a}
 .btn:disabled{opacity:.5}
@@ -966,12 +964,12 @@ table.rng.tstats th:first-child,table.rng.tstats td:first-child{width:62px;paddi
 .ans b{display:block;font:650 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ans small{display:block;font-size:12px;color:var(--ink2);margin:0}
 .crow .ans small{white-space:normal;overflow:visible}
-.noans{font:650 13.5px var(--sans);color:#d1373a}
+.noans{font:650 13.5px var(--sans);color:var(--bad)}
 .effx,.resx{display:inline-block;padding:0 5px;border-radius:5px;font:700 11.5px/16px var(--round);vertical-align:1px}
-.effx{background:color-mix(in srgb,#1f9d55 20%,transparent);color:#1a7f46}
+.effx{background:color-mix(in srgb,#1f9d55 20%,transparent);color:var(--good)}
 .resx{background:color-mix(in srgb,#2F6BD6 18%,transparent);color:#2457b3}
-:root[data-theme=dark] .effx{color:#4ade80}:root[data-theme=dark] .resx{color:#93b4ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .effx{color:#4ade80}:root:not([data-theme=light]) .resx{color:#93b4ff}}
+:root[data-theme=dark] .resx{color:#93b4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .resx{color:#93b4ff}}
 .lvline{padding:6px 0;gap:10px;border:0}
 .lvval{min-width:36px;text-align:center;font:700 18px var(--round);font-variant-numeric:tabular-nums}
 .calcbtn{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-left:auto;border-radius:20px;background:var(--fill);color:var(--accent)}
@@ -1029,9 +1027,7 @@ button.frow:active{background:var(--fill)}
 .srow{display:grid;grid-template-columns:72px minmax(0,1fr) 46px 44px;align-items:center;gap:8px;min-height:46px;padding:4px 14px;border-bottom:.5px solid var(--line)}
 .srow:last-child{border-bottom:0}
 .srow .sname{font-size:14px;color:var(--ink2)}
-.srow .sname.up{color:#1f9d55}.srow .sname.dn{color:#d1373a}
-:root[data-theme=dark] .srow .sname.up{color:#4ade80}:root[data-theme=dark] .srow .sname.dn{color:#f87171}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .srow .sname.up{color:#4ade80}:root:not([data-theme=light]) .srow .sname.dn{color:#f87171}}
+.srow .sname.up{color:var(--good)}.srow .sname.dn{color:var(--bad)}
 .srow input[type=range]{width:100%;height:30px;accent-color:var(--accent)}
 .srow .sv{font:700 14px var(--round);text-align:right;font-variant-numeric:tabular-nums}
 .srow .sf{font:800 17px var(--round);text-align:right;font-variant-numeric:tabular-nums}
@@ -1113,12 +1109,10 @@ button.frow:active{background:var(--fill)}
 .cmprow.hd span:not(:first-child),.cmpv{text-align:center}
 .cmpl{font-size:14.5px}
 .cmpv{font:650 16px var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
-.cmpv.win{color:#1a7f46}
-:root[data-theme=dark] .cmpv.win{color:#4ade80}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cmpv.win{color:#4ade80}}
+.cmpv.win{color:var(--good)}
 .cmpv small{display:block;font:500 11px var(--sans);color:var(--ink3)}
 .cmpcell{font:650 13px var(--round);text-align:center}
-.cmpcell .w{color:#d1373a}.cmpcell .r{color:#1a7f46}
+.cmpcell .w{color:var(--bad)}.cmpcell .r{color:var(--good)}
 .cmpgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;border-bottom:.5px solid var(--line)}
 .cmpgrp:last-child{border-bottom:0}
 .cmpgrp>span:first-child{flex:0 0 100%;font-size:13px;color:var(--ink2)}
@@ -1157,11 +1151,11 @@ button.frow:active{background:var(--fill)}
 .vstr .chev{transition:transform .2s}
 .vstr.open .chev{transform:rotate(90deg)}
 .score{flex:none;min-width:44px;height:26px;padding:0 8px;border-radius:13px;font:700 14px/26px var(--round);text-align:center;font-variant-numeric:tabular-nums}
-.score.full{background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1a7f46}
+.score.full{background:color-mix(in srgb,#1f9d55 18%,transparent);color:var(--good)}
 .score.part{background:color-mix(in srgb,#E8A21B 22%,transparent);color:#9a6400}
-.score.low{background:color-mix(in srgb,#d1373a 16%,transparent);color:#b3261e}
-:root[data-theme=dark] .score.full{color:#4ade80}:root[data-theme=dark] .score.part{color:#fbbf24}:root[data-theme=dark] .score.low{color:#f87171}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score.full{color:#4ade80}:root:not([data-theme=light]) .score.part{color:#fbbf24}:root:not([data-theme=light]) .score.low{color:#f87171}}
+.score.low{background:color-mix(in srgb,#d1373a 16%,transparent);color:var(--bad)}
+:root[data-theme=dark] .score.part{color:#fbbf24}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score.part{color:#fbbf24}}
 .vsdet{background:var(--cell2);border-bottom:.5px solid var(--line)}
 .vsdet:last-child{border-bottom:0}
 .vsdet .crow{border-bottom-color:var(--line)}
@@ -1202,9 +1196,14 @@ button.frow:active{background:var(--fill)}
 .view.drag::after{transition:none}
 .tab>.view~.view{box-shadow:-8px 0 24px rgba(0,0,0,.09)}
 
+/* small buttons get an invisible tap area of at least 44 px, without moving anything */
+.linkbtn,.bsnd,.bspeed{position:relative}
+.linkbtn::after,.bsnd::after,.bspeed::after,.hcry::after,.hshiny::after{content:"";position:absolute;inset:-7px -3px}
+.hcry::after,.hshiny::after{inset:-2px}
+
 /* press feedback: the highlight comes at once and fades out after the finger lifts */
-.row,.mrow,.lrow,.irow,.crow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
-.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
+.row,.mrow,.lrow,.irow,.crow,.cbrow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
+.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.cbrow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
 .tile,.hhero,.bban,.cban,.btn,.addbtn,.cmpteam,button.bcard{transition:transform .32s cubic-bezier(.22,.8,.24,1),filter .32s ease-out}
 .tile:active,.hhero:active,.bban:active,.cban:active,.btn:active,.addbtn:active,.cmpteam:active,button.bcard:active{transform:scale(.97);transition:transform .08s ease-out,filter .08s ease-out}
 .tabbar button svg{transition:transform .25s cubic-bezier(.22,.8,.24,1)}
@@ -1555,7 +1554,7 @@ const T = {
     restoreDone: (n) => (n === 1 ? '1 Team hinzugefügt' : `${n} Teams hinzugefügt`),
     bChallenge: (n) => `${n} fordert dich zum Kampf heraus!`, bWonVs: (n) => `Du hast ${n} besiegt!`, bLostVs: (n) => `${n} hat den Kampf gewonnen!`, bDraw: 'Unentschieden!',
     aboutTrainerPics: (who) => `Trainerbilder: Die Sprites aus den Spielen der Generationen 1–5 stammen aus dem <a href="https://github.com/smogon/sprites">Sprite-Archiv von Smogon</a>, ab Generation 6 sind es die <a href="https://play.pokemonshowdown.com/sprites/trainers/">Trainer-Sprites von Pokémon Showdown</a>${who ? `, gezeichnet von ${who}` : ''}. Trainer ohne Bild zeigen ihr stärkstes Pokémon.`,
-    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.-o.s.`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Trainer wählen ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => (n === 1 ? '1 K.-o.' : `${n} K.-o.s`), bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
+    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.-o.s.`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Trainer wählen ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => `${n} K.O.`, bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
     offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
@@ -1599,7 +1598,7 @@ const T = {
     seButWeak: 'Sehr effektiv, aber auf diesem Level zu schwach', seButLoses: 'Sehr effektiv, verliert aber trotzdem das 1-gegen-1', vsReadyShort: (a, b) => `${a} von ${b} bereit`,
     filter: 'Filter', filterType: 'Nach Typ filtern', reset: 'Zurücksetzen', typeHint2: 'Bis zu zwei Typen. Bei zwei werden nur Pokémon mit beiden Typen gezeigt.', typeHint1: 'Wähle einen Typ.',
     info: 'Info', moreInfo: 'Mehr Infos', addShort: 'Hinzufügen', notTrained: 'Nicht trainiert', training: (a, b) => `${a} und ${b}`,
-    bossNoteShort: 'Teams und Level für den ersten Durchgang.', counterNoteShort: (lv) => `Geschätzte 1-gegen-1-Kämpfe auf Lv. ${lv}.`,
+    bossNoteShort: 'Teams und Level für den ersten Durchlauf.', counterNoteShort: (lv) => `Geschätzte 1-gegen-1-Kämpfe auf Lv. ${lv}.`,
     sugNoteShort: 'Ausgewählt, um deine Lücken zu schließen.', defNoteShort: 'Zeilen sind angreifende Typen.', vsNoteShort: 'Geschätzte 1-gegen-1-Kämpfe.',
     vsLvNoteShort: 'Alle kämpfen mindestens auf Gegner-Level.', locItemShort: 'Items in Pokébällen und versteckte Items.', locBallShort: 'Items in Pokébällen auf der Karte.', locBallNote: 'Für HeartGold & SoulSilver sind bisher nur die Items in Pokébällen bekannt, nicht die versteckten.',
     popNoteShort: (m) => `Nutzung auf Pokémon Showdown, ${m}.`, spotNoteShort: 'Die Nadel zählt Fundstellen auf der Karte.',
@@ -2733,7 +2732,7 @@ function renderChamp(v) {
   h += `<div class="chero"><div class="chk">${esc(t('chRanked'))} · ${esc(t('chReg', w.regId))}</div><div class="chs">${esc(c ? t('chSeason', c.id) : t('chBetween'))}</div>`;
   if (c && c.b) {
     const prog = Math.min(1, Math.max(0.02, (w.now - c.a) / (c.b - c.a)));
-    h += `<span class="cprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i></span><div class="chd"><span>${esc(chDay(c.a))}</span><span>${esc(chDay(c.b - 60000))}</span></div><div class="chl">${esc(chLeft(c.b - w.now))} · ${esc(t('chEnds', chWhen(c.b - 60000)))}</div>`;
+    h += `<span class="cprog" role="progressbar" aria-label="${esc(c ? t('chSeason', c.id) : '')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i></span><div class="chd"><span>${esc(chDay(c.a))}</span><span>${esc(chDay(c.b - 60000))}</span></div><div class="chl">${esc(chLeft(c.b - w.now))} · ${esc(t('chEnds', chWhen(c.b - 60000)))}</div>`;
   } else if (c) h += `<div class="chl">${esc(t('chNoDates'))}</div>`;
   else if (w.next) h += `<div class="chl">${esc(t('chNextAt', t('chSeason', w.next.id), chWhen(w.next.a)))}</div>`;
   h += '</div>';
@@ -2757,7 +2756,7 @@ function renderChamp(v) {
     h += `<p class="note">${esc(t('chMetaSrc', f.reg || '?', chMonth(f.month), f.battles.toLocaleString(locale())))}${f.reg && f.reg !== w.regId ? `<br>${esc(t('chMetaOld', w.regId))}` : ''}</p>`;
     h += `<div class="list">${shown.map((p, i) => {
       const m = chMon(p.n), sub = [p.it[0] && itemShown(p.it[0][0]), p.ab[0] && abilShown(p.ab[0][0])].filter(Boolean).join(' · ');
-      return `<button class="crow" data-act="cbuild" data-i="${i}"><span class="rk">${i + 1}</span>${chSpr(m.pid, 50)}<span class="grow"><span class="nm">${esc(m.label)}</span><small>${esc(sub)}</small></span><span class="pc">${esc(pct(p.u))}<i style="width:${Math.max(6, (p.u / max) * 100).toFixed(0)}%"></i></span></button>`;
+      return `<button class="cbrow" data-act="cbuild" data-i="${i}"><span class="rk">${i + 1}</span>${chSpr(m.pid, 50)}<span class="grow"><span class="nm">${esc(m.label)}</span><small>${esc(sub)}</small></span><span class="pc">${esc(pct(p.u))}<i style="width:${Math.max(6, (p.u / max) * 100).toFixed(0)}%"></i></span></button>`;
     }).join('')}</div>`;
     if (!v.state.all && f.top.length > shown.length) h += `<div class="pad cbtn"><button class="btn sm ghost" data-act="call">${esc(t('chShowAll', f.top.length))}</button></div>`;
   }

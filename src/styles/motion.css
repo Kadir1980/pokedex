@@ -7,9 +7,14 @@
 .view.drag::after{transition:none}
 .tab>.view~.view{box-shadow:-8px 0 24px rgba(0,0,0,.09)}
 
+/* small buttons get an invisible tap area of at least 44 px, without moving anything */
+.linkbtn,.bsnd,.bspeed{position:relative}
+.linkbtn::after,.bsnd::after,.bspeed::after,.hcry::after,.hshiny::after{content:"";position:absolute;inset:-7px -3px}
+.hcry::after,.hshiny::after{inset:-2px}
+
 /* press feedback: the highlight comes at once and fades out after the finger lifts */
-.row,.mrow,.lrow,.irow,.crow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
-.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
+.row,.mrow,.lrow,.irow,.crow,.cbrow,.trow,.gcell,.slot,.vstr,.vstile,.mcell,.cmon{transition:background-color .4s ease-out}
+.row:active,.mrow:active,.lrow:active,.irow:active,.crow:active,.cbrow:active,.trow:active,.gcell:active,.slot:active,.vstr:active,.vstile:active,.mcell:active,.cmon:active{transition:none}
 .tile,.hhero,.bban,.cban,.btn,.addbtn,.cmpteam,button.bcard{transition:transform .32s cubic-bezier(.22,.8,.24,1),filter .32s ease-out}
 .tile:active,.hhero:active,.bban:active,.cban:active,.btn:active,.addbtn:active,.cmpteam:active,button.bcard:active{transform:scale(.97);transition:transform .08s ease-out,filter .08s ease-out}
 .tabbar button svg{transition:transform .25s cubic-bezier(.22,.8,.24,1)}

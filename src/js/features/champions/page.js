@@ -311,7 +311,7 @@ function renderChamp(v) {
   h += `<div class="chero"><div class="chk">${esc(t('chRanked'))} · ${esc(t('chReg', w.regId))}</div><div class="chs">${esc(c ? t('chSeason', c.id) : t('chBetween'))}</div>`;
   if (c && c.b) {
     const prog = Math.min(1, Math.max(0.02, (w.now - c.a) / (c.b - c.a)));
-    h += `<span class="cprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i></span><div class="chd"><span>${esc(chDay(c.a))}</span><span>${esc(chDay(c.b - 60000))}</span></div><div class="chl">${esc(chLeft(c.b - w.now))} · ${esc(t('chEnds', chWhen(c.b - 60000)))}</div>`;
+    h += `<span class="cprog" role="progressbar" aria-label="${esc(c ? t('chSeason', c.id) : '')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog * 100)}"><i style="width:${(prog * 100).toFixed(1)}%"></i></span><div class="chd"><span>${esc(chDay(c.a))}</span><span>${esc(chDay(c.b - 60000))}</span></div><div class="chl">${esc(chLeft(c.b - w.now))} · ${esc(t('chEnds', chWhen(c.b - 60000)))}</div>`;
   } else if (c) h += `<div class="chl">${esc(t('chNoDates'))}</div>`;
   else if (w.next) h += `<div class="chl">${esc(t('chNextAt', t('chSeason', w.next.id), chWhen(w.next.a)))}</div>`;
   h += '</div>';
@@ -335,7 +335,7 @@ function renderChamp(v) {
     h += `<p class="note">${esc(t('chMetaSrc', f.reg || '?', chMonth(f.month), f.battles.toLocaleString(locale())))}${f.reg && f.reg !== w.regId ? `<br>${esc(t('chMetaOld', w.regId))}` : ''}</p>`;
     h += `<div class="list">${shown.map((p, i) => {
       const m = chMon(p.n), sub = [p.it[0] && itemShown(p.it[0][0]), p.ab[0] && abilShown(p.ab[0][0])].filter(Boolean).join(' · ');
-      return `<button class="crow" data-act="cbuild" data-i="${i}"><span class="rk">${i + 1}</span>${chSpr(m.pid, 50)}<span class="grow"><span class="nm">${esc(m.label)}</span><small>${esc(sub)}</small></span><span class="pc">${esc(pct(p.u))}<i style="width:${Math.max(6, (p.u / max) * 100).toFixed(0)}%"></i></span></button>`;
+      return `<button class="cbrow" data-act="cbuild" data-i="${i}"><span class="rk">${i + 1}</span>${chSpr(m.pid, 50)}<span class="grow"><span class="nm">${esc(m.label)}</span><small>${esc(sub)}</small></span><span class="pc">${esc(pct(p.u))}<i style="width:${Math.max(6, (p.u / max) * 100).toFixed(0)}%"></i></span></button>`;
     }).join('')}</div>`;
     if (!v.state.all && f.top.length > shown.length) h += `<div class="pad cbtn"><button class="btn sm ghost" data-act="call">${esc(t('chShowAll', f.top.length))}</button></div>`;
   }
