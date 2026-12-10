@@ -266,13 +266,14 @@ function createEngine(post) {
 
   async function auto(msg) {
     let wins = 0, ties = 0, turns = 0, koBy = {}, best = null;
+    const koBy2 = {}, down1 = {}, down2 = {}; // knock-outs by the other side, and how often each Pokémon fainted
     const t0 = Date.now();
     for (let i = 0; i < msg.n; i++) {
       const bs = new BattleStreams.BattleStream();
       const streams = BattleStreams.getPlayerStreams(bs);
       void new GameAI(streams.p1, bs, 'p1').start();
       void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form))).start();
-      let winner = null, turn = 0, hitter = ''; // hitter: the Pokémon of your team that attacked last
+      let winner = null, turn = 0, hitter = '', hitter2 = ''; // the Pokémon of each side that attacked last
       const cmd = startCommand(msg);
       const done = (async () => {
         for await (const chunk of streams.omniscient) {
@@ -283,7 +284,9 @@ function createEngine(post) {
               turn = +line.slice(6);
               if (turn > MAX_TURNS) void bs.write('>forcetie');
             } else if (line.startsWith('|move|p1a: ')) hitter = line.split('|')[2].slice(5);
-            else if (line.startsWith('|faint|p2a: ') && hitter) koBy[hitter] = (koBy[hitter] || 0) + 1;
+            else if (line.startsWith('|move|p2a: ')) hitter2 = line.split('|')[2].slice(5);
+            else if (line.startsWith('|faint|p2a: ')) { const n = line.slice(12); down2[n] = (down2[n] || 0) + 1; if (hitter) koBy[hitter] = (koBy[hitter] || 0) + 1; }
+            else if (line.startsWith('|faint|p1a: ')) { const n = line.slice(12); down1[n] = (down1[n] || 0) + 1; if (hitter2) koBy2[hitter2] = (koBy2[hitter2] || 0) + 1; }
           }
           if (winner !== null) break;
         }
@@ -302,7 +305,7 @@ function createEngine(post) {
       if ((i + 1) % 5 === 0 || i + 1 === msg.n) post({t: 'progress', id: msg.id, done: i + 1, wins});
       if (live && live.stopAuto === msg.id) break;
     }
-    post({t: 'autoDone', id: msg.id, n: msg.n, wins, ties, turns: turns / msg.n, koBy, best, ms: Date.now() - t0});
+    post({t: 'autoDone', id: msg.id, n: msg.n, wins, ties, turns: turns / msg.n, koBy, koBy2, down1, down2, best, ms: Date.now() - t0});
   }
 
   return {

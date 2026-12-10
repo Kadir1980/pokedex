@@ -200,6 +200,24 @@ const tests = [
     await p.locator('[data-act=bagain]').waitFor({ timeout: 300000 });
     return p;
   }],
+  ['team against team: a saved team as opponent, numbers per Pokémon, all my teams ranked', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const teams = [TEAM[0], { id: 'tB', name: 'Zwei', game: 'sv', mons: [M(25, [85, 98]), M(52, [6, 10])] }, { id: 'tF', name: 'Freund', game: 'sv', mons: [M(887, [434, 247]), M(911, [126, 247])] }];
+    const p = await page(b, { teams, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
+    const v = top(p, 'hub');
+    await v.locator('[data-act=bfoe]').click();
+    await p.locator('#sheetBody [data-team="tF"]').click();
+    await p.waitForTimeout(400);
+    expect(/Freund/.test(await v.locator('.bcard.foe').innerText()), 'the team is not the opponent');
+    await v.locator('[data-act=bsim]').click();
+    await v.locator('.bsper').nth(1).waitFor({ timeout: 180000 });
+    expect(await v.locator('.bsper .bsrow').count() === 4, 'numbers per Pokémon missing');
+    await v.locator('[data-act=bcmp]').click();
+    await v.locator('.bcmp .bcpct').nth(1).waitFor({ timeout: 300000 });
+    await v.locator('[data-act=bstart]').click();
+    await v.locator('[data-act=bmove]').first().waitFor({ timeout: 40000 });
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();
