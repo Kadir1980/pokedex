@@ -11,7 +11,7 @@ function bossType(b) {
 function hubHero(v) {
   if (!runAvail()) return '';
   const r = runOf(), gyms = gymList(), done = gyms.filter((i) => isBeaten(i, r)).length;
-  let bi = nextBoss(r);
+  let bi = nextFight(r);
   const finished = bi < 0;
   if (finished) bi = GD.boss.findIndex((b) => b.c === 'champ');
   if (bi < 0) return '';

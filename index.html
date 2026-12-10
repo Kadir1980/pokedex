@@ -107,6 +107,27 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 .arow .dupe{opacity:.35}
 .rdate{flex:none;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 
+/* all battles: the story as a path of dots, the next one marked */
+.strow .sdot{flex:none;width:11px;height:11px;margin-right:-2px;border-radius:50%;border:2px solid var(--ink3);background:transparent}
+.strow.ok .sdot{border-color:var(--good);background:var(--good)}
+.strow.cur .sdot{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.strow.cur{background:color-mix(in srgb,var(--accent) 7%,var(--cell))}
+.strow.ok .grow{color:var(--ink2)}
+.strow .grow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slv{flex:none;font:700 14px/1 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
+/* after the credits: a night-sky card with trainer cards to pick from, gold once beaten */
+.postg{margin:0 var(--gy) 0 var(--gx);padding:14px 0 6px;border-radius:16px;color:#F4EEDD;background:radial-gradient(120% 90% at 85% 0%,#3B2F63 0%,transparent 60%),linear-gradient(160deg,#211B3A,#12101E);box-shadow:inset 0 0 0 1px rgba(226,190,106,.28);overflow:hidden}
+.postg>p{margin:0 16px 4px;font-size:14px;line-height:1.35;color:rgba(244,238,221,.72)}
+.plane h4{display:flex;justify-content:space-between;margin:12px 16px 8px;font:700 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#E2BE6A}
+.plane h4 span{font-variant-numeric:tabular-nums;color:rgba(244,238,221,.6)}
+.pscroll{display:flex;gap:10px;padding:0 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pscroll::-webkit-scrollbar{display:none}
+.pcard{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;padding:12px 8px 10px;border-radius:14px;text-align:center;scroll-snap-align:start;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pcard:active{background:rgba(255,255,255,.12)}
+.pcard b{max-width:100%;font:700 14px/1.2 var(--round);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard small{max-width:100%;font-size:11.5px;line-height:1.25;color:rgba(244,238,221,.62);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard.ok{background:linear-gradient(170deg,rgba(226,190,106,.22),rgba(226,190,106,.06));box-shadow:inset 0 0 0 1.5px rgba(226,190,106,.7)}
+.pcard .pok{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px/1 var(--round);font-style:normal;color:#2A2140;background:#E2BE6A}
 /* quiz */
 .qtop{display:flex;justify-content:space-between;gap:8px;padding:6px var(--gy) 0 var(--gx);font-size:14px;color:var(--ink2)}
 .qtop b{color:var(--ink);font:800 17px/1 var(--round);font-variant-numeric:tabular-nums}
@@ -1432,7 +1453,7 @@ const T = {
     storyDone: 'Story finished: every place is open.', catchable: 'Catchable', catchNote: (n, b) => `${n} Pokémon you can meet before ${b}`, catchAll: (n) => `${n} Pokémon you can meet`,
     passedPlaces: (n) => `${n} places behind you`, tapToShow: 'Tap to show them', nuzlocke: 'Nuzlocke mode', nuzSub: 'Log the first encounter of every place',
     firstEnc: 'First encounter', logEnc: 'Log the first encounter', pickEnc: 'Which Pokémon came first?', nzClear: 'Remove this entry', nzLog: 'Encounters',
-    nz_caught: 'Caught', nz_missed: 'Missed', nz_dead: 'Died', nz_dupe: 'Dupe', battlesWon: 'Battles won', inTeam: 'In your team', levelCap: 'Level cap', levelCapSub: 'Level of their strongest Pokémon', overCap: (s) => `Above the cap: ${s}`, aboveCap: 'Above cap', readyTitle: 'Your team against them', readySub: (a, n) => `Beats ${a} of ${n} Pokémon one on one`, runParty: 'Team', change: 'Change', editTeam: 'Edit team', linkTeam: 'Choose your team', linkTeamSub: 'Used for the level cap and the battle check', runBox: 'Box', boxEmpty: 'Caught Pokémon that are not in your team land here.', graveyard: 'Graveyard', openPlaces: 'Open places', openOf: (a, n) => `${a} of ${n}`, newPlaces: 'New before the next battle', showAllN: (n) => `Show all ${n}`, noOpenPlaces: 'Every place you can reach has its first encounter.', noNewPlaces: 'No new places before this battle.', dupeNote: 'Faded Pokémon belong to families you already caught (dupes clause).', progress: 'Progress', rules: 'Rules', ruleDupes: 'Dupes clause', ruleDupesSub: 'Families you already caught don’t count as first encounter', ruleShiny: 'Shiny clause', ruleShinySub: 'Shinies can be caught as extras', ruleGifts: 'Gifts are extras', ruleGiftsSub: 'Gift Pokémon don’t use up the place', ruleCapSub: 'Warn when a team member is above the next opponent’s strongest Pokémon', allEnc: (n) => `All encounters (${n})`, pick_first: 'First encounter', pick_shiny: 'Shiny', pick_gift: 'Gift', tag_shiny: 'Shiny', tag_gift: 'Gift', extraAdded: (n) => `${n} added as an extra`, nzEmpty: 'Nothing logged yet. Open a place to log its first encounter.',
+    nz_caught: 'Caught', nz_missed: 'Missed', nz_dead: 'Died', nz_dupe: 'Dupe', battlesWon: 'Battles won', inTeam: 'In your team', levelCap: 'Level cap', levelCapSub: 'Level of their strongest Pokémon', overCap: (s) => `Above the cap: ${s}`, aboveCap: 'Above cap', readyTitle: 'Your team against them', readySub: (a, n) => `Beats ${a} of ${n} Pokémon one on one`, runParty: 'Team', change: 'Change', editTeam: 'Edit team', linkTeam: 'Choose your team', linkTeamSub: 'Used for the level cap and the battle check', runBox: 'Box', boxEmpty: 'Caught Pokémon that are not in your team land here.', graveyard: 'Graveyard', openPlaces: 'Open places', openOf: (a, n) => `${a} of ${n}`, newPlaces: 'New before the next battle', showAllN: (n) => `Show all ${n}`, showLess: 'Show less', ruleAll: 'All battles', ruleAllSub: 'Also rivals, villains and the other battles of the story, plus the optional ones after the credits', storyFights: 'Story battles', postFights: 'After the credits', postSub: 'Optional: you choose whom to challenge and when.', postChallengers: 'Challengers', postAgain: 'League and rematches', noOpenPlaces: 'Every place you can reach has its first encounter.', noNewPlaces: 'No new places before this battle.', dupeNote: 'Faded Pokémon belong to families you already caught (dupes clause).', progress: 'Progress', rules: 'Rules', ruleDupes: 'Dupes clause', ruleDupesSub: 'Families you already caught don’t count as first encounter', ruleShiny: 'Shiny clause', ruleShinySub: 'Shinies can be caught as extras', ruleGifts: 'Gifts are extras', ruleGiftsSub: 'Gift Pokémon don’t use up the place', ruleCapSub: 'Warn when a team member is above the next opponent’s strongest Pokémon', allEnc: (n) => `All encounters (${n})`, pick_first: 'First encounter', pick_shiny: 'Shiny', pick_gift: 'Gift', tag_shiny: 'Shiny', tag_gift: 'Gift', extraAdded: (n) => `${n} added as an extra`, nzEmpty: 'Nothing logged yet. Open a place to log its first encounter.',
     resetRun: 'Reset this run', resetRunQ: (g) => `Reset the progress and the Nuzlocke log for ${g}? Your teams stay.`, resetRunYes: 'Reset run',
     noStory: (g) => `${g} has no story order yet, so progress can't be tracked.`,
     natGridNote: 'Rows raise a stat, columns lower one; the diagonal is neutral.', natFlavor: 'Under each raised stat: the flavor those natures like.',
@@ -1603,7 +1624,7 @@ const T = {
     storyDone: 'Story geschafft: alle Orte sind offen.', catchable: 'Fangbar', catchNote: (n, b) => `${n} Pokémon, die du vor ${b} triffst`, catchAll: (n) => `${n} Pokémon, die du triffst`,
     passedPlaces: (n) => `${n} Orte hinter dir`, tapToShow: 'Tippen zum Anzeigen', nuzlocke: 'Nuzlocke-Modus', nuzSub: 'Die erste Begegnung jedes Orts festhalten',
     firstEnc: 'Erste Begegnung', logEnc: 'Erste Begegnung eintragen', pickEnc: 'Welches Pokémon kam zuerst?', nzClear: 'Eintrag löschen', nzLog: 'Begegnungen',
-    nz_caught: 'Gefangen', nz_missed: 'Verpasst', nz_dead: 'Gestorben', nz_dupe: 'Doppelt', battlesWon: 'Kämpfe gewonnen', inTeam: 'Im Team', levelCap: 'Level-Grenze', levelCapSub: 'Level seines stärksten Pokémon', overCap: (s) => `Über der Grenze: ${s}`, aboveCap: 'Über Grenze', readyTitle: 'Dein Team gegen ihn', readySub: (a, n) => `Schlägt ${a} von ${n} Pokémon im Einzelkampf`, runParty: 'Team', change: 'Ändern', editTeam: 'Team bearbeiten', linkTeam: 'Team auswählen', linkTeamSub: 'Für Level-Grenze und Kampf-Check', runBox: 'Box', boxEmpty: 'Gefangene Pokémon, die nicht in deinem Team sind, landen hier.', graveyard: 'Friedhof', openPlaces: 'Offene Orte', openOf: (a, n) => `${a} von ${n}`, newPlaces: 'Neu bis zum nächsten Kampf', showAllN: (n) => `Alle ${n} zeigen`, noOpenPlaces: 'Jeder erreichbare Ort hat seine erste Begegnung.', noNewPlaces: 'Keine neuen Orte vor diesem Kampf.', dupeNote: 'Blasse Pokémon gehören zu Familien, die du schon hast (Dupes-Klausel).', progress: 'Fortschritt', rules: 'Regeln', ruleDupes: 'Dupes-Klausel', ruleDupesSub: 'Familien, die du schon hast, zählen nicht als erste Begegnung', ruleShiny: 'Shiny-Klausel', ruleShinySub: 'Shinys dürfen extra gefangen werden', ruleGifts: 'Geschenke extra', ruleGiftsSub: 'Geschenkte Pokémon verbrauchen den Ort nicht', ruleCapSub: 'Warnen, wenn ein Teammitglied über dem stärksten Pokémon des nächsten Gegners liegt', allEnc: (n) => `Alle Begegnungen (${n})`, pick_first: 'Erste Begegnung', pick_shiny: 'Shiny', pick_gift: 'Geschenk', tag_shiny: 'Shiny', tag_gift: 'Geschenk', extraAdded: (n) => `${n} extra hinzugefügt`, nzEmpty: 'Noch nichts eingetragen. Öffne einen Ort, um seine erste Begegnung festzuhalten.',
+    nz_caught: 'Gefangen', nz_missed: 'Verpasst', nz_dead: 'Gestorben', nz_dupe: 'Doppelt', battlesWon: 'Kämpfe gewonnen', inTeam: 'Im Team', levelCap: 'Level-Grenze', levelCapSub: 'Level seines stärksten Pokémon', overCap: (s) => `Über der Grenze: ${s}`, aboveCap: 'Über Grenze', readyTitle: 'Dein Team gegen ihn', readySub: (a, n) => `Schlägt ${a} von ${n} Pokémon im Einzelkampf`, runParty: 'Team', change: 'Ändern', editTeam: 'Team bearbeiten', linkTeam: 'Team auswählen', linkTeamSub: 'Für Level-Grenze und Kampf-Check', runBox: 'Box', boxEmpty: 'Gefangene Pokémon, die nicht in deinem Team sind, landen hier.', graveyard: 'Friedhof', openPlaces: 'Offene Orte', openOf: (a, n) => `${a} von ${n}`, newPlaces: 'Neu bis zum nächsten Kampf', showAllN: (n) => `Alle ${n} zeigen`, showLess: 'Weniger zeigen', ruleAll: 'Alle Kämpfe', ruleAllSub: 'Auch Rivalen, Bösewichte und die anderen Kämpfe der Geschichte, dazu die freiwilligen nach dem Abspann', storyFights: 'Kämpfe der Geschichte', postFights: 'Nach dem Abspann', postSub: 'Freiwillig: Du entscheidest, wen du wann herausforderst.', postChallengers: 'Herausforderer', postAgain: 'Liga und Revanchen', noOpenPlaces: 'Jeder erreichbare Ort hat seine erste Begegnung.', noNewPlaces: 'Keine neuen Orte vor diesem Kampf.', dupeNote: 'Blasse Pokémon gehören zu Familien, die du schon hast (Dupes-Klausel).', progress: 'Fortschritt', rules: 'Regeln', ruleDupes: 'Dupes-Klausel', ruleDupesSub: 'Familien, die du schon hast, zählen nicht als erste Begegnung', ruleShiny: 'Shiny-Klausel', ruleShinySub: 'Shinys dürfen extra gefangen werden', ruleGifts: 'Geschenke extra', ruleGiftsSub: 'Geschenkte Pokémon verbrauchen den Ort nicht', ruleCapSub: 'Warnen, wenn ein Teammitglied über dem stärksten Pokémon des nächsten Gegners liegt', allEnc: (n) => `Alle Begegnungen (${n})`, pick_first: 'Erste Begegnung', pick_shiny: 'Shiny', pick_gift: 'Geschenk', tag_shiny: 'Shiny', tag_gift: 'Geschenk', extraAdded: (n) => `${n} extra hinzugefügt`, nzEmpty: 'Noch nichts eingetragen. Öffne einen Ort, um seine erste Begegnung festzuhalten.',
     resetRun: 'Durchlauf zurücksetzen', resetRunQ: (g) => `Fortschritt und Nuzlocke-Log für ${g} zurücksetzen? Deine Teams bleiben.`, resetRunYes: 'Zurücksetzen',
     noStory: (g) => `Für ${g} gibt es noch keinen Spielverlauf, darum lässt sich der Fortschritt nicht verfolgen.`,
     natGridNote: 'Zeilen erhöhen einen Wert, Spalten senken einen; die Diagonale ist neutral.', natFlavor: 'Unter jedem erhöhten Wert: der Geschmack, den diese Wesen mögen.',
@@ -2350,7 +2371,7 @@ function bossType(b) {
 function hubHero(v) {
   if (!runAvail()) return '';
   const r = runOf(), gyms = gymList(), done = gyms.filter((i) => isBeaten(i, r)).length;
-  let bi = nextBoss(r);
+  let bi = nextFight(r);
   const finished = bi < 0;
   if (finished) bi = GD.boss.findIndex((b) => b.c === 'champ');
   if (bi < 0) return '';
@@ -3153,7 +3174,7 @@ function battleEngine() {
 }
 // the opponent the page starts with: the next battle of the run, else Red on Mt. Silver
 function defaultFoe() {
-  if (runAvail()) { const i = nextBoss(runOf()); if (i >= 0) return [G.id, GD.boss[i].id]; }
+  if (runAvail()) { const i = nextFight(runOf()); if (i >= 0) return [G.id, GD.boss[i].id]; }
   return ['hgss', 'red'];
 }
 function battleTeams() {
@@ -5736,22 +5757,72 @@ const MAJOR = new Set(['gym', 'trials', 'e4', 'champ']);
 const runOn = () => store.get('runon', true) !== false;
 const runData = () => !!(GD && GD.prog && GD.boss.length);
 const runAvail = () => runOn() && runData();
-const RULES0 = { dupes: true, shiny: true, gifts: false, cap: true };
+const RULES0 = { dupes: true, shiny: true, gifts: false, cap: true, all: false };
 function runOf() {
   const all = store.get('run', {}), r = Object.assign({ step: -1, x: {}, nuz: false, log: {}, team: '', d: {}, extra: [] }, JSON.parse(JSON.stringify(all[G.id] || {})));
   r.rules = Object.assign({}, RULES0, r.rules || {});
   return r;
 }
 function saveRun(r) { const all = store.get('run', {}); if (!r.t0) r.t0 = Date.now(); all[G.id] = r; store.set('run', all); }
+// Which battles the story makes you fight, and which are optional after the credits. The story ends with the
+// Champion, except where the credits roll later; rematches and battles placed after the end are optional.
+// Challenge Mode teams (Black 2 & White 2) are another difficulty of the same fight, not a battle of their own.
+const RUN_END = { bw: 'gh', sv: 'arv' };
+const RUN_POST = { xy: ['c2'], usum: ['f4'] };
+function ownStep(bi) {
+  const pr = GD.prog, id = GD.boss[bi].id;
+  if (!pr) return null;
+  for (const x of [id, id.replace(/c$/, 'n'), id.replace(/_?\d+$/, ''), id.replace(/\d+$/, '1')]) {
+    const ks = pr.s.map((st) => st.indexOf(x)).filter((k) => k >= 0);
+    if (ks.length) return Math.min(...ks);
+  }
+  return null;
+}
+const KINDS = new WeakMap();
+function fightKind(bi) {
+  if (!KINDS.has(GD)) {
+    const pr = GD.prog, endId = RUN_END[G.id], post = RUN_POST[G.id] || [];
+    const champ = GD.boss.map((b, i) => (b.c === 'champ' ? ownStep(i) : null)).filter((k) => k != null);
+    const fromId = endId && pr ? pr.s.map((st) => st.indexOf(endId)).filter((k) => k >= 0) : [];
+    const end = fromId.length ? Math.min(...fromId) : champ.length ? Math.min(...champ) : Infinity;
+    KINDS.set(GD, GD.boss.map((b, i) => {
+      if (b.c === 'challenge') return 'skip';
+      if (post.includes(b.id) || b.c === 'rematch' || /rematch/i.test(b.n)) return 'post';
+      if (VS_GROUP[b.c] === 'gym') return 'story';
+      const k = ownStep(i);
+      return k == null || k > end ? 'post' : 'story';
+    }));
+  }
+  return KINDS.get(GD)[bi];
+}
 function stepOf(bi) { const ks = bossStep(bi); if (!ks) return null; const v = ks.filter((k) => k >= 0); return v.length ? Math.min(...v) : null; }
-function isBeaten(bi, r = runOf()) { const k = stepOf(bi); return k != null ? k <= r.step : !!r.x[vsKey(GD.boss[bi])]; }
+// story battles count by how far the story got; optional ones are ticked off one by one
+function isBeaten(bi, r = runOf()) { const k = fightKind(bi) === 'story' ? stepOf(bi) : null; return k != null ? k <= r.step : !!r.x[vsKey(GD.boss[bi])]; }
 function nextBoss(r = runOf()) {
   let best = -1, bk = Infinity;
-  GD.boss.forEach((b, i) => { if (!MAJOR.has(b.c)) return; const k = stepOf(i); if (k != null && k > r.step && k < bk) { bk = k; best = i; } });
+  GD.boss.forEach((b, i) => { if (!MAJOR.has(b.c) || fightKind(i) !== 'story') return; const k = stepOf(i); if (k != null && k > r.step && k < bk) { bk = k; best = i; } });
   return best;
 }
+// with "all battles" on: the next battle of the story of any kind (rival, villain, gym…)
+function nextFight(r = runOf()) {
+  if (!r.rules.all) return nextBoss(r);
+  let best = -1, bk = Infinity;
+  GD.boss.forEach((b, i) => { if (fightKind(i) !== 'story') return; const k = stepOf(i); if (k != null && k > r.step && k < bk) { bk = k; best = i; } });
+  return best;
+}
+// story battles in order, one per step (versions and starter variants share one)
+function storyFights() {
+  const seen = new Map();
+  GD.boss.forEach((b, i) => { if (fightKind(i) !== 'story') return; const k = stepOf(i); if (k != null && !seen.has(k)) seen.set(k, i); });
+  return [...seen.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+}
+// optional battles after the credits, once per trainer and team
+function postFights() {
+  const seen = new Set();
+  return GD.boss.map((b, i) => i).filter((i) => { if (fightKind(i) !== 'post') return false; const k = bossName(GD.boss[i].n) + '|' + capOf(i); if (seen.has(k)) return false; seen.add(k); return true; });
+}
 function setBeaten(bi, on) {
-  const r = runOf(), k = stepOf(bi), key = vsKey(GD.boss[bi]);
+  const r = runOf(), k = fightKind(bi) === 'story' ? stepOf(bi) : null, key = vsKey(GD.boss[bi]);
   if (k != null) r.step = on ? Math.max(r.step, k) : Math.min(r.step, k - 1);
   else if (on) r.x[key] = 1;
   else delete r.x[key];
@@ -5872,7 +5943,7 @@ function gymList() {
   return GD.boss.map((b, i) => i).filter((i) => { if (VS_GROUP[GD.boss[i].c] !== 'gym') return false; const k = stepOf(i) ?? 'x' + i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 function upNextHtml(r) {
-  const nb = nextBoss(r), gyms = gymList();
+  const nb = nextFight(r), gyms = gymList();
   const done = gyms.filter((i) => isBeaten(i, r)).length;
   return `<h3 class="sh">${esc(t('upNext'))}<b>${done}/${gyms.length} ${esc(vsGroupName('gym'))}</b></h3>${nb >= 0 ? `<div class="list">${bossRow(nb, r)}<button class="lrow" data-act="beat" data-b="${nb}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>` : `<div class="card"><p class="txt">${esc(t('storyDone'))}</p></div>`}`;
 }
@@ -7585,22 +7656,22 @@ function renderRun(v) {
     return;
   }
   needTrainerPics(v);
-  const r = runOf(), gyms = gymList(), nb = nextBoss(r), tm = runTeam(r), mons = runMons(r), st = v.state;
+  const r = runOf(), gyms = gymList(), nb = nextBoss(r), nf = nextFight(r), tm = runTeam(r), mons = runMons(r), st = v.state;
   const done = gyms.filter((i) => isBeaten(i, r)).length, won = GD.boss.map((b, i) => i).filter((i) => isBeaten(i, r));
   const alive = mons.filter((m) => m.s === 'caught'), dead = mons.filter((m) => m.s === 'dead');
   const missed = Object.values(r.log).filter((x) => x.s === 'missed').length;
   // at a glance
   const stat = (n, l) => `<div><b>${n}</b><small>${esc(l)}</small></div>`;
   h += `<div class="rstats">${stat(`${done}/${gyms.length}`, vsGroupName('gym'))}${r.nuz ? stat(alive.length, t('nz_caught')) + stat(dead.length, t('nz_dead')) + stat(missed, t('nz_missed')) : stat(won.length, t('battlesWon')) + stat(tm ? tm.mons.length : 0, t('inTeam'))}</div>`;
-  // what's next: the battle, the level cap, how the team does against it
-  if (nb >= 0) {
-    const cap = capOf(nb), over = tm && r.rules.cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
-    const rd = tm && tm.mons.length ? readiness(tm, nb) : null;
-    h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nb, r)}
-      ${r.rules.cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
+  // what's next: the battle, the level cap (set by the next big battle), how the team does against it
+  if (nf >= 0) {
+    const cap = nb >= 0 ? capOf(nb) : 0, over = tm && r.rules.cap && cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
+    const rd = tm && tm.mons.length ? readiness(tm, nf) : null;
+    h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nf, r)}
+      ${r.rules.cap && cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
       ${over.length ? `<div class="lrow capwarn"><span class="grow">${esc(t('overCap', over.map((mb) => `${monName(mb.pid)} (Lv. ${mb.lv})`).join(', ')))}</span></div>` : ''}
-      ${rd ? `<button class="lrow" data-act="vs" data-b="${nb}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
-      <button class="lrow" data-act="beat" data-b="${nb}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;
+      ${rd ? `<button class="lrow" data-act="vs" data-b="${nf}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
+      <button class="lrow" data-act="beat" data-b="${nf}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;
   } else h += `<div class="card" style="margin-top:12px"><p class="txt">${esc(t('storyDone'))}</p></div>`;
   // the party, the box and the graveyard
   h += `<h3 class="sh">${esc(t('runParty'))}${tm ? `<b><button class="linkbtn" data-act="link">${esc(t('change'))}</button></b>` : ''}</h3>`;
@@ -7635,10 +7706,11 @@ function renderRun(v) {
   // progress so far: badge case and the battles won, with the day when known
   const big = won.filter((i) => MAJOR.has(GD.boss[i].c)).sort((x, y) => (stepOf(x) ?? 0) - (stepOf(y) ?? 0));
   h += `<h3 class="sh">${esc(t('progress'))}<b>${done}/${gyms.length}</b></h3><div class="badges">${gyms.map((i) => `<button data-boss="${i}" class="${isBeaten(i, r) ? 'on' : ''}" aria-label="${esc(bossName(GD.boss[i].n))}${isBeaten(i, r) ? ' ✓' : ''}">${trainerAv(GD.boss[i], 38)}</button>`).join('')}</div>`;
-  if (big.length) h += `<div class="list" style="margin-top:12px">${big.map((i) => { const b = GD.boss[i], d = r.d[vsKey(b)]; return `<button class="lrow" data-boss="${i}">${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc(bossLoc(b.l) || vsGroupName(vsGroup(b)))}</small></span>${d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : ''}${ICON.chev}</button>`; }).join('')}</div>`;
+  if (r.rules.all) h += allFightsHtml(r, nf, st);
+  else if (big.length) h += `<div class="list" style="margin-top:12px">${big.map((i) => { const b = GD.boss[i], d = r.d[vsKey(b)]; return `<button class="lrow" data-boss="${i}">${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc(bossLoc(b.l) || vsGroupName(vsGroup(b)))}</small></span>${d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : ''}${ICON.chev}</button>`; }).join('')}</div>`;
   // rules
   const sw = (k, title, sub, on) => `<button class="lrow" data-act="rule" data-k="${k}" role="switch" aria-checked="${on}"><span class="grow">${esc(title)}<small>${esc(sub)}</small></span><span class="sw${on ? ' on' : ''}" aria-hidden="true"></span></button>`;
-  h += `<h3 class="sh">${esc(t('rules'))}</h3><div class="list">${sw('nuz', t('nuzlocke'), t('nuzSub'), r.nuz)}${r.nuz ? sw('dupes', t('ruleDupes'), t('ruleDupesSub'), r.rules.dupes) + sw('shiny', t('ruleShiny'), t('ruleShinySub'), r.rules.shiny) + sw('gifts', t('ruleGifts'), t('ruleGiftsSub'), r.rules.gifts) : ''}${sw('cap', t('levelCap'), t('ruleCapSub'), r.rules.cap)}</div>`;
+  h += `<h3 class="sh">${esc(t('rules'))}</h3><div class="list">${sw('nuz', t('nuzlocke'), t('nuzSub'), r.nuz)}${r.nuz ? sw('dupes', t('ruleDupes'), t('ruleDupesSub'), r.rules.dupes) + sw('shiny', t('ruleShiny'), t('ruleShinySub'), r.rules.shiny) + sw('gifts', t('ruleGifts'), t('ruleGiftsSub'), r.rules.gifts) : ''}${sw('cap', t('levelCap'), t('ruleCapSub'), r.rules.cap)}${sw('all', t('ruleAll'), t('ruleAllSub'), r.rules.all)}</div>`;
   if (r.nuz) {
     const es = storyAreas().concat([...GD.byArea.keys()].filter((a) => !areaStory(a))).filter((a) => r.log[a]).map((a) => [a, r.log[a]]);
     if (es.length) {
@@ -7652,6 +7724,7 @@ function renderRun(v) {
     beat: (b) => { setBeaten(+b.dataset.b, true); keep(); },
     rule: (b) => { const x = runOf(), k = b.dataset.k; if (k === 'nuz') x.nuz = !x.nuz; else x.rules[k] = !x.rules[k]; saveRun(x); keep(); },
     allp: () => { st.allPlaces = true; keep(); },
+    allstory: () => { st.allStory = !st.allStory; keep(); },
     alllog: () => { st.allLog = !st.allLog; keep(); },
     mem: (b) => { const x = runTeam(runOf()); if (x) push(viewMember(x.id, +b.dataset.i)); },
     team: () => { const x = runTeam(runOf()); if (x) push(viewTeam(x.id)); },
@@ -7700,6 +7773,33 @@ function renderRun(v) {
       keep();
     }),
   };
+}
+
+// "All battles": every battle the story makes you fight, in order, then the optional ones after the credits
+function allFightsHtml(r, nf, st) {
+  const story = storyFights(), post = postFights();
+  let h = '';
+  if (story.length) {
+    const won = story.filter((i) => isBeaten(i, r)).length, at = nf >= 0 ? story.findIndex((i) => stepOf(i) === stepOf(nf)) : story.length;
+    const from = st.allStory ? 0 : Math.max(0, Math.min(at, story.length) - 2), to = st.allStory ? story.length : Math.min(story.length, Math.max(from + 6, at + 4));
+    const row = (i) => {
+      const b = GD.boss[i], ok = isBeaten(i, r), d = r.d[vsKey(b)], cur = nf >= 0 && stepOf(i) === stepOf(nf);
+      return `<button class="lrow strow${ok ? ' ok' : ''}${cur ? ' cur' : ''}" data-boss="${i}"><span class="sdot" aria-hidden="true"></span>${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc([bossKind(b), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span>${ok ? (d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : `<span class="okmark" aria-label="${esc(t('beaten'))}">✓</span>`) : `<span class="slv">Lv. ${capOf(i)}</span>`}${ICON.chev}</button>`;
+    };
+    h += `<h3 class="sh">${esc(t('storyFights'))}<b>${won}/${story.length}</b></h3><div class="list stline">${story.slice(from, to).map(row).join('')}${to - from < story.length || st.allStory ? `<button class="lrow" data-act="allstory"><span class="grow" style="color:var(--accent)">${esc(st.allStory ? t('showLess') : t('showAllN', story.length))}</span></button>` : ''}</div>`;
+  }
+  if (post.length) {
+    // the League again and gym rematches apart from the special challengers (Red, Cynthia…)
+    const again = post.filter((i) => { const b = GD.boss[i]; return b.c === 'rematch' || b.c === 'e4' || b.c === 'champ' || VS_GROUP[b.c] === 'gym' || /rematch/i.test(b.n); });
+    const rest = post.filter((i) => !again.includes(i)), won = post.filter((i) => isBeaten(i, r)).length;
+    const card = (i) => {
+      const b = GD.boss[i], ok = isBeaten(i, r);
+      return `<button class="pcard${ok ? ' ok' : ''}" data-boss="${i}">${ok ? `<i class="pok" aria-label="${esc(t('beaten'))}">✓</i>` : ''}${trainerAv(b, 60)}<b>${esc(bossName(b.n).replace(/\s*\((rematch|revanche)\)/i, ''))}</b><small>Lv. ${capOf(i)}${bossLoc(b.l) ? ' · ' + esc(bossLoc(b.l)) : ''}</small></button>`;
+    };
+    const lane = (title, ids) => (ids.length ? `<div class="plane"><h4>${esc(title)}<span>${ids.filter((i) => isBeaten(i, r)).length}/${ids.length}</span></h4><div class="pscroll">${ids.map(card).join('')}</div></div>` : '');
+    h += `<h3 class="sh">${esc(t('postFights'))}<b>${won}/${post.length}</b></h3><div class="postg"><p>${esc(t('postSub'))}</p>${lane(t('postChallengers'), rest)}${lane(t('postAgain'), again)}</div>`;
+  }
+  return h;
 }
 function viewAreas() { return View({ title: '', back: true, render: renderAreas, state: { q: '' }, route: ['page', 'areas'], fresh: true }); }
 // story position of a place: [step, position in the route list], or null when the route lists don't name it

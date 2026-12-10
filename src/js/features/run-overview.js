@@ -9,22 +9,22 @@ function renderRun(v) {
     return;
   }
   needTrainerPics(v);
-  const r = runOf(), gyms = gymList(), nb = nextBoss(r), tm = runTeam(r), mons = runMons(r), st = v.state;
+  const r = runOf(), gyms = gymList(), nb = nextBoss(r), nf = nextFight(r), tm = runTeam(r), mons = runMons(r), st = v.state;
   const done = gyms.filter((i) => isBeaten(i, r)).length, won = GD.boss.map((b, i) => i).filter((i) => isBeaten(i, r));
   const alive = mons.filter((m) => m.s === 'caught'), dead = mons.filter((m) => m.s === 'dead');
   const missed = Object.values(r.log).filter((x) => x.s === 'missed').length;
   // at a glance
   const stat = (n, l) => `<div><b>${n}</b><small>${esc(l)}</small></div>`;
   h += `<div class="rstats">${stat(`${done}/${gyms.length}`, vsGroupName('gym'))}${r.nuz ? stat(alive.length, t('nz_caught')) + stat(dead.length, t('nz_dead')) + stat(missed, t('nz_missed')) : stat(won.length, t('battlesWon')) + stat(tm ? tm.mons.length : 0, t('inTeam'))}</div>`;
-  // what's next: the battle, the level cap, how the team does against it
-  if (nb >= 0) {
-    const cap = capOf(nb), over = tm && r.rules.cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
-    const rd = tm && tm.mons.length ? readiness(tm, nb) : null;
-    h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nb, r)}
-      ${r.rules.cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
+  // what's next: the battle, the level cap (set by the next big battle), how the team does against it
+  if (nf >= 0) {
+    const cap = nb >= 0 ? capOf(nb) : 0, over = tm && r.rules.cap && cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
+    const rd = tm && tm.mons.length ? readiness(tm, nf) : null;
+    h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nf, r)}
+      ${r.rules.cap && cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
       ${over.length ? `<div class="lrow capwarn"><span class="grow">${esc(t('overCap', over.map((mb) => `${monName(mb.pid)} (Lv. ${mb.lv})`).join(', ')))}</span></div>` : ''}
-      ${rd ? `<button class="lrow" data-act="vs" data-b="${nb}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
-      <button class="lrow" data-act="beat" data-b="${nb}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;
+      ${rd ? `<button class="lrow" data-act="vs" data-b="${nf}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
+      <button class="lrow" data-act="beat" data-b="${nf}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;
   } else h += `<div class="card" style="margin-top:12px"><p class="txt">${esc(t('storyDone'))}</p></div>`;
   // the party, the box and the graveyard
   h += `<h3 class="sh">${esc(t('runParty'))}${tm ? `<b><button class="linkbtn" data-act="link">${esc(t('change'))}</button></b>` : ''}</h3>`;
@@ -59,10 +59,11 @@ function renderRun(v) {
   // progress so far: badge case and the battles won, with the day when known
   const big = won.filter((i) => MAJOR.has(GD.boss[i].c)).sort((x, y) => (stepOf(x) ?? 0) - (stepOf(y) ?? 0));
   h += `<h3 class="sh">${esc(t('progress'))}<b>${done}/${gyms.length}</b></h3><div class="badges">${gyms.map((i) => `<button data-boss="${i}" class="${isBeaten(i, r) ? 'on' : ''}" aria-label="${esc(bossName(GD.boss[i].n))}${isBeaten(i, r) ? ' ✓' : ''}">${trainerAv(GD.boss[i], 38)}</button>`).join('')}</div>`;
-  if (big.length) h += `<div class="list" style="margin-top:12px">${big.map((i) => { const b = GD.boss[i], d = r.d[vsKey(b)]; return `<button class="lrow" data-boss="${i}">${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc(bossLoc(b.l) || vsGroupName(vsGroup(b)))}</small></span>${d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : ''}${ICON.chev}</button>`; }).join('')}</div>`;
+  if (r.rules.all) h += allFightsHtml(r, nf, st);
+  else if (big.length) h += `<div class="list" style="margin-top:12px">${big.map((i) => { const b = GD.boss[i], d = r.d[vsKey(b)]; return `<button class="lrow" data-boss="${i}">${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc(bossLoc(b.l) || vsGroupName(vsGroup(b)))}</small></span>${d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : ''}${ICON.chev}</button>`; }).join('')}</div>`;
   // rules
   const sw = (k, title, sub, on) => `<button class="lrow" data-act="rule" data-k="${k}" role="switch" aria-checked="${on}"><span class="grow">${esc(title)}<small>${esc(sub)}</small></span><span class="sw${on ? ' on' : ''}" aria-hidden="true"></span></button>`;
-  h += `<h3 class="sh">${esc(t('rules'))}</h3><div class="list">${sw('nuz', t('nuzlocke'), t('nuzSub'), r.nuz)}${r.nuz ? sw('dupes', t('ruleDupes'), t('ruleDupesSub'), r.rules.dupes) + sw('shiny', t('ruleShiny'), t('ruleShinySub'), r.rules.shiny) + sw('gifts', t('ruleGifts'), t('ruleGiftsSub'), r.rules.gifts) : ''}${sw('cap', t('levelCap'), t('ruleCapSub'), r.rules.cap)}</div>`;
+  h += `<h3 class="sh">${esc(t('rules'))}</h3><div class="list">${sw('nuz', t('nuzlocke'), t('nuzSub'), r.nuz)}${r.nuz ? sw('dupes', t('ruleDupes'), t('ruleDupesSub'), r.rules.dupes) + sw('shiny', t('ruleShiny'), t('ruleShinySub'), r.rules.shiny) + sw('gifts', t('ruleGifts'), t('ruleGiftsSub'), r.rules.gifts) : ''}${sw('cap', t('levelCap'), t('ruleCapSub'), r.rules.cap)}${sw('all', t('ruleAll'), t('ruleAllSub'), r.rules.all)}</div>`;
   if (r.nuz) {
     const es = storyAreas().concat([...GD.byArea.keys()].filter((a) => !areaStory(a))).filter((a) => r.log[a]).map((a) => [a, r.log[a]]);
     if (es.length) {
@@ -76,6 +77,7 @@ function renderRun(v) {
     beat: (b) => { setBeaten(+b.dataset.b, true); keep(); },
     rule: (b) => { const x = runOf(), k = b.dataset.k; if (k === 'nuz') x.nuz = !x.nuz; else x.rules[k] = !x.rules[k]; saveRun(x); keep(); },
     allp: () => { st.allPlaces = true; keep(); },
+    allstory: () => { st.allStory = !st.allStory; keep(); },
     alllog: () => { st.allLog = !st.allLog; keep(); },
     mem: (b) => { const x = runTeam(runOf()); if (x) push(viewMember(x.id, +b.dataset.i)); },
     team: () => { const x = runTeam(runOf()); if (x) push(viewTeam(x.id)); },
@@ -124,4 +126,31 @@ function renderRun(v) {
       keep();
     }),
   };
+}
+
+// "All battles": every battle the story makes you fight, in order, then the optional ones after the credits
+function allFightsHtml(r, nf, st) {
+  const story = storyFights(), post = postFights();
+  let h = '';
+  if (story.length) {
+    const won = story.filter((i) => isBeaten(i, r)).length, at = nf >= 0 ? story.findIndex((i) => stepOf(i) === stepOf(nf)) : story.length;
+    const from = st.allStory ? 0 : Math.max(0, Math.min(at, story.length) - 2), to = st.allStory ? story.length : Math.min(story.length, Math.max(from + 6, at + 4));
+    const row = (i) => {
+      const b = GD.boss[i], ok = isBeaten(i, r), d = r.d[vsKey(b)], cur = nf >= 0 && stepOf(i) === stepOf(nf);
+      return `<button class="lrow strow${ok ? ' ok' : ''}${cur ? ' cur' : ''}" data-boss="${i}"><span class="sdot" aria-hidden="true"></span>${trainerAv(b, 36)}<span class="grow">${esc(bossName(b.n))}<small>${esc([bossKind(b), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span>${ok ? (d ? `<span class="rdate">${esc(dayTxt(d))}</span>` : `<span class="okmark" aria-label="${esc(t('beaten'))}">✓</span>`) : `<span class="slv">Lv. ${capOf(i)}</span>`}${ICON.chev}</button>`;
+    };
+    h += `<h3 class="sh">${esc(t('storyFights'))}<b>${won}/${story.length}</b></h3><div class="list stline">${story.slice(from, to).map(row).join('')}${to - from < story.length || st.allStory ? `<button class="lrow" data-act="allstory"><span class="grow" style="color:var(--accent)">${esc(st.allStory ? t('showLess') : t('showAllN', story.length))}</span></button>` : ''}</div>`;
+  }
+  if (post.length) {
+    // the League again and gym rematches apart from the special challengers (Red, Cynthia…)
+    const again = post.filter((i) => { const b = GD.boss[i]; return b.c === 'rematch' || b.c === 'e4' || b.c === 'champ' || VS_GROUP[b.c] === 'gym' || /rematch/i.test(b.n); });
+    const rest = post.filter((i) => !again.includes(i)), won = post.filter((i) => isBeaten(i, r)).length;
+    const card = (i) => {
+      const b = GD.boss[i], ok = isBeaten(i, r);
+      return `<button class="pcard${ok ? ' ok' : ''}" data-boss="${i}">${ok ? `<i class="pok" aria-label="${esc(t('beaten'))}">✓</i>` : ''}${trainerAv(b, 60)}<b>${esc(bossName(b.n).replace(/\s*\((rematch|revanche)\)/i, ''))}</b><small>Lv. ${capOf(i)}${bossLoc(b.l) ? ' · ' + esc(bossLoc(b.l)) : ''}</small></button>`;
+    };
+    const lane = (title, ids) => (ids.length ? `<div class="plane"><h4>${esc(title)}<span>${ids.filter((i) => isBeaten(i, r)).length}/${ids.length}</span></h4><div class="pscroll">${ids.map(card).join('')}</div></div>` : '');
+    h += `<h3 class="sh">${esc(t('postFights'))}<b>${won}/${post.length}</b></h3><div class="postg"><p>${esc(t('postSub'))}</p>${lane(t('postChallengers'), rest)}${lane(t('postAgain'), again)}</div>`;
+  }
+  return h;
 }

@@ -68,7 +68,7 @@ function battleEngine() {
 }
 // the opponent the page starts with: the next battle of the run, else Red on Mt. Silver
 function defaultFoe() {
-  if (runAvail()) { const i = nextBoss(runOf()); if (i >= 0) return [G.id, GD.boss[i].id]; }
+  if (runAvail()) { const i = nextFight(runOf()); if (i >= 0) return [G.id, GD.boss[i].id]; }
   return ['hgss', 'red'];
 }
 function battleTeams() {
