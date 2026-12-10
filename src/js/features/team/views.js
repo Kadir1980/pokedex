@@ -83,6 +83,8 @@ function renderTeam(v) {
     addsug: (b) => add(+b.dataset.p),
     ckrole: (b) => ckRolePick(tm, +b.dataset.i, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
     ckitem: (b) => { if (ckItemSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    ckfmt: (b) => { store.set('ckfmt', b.dataset.f); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
