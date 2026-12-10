@@ -118,7 +118,9 @@ function teamSuggestions(team) {
   const rows = defTable(team);
   const weak = sharedWeak(rows).map((r) => r.at);
   const cov = team.some((mb) => memberMoves(mb).some(isAttack)) ? coverage(team).filter((c) => c.best < 2).map((c) => c.dt) : [];
-  if (!weak.length && !cov.length) return [];
+  // the roles the team still misses: with fewer than six, there is always someone to suggest
+  const have = new Set(team.map(ckRole)), noBulk = team.length >= 3 && !have.has('wall') && !have.has('support');
+  const missing = new Set(team.length >= 2 ? ['sweep', 'breaker', 'wall', 'support'].filter((k) => !have.has(k)) : []);
   const fams = new Set(team.map((mb) => SP[MON.get(mb.pid).sid].chain));
   const cands = new Set(Object.keys(GD.learn).map(Number));
   for (let s = 1; s < SP.length; s++) if (inGame(s)) cands.add(SP[s].forms[0]);
@@ -130,9 +132,10 @@ function teamSuggestions(team) {
     const ts = typesOf(m), ab = sureAbil(m);
     const res = weak.filter((at) => effVs(at, ts, ab) < 1);
     const hit = cov.filter((d) => ts.some((x) => x <= 18 && effVs(x, [d], 0) >= 2));
-    if (!res.length && !hit.length) continue;
+    const role = ckRoleAuto({ pid, mv: [] }), bulky = noBulk && (role === 'wall' || role === 'support');
     const worse = weak.filter((at) => effVs(at, ts, ab) > 1).length;
-    out.push({ pid, res, hit, score: res.length * 2 + hit.length * 1.5 - worse * 1.5 + m.stats.reduce((a, x) => a + x, 0) / 600 });
+    const bulkyNeed = (bulky ? 2.5 : 0) + (missing.has(role) ? 1.5 : 0); // something of everything
+    out.push({ pid, res, hit, role: missing.has(role) || bulky ? role : '', score: res.length * 2 + hit.length * 1.5 - worse * 1.5 + m.stats.reduce((a, x) => a + x, 0) / 600 + bulkyNeed });
   }
   out.sort((a, c) => c.score - a.score);
   const seen = new Set();

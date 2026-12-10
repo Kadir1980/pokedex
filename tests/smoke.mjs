@@ -170,6 +170,11 @@ const tests = [
     await p.waitForTimeout(300);
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].item) === 274, 'Choice Specs not given');
     expect(!/Wahlband passt nicht/.test(await v.innerText()), 'the card should be gone after the swap');
+    // untrained: a nature and EVs to apply
+    await v.locator('[data-act=ckspread][data-i="0"]').click();
+    await p.waitForTimeout(300);
+    const g = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0]);
+    expect(g.ev.reduce((a, x) => a + x, 0) > 0 && g.nat !== 'Hardy', 'spread not applied: ' + JSON.stringify(g.ev));
     return p;
   }],
   ['team check in Champions: meta threats with counters that join the team', async (b) => {
