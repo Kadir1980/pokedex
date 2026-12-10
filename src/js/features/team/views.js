@@ -81,6 +81,7 @@ function renderTeam(v) {
     tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
+    ckrole: (b) => ckRolePick(tm, +b.dataset.i, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {

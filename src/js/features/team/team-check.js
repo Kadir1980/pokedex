@@ -61,6 +61,15 @@ Object.assign(T.en, {
   ckNoSweeper: 'No fast attacker',
   ckNoSweeperSub: 'A fast, strong Pokémon finishes weakened opponents before they can act.',
   ckAdd: (n) => `${n}: add`,
+  ckBoostOff: (b, n) => `${b} doesn’t fit ${n}’s attacks`,
+  ckBoostOffSub: (b, phys) => (phys ? `${b} boosts physical attacks, but it attacks mostly with special ones.` : `${b} boosts special attacks, but it attacks mostly with physical ones.`),
+  ckNoSetup: (n) => `${n} can’t learn a fitting set-up move here`,
+  ckNoSetupSub: 'As a sweeper it relies on strong attacks; the suggestions look at their types and attacking stat.',
+  ckRoleAuto: 'Automatic',
+  ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
+  ckRolePick: (n) => `Role of ${n}`,
+  ckRoleMine: 'chosen by you',
+  ckRolesNote: 'Tap a Pokémon to choose its role yourself; the suggestions follow it.',
   ckSwapped: (a, b) => `${a} replaced by ${b}`,
   ckNoteShort: 'Tap a suggestion to swap it in.',
   ckNote: (champ) => (champ
@@ -125,6 +134,15 @@ Object.assign(T.de, {
   ckNoSweeper: 'Kein schneller Angreifer',
   ckNoSweeperSub: 'Ein schnelles, starkes Pokémon erledigt geschwächte Gegner, bevor sie handeln.',
   ckAdd: (n) => `${n}: dazu`,
+  ckBoostOff: (b, n) => `${b} passt nicht zu den Attacken von ${n}`,
+  ckBoostOffSub: (b, phys) => (phys ? `${b} stärkt physische Attacken, doch es greift vor allem speziell an.` : `${b} stärkt Spezial-Attacken, doch es greift vor allem physisch an.`),
+  ckNoSetup: (n) => `${n} kann hier keine passende Aufbau-Attacke lernen`,
+  ckNoSetupSub: 'Als Sweeper setzt es auf starke Attacken; die Vorschläge achten auf Typen und Angriffswert.',
+  ckRoleAuto: 'Automatisch',
+  ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
+  ckRolePick: (n) => `Rolle von ${n}`,
+  ckRoleMine: 'selbst gewählt',
+  ckRolesNote: 'Tippe auf ein Pokémon, um seine Rolle selbst zu wählen; die Vorschläge richten sich danach.',
   ckSwapped: (a, b) => `${a} durch ${b} ersetzt`,
   ckNoteShort: 'Tippe auf einen Vorschlag, um ihn einzutauschen.',
   ckNote: (champ) => (champ
@@ -140,13 +158,17 @@ const CK_SKIP = new Set([918, 264, 138, 562, 485, 387, 173, 252, 660, 363, 374, 
 const CK_COST = { 315: 0.75, 437: 0.75, 434: 0.75, 354: 0.75, 705: 0.75, 802: 0.8, 796: 0.6, 37: 0.85, 200: 0.85, 80: 0.85, 833: 0.85 }; // …and lock-in moves
 // moves by job: status, set-up (physical, special), recovery, support; Hex-like and Venoshock-like partners
 const CK_STATUS = [147, 261, 86, 92, 137, 79, 464, 78, 95, 77, 281, 47, 142];
-const CK_BOOST_P = [349, 14, 837, 339, 508, 489, 468, 504, 775], CK_BOOST_S = [483, 417, 347, 294, 504, 775];
+const CK_BOOST_P = [349, 14, 837, 339, 508, 489, 468, 504, 775, 526, 74], CK_BOOST_S = [483, 417, 347, 294, 504, 775, 526, 74];
+// which attacks a set-up move boosts: physical only, special only, or both
+const CK_BOOST_PO = [349, 14, 837, 339, 508, 489, 468], CK_BOOST_SO = [483, 417, 347, 294], CK_BOOST_MIX = [504, 526, 74, 775];
+const ckBoostSide = (id) => (CK_BOOST_PO.includes(id) ? 2 : CK_BOOST_SO.includes(id) ? 3 : 0);
 const CK_HEAL = [105, 355, 303, 135, 236, 235, 234, 668, 659, 208, 273, 156];
 const CK_UTIL = [446, 191, 390, 115, 113, 694, 269, 366, 433, 227, 432, 73, 164, 575, 215, 312, 270, 266, 476, 220, 182];
 const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
 const CK_ROLES = ['sweep', 'breaker', 'wall', 'support'];
-// a member's role from its base stats, nudged by the moves it already has
-function ckRole(mb) {
+// a member's role: the one chosen for it, else worked out from its base stats and the moves it has
+const ckRole = (mb) => (CK_ROLES.includes(mb.role) ? mb.role : ckRoleAuto(mb));
+function ckRoleAuto(mb) {
   const m = MON.get(mb.pid), [hp, a, d, sa, sd, sp] = m.stats, off = Math.max(a, sa), bulk = (hp + d + sd) / 3;
   const has = (list) => mb.mv.some((id) => list.includes(id));
   const nSup = mb.mv.filter((id) => CK_STATUS.includes(id) || CK_UTIL.includes(id)).length;
@@ -195,7 +217,7 @@ function ckSuggest(mb, team, weight, n = 2, from = null, loose = false) {
     if (!ckDmg(o) || o.flag || o.power < 40) continue;
     if (CK_SKIP.has(id)) continue;
     // a clearly physical or special member gets moves of its own kind, as the weaker-stat card asks
-    const side = st.atk >= st.spa * 1.2 ? 2 : st.spa >= st.atk * 1.2 ? 3 : 0;
+    const side = (st.atk >= st.spa * 1.2 ? 2 : st.spa >= st.atk * 1.2 ? 3 : 0) || mb.mv.map(ckBoostSide).find(Boolean) || 0;
     if ((mine.has(o.type) && !loose) || (side && o.cat !== side)) continue;
     const s = ckValue(mb, o, st) * weight(o) * (CK_COST[id] || 1) * (mine.has(o.type) ? 0.3 : 1);
     if (s > 0) rows.push({ o, s });
@@ -334,7 +356,7 @@ function teamCheck(team) {
   // role plans: a sweeper sets up, walls heal and inflict status, supports inflict status; combos get their partner
   team.forEach((mb, i) => {
     const has = (list) => mb.mv.some((id) => list.includes(id)), role = roles[i];
-    const push = (sev, title, body, f) => { if (f) F.push({ sev, who: [mb.pid], title, body, fixes: [f] }); };
+    const push = (sev, title, body, f) => { if (f) F.push({ sev, who: [mb.pid], title, body, fixes: f.none ? [] : [f] }); };
     const hex = CK_HEX.find((id) => mb.mv.includes(id)), venom = CK_VENOM.find((id) => mb.mv.includes(id));
     if (hex && !has(CK_STATUS)) push('warn', t('ckComboNeed', names[i], moveName(hex)), t('ckComboHex', moveName(hex)), fixWith(i, slot(i, 1), CK_STATUS));
     else if (venom && !has(CK_POISON)) push('warn', t('ckComboNeed', names[i], moveName(venom)), t('ckComboPoison', moveName(venom)), fixWith(i, slot(i, 1), CK_POISON));
@@ -345,12 +367,25 @@ function teamCheck(team) {
       const s = mb.mv.find((id) => CK_POISON.includes(id)), f = fixWith(i, slot(i, 0), CK_VENOM);
       if (f) push('tip', t('ckCombo', moveName(s), f.sug[0].name), t('ckComboPoison', f.sug[0].name), f);
     }
-    if (role === 'sweep' && !has(CK_BOOST_P) && !has(CK_BOOST_S) && atk[i].length >= 3) {
-      // the boost follows the attacks it actually uses; with a mix, its stronger attacking stat
-      const np = atk[i].filter((o) => o.cat === 2).length, ns = atk[i].length - np;
-      const phys = np !== ns ? np > ns : st[i].atk >= st[i].spa, fast = MON.get(mb.pid).stats[5] >= 100;
-      const list = phys ? (fast ? [14, 349, 837, 339, 508, 489, 468, 504, 775] : CK_BOOST_P) : CK_BOOST_S;
-      push('tip', t('ckSetup', names[i]), t('ckSetupSub'), fixWith(i, slot(i, 2), list));
+    const np = atk[i].filter((o) => o.cat === 2).length, ns = atk[i].length - np;
+    // a set-up move has to boost the attacks it uses: Dragon Dance needs physical attacks, Nasty Plot special ones
+    const bst = mb.mv.find((id) => ckBoostSide(id));
+    if (bst) {
+      const bs = ckBoostSide(bst), mineN = bs === 2 ? np : ns, otherN = bs === 2 ? ns : np;
+      if (mineN < 2 && otherN >= 2) push('warn', t('ckBoostOff', moveName(bst), names[i]), t('ckBoostOffSub', moveName(bst), bs === 2), fixWith(i, mv(bst), bs === 2 ? CK_BOOST_SO : CK_BOOST_PO)
+        || { i, from: null, sug: [], none: true });
+    } else if (role === 'sweep' && !has(CK_BOOST_MIX) && atk[i].length >= 3) {
+      // the side its attacks use; a real mix of attacks on a balanced Pokémon gets a boost for both
+      const ss = st[i].atk >= st[i].spa * 1.2 ? 2 : st[i].spa >= st[i].atk * 1.2 ? 3 : 0;
+      const side = np >= 2 && ns <= 1 ? 2 : ns >= 2 && np <= 1 ? 3 : ss, fast = MON.get(mb.pid).stats[5] >= 100;
+      const list = side === 2 ? (fast ? [14, 349, 837, 339, 508, 489, 468] : CK_BOOST_PO) : side === 3 ? CK_BOOST_SO : [...CK_BOOST_MIX, ...(np >= ns ? CK_BOOST_PO : CK_BOOST_SO)];
+      // it gives up an attack of the other side first, so the set gets consistent; at least two boosted attacks stay
+      const off = side ? atk[i].filter((o) => o.cat !== side) : [];
+      const from = adds[i] > 0 ? slot(i, 2) : weakest(i, off) || slot(i, 2);
+      const left = side ? atk[i].filter((o) => o.cat === side && o !== from).length : atk[i].length - (from ? 1 : 0);
+      const f = left >= 2 ? fixWith(i, from, list) : null;
+      if (f) push('tip', t('ckSetup', names[i]), t('ckSetupSub'), f);
+      else if (mb.role === 'sweep' && !canAny(i, list)) push('tip', t('ckNoSetup', names[i]), t('ckNoSetupSub'), { none: true }); // chosen by hand: say why nothing comes
     }
     if ((role === 'wall' || role === 'support') && !has(CK_STATUS) && !hex && !venom) push('tip', t('ckStatus', names[i]), t('ckStatusSub'), fixWith(i, slot(i, 1), CK_STATUS));
     if (role === 'wall' && !has(CK_HEAL)) push('tip', t('ckHeal', names[i]), t('ckHealSub'), fixWith(i, slot(i, 1), CK_HEAL));
@@ -445,7 +480,7 @@ function teamCheckHtml(team) {
   const fixRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
-  const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<div class="ckrole">${spr(mb.pid, 34, mb.shiny)}<div class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></div><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span></div>`).join('')}</div>`;
+  const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
   return `${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
   ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}`;
@@ -467,4 +502,19 @@ function ckSwap(tm, b) {
   saveTeams();
   toast(t('ckSwapped', moveName(from), moveName(to)));
   return true;
+}
+// choosing a member's role by hand (or going back to the automatic one)
+function ckRolePick(tm, i, done) {
+  const mb = tm.mons[i];
+  if (!mb) return;
+  const auto = ckRoleAuto(mb), cur = CK_ROLES.includes(mb.role) ? mb.role : '';
+  const row = (k, title, sub) => `<button class="lrow" data-r="${k}"><span class="grow">${esc(title)}<small>${esc(sub)}</small></span>${k === cur ? ICON.check : ''}</button>`;
+  openSheet(t('ckRolePick', monName(mb.pid)), `<div class="list">${row('', t('ckRoleAuto'), t('ckRoleAutoSub', t('ckRoleName', auto)))}${CK_ROLES.map((k) => row(k, t('ckRoleName', k), `${t('ckRoleWhy', k)} · ${t('ckPlan', k)}`)).join('')}</div>`, (e) => {
+    const x = e.target.closest('[data-r]');
+    if (!x) return;
+    if (x.dataset.r) mb.role = x.dataset.r; else delete mb.role;
+    saveTeams();
+    closeSheet();
+    done();
+  });
 }
