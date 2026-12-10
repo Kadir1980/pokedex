@@ -5757,7 +5757,7 @@ const MAJOR = new Set(['gym', 'trials', 'e4', 'champ']);
 const runOn = () => store.get('runon', true) !== false;
 const runData = () => !!(GD && GD.prog && GD.boss.length);
 const runAvail = () => runOn() && runData();
-const RULES0 = { dupes: true, shiny: true, gifts: false, cap: true, all: false };
+const RULES0 = { dupes: true, shiny: true, gifts: false, cap: true, all: true };
 function runOf() {
   const all = store.get('run', {}), r = Object.assign({ step: -1, x: {}, nuz: false, log: {}, team: '', d: {}, extra: [] }, JSON.parse(JSON.stringify(all[G.id] || {})));
   r.rules = Object.assign({}, RULES0, r.rules || {});
