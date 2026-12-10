@@ -132,6 +132,12 @@ const tests = [
     const mv = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].mv);
     expect(!mv.includes(19) && mv.includes(to), 'swap did not happen: ' + JSON.stringify(mv));
     expect(!/Glurak und Garados haben beide Fliegen/.test(await v.innerText()), 'the card should be gone after the swap');
+    // a role chosen by hand is kept and shown
+    await v.locator('.ckrole').nth(2).click();
+    await p.locator('#sheetBody [data-r=sweep]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[2].role) === 'sweep', 'chosen role not saved');
+    expect(/Sweeper/.test(await v.locator('.ckrole').nth(2).innerText()), 'chosen role not shown');
     return p;
   }],
   ['team check: from four Tackles each to a balanced team by following the suggestions', async (b) => {
