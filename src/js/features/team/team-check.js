@@ -67,6 +67,12 @@ Object.assign(T.en, {
   ckNoSetupSub: 'As a sweeper it relies on strong attacks; the suggestions look at their types and attacking stat.',
   ckFree: (n, k) => (k === 1 ? `${n} has a free move slot` : `${n} has ${k} free move slots`),
   ckFreeSub: (plan) => `Its plan: ${plan}. Attacks come first.`,
+  ckIdle: (n, ms, k) => (k === 1 ? `${ms} does little for ${n}` : `${ms} do little for ${n}`),
+  ckIdleSub: (plan) => `Its plan: ${plan}. An attack fits this slot better.`,
+  ckSpread: (n) => `${n} has no EVs yet`,
+  ckSpreadUse: 'Its most used nature and EVs on Showdown:',
+  ckSpreadRole: (r) => `A nature and EVs for its role (${r}):`,
+  ckSugRole: (r) => `fills a missing role: ${r}`,
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
@@ -75,6 +81,8 @@ Object.assign(T.en, {
   ckItemDup: (it, a, n) => (n > 2 ? `${a} all hold ${it}` : `${a} both hold ${it}`),
   ckItemDupSub: 'In Champions each item may be used only once per team.',
   ckItemFits: (n, why) => `Best on ${n}: ${why}.`,
+  ckNoItem: (n) => `${n} holds no item`,
+  ckNoItemSub: (r) => `Items that its kind holds most often and that suit its role (${r}).`,
   ckItemUse: (p, n) => `${p} of ${n} on Showdown hold it`,
   ckItemRole: (r) => `fits its role (${r})`,
   ckChoiceStatus: (n, it) => `${it} locks ${n} into one move`,
@@ -166,6 +174,12 @@ Object.assign(T.de, {
   ckNoSetupSub: 'Als Sweeper setzt es auf starke Attacken; die Vorschläge achten auf Typen und Angriffswert.',
   ckFree: (n, k) => (k === 1 ? `${n} hat einen freien Attacken-Platz` : `${n} hat ${k} freie Attacken-Plätze`),
   ckFreeSub: (plan) => `Sein Plan: ${plan}. Zuerst kommen Attacken.`,
+  ckIdle: (n, ms, k) => (k === 1 ? `${ms} bringt ${n} wenig` : `${ms} bringen ${n} wenig`),
+  ckIdleSub: (plan) => `Sein Plan: ${plan}. Eine Attacke passt auf diesen Platz besser.`,
+  ckSpread: (n) => `${n} hat noch keine FP`,
+  ckSpreadUse: 'Sein häufigstes Wesen und seine FP auf Showdown:',
+  ckSpreadRole: (r) => `Wesen und FP für seine Rolle (${r}):`,
+  ckSugRole: (r) => `füllt eine fehlende Rolle: ${r}`,
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
@@ -174,6 +188,8 @@ Object.assign(T.de, {
   ckItemDup: (it, a, n) => (n > 2 ? `${a} tragen alle ${it}` : `${a} tragen beide ${it}`),
   ckItemDupSub: 'In Champions darf jedes Item pro Team nur einmal vorkommen.',
   ckItemFits: (n, why) => `Am besten bei ${n}: ${why}.`,
+  ckNoItem: (n) => `${n} trägt kein Item`,
+  ckNoItemSub: (r) => `Items, die es am häufigsten trägt und die zu seiner Rolle passen (${r}).`,
   ckItemUse: (p, n) => `${p} der ${n} auf Showdown tragen es`,
   ckItemRole: (r) => `passt zur Rolle (${r})`,
   ckChoiceStatus: (n, it) => `${it} sperrt ${n} auf eine Attacke`,
@@ -217,6 +233,9 @@ const ckBoostSide = (id) => (CK_BOOST_PO.includes(id) ? 2 : CK_BOOST_SO.includes
 const CK_HEAL = [105, 355, 303, 135, 236, 235, 234, 668, 659, 208, 273, 156];
 const CK_UTIL = [446, 191, 390, 115, 113, 694, 269, 366, 433, 227, 432, 73, 164, 575, 215, 312, 270, 266, 476, 220, 182];
 const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
+const CK_USEFUL = new Set([...CK_STATUS, ...CK_BOOST_P, ...CK_BOOST_S, ...CK_HEAL, ...CK_UTIL,
+  97, 397, 334, 322, 133, 151, 174, 187, 114, 18, 46, 194, 271, 240, 241, 197, 214, 226]); // + speed and defense boosts, phazing, weather…
+const CK_NONATK = { sweep: 1, breaker: 1, wall: 2, support: 2 }; // non-attack moves in each role's plan
 const CK_ROLES = ['sweep', 'breaker', 'wall', 'support'];
 const CK_PLAN_ATK = { sweep: 3, breaker: 4, wall: 2, support: 2 }; // attacks in each role's plan
 // a member's role: the one chosen for it, else worked out from its base stats and the moves it has
@@ -484,6 +503,15 @@ function teamCheck(team) {
     }
     if ((role === 'wall' || role === 'support') && !has(CK_STATUS) && !hex && !venom) push('tip', t('ckStatus', names[i]), t('ckStatusSub'), fixWith(i, slot(i, 1), CK_STATUS));
     if (role === 'wall' && !has(CK_HEAL)) push('tip', t('ckHeal', names[i]), t('ckHealSub'), fixWith(i, slot(i, 1), CK_HEAL));
+    // non-attack moves: ones that rarely help always go, and beyond the role's plan the least useful go; attacks take their place
+    const non = memberMoves(mb).filter((o) => o.cat === 1 && !isKept(i, o));
+    const rank = (o) => (ckBoostSide(o.id) || CK_BOOST_MIX.includes(o.id) ? 0 : CK_HEAL.includes(o.id) ? 1 : CK_STATUS.includes(o.id) ? 2 : CK_UTIL.includes(o.id) ? 3 : 4);
+    const good = non.filter((o) => CK_USEFUL.has(o.id)).sort((a, b) => rank(a) - rank(b));
+    const idle = [...non.filter((o) => !CK_USEFUL.has(o.id)), ...good.slice(CK_NONATK[role])];
+    if (idle.length) {
+      const f = fix(i, idle[0], newType(i));
+      F.push({ sev: 'tip', who: [mb.pid], title: t('ckIdle', names[i], ckAnd(idle.map((o) => o.name)), idle.length), body: t('ckIdleSub', t('ckPlan', role)), fixes: f ? [f] : [] });
+    }
   });
 
   // items: each one once in Champions (who keeps it, what the others hold instead), and items that fit the moves
@@ -511,6 +539,12 @@ function teamCheck(team) {
     }
     team.forEach((mb, i) => {
       const it = itemObj(mb.item), en = it ? it.en : '';
+      // no item yet: the ones its kind holds on Showdown and its role's usual items, that fit its moves
+      if (!mb.item) {
+        const f = itemFix(i, altItems(i, 0));
+        if (f) F.push({ sev: 'tip', who: [mb.pid], title: t('ckNoItem', names[i]), body: t('ckNoItemSub', t('ckRoleName', roles[i])), fixes: [f] });
+        return;
+      }
       if (!en) return;
       const ms = memberMoves(mb), status = ms.filter((o) => o.cat === 1), atks = atk[i];
       const np = atks.filter((o) => o.cat === 2).length, ns = atks.length - np;
@@ -537,6 +571,29 @@ function teamCheck(team) {
     if (!sug.length) return;
     if (!f) adds[i]--;
     F.push({ sev: 'tip', who: [mb.pid], title: t('ckFree', names[i], free), body: t('ckFreeSub', t('ckPlan', roles[i])), fixes: [{ i, from: null, sug }] });
+  });
+
+  // nature and EVs (stat points in Champions): an untrained member gets its Showdown spread, or one for its role
+  const mode = statMode();
+  if (mode === 'ev' || mode === 'sp') team.forEach((mb, i) => {
+    if (mb.ev.some((x) => x > 0)) return;
+    const u = usageOf(mb.pid), us = u && u[5];
+    let nat, ev, why;
+    if (us && natureOf(us[0]) && us[1].some(Boolean)) { nat = us[0]; ev = us[1].slice(); why = t('ckSpreadUse'); }
+    else {
+      const s = MON.get(mb.pid).stats, np = atk[i].filter((o) => o.cat === 2).length, ns = atk[i].length - np;
+      const phys = np !== ns ? np > ns : st[i].atk >= st[i].spa, role = roles[i];
+      if (role === 'wall' || role === 'support') {
+        const def = s[2] <= s[4]; // the weaker defense gets the points
+        nat = def ? (phys ? 'Impish' : 'Bold') : (phys ? 'Careful' : 'Calm');
+        ev = def ? [252, 0, 252, 0, 4, 0] : [252, 0, 4, 0, 252, 0];
+      } else if (role === 'breaker' && s[5] < 70) { nat = phys ? 'Adamant' : 'Modest'; ev = phys ? [252, 252, 0, 0, 4, 0] : [252, 0, 0, 252, 4, 0]; }
+      else { nat = role === 'sweep' ? (phys ? 'Jolly' : 'Timid') : (phys ? 'Adamant' : 'Modest'); ev = phys ? [4, 252, 0, 0, 0, 252] : [4, 0, 0, 252, 0, 252]; }
+      why = t('ckSpreadRole', t('ckRoleName', role));
+    }
+    if (mode === 'sp') ev = spFit(ev.map(evToSp)); else ev = ev.map((x) => Math.min(x, evCap()));
+    const S = t('statsShort'), txt = ev.map((x, k) => (x ? `${x} ${S[k]}` : '')).filter(Boolean).join(' / ');
+    F.push({ sev: 'tip', who: [mb.pid], title: t('ckSpread', names[i]), body: why, fixes: [{ i, spread: { nat, ev, txt } }] });
   });
 
   // 5. only physical or only special attacks
@@ -625,9 +682,10 @@ function teamCheck(team) {
 
 function teamCheckHtml(team) {
   const { F, anyAtk, roles } = teamCheck(team);
-  const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(t('ckInstead', monName(team[f.i].pid), itemName(f.item)))}</span>
+  const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
-  const fixRow = (f) => f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
+  const spreadRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv"><button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button></div></div></div>`;
+  const fixRow = (f) => f.spread ? spreadRow(f) : f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
@@ -753,5 +811,15 @@ function ckMetaAdd(tm, b) {
   if (r >= 0 && tm.mons[r]) tm.mons[r] = mb; else if (tm.mons.length < 6) tm.mons.push(mb); else return false;
   saveTeams();
   toast(t('ckCounterDone', monName(pid)));
+  return true;
+}
+// a spread tapped: nature and EVs (stat points in Champions) as suggested
+function ckSpreadSet(tm, b) {
+  const mb = tm.mons[+b.dataset.i];
+  if (!mb || !natureOf(b.dataset.n)) return false;
+  mb.nat = b.dataset.n;
+  mb.ev = b.dataset.e.split(',').map(Number);
+  saveTeams();
+  toast(natureName(mb.nat));
   return true;
 }

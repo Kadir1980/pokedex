@@ -42,7 +42,7 @@ function renderTeam(v) {
   const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
   const rules = isChamp() && team.length ? champRules(team) : [];
-  if (team.some((mb) => mb.item) && canHold()) needItems(v, tab === 'check'); // the check also reads which items each Pokémon holds on Showdown
+  if ((team.some((mb) => mb.item) || tab === 'check') && team.length && canHold()) needItems(v, tab === 'check'); // the check also reads which items each Pokémon holds on Showdown
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
@@ -63,7 +63,7 @@ function renderTeam(v) {
   ${team.length ? `<div class="pad"><div class="seg" role="tablist" aria-label="${esc(t('analysis'))}">${tabs.map((k) => `<button role="tab" aria-selected="${k === tab}" data-act="tt" data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(t('tt_' + k))}</button>`).join('')}</div></div>` : ''}
   <div class="ttb">${body}</div>
   ${team.length ? timelineHtml(team) : ''}
-  ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
+  ${sug.length ? `<h3 class="sh">${esc(t('suggestions'))}<b>${esc(t('inGame', gameShort(G)))}</b></h3><div class="card">${sug.map((r) => `<div class="crow sugrow"><button class="sugmain" data-pid="${r.pid}">${spr(r.pid, 48)}<span class="grow"><span class="ctop"><b>${esc(monName(r.pid))}</b>${pills(typesOf(MON.get(r.pid)), 'xs')}</span>${r.res.length ? `<small>${esc(t('sugResists'))} ${r.res.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.hit.length ? `<small>${esc(t('sugHits'))} ${r.hit.map((x) => esc(tname(x))).join(', ')}</small>` : ''}${r.role ? `<small>${esc(t('ckSugRole', t('ckRoleName', r.role)))}</small>` : ''}</span></button><button class="addbtn" data-act="addsug" data-p="${r.pid}" aria-label="${esc(t('addPkmn'))}"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button></div>`).join('')}</div>${noteI(t('sugNoteShort'), t('sugNote'))}` : ''}
   <h3 class="sh">${esc(t('teamActions'))}</h3><div class="list">
     <button class="lrow" data-act="rename"><span class="grow">${esc(t('rename'))}</span>${ICON.chev}</button>
     ${team.length ? `<button class="lrow" data-act="share"><span class="grow">${esc(t('shareTeam'))}</span>${ICON.chev}</button>` : ''}
@@ -85,6 +85,7 @@ function renderTeam(v) {
     ckitem: (b) => { if (ckItemSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckfmt: (b) => { store.set('ckfmt', b.dataset.f); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    ckspread: (b) => { if (ckSpreadSet(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
