@@ -2822,9 +2822,9 @@ const isChamp = () => !!(G && G.id === CHAMP);
 Object.assign(T.en, {
   chGameSub: 'Usable Pokémon, Champions moves and team rules', chMovesNote: (n) => `${n} moves it can learn, with Champions’ current power, accuracy and PP.`, chLearnable: 'Learnable', chSp: 'Stat points', chSpLeft: (n) => `${n} stat points left`,
   chSpSpread: 'Attacker spread', chLvFixed: 'Everyone battles at level 50', chBuilds: 'Builds', chBuildUse: 'Use this build', chBuildUsed: 'Build applied',
-  chFromSheets: (c, n) => `${c} of ${n} team sheets`, chFromUsage: (p) => `Usage stats · ${p} use this item`, chFromUsage0: 'Usage stats',
+  chFromSheets: (c, n) => `${c} of ${n} team sheets`, chFromUsage: (p) => `Usage stats · ${p} use this item`, chFromUsage0: 'Usage stats', chFromRare: (u) => `Less common · on ${u} of teams`,
   chBuildsNote: 'Team sheets come from high-rated Showdown replays with open team sheets, which show everything except the stat points; those come from the usage statistics.',
-  chBuildsNone: 'No builds for this Pokémon yet.', chRulesOk: 'Follows the Champions rules', chDupSpecies: (n) => `${n} is on the team twice (one of each Pokémon)`,
+  chBuildsNone: 'No builds for this Pokémon yet.', chBuildsNew: (r) => `New in Regulation ${r}: builds come with the next monthly ladder statistics.`, chBuildsRare: 'Too rarely played on the Showdown ladder for a build.', chRulesOk: 'Follows the Champions rules', chDupSpecies: (n) => `${n} is on the team twice (one of each Pokémon)`,
   chDupItem: (n) => `${n} is held twice (one of each item)`, chMegaN: (n) => `${n} Mega Stones: only one Pokémon can Mega Evolve per battle`,
   chSpeciesTaken: (n) => `${n} is already on this team`, chMega: 'Mega Evolution', chMegaSub: 'Stats once it Mega Evolves', chTeams: 'Teams from team sheets',
   chTeamsSub: (n) => `${n} teams from high-rated Showdown replays`, chTeamCopy: 'Copy to my teams', chTeamCopied: (n) => `Saved as ${n}`, chTeamName: (n) => `Meta team ${n}`,
@@ -2834,9 +2834,9 @@ Object.assign(T.en, {
 Object.assign(T.de, {
   chGameSub: 'Nutzbare Pokémon, Champions-Attacken und Teamregeln', chMovesNote: (n) => `${n} erlernbare Attacken, mit Stärke, Genauigkeit und AP, wie sie in Champions gerade gelten.`, chLearnable: 'Erlernbar', chSp: 'Statuspunkte', chSpLeft: (n) => `Noch ${n} Statuspunkte`,
   chSpSpread: 'Angreifer-Verteilung', chLvFixed: 'Alle kämpfen auf Level 50', chBuilds: 'Builds', chBuildUse: 'Diesen Build nehmen', chBuildUsed: 'Build übernommen',
-  chFromSheets: (c, n) => `${c} von ${n} Teamlisten`, chFromUsage: (p) => `Nutzungsstatistik · ${p} tragen dieses Item`, chFromUsage0: 'Nutzungsstatistik',
+  chFromSheets: (c, n) => `${c} von ${n} Teamlisten`, chFromUsage: (p) => `Nutzungsstatistik · ${p} tragen dieses Item`, chFromUsage0: 'Nutzungsstatistik', chFromRare: (u) => `Seltener gespielt · auf ${u} der Teams`,
   chBuildsNote: 'Teamlisten stammen aus hoch bewerteten Showdown-Replays mit offenen Teamlisten. Sie zeigen alles außer den Statuspunkten; die kommen aus der Nutzungsstatistik.',
-  chBuildsNone: 'Für dieses Pokémon gibt es noch keine Builds.', chRulesOk: 'Hält die Champions-Regeln ein', chDupSpecies: (n) => `${n} ist zweimal im Team (jedes Pokémon nur einmal)`,
+  chBuildsNone: 'Für dieses Pokémon gibt es noch keine Builds.', chBuildsNew: (r) => `Neu in Regelset ${r}: Builds kommen mit der nächsten Monatsstatistik der Rangliste.`, chBuildsRare: 'Auf der Showdown-Rangliste zu selten gespielt für einen Build.', chRulesOk: 'Hält die Champions-Regeln ein', chDupSpecies: (n) => `${n} ist zweimal im Team (jedes Pokémon nur einmal)`,
   chDupItem: (n) => `${n} wird zweimal getragen (jedes Item nur einmal)`, chMegaN: (n) => `${n} Mega-Steine: Pro Kampf kann nur ein Pokémon mega-entwickeln`,
   chSpeciesTaken: (n) => `${n} ist schon in diesem Team`, chMega: 'Mega-Entwicklung', chMegaSub: 'Werte nach der Mega-Entwicklung', chTeams: 'Teams aus Teamlisten',
   chTeamsSub: (n) => `${n} Teams aus hoch bewerteten Showdown-Replays`, chTeamCopy: 'In meine Teams kopieren', chTeamCopied: (n) => `Als ${n} gespeichert`, chTeamName: (n) => `Meta-Team ${n}`,
@@ -2985,10 +2985,18 @@ function champBuildsOf(pid, fmt) {
   for (const n of names) { const b = (CGD.builds[n] || {})[fmt]; if (b && b.length) return b; }
   return [];
 }
+// why a Pokémon has no builds: new in this regulation (no ladder numbers yet) or too rarely played
+function champNoBuilds(pid) {
+  const ch = CH || champCached(), up = ch && CGD && (ch.updates || []).find((u) => u.reg === CGD.reg);
+  if (!up) return t('chBuildsNone');
+  const id = String(champName(pid)).toLowerCase().replace(/[^a-z0-9]/g, '');
+  return ((up.add || {}).pokemon || []).includes(id) ? t('chBuildsNew', CGD.reg) : t('chBuildsRare');
+}
 function champBuildCard(b, k, act, head) {
   const iid = b.i ? chItemId(b.i) : 0, aid = b.a ? abilIdOf(b.a) : 0, n = natureOf(b.n), S = t('statsShort');
   const nat = b.n ? `${natureName(b.n)}${n && n[1] !== n[2] ? ` <span class="up">+${esc(S[n[1] - 1])}</span> <span class="dn">−${esc(S[n[2] - 1])}</span>` : ''}` : '';
-  const src = !b.src ? '' : b.src === 'ots' ? t('chFromSheets', b.c, b.t) : b.p != null && b.i ? t('chFromUsage', pct(b.p)) : t('chFromUsage0');
+  const src = !b.src ? '' : b.src === 'ots' ? t('chFromSheets', b.c, b.t) : b.u != null && b.u < 1 ? t('chFromRare', pct(b.u))
+    : b.p != null && b.i ? t('chFromUsage', pct(b.p)) : t('chFromUsage0');
   const moves = b.m.map((x) => { const o = moveOf(x), mo = o ? mv(o.id) : null; return `<span style="--tc:${TCOL[mo ? mo.type : 0]}"><i></i>${esc(mo ? mo.name : x)}</span>`; }).join('');
   return `<div class="bcard2">${head || ''}${src ? `<div class="bc-src">${esc(src)}</div>` : ''}
     <div class="bc-it">${b.i ? `${itemIcon(iid, 28)}<b>${esc(iid ? itemName(iid) : b.i)}</b>` : '<b>—</b>'}</div>
@@ -6915,8 +6923,9 @@ function renderMember(v) {
   const tops = use && hold ? use[2].filter(([id]) => itemObj(id) && IG[G.id].set.has(id)) : [];
   const champ = mode === 'sp';
   const bf = v.state.bf === 'bss' ? 'bss' : 'vgc', builds = champ ? champBuildsOf(mb.pid, bf) : [];
+  if (champ && !builds.length && !champCached() && !v.state.chWhy) { v.state.chWhy = 1; champLoad().then((d) => d && refresh(v), () => {}); } // says why there is no build
   const setRow = champ ? `<h3 class="sh">${esc(t('chBuilds'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group" aria-label="${esc(t('chBuilds'))}">${['vgc', 'bss'].map((k) => `<button data-act="bf" data-f="${k}" class="${k === bf ? 'on' : ''}" aria-pressed="${k === bf}">${esc(t(k === 'vgc' ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div>
-    ${builds.length ? `<div class="bstrip">${builds.map((b, k) => champBuildCard(b, k, 'cbuild')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}` : `<p class="note">${esc(t('chBuildsNone'))}</p>`}`
+    ${builds.length ? `<div class="bstrip">${builds.map((b, k) => champBuildCard(b, k, 'cbuild')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}` : `<p class="note">${esc(champNoBuilds(mb.pid))}</p>`}`
     : use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
   const slider = (i) => {
     const isIv = set === 'iv' && mode !== 'sp';
