@@ -6992,6 +6992,8 @@ Object.assign(T.en, {
   ckBoostOffSub: (b, phys) => (phys ? `${b} boosts physical attacks, but it attacks mostly with special ones.` : `${b} boosts special attacks, but it attacks mostly with physical ones.`),
   ckNoSetup: (n) => `${n} can’t learn a fitting set-up move here`,
   ckNoSetupSub: 'As a sweeper it relies on strong attacks; the suggestions look at their types and attacking stat.',
+  ckFree: (n, k) => (k === 1 ? `${n} has a free move slot` : `${n} has ${k} free move slots`),
+  ckFreeSub: (plan) => `Its plan: ${plan}. Attacks come first.`,
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
@@ -7089,6 +7091,8 @@ Object.assign(T.de, {
   ckBoostOffSub: (b, phys) => (phys ? `${b} stärkt physische Attacken, doch es greift vor allem speziell an.` : `${b} stärkt Spezial-Attacken, doch es greift vor allem physisch an.`),
   ckNoSetup: (n) => `${n} kann hier keine passende Aufbau-Attacke lernen`,
   ckNoSetupSub: 'Als Sweeper setzt es auf starke Attacken; die Vorschläge achten auf Typen und Angriffswert.',
+  ckFree: (n, k) => (k === 1 ? `${n} hat einen freien Attacken-Platz` : `${n} hat ${k} freie Attacken-Plätze`),
+  ckFreeSub: (plan) => `Sein Plan: ${plan}. Zuerst kommen Attacken.`,
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
@@ -7141,6 +7145,7 @@ const CK_HEAL = [105, 355, 303, 135, 236, 235, 234, 668, 659, 208, 273, 156];
 const CK_UTIL = [446, 191, 390, 115, 113, 694, 269, 366, 433, 227, 432, 73, 164, 575, 215, 312, 270, 266, 476, 220, 182];
 const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
 const CK_ROLES = ['sweep', 'breaker', 'wall', 'support'];
+const CK_PLAN_ATK = { sweep: 3, breaker: 4, wall: 2, support: 2 }; // attacks in each role's plan
 // a member's role: the one chosen for it, else worked out from its base stats and the moves it has
 const ckRole = (mb) => (CK_ROLES.includes(mb.role) ? mb.role : ckRoleAuto(mb));
 function ckRoleAuto(mb) {
@@ -7283,17 +7288,29 @@ function teamCheck(team) {
   // undefined: no room
   const adds = team.map((mb) => 4 - mb.mv.filter(Boolean).length);
   const slot = (i, keepAtk) => {
-    if (adds[i] > 0) { adds[i]--; return null; }
+    if (adds[i] > 0) return null; // taken only once a suggestion goes there (fixWith)
     return atk[i].length > keepAtk ? weakest(i, atk[i]) : undefined;
   };
   const fixWith = (i, from, ids) => {
     if (from === undefined || (from && (isFixed(i, from) || isKept(i, from)))) return null;
     const can = ckUsable(team[i]), sug = ids.filter((id) => can.has(id) && !team[i].mv.includes(id)).map(mv).filter(Boolean).slice(0, 2);
     if (!sug.length) return null;
-    if (from) fixed.add(i + '|' + from.id);
+    if (from) fixed.add(i + '|' + from.id); else adds[i]--;
     return { i, from, sug };
   };
   const canAny = (i, ids) => { const can = ckUsable(team[i]); return ids.some((id) => can.has(id)); };
+  // free move slots (also a member with no moves at all): attacks first, as many as its role's plan wants,
+  // its own type first; set-up, status and recovery moves come from the role cards below
+  team.forEach((mb, i) => {
+    const free = adds[i], need = Math.min(free, Math.max(0, CK_PLAN_ATK[roles[i]] - atk[i].length));
+    if (!need) return;
+    const own = memberTypes(mb).filter((x) => x <= 18), stab = atk[i].some((o) => own.includes(o.type));
+    const sug = ckSuggest(mb, team, (o) => (stab ? 1 : own.includes(o.type) ? 1 : 0.15) * (hitsGap(o) ? 1.6 : 1), 3);
+    if (!sug.length) return;
+    adds[i]--;
+    sug.forEach((o) => offered.has(o.id) || offered.set(o.id, i));
+    F.push({ sev: 'warn', who: [mb.pid], title: t('ckFree', names[i], free), body: t('ckFreeSub', t('ckPlan', roles[i])), fixes: [{ i, from: null, sug }] });
+  });
 
   // 1. the same move on two or more members, and who gets more out of it
   const byMove = new Map();
@@ -7440,6 +7457,15 @@ function teamCheck(team) {
     });
   }
 
+  // a slot still free after all that (its role's move can't be learned here): a support move, else an attack
+  team.forEach((mb, i) => {
+    if (adds[i] <= 0 || F.some((x) => x.fixes.some((f) => f.i === i && !f.from))) return;
+    const free = adds[i], f = fixWith(i, null, CK_UTIL), sug = f ? f.sug : ckSuggest(mb, team, (o) => (hitsGap(o) ? 1.6 : 1), 2);
+    if (!sug.length) return;
+    if (!f) adds[i]--;
+    F.push({ sev: 'tip', who: [mb.pid], title: t('ckFree', names[i], free), body: t('ckFreeSub', t('ckPlan', roles[i])), fixes: [{ i, from: null, sug }] });
+  });
+
   // 5. only physical or only special attacks
   const attackers = atk.map((ms, i) => ({ i, ms })).filter((x) => x.ms.length);
   if (attackers.length >= 3) {
@@ -7532,9 +7558,10 @@ function teamCheckHtml(team) {
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
-  return `${rolesCard}${ckMetaHtml(team)}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
+  return `${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
   ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
-  ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}`;
+  ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}
+  ${ckMetaHtml(team)}`;
 }
 // a suggestion tapped: the move takes the old one's place
 function ckSwap(tm, b) {
