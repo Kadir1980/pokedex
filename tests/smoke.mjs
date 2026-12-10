@@ -116,6 +116,39 @@ const tests = [
     expect((await p.evaluate(() => localStorage.getItem('pdx.teams'))).includes('"pid":25'), 'Pikachu not saved in the team');
     return p;
   }],
+  ['team check: a shared move goes to whoever suits it, and a suggestion swaps in', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const teams = [{ id: 'tH', name: 'Check', game: 'hgss', mons: [M(6, [19, 53, 337, 163]), M(130, [19, 127, 57, 423]), M(131, [57, 58, 34])] }];
+    const p = await page(b, { game: 'hgss', teams, nav: { tab: 'team', st: { team: [['team', 'tH']] } } });
+    const v = top(p, 'team');
+    await v.locator('.card.ck').first().waitFor({ timeout: 10000 });
+    const txt = (await v.innerText()).replace(/\s+/g, ' ');
+    expect(/Glurak und Garados haben beide Fliegen/.test(txt), 'shared Fly not found: ' + txt.slice(0, 300));
+    expect(/Passt besser zu Garados/.test(txt), 'Fly should suit Gyarados (Attack)');
+    const btn = v.locator('[data-act=ckswap][data-i="0"][data-from="19"]').first();
+    const to = +(await btn.getAttribute('data-to'));
+    await btn.click();
+    await p.waitForTimeout(300);
+    const mv = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].mv);
+    expect(!mv.includes(19) && mv.includes(to), 'swap did not happen: ' + JSON.stringify(mv));
+    expect(!/Glurak und Garados haben beide Fliegen/.test(await v.innerText()), 'the card should be gone after the swap');
+    return p;
+  }],
+  ['team check: from four Tackles each to a balanced team by following the suggestions', async (b) => {
+    const team = [908, 911, 914, 445, 282, 823].map((pid) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv: [33, 33, 33, 33], iv: Array(6).fill(31), ev: Array(6).fill(0) }));
+    const p = await page(b, { teams: [{ id: 'tK', name: 'Tackle', game: 'sv', mons: team }], nav: { tab: 'team', st: { team: [['team', 'tK']] } } });
+    const v = top(p, 'team');
+    let n = 0;
+    for (; n < 50 && await v.locator('[data-act=ckswap]').count(); n++) { await v.locator('[data-act=ckswap]').first().click(); await p.waitForTimeout(80); }
+    expect(n < 50, 'the suggestions go round in circles');
+    const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(!mons.some((m) => m.mv.includes(33)), 'Tackle left: ' + JSON.stringify(mons.map((m) => m.mv)));
+    expect(mons.every((m) => new Set(m.mv).size === 4), 'a member ended with a move twice');
+    await p.locator('[data-act=tt][data-k=cov]').click();
+    await p.waitForTimeout(300);
+    expect(!(await v.locator('.covcell.gap').count()), 'types left that nobody hits super effectively');
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');

@@ -136,3 +136,21 @@ button.frow:active{background:var(--fill)}
 .tabbar button{font-size:10px}
 #toast{position:absolute;left:50%;bottom:calc(66px + var(--sb));z-index:45;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:rgba(30,30,32,.92);color:#fff;font:600 14px/1.3 var(--sans);text-align:center;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:370px){.seg[role=tablist] button{padding:0 3px;font-size:12px;letter-spacing:-.1px}}
+/* team check: one card per finding, suggestions to swap in */
+.card.ck{margin-top:12px;padding:12px 14px}
+.ckh{display:flex;align-items:flex-start;gap:10px}
+.ckh b{display:block;font:650 15.5px/1.3 var(--round)}
+.ckh p{margin:3px 0 0;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.ckh .tps{margin-top:5px}
+.ckic{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:11px;font:800 13px/1 var(--round);color:#fff;background:#2F6BD6}
+.ck.warn .ckic{background:#B86E00}
+.ckwho{flex:none;display:flex;margin:-4px -6px 0 0}
+.ckwho .spr+.spr{margin-left:-14px}
+.ckfix{display:flex;align-items:flex-start;gap:6px;margin-top:10px;padding-top:9px;border-top:.5px solid var(--line)}
+.ckfor{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
+.ckmv{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ckmv button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 6px;border-radius:10px;background:var(--fill);font:600 14px var(--sans);color:var(--ink)}
+.ckmv button svg{width:15px;height:15px;color:var(--accent)}
+.ckmv .tp{min-width:0}
+.ckok{margin-top:14px}

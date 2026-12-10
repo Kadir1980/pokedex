@@ -25,7 +25,7 @@ function renderTeams(v) {
     compare: () => push(viewCompare()),
   };
 }
-const TEAM_TABS = ['def', 'cov', 'stats', 'vs'];
+const TEAM_TABS = ['check', 'def', 'cov', 'stats', 'vs'];
 function viewTeam(id) { const v = View({ title: '', back: true, render: renderTeam, route: ['team', id], fresh: true }); v.id = id; return v; }
 function renderTeam(v) {
   const tm = teamById(v.id);
@@ -39,7 +39,7 @@ function renderTeam(v) {
   }
   const team = tm.mons;
   const tabs = isChamp() ? TEAM_TABS.filter((k) => k !== 'vs') : TEAM_TABS; // Champions has no trainers to face
-  const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'def';
+  const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
   const rules = isChamp() && team.length ? champRules(team) : [];
   if (team.some((mb) => mb.item) && canHold()) needItems(v);
@@ -52,6 +52,7 @@ function renderTeam(v) {
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
   else if (tab === 'vs') { needTrainerPics(v); body = teamVsHtml(tm); }
+  else if (tab === 'check') body = teamCheckHtml(team);
   else if (tab === 'def') body = teamDefense(team);
   else if (tab === 'cov') body = teamCoverage(team);
   else if (tab === 'stats') body = teamStatsHtml(team);
@@ -80,6 +81,7 @@ function renderTeam(v) {
     tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
+    ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
       const k = vsKey(GD.boss[+b.dataset.b]);
