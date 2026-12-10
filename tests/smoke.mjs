@@ -178,12 +178,25 @@ const tests = [
     const p = await page(b, { game: 'champions', teams: [{ id: 'tM', name: 'Meta', game: 'champions', mons }], nav: { tab: 'team', st: { team: [['team', 'tM']] } } });
     const v = top(p, 'team');
     await v.locator('.ckcov').waitFor({ timeout: 20000 });
+    // the meta threats come last, after the team's own findings
+    expect(await v.evaluate((el) => { const c = el.querySelector('.ckcov'), f = [...el.querySelectorAll('.card.ck:not(.ckthreat)')].pop(); return !f || !!(f.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'meta threats are not at the bottom');
     if (!(await v.locator('[data-act=ckmeta]').count())) return p; // a team that answers the whole meta has nothing to counter
     const before = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.map((m) => m.pid).join());
     await v.locator('[data-act=ckmeta]').first().click();
     await p.waitForTimeout(500);
     const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.map((m) => m.pid).join());
     expect(before !== after, 'the counter did not join the team');
+    return p;
+  }],
+  ['team check: a Pokémon without moves gets moves for its free slots', async (b) => {
+    const teams = [{ id: 'tE', name: 'Leer', game: 'sv', mons: [{ pid: 445, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv: [], iv: Array(6).fill(31), ev: Array(6).fill(0) }] }];
+    const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tE']] } } });
+    const v = top(p, 'team');
+    await v.locator('.card.ck').first().waitFor({ timeout: 10000 });
+    expect(/Knakrack hat 4 freie Attacken-Plätze/.test(await v.innerText()), 'free slots not found');
+    for (let k = 0; k < 4; k++) { await v.locator('[data-act=ckswap][data-from=""]').first().click(); await p.waitForTimeout(250); }
+    const mv = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].mv);
+    expect(mv.filter(Boolean).length === 4 && new Set(mv).size === 4, 'slots not filled: ' + JSON.stringify(mv));
     return p;
   }],
   ['settings, team backup and restore', async (b) => {
