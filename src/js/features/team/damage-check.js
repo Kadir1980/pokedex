@@ -65,8 +65,9 @@ function renderMember(v) {
   const tops = use && hold ? use[2].filter(([id]) => itemObj(id) && IG[G.id].set.has(id)) : [];
   const champ = mode === 'sp';
   const bf = v.state.bf === 'bss' ? 'bss' : 'vgc', builds = champ ? champBuildsOf(mb.pid, bf) : [];
+  if (champ && !builds.length && !champCached() && !v.state.chWhy) { v.state.chWhy = 1; champLoad().then((d) => d && refresh(v), () => {}); } // says why there is no build
   const setRow = champ ? `<h3 class="sh">${esc(t('chBuilds'))}</h3><div class="pad"><div class="seg" style="margin-top:0" role="group" aria-label="${esc(t('chBuilds'))}">${['vgc', 'bss'].map((k) => `<button data-act="bf" data-f="${k}" class="${k === bf ? 'on' : ''}" aria-pressed="${k === bf}">${esc(t(k === 'vgc' ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div>
-    ${builds.length ? `<div class="bstrip">${builds.map((b, k) => champBuildCard(b, k, 'cbuild')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}` : `<p class="note">${esc(t('chBuildsNone'))}</p>`}`
+    ${builds.length ? `<div class="bstrip">${builds.map((b, k) => champBuildCard(b, k, 'cbuild')).join('')}</div>${noteI(t('chBuildsShort'), t('chBuildsNote'))}` : `<p class="note">${esc(champNoBuilds(mb.pid))}</p>`}`
     : use ? `<div class="list"><button class="lrow" data-act="useset"><span class="ic" style="background:#2F6BD6">${ICON.star}</span><span class="grow">${esc(t('useSet'))}<small>${esc(t('useSetSub', setParts(), use[0], usageMonth()))}</small></span></button></div>` : '';
   const slider = (i) => {
     const isIv = set === 'iv' && mode !== 'sp';

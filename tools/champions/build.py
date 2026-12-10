@@ -651,7 +651,8 @@ def save_sheets(st, path):
 
 # ---------------------------------------------------------------- the game file (team builder)
 
-GAME_USAGE_MIN = 0.008  # Pokémon used on fewer teams than this get no usage entry
+GAME_USAGE_MIN = 0.001  # Pokémon used on fewer teams than this get no usage entry or build. 0.1 % of a ladder with
+                        # a million battles is still thousands of teams; the app marks builds under 1 % as less common
 CHOICE_LIKE = ('Choice Band', 'Choice Specs', 'Choice Scarf', 'Assault Vest')
 
 

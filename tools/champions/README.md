@@ -13,6 +13,8 @@ What it reads, fresh on every run:
   (`pkmn/smogon`: `data/stats/gen9championsvgc2026.json` and `gen9championsbattlestadiumsingles.json`,
   matched to their month and regulation through `smogon/latest.json`). The top 40 Pokémon of Doubles and
   Singles are kept with their moves, items, abilities, natures with stat points, and teammates.
+  For the team builder (`data/champions-game.json`) every Pokémon on at least 0.1 % of teams gets usage
+  numbers and up to four builds; the app marks builds under 1 % as less common.
 - **Season dates**: Bulbapedia's list of ranked seasons through the MediaWiki API, with Serebii's season
   pages as a fallback. New seasons are added; dates already in the file are never changed or removed.
 
