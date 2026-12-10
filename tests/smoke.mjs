@@ -141,6 +141,20 @@ const tests = [
     expect(!dialog && !(await p.locator('img[src="x"]').count()), 'team name was not escaped');
     return p;
   }],
+  ['my run with all battles: story path and the optional ones after the credits', async (b) => {
+    const p = await page(b, { game: 'hgss', nav: { tab: 'hub', st: { hub: [['page', 'run']] } } });
+    await p.evaluate(() => localStorage.setItem('pdx.run', JSON.stringify({ hgss: { step: 12, rules: { all: true } } })));
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached', timeout: 30000 });
+    await p.locator('.strow.cur').waitFor({ timeout: 10000 });
+    expect(await p.locator('.pcard', { hasText: 'Rot' }).count() === 1, 'Red missing from the battles after the credits');
+    // ticking off an optional battle leaves the story where it is
+    await p.locator('.pcard', { hasText: 'Rot' }).click();
+    await p.locator('.beatbtn').click();
+    const run = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.run')).hgss);
+    expect(run.step === 12 && Object.keys(run.x).length === 1, 'an optional battle moved the story: ' + JSON.stringify(run));
+    return p;
+  }],
   ['the best of 100 simulated battles can be watched again', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bsim]').click();

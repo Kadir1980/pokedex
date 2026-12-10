@@ -20,3 +20,24 @@
 .arow .dupe{opacity:.35}
 .rdate{flex:none;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 
+/* all battles: the story as a path of dots, the next one marked */
+.strow .sdot{flex:none;width:11px;height:11px;margin-right:-2px;border-radius:50%;border:2px solid var(--ink3);background:transparent}
+.strow.ok .sdot{border-color:var(--good);background:var(--good)}
+.strow.cur .sdot{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.strow.cur{background:color-mix(in srgb,var(--accent) 7%,var(--cell))}
+.strow.ok .grow{color:var(--ink2)}
+.strow .grow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slv{flex:none;font:700 14px/1 var(--round);color:var(--ink2);font-variant-numeric:tabular-nums}
+/* after the credits: a night-sky card with trainer cards to pick from, gold once beaten */
+.postg{margin:0 var(--gy) 0 var(--gx);padding:14px 0 6px;border-radius:16px;color:#F4EEDD;background:radial-gradient(120% 90% at 85% 0%,#3B2F63 0%,transparent 60%),linear-gradient(160deg,#211B3A,#12101E);box-shadow:inset 0 0 0 1px rgba(226,190,106,.28);overflow:hidden}
+.postg>p{margin:0 16px 4px;font-size:14px;line-height:1.35;color:rgba(244,238,221,.72)}
+.plane h4{display:flex;justify-content:space-between;margin:12px 16px 8px;font:700 12px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#E2BE6A}
+.plane h4 span{font-variant-numeric:tabular-nums;color:rgba(244,238,221,.6)}
+.pscroll{display:flex;gap:10px;padding:0 16px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pscroll::-webkit-scrollbar{display:none}
+.pcard{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;padding:12px 8px 10px;border-radius:14px;text-align:center;scroll-snap-align:start;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pcard:active{background:rgba(255,255,255,.12)}
+.pcard b{max-width:100%;font:700 14px/1.2 var(--round);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard small{max-width:100%;font-size:11.5px;line-height:1.25;color:rgba(244,238,221,.62);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard.ok{background:linear-gradient(170deg,rgba(226,190,106,.22),rgba(226,190,106,.06));box-shadow:inset 0 0 0 1.5px rgba(226,190,106,.7)}
+.pcard .pok{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px/1 var(--round);font-style:normal;color:#2A2140;background:#E2BE6A}

@@ -24,7 +24,7 @@ function gymList() {
   return GD.boss.map((b, i) => i).filter((i) => { if (VS_GROUP[GD.boss[i].c] !== 'gym') return false; const k = stepOf(i) ?? 'x' + i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 function upNextHtml(r) {
-  const nb = nextBoss(r), gyms = gymList();
+  const nb = nextFight(r), gyms = gymList();
   const done = gyms.filter((i) => isBeaten(i, r)).length;
   return `<h3 class="sh">${esc(t('upNext'))}<b>${done}/${gyms.length} ${esc(vsGroupName('gym'))}</b></h3>${nb >= 0 ? `<div class="list">${bossRow(nb, r)}<button class="lrow" data-act="beat" data-b="${nb}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>` : `<div class="card"><p class="txt">${esc(t('storyDone'))}</p></div>`}`;
 }
