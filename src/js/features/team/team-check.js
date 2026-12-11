@@ -115,11 +115,19 @@ Object.assign(T.en, {
   ckMtLackTeam: (p) => `Its worst matchup wins only ${p}.`,
   ckMtNote: 'Simulated one against one with the same AI on both sides; Champions is played in doubles, so treat it as a guide. Other games use the most used Pokémon and sets from Showdown at your team’s level.',
   ckMtTeamName: (n) => `Meta team ${n}`,
+  ckSumTitle: (n, w) => `${n} ${n === 1 ? 'hint' : 'hints'}, ${w} important`,
+  ckSumTop: 'Most important first:',
+  ckTeamGrp: 'Whole team',
+  ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
+  ckGrpWarn: (n) => `${n} important`,
+  ckGrpOk: 'all good',
+  ckGrpAll: 'Open all',
+  ckGrpNone: 'Close all',
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
   ckRoleMine: 'chosen by you',
-  ckRolesNote: 'Tap a Pokémon to choose its role yourself; the suggestions follow it.',
+  ckRolesNote: 'Tap a role to choose it yourself; the suggestions follow it.',
   ckItemDup: (it, a, n) => (n > 2 ? `${a} all hold ${it}` : `${a} both hold ${it}`),
   ckItemDupSub: 'In Champions each item may be used only once per team.',
   ckItemFits: (n, why) => `Best on ${n}: ${why}.`,
@@ -264,11 +272,19 @@ Object.assign(T.de, {
   ckMtLackTeam: (p) => `Das schwerste Duell gewinnt es nur zu ${p}.`,
   ckMtNote: 'Simuliert eins gegen eins, mit derselben KI auf beiden Seiten; Champions wird im Doppel gespielt, nimm es also als Richtwert. In anderen Spielen nutzt der Test die meistgenutzten Pokémon und Sets von Showdown auf dem Level deines Teams.',
   ckMtTeamName: (n) => `Meta-Team ${n}`,
+  ckSumTitle: (n, w) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}, davon ${w} wichtig`,
+  ckSumTop: 'Das Wichtigste zuerst:',
+  ckTeamGrp: 'Ganzes Team',
+  ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
+  ckGrpWarn: (n) => `${n} wichtig`,
+  ckGrpOk: 'alles gut',
+  ckGrpAll: 'Alle aufklappen',
+  ckGrpNone: 'Alle zuklappen',
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
   ckRoleMine: 'selbst gewählt',
-  ckRolesNote: 'Tippe auf ein Pokémon, um seine Rolle selbst zu wählen; die Vorschläge richten sich danach.',
+  ckRolesNote: 'Tippe auf eine Rolle, um sie selbst zu wählen; die Vorschläge richten sich danach.',
   ckItemDup: (it, a, n) => (n > 2 ? `${a} tragen alle ${it}` : `${a} tragen beide ${it}`),
   ckItemDupSub: 'In Champions darf jedes Item pro Team nur einmal vorkommen.',
   ckItemFits: (n, why) => `Am besten bei ${n}: ${why}.`,
@@ -903,19 +919,51 @@ function ckRunBanner(tm) {
 }
 function teamCheckHtml(team, tm) {
   const { F, anyAtk, roles } = teamCheck(team);
-  const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))}</span>
-    <div class="ckmv">${f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
-  const spreadRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv"><button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button></div></div></div>`;
-  const abRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv">${f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
-  const teraRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv">${f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
-  const fixRow = (f) => f.abils ? abRow(f) : f.tera ? teraRow(f) : f.spread ? spreadRow(f) : f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
-    <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
+  // the buttons of one suggestion row (the overview uses the first one)
+  const chips = (f) => f.abils ? f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`)
+    : f.tera ? f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`)
+    : f.spread ? [`<button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button>`]
+    : f.items ? f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`)
+    : f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`);
+  const forText = (f) => f.items ? (f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))
+    : f.abils || f.tera || f.spread ? monName(team[f.i].pid)
+    : f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid));
+  const fixRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(forText(f))}</span><div class="ckmv">${chips(f).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
-  const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
-  return `${tm ? ckRunBanner(tm) : ''}${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
-  ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
+  // which group a finding belongs to: the one member it is about, else the whole team
+  const groupOf = (x) => {
+    const is = [...new Set(x.fixes.map((f) => f.i))];
+    if (is.length === 1 && (x.who.length <= 1 || x.who.every((p) => p === team[is[0]].pid))) return is[0];
+    if (!x.fixes.length && x.who.length === 1) { const i = team.findIndex((mb) => mb.pid === x.who[0]); if (i >= 0) return i; }
+    return -1;
+  };
+  const prio = (x) => (x.sev === 'warn' ? 2 : 1) + (x.fixes.length ? 0.5 : 0);
+  const order = F.map((x, k) => ({ x, k, g: groupOf(x) }));
+  const top = order.filter((o) => o.x.fixes.length).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k).slice(0, 3);
+  const nWarn = F.filter((x) => x.sev === 'warn').length;
+  const sum = F.length ? `<div class="card cksum"><b class="cksumh">${esc(t('ckSumTitle', F.length, nWarn))}</b>${top.length ? `<small>${esc(t('ckSumTop'))}</small>${top.map(({ x }) => { const f = x.fixes[0]; return `<div class="cksrow">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span>${esc(x.title)}</span><div class="ckmv">${chips(f)[0]}</div></div></div>`; }).join('')}` : ''}</div>`
+    : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`;
+  const open = CK_OPEN.get(tm ? tm.id : '') || ckOpen0(team);
+  const teamCards = order.filter((o) => o.g < 0).map((o) => o.x);
+  const groupHtml = (i) => {
+    const xs = order.filter((o) => o.g === i).map((o) => o.x), mb = team[i], w = xs.filter((x) => x.sev === 'warn').length, on = open.has(i);
+    return `<div class="ckgrp${on ? ' on' : ''}"><div class="ckgh"><button class="ckgt" data-act="ckgrp" data-g="${i}" aria-expanded="${on}">${spr(mb.pid, 36, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(xs.length ? t('ckGrpCount', xs.length) : t('ckGrpOk'))}${w ? ` · <span class="ckgw">${esc(t('ckGrpWarn', w))}</span>` : ''}</small></span>${ICON.chev}</button><button class="ckrk ${roles[i]}" data-act="ckrole" data-i="${i}" aria-label="${esc(t('ckRolePick', monName(mb.pid)))}">${esc(t('ckRoleName', roles[i]))}${CK_ROLES.includes(mb.role) ? ' ·' : ''}</button></div>${on ? `<div class="ckgb ckgm"><p class="note ckplan">${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</p>${xs.map(card).join('')}</div>` : ''}</div>`;
+  };
+  const teamGrp = teamCards.length ? `<div class="ckgrp${open.has('team') ? ' on' : ''}"><div class="ckgh"><button class="ckgt" data-act="ckgrp" data-g="team" aria-expanded="${open.has('team')}"><span class="ckteam">${team.slice(0, 3).map((mb) => spr(mb.pid, 28)).join('')}</span><span class="grow"><b>${esc(t('ckTeamGrp'))}</b><small>${esc(t('ckGrpCount', teamCards.length))}</small></span>${ICON.chev}</button></div>${open.has('team') ? `<div class="ckgb">${teamCards.map(card).join('')}</div>` : ''}</div>` : '';
+  return `${tm ? ckRunBanner(tm) : ''}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}${sum}
+  ${F.length ? `<div class="ckall"><button class="linkbtn" data-act="ckgrp" data-g="all">${esc(t(team.every((_, i) => open.has(i)) ? 'ckGrpNone' : 'ckGrpAll'))}</button></div>` : ''}${teamGrp}${team.map((_, i) => groupHtml(i)).join('')}<p class="note ckrnote">${esc(t('ckRolesNote'))}</p>
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}
   ${ckMetaHtml(team)}${tm ? ckMetaTestHtml(tm) : ''}`;
+}
+// which groups are open on the Check tab, per team (the whole-team group starts open)
+const CK_OPEN = new Map();
+// a team of one has nothing to fold away
+const ckOpen0 = (team) => new Set(team.length === 1 ? ['team', 0] : ['team']);
+function ckToggle(tm, g) {
+  let s = CK_OPEN.get(tm.id) || ckOpen0(tm.mons);
+  if (g === 'all') s = tm.mons.every((_, i) => s.has(i)) ? new Set() : new Set(['team', ...tm.mons.map((_, i) => i)]);
+  else { const k = g === 'team' ? 'team' : +g; if (s.has(k)) s.delete(k); else s.add(k); }
+  CK_OPEN.set(tm.id, s);
 }
 // a suggestion tapped: the move takes the old one's place
 function ckSwap(tm, b) {
