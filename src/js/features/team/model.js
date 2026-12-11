@@ -114,7 +114,7 @@ function coverage(team) {
   });
 }
 const sharedWeak = (rows) => rows.filter((r) => r.weak >= 3 || (r.weak >= 2 && r.res === 0));
-function teamSuggestions(team) {
+function teamSuggestions(team, n = 6) {
   const rows = defTable(team);
   const weak = sharedWeak(rows).map((r) => r.at);
   const cov = team.some((mb) => memberMoves(mb).some(isAttack)) ? coverage(team).filter((c) => c.best < 2).map((c) => c.dt) : [];
@@ -141,6 +141,6 @@ function teamSuggestions(team) {
   }
   out.sort((a, c) => c.score - a.score);
   const seen = new Set();
-  return out.filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (seen.has(ch)) return false; seen.add(ch); return true; }).slice(0, 6);
+  return out.filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (seen.has(ch)) return false; seen.add(ch); return true; }).slice(0, n);
 }
 

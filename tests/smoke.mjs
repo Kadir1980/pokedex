@@ -175,6 +175,7 @@ const tests = [
     const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
     expect(!mons.some((m) => m.mv.includes(33)), 'Tackle left: ' + JSON.stringify(mons.map((m) => m.mv)));
     expect(mons.every((m) => m.item && m.ev.some(Boolean)), 'items or EVs missing after improving');
+    expect(mons.map((m) => m.pid).join() === team.map((m) => m.pid).join(), 'Improve all swapped a Pokémon');
     expect(/Änderungen gemacht/.test(await v.locator('.cklog summary').innerText()), 'no list of changes');
     await v.locator('[data-act=ckundo]').click();
     await p.waitForTimeout(400);
@@ -237,6 +238,24 @@ const tests = [
     v = top(p, 'team');
     await v.locator('.ckrun').waitFor({ timeout: 10000 });
     expect(/Wettkampf-Team/.test(await v.locator('.ckrun').innerText()) && /„Run“/.test(await v.locator('.ckrun').innerText()), 'second team is not competitive');
+    return p;
+  }],
+  ['team check: three of a type offers a Pokémon in place of the one that fits worst', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const mons = [M(998, [556, 862, 89, 349]), M(975, [556, 710, 484, 187]), M(873, [58, 405, 483, 202]), M(130, [127, 349, 89, 423]), M(445, [89, 337, 444, 14]), M(1000, [874, 247, 417, 105])];
+    const p = await page(b, { teams: [{ id: 'tI', name: 'Eis', game: 'sv', mons }], nav: { tab: 'team', st: { team: [['team', 'tI']] } } });
+    const v = top(p, 'team');
+    await openAll(v);
+    const card = v.locator('.card.ck', { hasText: '3 Pokémon vom Typ Eis' });
+    expect(/könnte Platz machen für/.test(await card.innerText()), 'no swap offered for three Ice types');
+    const chip = card.locator('[data-act=ckswapmon]').first(), r = +(await chip.getAttribute('data-r')), to = +(await chip.getAttribute('data-cp'));
+    await chip.click();
+    await p.waitForTimeout(400);
+    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(after[r].pid === to && after[r].mv.filter(Boolean).length > 0, 'the new Pokémon did not take the place: ' + JSON.stringify(after[r]));
+    await v.locator('[data-act=ckundo]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(([k, pid]) => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[k].pid === pid, [r, mons[r].pid]), 'undo did not bring the Pokémon back');
     return p;
   }],
   ['team check: items that fit the moves, and an item swap', async (b) => {
