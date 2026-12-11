@@ -132,6 +132,7 @@ const tests = [
     const txt = (await v.innerText()).replace(/\s+/g, ' ');
     expect(/Glurak und Garados haben beide Fliegen/.test(txt), 'shared Fly not found: ' + txt.slice(0, 300));
     expect(/Passt besser zu Garados/.test(txt), 'Fly should suit Gyarados (Attack)');
+    expect(/Stärke \d+/.test(await v.locator('.ckwhy').first().innerText()), 'no reason under a suggested move');
     const btn = v.locator('[data-act=ckswap][data-i="0"][data-from="19"]').first();
     const to = +(await btn.getAttribute('data-to'));
     await btn.click();
