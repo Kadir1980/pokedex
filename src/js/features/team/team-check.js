@@ -89,6 +89,32 @@ Object.assign(T.en, {
   ckTeraAtk: (ty) => `Attack: ${ty}`,
   ckTeraDef: (ty) => `Defense: ${ty}`,
   teraType: 'Tera Type', teraNone: 'None',
+  ckMt: 'Meta test',
+  ckMtSub: (n) => `${n} teams from the meta, 100 simulated battles each against your team, then an overview of what works and what's missing.`,
+  ckMtStart: (n) => `Run the meta test (${n} × 100 battles)`,
+  ckMtRun: (k, n, d) => `Team ${k} of ${n} · ${d}/100`,
+  ckMtOld: 'Your team changed since the last test.',
+  ckMtAgain: 'Test again',
+  ckMtTotal: (w, n) => `${w} of ${n} battles won`,
+  ckMtGood: 'Strong against the meta: most teams struggle with yours.',
+  ckMtMid: 'Even against the meta: it wins some matchups and loses others.',
+  ckMtBad: 'The meta is hard on this team: see below where it loses.',
+  ckMtTeams: 'Matchups, hardest first',
+  ckMtMine: 'Your Pokémon',
+  ckMtCarry: 'carries the team',
+  ckMtWeak: 'weak link',
+  ckMtThreats: 'Hurts you most',
+  ckMtThreatRow: (ko, k) => `⌀ ${ko} KOs on your team · in ${k} ${k === 1 ? 'team' : 'teams'}`,
+  ckMtWorks: 'What works',
+  ckMtLacks: 'What is missing',
+  ckMtWorkRow: (n, ko) => `${n} wins its fights: ⌀ ${ko} KOs per battle.`,
+  ckMtSurvive: (n, p) => `${n} usually lasts: faints in only ${p} of battles.`,
+  ckMtLackRow: (n, p) => `${n} adds little: faints in ${p} of battles and rarely knocks anything out.`,
+  ckMtLackThreat: (n) => `Nobody on your team handles ${n} well.`,
+  ckMtSeeMeta: 'Counters for these are listed under Meta threats.',
+  ckMtLackTeam: (p) => `Its worst matchup wins only ${p}.`,
+  ckMtNote: 'Simulated one against one with the same AI on both sides; Champions is played in doubles, so treat it as a guide. Other games use the most used Pokémon and sets from Showdown at your team’s level.',
+  ckMtTeamName: (n) => `Meta team ${n}`,
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
@@ -212,6 +238,32 @@ Object.assign(T.de, {
   ckTeraAtk: (ty) => `Angriff: ${ty}`,
   ckTeraDef: (ty) => `Abwehr: ${ty}`,
   teraType: 'Tera-Typ', teraNone: 'Keiner',
+  ckMt: 'Meta-Test',
+  ckMtSub: (n) => `${n} Teams aus der Meta, je 100 simulierte Kämpfe gegen dein Team, danach ein Überblick, was funktioniert und was fehlt.`,
+  ckMtStart: (n) => `Meta-Test starten (${n} × 100 Kämpfe)`,
+  ckMtRun: (k, n, d) => `Team ${k} von ${n} · ${d}/100`,
+  ckMtOld: 'Dein Team hat sich seit dem letzten Test geändert.',
+  ckMtAgain: 'Neu testen',
+  ckMtTotal: (w, n) => `${w} von ${n} Kämpfen gewonnen`,
+  ckMtGood: 'Stark gegen die Meta: Die meisten Teams tun sich mit deinem schwer.',
+  ckMtMid: 'Ausgeglichen gegen die Meta: Manche Duelle gewinnt es, andere verliert es.',
+  ckMtBad: 'Die Meta macht diesem Team das Leben schwer: Unten steht, wo es verliert.',
+  ckMtTeams: 'Duelle, schwerstes zuerst',
+  ckMtMine: 'Deine Pokémon',
+  ckMtCarry: 'trägt das Team',
+  ckMtWeak: 'Schwachstelle',
+  ckMtThreats: 'Setzt dir am meisten zu',
+  ckMtThreatRow: (ko, k) => `⌀ ${ko} K.O. gegen dein Team · in ${k} ${k === 1 ? 'Team' : 'Teams'}`,
+  ckMtWorks: 'Was funktioniert',
+  ckMtLacks: 'Was fehlt',
+  ckMtWorkRow: (n, ko) => `${n} gewinnt seine Duelle: ⌀ ${ko} K.O. pro Kampf.`,
+  ckMtSurvive: (n, p) => `${n} hält meist durch: fällt nur in ${p} der Kämpfe.`,
+  ckMtLackRow: (n, p) => `${n} bringt wenig: fällt in ${p} der Kämpfe und besiegt kaum etwas.`,
+  ckMtLackThreat: (n) => `Gegen ${n} hat niemand in deinem Team eine gute Antwort.`,
+  ckMtSeeMeta: 'Konter dafür stehen unter Meta-Gefahren.',
+  ckMtLackTeam: (p) => `Das schwerste Duell gewinnt es nur zu ${p}.`,
+  ckMtNote: 'Simuliert eins gegen eins, mit derselben KI auf beiden Seiten; Champions wird im Doppel gespielt, nimm es also als Richtwert. In anderen Spielen nutzt der Test die meistgenutzten Pokémon und Sets von Showdown auf dem Level deines Teams.',
+  ckMtTeamName: (n) => `Meta-Team ${n}`,
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
@@ -863,7 +915,7 @@ function teamCheckHtml(team, tm) {
   return `${tm ? ckRunBanner(tm) : ''}${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
   ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}
-  ${ckMetaHtml(team)}`;
+  ${ckMetaHtml(team)}${tm ? ckMetaTestHtml(tm) : ''}`;
 }
 // a suggestion tapped: the move takes the old one's place
 function ckSwap(tm, b) {
@@ -1013,4 +1065,100 @@ function pickTera(mb, done) {
     closeSheet();
     done();
   });
+}
+
+/* ---------------- meta test ----------------
+   Several meta teams play 100 simulated battles each against your team: in Champions the highest-rated real
+   teams, elsewhere teams of the most used Pokémon on Showdown with their most used sets at your team's level.
+   The overview: wins per matchup, each of your Pokémon's knock-outs and faints, the opposing Pokémon that hurt
+   you most, and what works and what is missing. Results stay for the session, per team. */
+const CK_MT = new Map();
+const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera]));
+const ckSp = (s) => { const a = String(s || '').split('/').map(Number); const o = {}; BSTAT.forEach((k, i) => { o[k] = spToEv(a[i] || 0); }); return o; };
+function ckMetaTeams(tm) {
+  if (isChamp()) {
+    return (CGD && CGD.teams ? CGD.teams : []).slice().sort((a, b) => (b.r || 0) - (a.r || 0)).slice(0, 8).map((T, k) => ({
+      name: t('ckMtTeamName', k + 1),
+      pids: T.sets.map((x) => CHPID.get(x.s) || chMon(x.s).pid || 0),
+      sets: T.sets.map((x) => ({ pid: CHPID.get(x.s) || chMon(x.s).pid || 0, species: x.s, form: '', level: 50, moves: x.m, ability: x.a || '', item: x.i || '', nature: x.n || 'Serious', evs: ckSp(x.sp), ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } })),
+    }));
+  }
+  const u = USAGE[usageKey()];
+  if (!u) return [];
+  const lv = Math.max(...tm.mons.map((mb) => mb.lv || 50));
+  const all = Object.entries(u.p).map(([pid, e]) => [+pid, e]).filter(([pid]) => MON.has(pid) && GD.learn[pid] && inGame(MON.get(pid).sid));
+  // the usual tier (OU) when it has enough Pokémon, so legendaries of Ubers don't fill every team
+  const ou = all.filter(([, e]) => /\bOU\b/.test(e[0]));
+  const pool = (ou.length >= 12 ? ou : all).sort((a, b) => b[1][1] - a[1][1]).slice(0, 24);
+  const nT = Math.min(4, Math.floor(pool.length / 6)), out = [];
+  for (let k = 0; k < nT; k++) {
+    const mons = pool.filter((_, j) => j % nT === k).slice(0, 6).map(([pid, e]) => { const mb = newMember(pid, lv); applySet(mb, e); return mb; });
+    out.push({ name: t('ckMtTeamName', k + 1), pids: mons.map((mb) => mb.pid), sets: mons.map((mb) => ({ ...memberSet(mb, tm.game), pid: mb.pid })) });
+  }
+  return out;
+}
+function ckMetaTest(tm, v) {
+  const teams = ckMetaTeams(tm), eng = battleEngine(), gid = tm.game === CHAMP ? CHAMP : tm.game;
+  if (!teams.length) return;
+  const run = { key: ckMtKey(tm), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false };
+  CK_MT.set(tm.id, run);
+  const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  const p1 = engineSets(tm, gid);
+  const next = (k) => {
+    if (CK_MT.get(tm.id) !== run) return;
+    if (k >= teams.length) { run.done = true; redraw(); return; }
+    run.cur = k; run.prog = 0;
+    const msg = { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
+    const off = eng.on((m) => {
+      if (m.id !== id) return;
+      if (m.t === 'progress') { run.prog = m.done; if (m.done % 20 === 0) redraw(); }
+      else if (m.t === 'autoDone') { off(); run.rows[k] = { wins: m.wins, n: m.n, per: simPer(msg, m) }; redraw(); next(k + 1); }
+      else if (m.t === 'error') { off(); run.done = true; run.err = m.msg; redraw(); }
+    });
+    eng.send({ t: 'auto', id, n: 100, ...msg });
+  };
+  next(0);
+  redraw();
+}
+function ckMetaTestHtml(tm) {
+  if (!tm.mons.length || !tm.mons.some((mb) => mb.mv.some(Boolean))) return '';
+  const teams = isChamp() ? (CGD && CGD.teams ? Math.min(8, CGD.teams.length) : 0) : USAGE[usageKey()] ? 4 : 0;
+  if (!teams) return '';
+  const run = CK_MT.get(tm.id), head = `<h3 class="sh">${esc(t('ckMt'))}</h3>`;
+  const startBtn = (label) => `<div class="pad"><button class="btn mtbtn" data-act="ckmt">${esc(label)}</button></div>`;
+  if (!run) return `${head}<p class="note">${esc(t('ckMtSub', teams))}</p>${startBtn(t('ckMtStart', teams))}`;
+  if (!run.done) {
+    const f = Math.round(((run.cur * 100 + run.prog) / (run.teams.length * 100)) * 100);
+    return `${head}<div class="card mtrun"><span>${esc(t('ckMtRun', run.cur + 1, run.teams.length, run.prog))}</span><span class="mtbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${f}" aria-label="${esc(t('ckMt'))}"><i style="width:${f}%"></i></span></div>`;
+  }
+  const rows = run.rows.map((r, k) => (r ? { ...r, k } : null)).filter(Boolean);
+  if (!rows.length) return `${head}<p class="note">${esc(run.err || t('battleNoEngine'))}</p>${startBtn(t('ckMtAgain'))}`;
+  const P = (x) => pct(Math.round(x * 100)), W = rows.reduce((a, r) => a + r.wins, 0), N = rows.reduce((a, r) => a + r.n, 0), rate = W / N;
+  // your Pokémon over all battles
+  const mine = tm.mons.map((mb, i) => { let ko = 0, down = 0; rows.forEach((r) => { const x = r.per && r.per.p1[i]; if (x) { ko += x.ko; down += x.down; } }); return { pid: mb.pid, ko: ko / N, down: down / N }; });
+  const carry = mine.slice().sort((a, b) => b.ko - a.ko)[0], weak = mine.slice().sort((a, b) => (b.down - b.ko) - (a.down - a.ko))[0];
+  // opposing Pokémon: knock-outs on your team per battle they were in
+  const foes = new Map();
+  rows.forEach((r) => (r.per ? r.per.p2 : []).forEach((x) => { if (!x.pid || !MON.has(x.pid)) return; const f = foes.get(x.pid) || { pid: x.pid, ko: 0, n: 0, k: 0 }; f.ko += x.ko; f.n += r.n; f.k++; foes.set(x.pid, f); }));
+  const threats = [...foes.values()].map((f) => ({ ...f, avg: f.ko / f.n })).sort((a, b) => b.avg - a.avg).slice(0, 3);
+  const old = run.key !== ckMtKey(tm);
+  const verdict = rate >= 0.6 ? t('ckMtGood') : rate >= 0.4 ? t('ckMtMid') : t('ckMtBad');
+  const works = [], lacks = [];
+  mine.slice().sort((a, b) => b.ko - a.ko).forEach((x) => { if (x.ko >= 1.1) works.push(t('ckMtWorkRow', monName(x.pid), num1(x.ko))); else if (x.down <= 0.5) works.push(t('ckMtSurvive', monName(x.pid), P(x.down))); });
+  mine.forEach((x) => { if (x.down >= 0.9 && x.ko < 0.5) lacks.push(t('ckMtLackRow', monName(x.pid), P(x.down))); });
+  const hard = threats.filter((x) => x.avg >= 1.2);
+  hard.forEach((x) => lacks.push(t('ckMtLackThreat', monName(x.pid))));
+  if (hard.length && isChamp()) lacks.push(t('ckMtSeeMeta'));
+  const worst = rows.slice().sort((a, b) => a.wins / a.n - b.wins / b.n)[0];
+  if (worst && worst.wins / worst.n < 0.35) lacks.push(t('ckMtLackTeam', P(worst.wins / worst.n)));
+  const list = (xs) => `<ul class="mtlist">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const monRow = (x) => `<div class="bsrow">${spr(x.pid, 32)}<span class="grow"><b>${esc(monName(x.pid))}${x === carry && x.ko >= 0.8 ? ` <span class="tag mtok">${esc(t('ckMtCarry'))}</span>` : x === weak && x.down >= 0.8 ? ` <span class="tag mtno">${esc(t('ckMtWeak'))}</span>` : ''}</b><small>${esc(t('bSimRow', num1(x.ko), P(x.down)))}</small></span></div>`;
+  return `${head}${old ? `<p class="note">${esc(t('ckMtOld'))}</p>` : ''}
+  <div class="card mtsum"><b class="mtpct">${esc(P(rate))}</b><span><b>${esc(t('ckMtTotal', W, N))}</b><small>${esc(verdict)}</small></span></div>
+  ${works.length ? `<h3 class="sh">${esc(t('ckMtWorks'))}</h3><div class="card mtcard">${list(works)}</div>` : ''}
+  ${lacks.length ? `<h3 class="sh">${esc(t('ckMtLacks'))}</h3><div class="card mtcard">${list(lacks)}</div>` : ''}
+  <h3 class="sh">${esc(t('ckMtTeams'))}</h3><div class="card bcmp">${rows.slice().sort((a, b) => a.wins / a.n - b.wins / b.n).map((r) => `<div class="bsrow"><span class="bcmon">${run.teams[r.k].pids.map((p) => (p ? spr(p, 26) : '')).join('')}</span><span class="grow"><b>${esc(run.teams[r.k].name)}</b><small>${esc(t('battleSimRes', r.wins, r.n))}</small></span><b class="bcpct">${esc(P(r.wins / r.n))}</b></div>`).join('')}</div>
+  <h3 class="sh">${esc(t('ckMtMine'))}</h3><div class="card bsper">${mine.map(monRow).join('')}</div>
+  ${threats.length ? `<h3 class="sh">${esc(t('ckMtThreats'))}</h3><div class="card bsper">${threats.map((x) => `<div class="bsrow">${spr(x.pid, 32)}<span class="grow"><b>${esc(monName(x.pid))}</b><small>${esc(t('ckMtThreatRow', num1(x.avg), x.k))}</small></span></div>`).join('')}</div>` : ''}
+  ${noteI(t('ckMt'), t('ckMtNote'))}${startBtn(t('ckMtAgain'))}`;
 }
