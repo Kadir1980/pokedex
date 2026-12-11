@@ -75,6 +75,7 @@ Object.assign(T.en, {
   ckSugRole: (r) => `fills a missing role: ${r}`,
   ckRunOn: (b) => `Fits your run: only moves, TMs, items and Pokémon you can have before ${b}.`,
   ckRunOnEnd: 'Fits your run: only moves, TMs, items and Pokémon you can have by now.',
+  ckLvOn: (l, b) => `Fits level ${l}: only moves, TMs, items and Pokémon you can have before ${b}. With “My run” on, this follows your real progress.`,
   ckRunAll: 'Show everything',
   ckRunUse: 'Only what I can have',
   ckAbil: (n, a, b) => `${b} would suit ${n} better than ${a}`,
@@ -195,6 +196,7 @@ Object.assign(T.de, {
   ckSugRole: (r) => `füllt eine fehlende Rolle: ${r}`,
   ckRunOn: (b) => `Passend zu deinem Durchlauf: nur Attacken, TMs, Items und Pokémon, die du vor ${b} haben kannst.`,
   ckRunOnEnd: 'Passend zu deinem Durchlauf: nur Attacken, TMs, Items und Pokémon, die du jetzt haben kannst.',
+  ckLvOn: (l, b) => `Passend zu Level ${l}: nur Attacken, TMs, Items und Pokémon, die du vor ${b} haben kannst. Mit „Mein Durchlauf“ richtet es sich nach deinem echten Fortschritt.`,
   ckRunAll: 'Alles zeigen',
   ckRunUse: 'Nur, was ich haben kann',
   ckAbil: (n, a, b) => `${b} passt besser zu ${n} als ${a}`,
@@ -371,12 +373,22 @@ function ckValue(mb, o, st) {
    team page for the team being checked; null means everything counts. */
 let CK_RUN = null;
 const CK_LUCK = /mom'?s savings|pok[ée]walker|steps|lottery|loto|mystery gift|event|serial code|game sync|wonder trade|link trade|home\b|random/i;
+// the story position to judge by: your run when it is on (and this is its team); otherwise estimated from the
+// team's level, as the last big battle a team of that level could have won. A team all at level 50 or 100 is a
+// competitive team, not a playthrough: no estimate.
+function ckProgress(tm) {
+  if (isChamp() || !tm || !tm.mons.length || !runData()) return null;
+  const lvs = tm.mons.map((mb) => mb.lv || 5), A = Math.max(5, ...lvs), r = runOf();
+  if (runOn() && (r.t0 || r.step >= 0) && !(r.team && r.team !== tm.id)) return { src: 'run', r, A };
+  if (lvs.every((l) => l === 50) || lvs.every((l) => l === 100)) return null;
+  let step = -1;
+  GD.boss.forEach((b, i) => { if (!MAJOR.has(b.c) || fightKind(i) !== 'story') return; const k = stepOf(i); if (k != null && k > step && capOf(i) <= A + 2) step = k; });
+  return { src: 'lv', r: Object.assign(r, { step }), A };
+}
 function ckRunFor(tm) {
-  if (isChamp() || !tm || store.get('ckrun', true) === false || !runAvail()) return null;
-  const r = runOf();
-  if (!(r.t0 || r.step >= 0) || (r.team && r.team !== tm.id)) return null;
-  const nb = nextBoss(r), lim = nb >= 0 ? stepOf(nb) : Infinity;
-  return { lim, nb, A: Math.max(5, ...tm.mons.map((mb) => mb.lv || 5)), starter: teamStarter(tm) };
+  const pg = store.get('ckrun', true) === false ? null : ckProgress(tm), nb = pg ? nextBoss(pg.r) : -1;
+  if (!pg || nb < 0) return null; // past the last big battle everything counts
+  return { lim: stepOf(nb), nb, A: pg.A, starter: teamStarter(tm), src: pg.src };
 }
 // the earliest story step at which an item (key: item id) or TM (key: 'm' + move id) turns up: its exact spots,
 // its shops and Serebii's places, each matched to a place with a story position; null when none matches
@@ -826,11 +838,10 @@ function teamCheck(team) {
 }
 
 function ckRunBanner(tm) {
-  if (isChamp() || !runAvail()) return '';
-  const r = runOf();
-  if (!(r.t0 || r.step >= 0) || (r.team && r.team !== tm.id)) return '';
-  const on = !!CK_RUN;
-  const txt = on ? (CK_RUN.nb >= 0 ? t('ckRunOn', bossName(GD.boss[CK_RUN.nb].n)) : t('ckRunOnEnd')) : '';
+  const pg = ckProgress(tm);
+  if (!pg || nextBoss(pg.r) < 0) return '';
+  const on = !!CK_RUN, b = on ? bossName(GD.boss[CK_RUN.nb].n) : '';
+  const txt = !on ? '' : pg.src === 'lv' ? t('ckLvOn', pg.A, b) : t('ckRunOn', b);
   return `<div class="ckrun">${on ? `<p>${esc(txt)}</p>` : ''}<button class="linkbtn" data-act="ckrun">${esc(on ? t('ckRunAll') : t('ckRunUse'))}</button></div>`;
 }
 function teamCheckHtml(team, tm) {

@@ -235,6 +235,18 @@ const tests = [
     expect(mons[1].ab === 37 && mons[0].tera > 0, 'ability or Tera not set: ' + JSON.stringify(mons.map((m) => [m.ab, m.tera])));
     return p;
   }],
+  ['team check without a run: progress estimated from the level', async (b) => {
+    const teams = [{ id: 'tU', name: 'Team 1', game: 'usum', mons: [{ pid: 725, lv: 6, nat: 'Hardy', ab: 0, item: 0, mv: [10, 45, 52], iv: Array(6).fill(31), ev: Array(6).fill(0) }] }];
+    const p = await page(b, { game: 'usum', teams, nav: { tab: 'team', st: { team: [['team', 'tU']] } } });
+    const v = top(p, 'team');
+    await v.locator('.ckrun').waitFor({ timeout: 10000 });
+    expect(/Level 6/.test(await v.locator('.ckrun').innerText()), 'no level estimate shown');
+    const to = await v.locator('[data-act=ckswap]').evaluateAll((bs) => bs.map((x) => +x.dataset.to));
+    expect(!to.includes(200), 'Outrage offered at level 6: ' + to);
+    const sug = await v.locator('.sugrow [data-act=addsug]').evaluateAll((bs) => bs.map((x) => +x.dataset.p));
+    expect(!sug.includes(473), 'Mamoswine suggested at level 6');
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');
