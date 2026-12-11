@@ -204,6 +204,23 @@ const tests = [
     expect(mv.filter(Boolean).length === 4 && new Set(mv).size === 4, 'slots not filled: ' + JSON.stringify(mv));
     return p;
   }],
+  ['team check during a run: only what you can have by now', async (b) => {
+    const teams = [{ id: 'tQ', name: 'Run', game: 'hgss', mons: [{ pid: 156, lv: 14, nat: 'Hardy', ab: 0, item: 0, mv: [], iv: Array(6).fill(31), ev: Array(6).fill(0) }] }];
+    const p = await page(b, { game: 'hgss', teams, nav: { tab: 'team', st: { team: [['team', 'tQ']] } } });
+    await p.evaluate(() => { localStorage.setItem('pdx.run', JSON.stringify({ hgss: { step: 2, t0: Date.now(), x: {} } })); });
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    const v = top(p, 'team');
+    await v.locator('.ckrun').waitFor({ timeout: 10000 });
+    await v.locator('[data-act=ckswap]').first().waitFor();
+    const to = await v.locator('[data-act=ckswap]').evaluateAll((bs) => bs.map((x) => +x.dataset.to));
+    expect(!to.includes(126) && !to.includes(411), 'Fire Blast or Focus Blast offered at the start of a run: ' + to);
+    await v.locator('[data-act=ckrun]').click();
+    await p.waitForTimeout(400);
+    const all = await v.locator('[data-act=ckswap]').evaluateAll((bs) => bs.map((x) => +x.dataset.to));
+    expect(all.includes(126), 'Fire Blast missing with everything shown: ' + all);
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');

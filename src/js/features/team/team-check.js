@@ -73,6 +73,10 @@ Object.assign(T.en, {
   ckSpreadUse: 'Its most used nature and EVs on Showdown:',
   ckSpreadRole: (r) => `A nature and EVs for its role (${r}):`,
   ckSugRole: (r) => `fills a missing role: ${r}`,
+  ckRunOn: (b) => `Fits your run: only moves, TMs, items and Pokémon you can have before ${b}.`,
+  ckRunOnEnd: 'Fits your run: only moves, TMs, items and Pokémon you can have by now.',
+  ckRunAll: 'Show everything',
+  ckRunUse: 'Only what I can have',
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
@@ -180,6 +184,10 @@ Object.assign(T.de, {
   ckSpreadUse: 'Sein häufigstes Wesen und seine FP auf Showdown:',
   ckSpreadRole: (r) => `Wesen und FP für seine Rolle (${r}):`,
   ckSugRole: (r) => `füllt eine fehlende Rolle: ${r}`,
+  ckRunOn: (b) => `Passend zu deinem Durchlauf: nur Attacken, TMs, Items und Pokémon, die du vor ${b} haben kannst.`,
+  ckRunOnEnd: 'Passend zu deinem Durchlauf: nur Attacken, TMs, Items und Pokémon, die du jetzt haben kannst.',
+  ckRunAll: 'Alles zeigen',
+  ckRunUse: 'Nur, was ich haben kann',
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
@@ -293,6 +301,55 @@ function ckValue(mb, o, st) {
   return o.power * (memberTypes(mb).includes(o.type) ? 1.5 : 1) * stat * ((o.acc || 100) / 100) * (o.hits || 1) * FLAG_X[o.flag || 0]
     * (o.prio > 0 ? 1.4 : 1); // striking first is worth more than its power says
 }
+/* During a run ("My run"), suggestions only offer what you can have by now: TMs and held items found in places
+   reachable before the next big battle, and Pokémon you can catch (or evolve) by then. CK_RUN is set by the
+   team page for the team being checked; null means everything counts. */
+let CK_RUN = null;
+const CK_LUCK = /mom'?s savings|pok[ée]walker|steps|lottery|loto|mystery gift|event|serial code|game sync|wonder trade|link trade|home\b|random/i;
+function ckRunFor(tm) {
+  if (isChamp() || !tm || store.get('ckrun', true) === false || !runAvail()) return null;
+  const r = runOf();
+  if (!(r.t0 || r.step >= 0) || (r.team && r.team !== tm.id)) return null;
+  const nb = nextBoss(r), lim = nb >= 0 ? stepOf(nb) : Infinity;
+  return { lim, nb, A: Math.max(5, ...tm.mons.map((mb) => mb.lv || 5)), starter: teamStarter(tm) };
+}
+// the earliest story step at which an item (key: item id) or TM (key: 'm' + move id) turns up: its exact spots,
+// its shops and Serebii's places, each matched to a place with a story position; null when none matches
+function itemStep(key) {
+  const ig = IG[G.id];
+  if (!ig || !GD.prog) return null;
+  if (!ig.stepOf) {
+    ig.stepOf = new Map();
+    ig.areaKey = new Map();
+    GD.areas.forEach((n, i) => {
+      const st = areaStory(i);
+      if (st) for (const k of [acqKey(n), acqKey(n.replace(/\s*\(.*\)\s*$/, ''))]) if (!ig.areaKey.has(k) || ig.areaKey.get(k) > st[0]) ig.areaKey.set(k, st[0]);
+    });
+  }
+  if (ig.stepOf.has(key)) return ig.stepOf.get(key);
+  let best = null;
+  const see = (en) => {
+    // a place, or a building named after one ("Goldenrod City Department Store", "Cianwood City Gym");
+    // a gym's TM comes after beating its leader, one step later
+    const gym = /\bgym\b/i.test(en) ? 1 : 0;
+    let s = null;
+    for (const k of [acqKey(en), acqKey(String(en).replace(/\s*\(.*\)\s*$/, ''))]) if (ig.areaKey.has(k)) { s = ig.areaKey.get(k); break; }
+    if (s == null) {
+      const k = acqKey(en);
+      let len = 0;
+      for (const [ak, st] of ig.areaKey) if (ak.length >= 6 && ak.length > len && k.startsWith(ak)) { len = ak.length; s = st; }
+    }
+    if (s != null && (best == null || s + gym < best)) best = s + gym;
+  };
+  for (const [a] of spotsOf(key)) if (ig.loc && ig.loc[a]) see(ig.loc[a][0]);
+  for (const [, pl] of (ig.src && ig.src[key]) || []) if (ig.pl && ig.pl[pl]) see(ig.pl[pl][0]);
+  // luck and extras don't count: Mom's shopping, the Pokéwalker, lotteries, events, trades with other players
+  for (const [, p, n] of acqOf(key)) if (ig.ap && ig.ap[p] && !(n >= 0 && ig.an && ig.an[n] && CK_LUCK.test(ig.an[n][0]))) see(ig.ap[p][0]);
+  ig.stepOf.set(key, best);
+  return best;
+}
+// can you have it by now? (an item or TM without a known place counts as not yet, to be safe)
+const ckHave = (key) => { if (!CK_RUN) return true; const s = itemStep(key); return s != null && s <= CK_RUN.lim; };
 // moves the member can use now: everything in Champions; elsewhere level-up moves up to its level
 // (its own and its earlier stages'), TMs and tutors, but no egg moves
 function ckUsable(mb) {
@@ -302,8 +359,8 @@ function ckUsable(mb) {
   if (!lf) return out;
   const [L, M, , Tt] = lf.L;
   for (const [lv, id] of L) if (lv <= mb.lv) out.add(id);
-  M.forEach((id) => out.add(id));
-  (Tt || []).forEach((id) => out.add(id));
+  M.forEach((id) => { if (ckHave('m' + id)) out.add(id); }); // during a run: TMs you have found by now
+  if (!CK_RUN) (Tt || []).forEach((id) => out.add(id)); // tutors: where and when isn't known, so not during a run
   for (const [lv, id] of prevoMoves(mb.pid).lvl) if (lv <= mb.lv) out.add(id);
   return out;
 }
@@ -522,7 +579,7 @@ function teamCheck(team) {
     // other items for a member: its own usage list and its role's usual items, none the team holds, all fitting its moves
     const altItems = (i, without) => {
       const u = usageOf(team[i].pid), ids = [...(u ? (u[2] || []).map(([x]) => x) : []), ...CK_ITEM_ROLE[roles[i]].map(ckItemId)];
-      return [...new Set(ids)].filter((id) => id && id !== without && !taken.has(id) && avail(id) && itemObj(id) && ckItemFit(team[i], roles[i], itemObj(id).en) > -50)
+      return [...new Set(ids)].filter((id) => id && id !== without && !taken.has(id) && avail(id) && ckHave(String(id)) && itemObj(id) && ckItemFit(team[i], roles[i], itemObj(id).en) > -50)
         .sort((a, b) => score(i, b) - score(i, a)).slice(0, 2);
     };
     const itemFix = (i, items) => (items.length ? { i, item: team[i].item, items } : null);
@@ -680,7 +737,15 @@ function teamCheck(team) {
   return { F, anyAtk, roles };
 }
 
-function teamCheckHtml(team) {
+function ckRunBanner(tm) {
+  if (isChamp() || !runAvail()) return '';
+  const r = runOf();
+  if (!(r.t0 || r.step >= 0) || (r.team && r.team !== tm.id)) return '';
+  const on = !!CK_RUN;
+  const txt = on ? (CK_RUN.nb >= 0 ? t('ckRunOn', bossName(GD.boss[CK_RUN.nb].n)) : t('ckRunOnEnd')) : '';
+  return `<div class="ckrun">${on ? `<p>${esc(txt)}</p>` : ''}<button class="linkbtn" data-act="ckrun">${esc(on ? t('ckRunAll') : t('ckRunUse'))}</button></div>`;
+}
+function teamCheckHtml(team, tm) {
   const { F, anyAtk, roles } = teamCheck(team);
   const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
@@ -689,7 +754,7 @@ function teamCheckHtml(team) {
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
-  return `${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
+  return `${tm ? ckRunBanner(tm) : ''}${rolesCard}${anyAtk ? '' : `<p class="note">${esc(t('ckNoMoves'))}</p>`}
   ${F.length ? F.map(card).join('') : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`}
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}
   ${ckMetaHtml(team)}`;

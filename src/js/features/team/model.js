@@ -122,13 +122,15 @@ function teamSuggestions(team) {
   const have = new Set(team.map(ckRole)), noBulk = team.length >= 3 && !have.has('wall') && !have.has('support');
   const missing = new Set(team.length >= 2 ? ['sweep', 'breaker', 'wall', 'support'].filter((k) => !have.has(k)) : []);
   const fams = new Set(team.map((mb) => SP[MON.get(mb.pid).sid].chain));
-  const cands = new Set(Object.keys(GD.learn).map(Number));
-  for (let s = 1; s < SP.length; s++) if (inGame(s)) cands.add(SP[s].forms[0]);
+  const pool = CK_RUN && CK_RUN.nb >= 0 ? storyPool(CK_RUN.nb, CK_RUN.A, CK_RUN.starter) : null;
+  const cands = pool ? new Set(pool.keys()) : new Set(Object.keys(GD.learn).map(Number));
+  if (!pool) for (let s = 1; s < SP.length; s++) if (inGame(s)) cands.add(SP[s].forms[0]);
   const out = [];
   for (const pid of cands) {
     const m = MON.get(pid);
     if (!m || !inGame(m.sid) || m.label.startsWith('Mega') || SP[m.sid].flags & 3 || fams.has(SP[m.sid].chain)) continue;
-    if ((EVO_FROM.get(pid) || []).some(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid))) continue; // fully evolved only
+    // fully evolved only; during a run, the furthest stage you can have by now
+    if ((EVO_FROM.get(pid) || []).some(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid) && (!pool || pool.has(tp)))) continue;
     const ts = typesOf(m), ab = sureAbil(m);
     const res = weak.filter((at) => effVs(at, ts, ab) < 1);
     const hit = cov.filter((d) => ts.some((x) => x <= 18 && effVs(x, [d], 0) >= 2));
