@@ -121,10 +121,16 @@ Object.assign(T.en, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
   ckGrpWarn: (n) => `${n} important`,
   ckGrpOk: 'all good',
+  ckWhyPow: (n) => `power ${n}`,
+  ckWhyDmg: (d) => `${d > 0 ? '+' : '−'}${Math.abs(d)} % damage`,
+  ckWhyNew: (s) => `new: ${s}`,
+  ckWhyLost: (s) => `loses ${s}`,
+  ckWhyFirst: 'strikes first',
   ckOpt: 'Improve all',
   ckOptSub: 'Follows the most important suggestion, one after another, until none is left. You can undo it.',
   ckOptDone: (n) => `${n} ${n === 1 ? 'change' : 'changes'} made`,
   ckOptNone: 'Nothing left to change',
+  ckOptSE: (a, b) => `super effective against ${a} → ${b} types`,
   ckUndo: 'Undo',
   ckUndone: 'Undone',
   ckGrpAll: 'Open all',
@@ -284,10 +290,16 @@ Object.assign(T.de, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
   ckGrpWarn: (n) => `${n} wichtig`,
   ckGrpOk: 'alles gut',
+  ckWhyPow: (n) => `Stärke ${n}`,
+  ckWhyDmg: (d) => `${d > 0 ? '+' : '−'}${Math.abs(d)} % Schaden`,
+  ckWhyNew: (s) => `neu: ${s}`,
+  ckWhyLost: (s) => `verliert ${s}`,
+  ckWhyFirst: 'schlägt zuerst',
   ckOpt: 'Alles verbessern',
   ckOptSub: 'Folgt dem wichtigsten Vorschlag, einem nach dem anderen, bis keiner mehr übrig ist. Du kannst es rückgängig machen.',
   ckOptDone: (n) => `${n} ${n === 1 ? 'Änderung' : 'Änderungen'} gemacht`,
   ckOptNone: 'Nichts mehr zu ändern',
+  ckOptSE: (a, b) => `sehr effektiv gegen ${a} → ${b} Typen`,
   ckUndo: 'Rückgängig',
   ckUndone: 'Rückgängig gemacht',
   ckGrpAll: 'Alle aufklappen',
@@ -922,6 +934,30 @@ function teamCheck(team) {
   return { F, anyAtk, roles };
 }
 
+// why a move is suggested, in a few words: its strength against the move it replaces, the types the team
+// then hits super effectively that it did not before (or no longer), and striking first
+const ckSE = (team) => new Set(typeIds().filter((dt) => team.some((mb) => memberMoves(mb).some((o) => ckDmg(o) && effVs(o.type, [dt], 0) >= 2))));
+function ckWhy(team, f, o) {
+  if (!ckDmg(o) || !o.power) return '';
+  const mb = team[f.i], st = memberStats(mb), stab = memberTypes(mb).includes(o.type), out = [];
+  out.push(`${t('ckWhyPow', o.power)}${stab ? ' · STAB' : ''}`);
+  const v0 = f.from && ckDmg(f.from) ? ckValue(mb, f.from, st) : 0;
+  if (v0) {
+    const d = Math.round((ckValue(mb, o, st) / v0 - 1) * 100);
+    if (Math.abs(d) >= 10) out.push(t('ckWhyDmg', d));
+  }
+  const after = team.map((x, k) => {
+    if (k !== f.i) return x;
+    const mv2 = x.mv.slice(), j = f.from ? mv2.indexOf(f.from.id) : mv2.findIndex((id) => !id);
+    if (j >= 0) mv2[j] = o.id; else mv2.push(o.id);
+    return { ...x, mv: mv2 };
+  });
+  const a = ckSE(team), b = ckSE(after), gain = [...b].filter((d) => !a.has(d)), lost = [...a].filter((d) => !b.has(d));
+  if (gain.length) out.push(t('ckWhyNew', gain.slice(0, 3).map(tname).join(', ') + (gain.length > 3 ? ' …' : '')));
+  if (lost.length) out.push(t('ckWhyLost', lost.slice(0, 3).map(tname).join(', ')));
+  if (o.prio > 0) out.push(t('ckWhyFirst'));
+  return out.join(' · ');
+}
 function ckRunBanner(tm) {
   const pg = ckProgress(tm);
   if (!pg || nextBoss(pg.r) < 0) return '';
@@ -937,7 +973,7 @@ function teamCheckHtml(team, tm) {
     : f.tera ? f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`)
     : f.spread ? [`<button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button>`]
     : f.items ? f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`)
-    : f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`);
+    : f.sug.map((o) => { const why = ckWhy(team, f, o); return `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}"${why ? ' class="ckwhyb"' : ''}>${pill(o.type, 'xs')}<span>${esc(o.name)}${why ? `<small class="ckwhy">${esc(why)}</small>` : ''}</span>${ICON.swap}</button>`; });
   const forText = (f) => f.items ? (f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))
     : f.abils || f.tera || f.spread ? monName(team[f.i].pid)
     : f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid));
@@ -956,7 +992,7 @@ function teamCheckHtml(team, tm) {
   const nWarn = F.filter((x) => x.sev === 'warn').length;
   const undo = tm && ckCanUndo(tm), log = tm && CK_LOG.get(tm.id);
   const btns = (top.length || undo) && tm ? `<div class="ckbtns">${top.length ? `<button class="btn sm" data-act="ckopt">${esc(t('ckOpt'))}</button>` : ''}${undo ? `<button class="btn sm ghost" data-act="ckundo">${esc(t('ckUndo'))}</button>` : ''}</div>` : '';
-  const logHtml = log && log.length ? `<details class="cklog"><summary>${esc(t('ckOptDone', log.length))}</summary><ul>${log.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '';
+  const logHtml = log && log.length ? `<details class="cklog"><summary>${esc(t('ckOptDone', log.length))}${log.se && log.se[1] !== log.se[0] ? ` · ${esc(t('ckOptSE', log.se[0], log.se[1]))}` : ''}</summary><ul>${log.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '';
   const sum = F.length ? `<div class="card cksum"><b class="cksumh">${esc(t('ckSumTitle', F.length, nWarn))}</b>${logHtml}${top.length ? `<small>${esc(t('ckSumTop'))}</small>${top.map(({ x }) => { const f = x.fixes[0]; return `<div class="cksrow">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span>${esc(x.title)}</span><div class="ckmv">${chips(f)[0]}</div></div></div>`; }).join('')}` : ''}${btns}${top.length ? `<p class="ckopth">${esc(t('ckOptSub'))}</p>` : ''}</div>`
     : `<p class="note ckok">${esc(t('ckAllGood'))}</p>${logHtml || btns ? `<div class="card cksum">${logHtml}${btns}</div>` : ''}`;
   const open = CK_OPEN.get(tm ? tm.id : '') || ckOpen0(team);
@@ -1016,7 +1052,7 @@ function ckApply(tm, f) {
 }
 // follows the most important suggestion again and again until none is left (or it would go round in circles)
 function ckOptimise(tm) {
-  const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [];
+  const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [], se0 = ckSE(tm.mons).size;
   for (let n = 0; n < 60; n++) {
     const { F } = teamCheck(tm.mons);
     const prio = (x) => (x.sev === 'warn' ? 2 : 1);
@@ -1030,6 +1066,7 @@ function ckOptimise(tm) {
   }
   if (!log.length) { toast(t('ckOptNone')); return false; }
   ckPush(tm, before);
+  log.se = [se0, ckSE(tm.mons).size];
   CK_LOG.set(tm.id, log);
   saveTeams();
   toast(t('ckOptDone', log.length));
