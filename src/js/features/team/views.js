@@ -38,6 +38,7 @@ function renderTeam(v) {
     return;
   }
   const team = tm.mons;
+  CK_RUN = ckRunFor(tm); // during a run, suggestions keep to what you can have by now
   const tabs = isChamp() ? TEAM_TABS.filter((k) => k !== 'vs') : TEAM_TABS; // Champions has no trainers to face
   const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
@@ -52,7 +53,7 @@ function renderTeam(v) {
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
   else if (tab === 'vs') { needTrainerPics(v); body = teamVsHtml(tm); }
-  else if (tab === 'check') body = teamCheckHtml(team);
+  else if (tab === 'check') body = teamCheckHtml(team, tm);
   else if (tab === 'def') body = teamDefense(team);
   else if (tab === 'cov') body = teamCoverage(team);
   else if (tab === 'stats') body = teamStatsHtml(team);
@@ -86,6 +87,7 @@ function renderTeam(v) {
     ckfmt: (b) => { store.set('ckfmt', b.dataset.f); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckspread: (b) => { if (ckSpreadSet(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    ckrun: () => { store.set('ckrun', !CK_RUN); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
