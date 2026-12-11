@@ -96,6 +96,7 @@ function renderMember(v) {
       : `<div class="frow lvf"><span class="fl"><span class="fk">${esc(t('level'))}</span><button class="stepper" data-act="lv" data-d="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" max="100" value="${mb.lv}" aria-label="${esc(t('level'))}"><button class="stepper" data-act="lv" data-d="1" aria-label="+">+</button></span></div>`,
     G.gen >= 3 ? `<button class="frow" data-act="nat"><span class="fl"><span class="fk">${esc(t('nature'))}</span><span class="fv">${esc(natureName(mb.nat))}</span>${ICON.chev}</span><small>${natFx}</small></button>` : '',
     G.gen >= 3 && abil.length ? `<${abTag} class="frow"${abil.length > 1 ? ' data-act="abpick"' : ''}><span class="fl"><span class="fk">${esc(t('ability'))}</span><span class="fv">${curAb ? esc(abilName(curAb.a)) : '—'}${curAb && curAb.h ? `<span class="tag">${esc(t('hidden'))}</span>` : ''}</span>${abil.length > 1 ? ICON.chev : ''}</span>${curAb ? `<small>${esc(abilDesc(curAb.a))}</small>` : ''}</${abTag}>` : '',
+    G.id === 'sv' ? `<button class="frow" data-act="tera"><span class="fl"><span class="fk">${esc(t('teraType'))}</span><span class="fv">${mb.tera ? pill(mb.tera, 'xs') : '—'}</span>${ICON.chev}</span></button>` : '',
     hold ? `<button class="frow" data-act="item"><span class="fl"><span class="fk">${esc(t('item'))}</span>${mb.item ? `${ready ? itemIcon(mb.item, 24) : ''}<span class="fv">${esc(itemName(mb.item))}</span>` : `<span class="fv add">${esc(t('addShort'))}</span>`}${ICON.chev}</span>${mb.item ? (ready && itemText(mb.item) ? `<small>${esc(itemText(mb.item))}</small>` : '') : tops.length ? `<small>${esc(t('mostUsed'))}: ${esc(itemName(tops[0][0]))} · ${pct(tops[0][1])}</small>` : ''}</button>` : '',
   ].join('');
   const forms = sp.forms.filter((f) => GD.learn[f] || f === sp.forms[0]);
@@ -153,6 +154,7 @@ function renderMember(v) {
     lv: (b) => { mb.lv = clampN(mb.lv + +b.dataset.d, 1, 100); save(); rerender(); },
     nat: () => pickNature(mb, () => { save(); rerender(); }),
     abpick: () => pickAbility(mb, () => { save(); rerender(); }),
+    tera: () => pickTera(mb, () => { save(); rerender(); }),
     train: () => { v.state.train = !v.state.train; rerender(); },
     mv: (b) => pickMove(mb, +b.dataset.k, () => { save(); rerender(); }),
     automv: () => { mb.mv = lastMoves(mb.pid, mb.lv); save(); rerender(); },

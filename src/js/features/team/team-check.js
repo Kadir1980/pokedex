@@ -77,6 +77,15 @@ Object.assign(T.en, {
   ckRunOnEnd: 'Fits your run: only moves, TMs, items and Pokémon you can have by now.',
   ckRunAll: 'Show everything',
   ckRunUse: 'Only what I can have',
+  ckAbil: (n, a, b) => `${b} would suit ${n} better than ${a}`,
+  ckAbilNone: (n) => `${n} has no ability chosen`,
+  ckAbilBad: (a) => `${a} holds it back in battle.`,
+  ckAbilWhy: (b, p) => (p ? `${p} of its kind on Showdown use ${b}, and it fits its set.` : `${b} fits its set and role better.`),
+  ckTera: (n) => `${n} has no Tera Type`,
+  ckTeraSub: 'An attacking Tera boosts its strongest attack; a defensive one turns its weaknesses around.',
+  ckTeraAtk: (ty) => `Attack: ${ty}`,
+  ckTeraDef: (ty) => `Defense: ${ty}`,
+  teraType: 'Tera Type', teraNone: 'None',
   ckRoleAuto: 'Automatic',
   ckRoleAutoSub: (r) => `from its stats and moves: ${r}`,
   ckRolePick: (n) => `Role of ${n}`,
@@ -188,6 +197,15 @@ Object.assign(T.de, {
   ckRunOnEnd: 'Passend zu deinem Durchlauf: nur Attacken, TMs, Items und Pokémon, die du jetzt haben kannst.',
   ckRunAll: 'Alles zeigen',
   ckRunUse: 'Nur, was ich haben kann',
+  ckAbil: (n, a, b) => `${b} passt besser zu ${n} als ${a}`,
+  ckAbilNone: (n) => `${n} hat keine Fähigkeit gewählt`,
+  ckAbilBad: (a) => `${a} bremst es im Kampf.`,
+  ckAbilWhy: (b, p) => (p ? `${p} seiner Art auf Showdown nutzen ${b}, und es passt zu seinem Set.` : `${b} passt besser zu seinem Set und seiner Rolle.`),
+  ckTera: (n) => `${n} hat keinen Tera-Typ`,
+  ckTeraSub: 'Ein Angriffs-Tera verstärkt seine stärkste Attacke, ein Abwehr-Tera dreht seine Schwächen um.',
+  ckTeraAtk: (ty) => `Angriff: ${ty}`,
+  ckTeraDef: (ty) => `Abwehr: ${ty}`,
+  teraType: 'Tera-Typ', teraNone: 'Keiner',
   ckRoleAuto: 'Automatisch',
   ckRoleAutoSub: (r) => `aus Werten und Attacken: ${r}`,
   ckRolePick: (n) => `Rolle von ${n}`,
@@ -290,6 +308,53 @@ function ckItemFit(mb, role, en) {
     case 'Light Clay': return ms.some((o) => [115, 113, 694].includes(o.id)) ? 40 : -100;
     default: return 0;
   }
+}
+// abilities: what fits a set (on top of how often Showdown players pick them), and ones that hurt or only work
+// outside battle
+const CK_AB_BAD = { 54: -45, 112: -45, 129: -25, 103: -20, 100: -20, 50: -10, 53: -10, 118: -10, 35: -10, 237: -10 };
+function ckAbilFit(mb, role, a, team) {
+  const ms = memberMoves(mb).filter(ckDmg), ids = new Set(team.flatMap((x) => x.mv)), abs = new Set(team.map((x) => x.ab));
+  const own = memberTypes(mb), it = itemObj(mb.item), en = it ? it.en : '';
+  const off = role === 'sweep' || role === 'breaker', np = ms.filter((o) => o.cat === 2).length;
+  const weather = (setter, move) => abs.has(setter) || ids.has(move);
+  switch (a) {
+    case 37: case 74: return np ? 45 : 0; // Huge Power, Pure Power
+    case 101: return ms.filter((o) => o.power <= 60).length >= 2 ? 25 : -5; // Technician
+    case 92: return ms.some((o) => (o.hits || 1) > 1) ? 30 : -5; // Skill Link
+    case 91: return ms.some((o) => own.includes(o.type)) ? 20 : 0; // Adaptability
+    case 62: return ids.has(263) || en === 'Flame Orb' || en === 'Toxic Orb' ? 20 : 0; // Guts
+    case 90: return en === 'Toxic Orb' ? 35 : 0; // Poison Heal
+    case 98: return en === 'Life Orb' ? 15 : 0; // Magic Guard
+    case 33: return weather(2, 240) ? 30 : -10; // Swift Swim: rain
+    case 34: return weather(70, 241) ? 30 : -10; // Chlorophyll: sun
+    case 146: return weather(45, 201) ? 30 : -10; // Sand Rush: sandstorm
+    case 202: return weather(117, 258) || ids.has(883) ? 30 : -10; // Slush Rush: hail or snow
+    case 22: return role === 'wall' || role === 'support' ? 15 : 10; // Intimidate
+    case 144: return 15; // Regenerator
+    case 26: return effVs(5, own, 0) >= 2 ? 20 : 5; // Levitate, when Ground hits it hard
+    case 3: case 153: return off ? 20 : 0; // Speed Boost, Moxie
+    case 158: return memberMoves(mb).some((o) => o.cat === 1) ? 20 : -5; // Prankster with status moves
+    default: return CK_AB_BAD[a] || 0;
+  }
+}
+// Tera: the type of its strongest attack (twice the boost on its own type), or the type that turns the team's
+// shared weaknesses and its own around
+function ckTeraIdeas(mb, role, team, weakTypes, st) {
+  const ms = memberMoves(mb).filter(ckDmg), own = memberTypes(mb);
+  const best = ms.slice().sort((a, b) => ckValue(mb, b, st) - ckValue(mb, a, st))[0];
+  const atkT = best ? best.type : own[0];
+  const threats = new Map();
+  weakTypes.forEach((a) => threats.set(a, 2));
+  for (let a = 1; a <= 18; a++) if (effVs(a, own, 0) >= 2) threats.set(a, (threats.get(a) || 0) + (effVs(a, own, 0) >= 4 ? 2 : 1));
+  let defT = 0, top = -99;
+  for (let x = 1; x <= 18; x++) {
+    let s = 0;
+    for (const [a, w] of threats) { const e = effVs(a, [x], 0); s += w * (e === 0 ? 2 : e < 1 ? 1 : e > 1 ? -1 : 0); }
+    for (let a = 1; a <= 18; a++) if (effVs(a, [x], 0) > 1) s -= 0.3; // a type with few weaknesses of its own
+    if (s > top) { top = s; defT = x; }
+  }
+  const atk = { k: 'atk', ty: atkT, move: best }, def = { k: 'def', ty: defT };
+  return (role === 'wall' || role === 'support' ? [def, atk] : [atk, def]).filter((x, i, a) => x.ty && a.findIndex((y) => y.ty === x.ty) === i);
 }
 const ckAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${t('ckAnd')} ${xs[xs.length - 1]}`);
 const ckStatOf = (o) => (o.cat === 2 ? 1 : 3); // index into the stat names: Attack or Sp. Atk
@@ -653,6 +718,29 @@ function teamCheck(team) {
     F.push({ sev: 'tip', who: [mb.pid], title: t('ckSpread', names[i]), body: why, fixes: [{ i, spread: { nat, ev, txt } }] });
   });
 
+  // abilities: a clearly better one, or one for a member that has none (no hidden ones during a run)
+  if (gameHasAbil() && G.gen >= 3) team.forEach((mb, i) => {
+    const list = abilOf(MON.get(mb.pid)).filter((x) => !(CK_RUN && x.h && x.a !== mb.ab));
+    if (list.length < 2 && mb.ab && list.some((x) => x.a === mb.ab)) return;
+    const u = usageOf(mb.pid), use = (a) => { const r = u && (u[3] || []).find(([x]) => x === a); return r ? r[1] : 0; };
+    const score = (a) => use(a) * 0.6 + ckAbilFit(mb, roles[i], a, team);
+    const rk = list.map((x) => x.a).sort((a, b) => score(b) - score(a));
+    const cur = list.some((x) => x.a === mb.ab) ? mb.ab : 0, best = rk[0];
+    if (!best || best === cur || (cur && score(best) - score(cur) < 20)) return;
+    const body = cur && CK_AB_BAD[cur] <= -20 ? t('ckAbilBad', abilName(cur)) : t('ckAbilWhy', abilName(best), use(best) >= 5 ? pct(Math.round(use(best))) : '');
+    F.push({ sev: cur && CK_AB_BAD[cur] <= -20 ? 'warn' : 'tip', who: [mb.pid], title: cur ? t('ckAbil', names[i], abilName(cur), abilName(best)) : t('ckAbilNone', names[i]), body,
+      fixes: [{ i, abils: rk.filter((a) => a !== cur).slice(0, 2) }] });
+  });
+  // Tera Type (Scarlet & Violet): an attacking and a defensive idea for a member that has none
+  if (G.id === 'sv') {
+    const weakTypes = sharedWeak(defTable(team)).map((r) => r.at);
+    team.forEach((mb, i) => {
+      if (mb.tera) return;
+      const ideas = ckTeraIdeas(mb, roles[i], team, weakTypes, st[i]);
+      if (ideas.length) F.push({ sev: 'tip', who: [mb.pid], title: t('ckTera', names[i]), body: t('ckTeraSub'), fixes: [{ i, tera: ideas }] });
+    });
+  }
+
   // 5. only physical or only special attacks
   const attackers = atk.map((ms, i) => ({ i, ms })).filter((x) => x.ms.length);
   if (attackers.length >= 3) {
@@ -750,7 +838,9 @@ function teamCheckHtml(team, tm) {
   const itemRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const spreadRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv"><button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button></div></div></div>`;
-  const fixRow = (f) => f.spread ? spreadRow(f) : f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
+  const abRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv">${f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
+  const teraRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${esc(monName(team[f.i].pid))}</span><div class="ckmv">${f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
+  const fixRow = (f) => f.abils ? abRow(f) : f.tera ? teraRow(f) : f.spread ? spreadRow(f) : f.items ? itemRow(f) : `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid)))}</span>
     <div class="ckmv">${f.sug.map((o) => `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}">${pill(o.type, 'xs')}<span>${esc(o.name)}</span>${ICON.swap}</button>`).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   const rolesCard = `<h3 class="sh">${esc(t('ckRoles'))}</h3><div class="card ckroles">${team.map((mb, i) => `<button class="ckrole" data-act="ckrole" data-i="${i}">${spr(mb.pid, 34, mb.shiny)}<span class="grow"><b>${esc(monName(mb.pid))}</b><small>${esc(CK_ROLES.includes(mb.role) ? t('ckRoleMine') : t('ckRoleWhy', roles[i]))} · ${esc(t('ckPlan', roles[i]))}</small></span><span class="ckrk ${roles[i]}">${esc(t('ckRoleName', roles[i]))}</span>${ICON.chev}</button>`).join('')}</div><p class="note ckrnote">${esc(t('ckRolesNote'))}</p>`;
@@ -887,4 +977,24 @@ function ckSpreadSet(tm, b) {
   saveTeams();
   toast(natureName(mb.nat));
   return true;
+}
+// an ability or Tera Type tapped
+function ckSetField(tm, b, key) {
+  const mb = tm.mons[+b.dataset.i], to = +b.dataset.to;
+  if (!mb || !to) return false;
+  mb[key] = to;
+  saveTeams();
+  toast(key === 'ab' ? abilName(to) : `${t('teraType')}: ${tname(to)}`);
+  return true;
+}
+// choosing a Tera Type on the member page
+function pickTera(mb, done) {
+  const html = `<div class="list"><button class="lrow" data-ty="0"><span class="grow">${esc(t('teraNone'))}</span>${!mb.tera ? ICON.check : ''}</button></div><div class="tygrid">${Array.from({ length: 18 }, (_, k) => k + 1).map((ty) => `<button data-ty="${ty}" class="${mb.tera === ty ? 'on' : ''}">${pill(ty, 'sm')}</button>`).join('')}</div>`;
+  openSheet(t('teraType'), html, (e) => {
+    const x = e.target.closest('[data-ty]');
+    if (!x) return;
+    if (+x.dataset.ty) mb.tera = +x.dataset.ty; else delete mb.tera;
+    closeSheet();
+    done();
+  });
 }

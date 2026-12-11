@@ -11,6 +11,7 @@ function teamText(tm) {
     const it = mb.item && canHold() ? itemObj(mb.item) : null;
     const out = [sdName(mb.pid) + (it ? ' @ ' + it.en.replace(/’/g, "'") : '')];
     if (memberAbil(mb) && ABIL.has(mb.ab)) out.push('Ability: ' + ABIL.get(mb.ab).name);
+    if (G.id === 'sv' && mb.tera && TYPE.get(mb.tera)) out.push('Tera Type: ' + TYPE.get(mb.tera).name);
     if (mb.lv !== 100) out.push('Level: ' + mb.lv);
     if (mb.shiny) out.push('Shiny: Yes');
     if (statMode() === 'ev' || statMode() === 'sp') {
@@ -68,6 +69,7 @@ function parseTeamText(text) {
     for (const l of lines.slice(1)) {
       let m;
       if ((m = l.match(/^Ability:\s*(.+)$/i))) mb.ab = K.ab.get(norm(m[1])) || mb.ab;
+      else if ((m = l.match(/^Tera Type:\s*(.+)$/i))) { const ty = typeIdOf(m[1].trim()); if (ty && ty <= 18) mb.tera = ty; }
       else if ((m = l.match(/^Level:\s*(\d+)/i))) { mb.lv = clampN(m[1], 1, 100); lvSet = true; }
       else if (/^Shiny:\s*Yes/i.test(l)) mb.shiny = true;
       else if ((m = l.match(/^EVs:\s*(.+)$/i))) {

@@ -221,6 +221,20 @@ const tests = [
     expect(all.includes(126), 'Fire Blast missing with everything shown: ' + all);
     return p;
   }],
+  ['team check: abilities and Tera Types', async (b) => {
+    const M = (pid, mv, ab) => ({ pid, lv: 50, nat: 'Adamant', ab, item: 0, mv, iv: Array(6).fill(31), ev: [0, 252, 0, 0, 4, 252] });
+    const teams = [{ id: 'tT', name: 'Tera', game: 'sv', mons: [M(212, [418, 369, 14, 282], 0), M(184, [453, 583, 276, 389], 47)] }];
+    const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tT']] } } });
+    const v = top(p, 'team');
+    await v.locator('[data-act=ckab]').first().waitFor({ timeout: 15000 });
+    expect(/Kraftkoloss passt besser zu Azumarill als Speckschicht/.test(await v.innerText()), 'Huge Power not suggested');
+    await v.locator('[data-act=ckab][data-i="1"][data-to="37"]').click();
+    await v.locator('[data-act=cktera][data-i="0"]').first().click();
+    await p.waitForTimeout(300);
+    const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(mons[1].ab === 37 && mons[0].tera > 0, 'ability or Tera not set: ' + JSON.stringify(mons.map((m) => [m.ab, m.tera])));
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');
