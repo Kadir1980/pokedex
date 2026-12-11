@@ -292,6 +292,14 @@ const tests = [
     await v.locator('.mtsum').waitFor({ timeout: 240000 });
     expect(await v.locator('.bcmp .bsrow').count() >= 2, 'matchups missing');
     expect(await v.locator('.bsper').first().locator('.bsrow').count() === 3, 'numbers per Pokémon missing');
+    // kept after a reload, and a second test shows the difference to the first
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    const v2 = top(p, 'team');
+    await v2.locator('.mtsum').waitFor({ timeout: 15000 });
+    await v2.locator('[data-act=ckmt]').click();
+    await v2.locator('.mtprev').waitFor({ timeout: 240000 });
+    expect(/Test davor/.test(await v2.locator('.mtprev').innerText()), 'no comparison with the test before');
     return p;
   }],
   ['settings, team backup and restore', async (b) => {

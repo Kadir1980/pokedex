@@ -95,6 +95,8 @@ Object.assign(T.en, {
   ckMtRun: (k, n, d) => `Team ${k} of ${n} · ${d}/100`,
   ckMtOld: 'Your team changed since the last test.',
   ckMtAgain: 'Test again',
+  ckMtPrev: (d, p) => (d ? `${Math.abs(d)} ${Math.abs(d) === 1 ? 'point' : 'points'} ${d > 0 ? 'more' : 'less'} than the test before (${p})` : `the same as the test before (${p})`),
+  ckMtWas: (ko, d) => `before ${ko} / ${d}`,
   ckMtTotal: (w, n) => `${w} of ${n} battles won`,
   ckMtGood: 'Strong against the meta: most teams struggle with yours.',
   ckMtMid: 'Even against the meta: it wins some matchups and loses others.',
@@ -264,6 +266,8 @@ Object.assign(T.de, {
   ckMtRun: (k, n, d) => `Team ${k} von ${n} · ${d}/100`,
   ckMtOld: 'Dein Team hat sich seit dem letzten Test geändert.',
   ckMtAgain: 'Neu testen',
+  ckMtPrev: (d, p) => (d ? `${Math.abs(d)} ${Math.abs(d) === 1 ? 'Punkt' : 'Punkte'} ${d > 0 ? 'mehr' : 'weniger'} als beim Test davor (${p})` : `genauso wie beim Test davor (${p})`),
+  ckMtWas: (ko, d) => `vorher ${ko} / ${d}`,
   ckMtTotal: (w, n) => `${w} von ${n} Kämpfen gewonnen`,
   ckMtGood: 'Stark gegen die Meta: Die meisten Teams tun sich mit deinem schwer.',
   ckMtMid: 'Ausgeglichen gegen die Meta: Manche Duelle gewinnt es, andere verliert es.',
@@ -1236,8 +1240,27 @@ function pickTera(mb, done) {
    Several meta teams play 100 simulated battles each against your team: in Champions the highest-rated real
    teams, elsewhere teams of the most used Pokémon on Showdown with their most used sets at your team's level.
    The overview: wins per matchup, each of your Pokémon's knock-outs and faints, the opposing Pokémon that hurt
-   you most, and what works and what is missing. Results stay for the session, per team. */
+   you most, and what works and what is missing. The last result is kept per team (also after closing the app),
+   and a new test shows how much better or worse the team did than the one before. */
 const CK_MT = new Map();
+// the finished test saved without the sets it played (names and Pokémon of the meta teams are enough to show it)
+function ckMtSave(tm, run) {
+  const all = store.get('ckmt', {}), ids = new Set(teams().map((x) => x.id));
+  Object.keys(all).forEach((id) => ids.has(id) || delete all[id]);
+  all[tm.id] = { key: run.key, at: run.at, pids: run.pids, teams: run.teams.map((T) => ({ name: T.name, pids: T.pids })), rows: run.rows, done: true, prev: run.prev || null };
+  store.set('ckmt', all);
+}
+function ckMtGet(tm) {
+  if (!CK_MT.has(tm.id)) { const r = store.get('ckmt', {})[tm.id]; if (r && r.rows) CK_MT.set(tm.id, r); }
+  return CK_MT.get(tm.id);
+}
+// what a finished test comes to: wins overall and per meta team, and each of your Pokémon's knock-outs and faints
+function ckMtSum(run) {
+  const rows = run.rows.filter(Boolean), N = rows.reduce((a, r) => a + r.n, 0);
+  if (!N) return null;
+  const mine = (run.pids || []).map((pid, i) => { let ko = 0, down = 0; rows.forEach((r) => { const x = r.per && r.per.p1[i]; if (x) { ko += x.ko; down += x.down; } }); return { pid, ko: ko / N, down: down / N }; });
+  return { rate: rows.reduce((a, r) => a + r.wins, 0) / N, mt: run.rows.map((r, k) => (r ? { name: run.teams[k].name, rate: r.wins / r.n } : null)), mine, at: run.at || 0 };
+}
 const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera]));
 const ckSp = (s) => { const a = String(s || '').split('/').map(Number); const o = {}; BSTAT.forEach((k, i) => { o[k] = spToEv(a[i] || 0); }); return o; };
 function ckMetaTeams(tm) {
@@ -1265,13 +1288,14 @@ function ckMetaTeams(tm) {
 function ckMetaTest(tm, v) {
   const teams = ckMetaTeams(tm), eng = battleEngine(), gid = tm.game === CHAMP ? CHAMP : tm.game;
   if (!teams.length) return;
-  const run = { key: ckMtKey(tm), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false };
+  const last = ckMtGet(tm), prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
+  const run = { key: ckMtKey(tm), pids: tm.mons.map((mb) => mb.pid), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false, prev };
   CK_MT.set(tm.id, run);
   const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
   const p1 = engineSets(tm, gid);
   const next = (k) => {
     if (CK_MT.get(tm.id) !== run) return;
-    if (k >= teams.length) { run.done = true; redraw(); return; }
+    if (k >= teams.length) { run.done = true; run.at = Date.now(); ckMtSave(tm, run); redraw(); return; }
     run.cur = k; run.prog = 0;
     const msg = { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
     const off = eng.on((m) => {
@@ -1289,7 +1313,7 @@ function ckMetaTestHtml(tm) {
   if (!tm.mons.length || !tm.mons.some((mb) => mb.mv.some(Boolean))) return '';
   const teams = isChamp() ? (CGD && CGD.teams ? Math.min(8, CGD.teams.length) : 0) : USAGE[usageKey()] ? 4 : 0;
   if (!teams) return '';
-  const run = CK_MT.get(tm.id), head = `<h3 class="sh">${esc(t('ckMt'))}</h3>`;
+  const run = ckMtGet(tm), head = `<h3 class="sh">${esc(t('ckMt'))}</h3>`;
   const startBtn = (label) => `<div class="pad"><button class="btn mtbtn" data-act="ckmt">${esc(label)}</button></div>`;
   if (!run) return `${head}<p class="note">${esc(t('ckMtSub', teams))}</p>${startBtn(t('ckMtStart', teams))}`;
   if (!run.done) {
@@ -1300,7 +1324,11 @@ function ckMetaTestHtml(tm) {
   if (!rows.length) return `${head}<p class="note">${esc(run.err || t('battleNoEngine'))}</p>${startBtn(t('ckMtAgain'))}`;
   const P = (x) => pct(Math.round(x * 100)), W = rows.reduce((a, r) => a + r.wins, 0), N = rows.reduce((a, r) => a + r.n, 0), rate = W / N;
   // your Pokémon over all battles
-  const mine = tm.mons.map((mb, i) => { let ko = 0, down = 0; rows.forEach((r) => { const x = r.per && r.per.p1[i]; if (x) { ko += x.ko; down += x.down; } }); return { pid: mb.pid, ko: ko / N, down: down / N }; });
+  const sum = ckMtSum(run), mine = sum.mine, prev = run.prev;
+  // the difference to the test before, in percentage points
+  const delta = (now, before) => { if (before == null) return ''; const d = Math.round((now - before) * 100); return `<span class="mtd ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${esc(d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '±0')}</span>`; };
+  const prevMt = (r) => { const x = prev && prev.mt && prev.mt[r.k]; return x && x.name === run.teams[r.k].name ? x.rate : null; };
+  const prevMon = (x) => { const y = prev && prev.mine && prev.mine.find((m) => m.pid === x.pid); return y || null; };
   const carry = mine.slice().sort((a, b) => b.ko - a.ko)[0], weak = mine.slice().sort((a, b) => (b.down - b.ko) - (a.down - a.ko))[0];
   // opposing Pokémon: knock-outs on your team per battle they were in
   const foes = new Map();
@@ -1317,12 +1345,12 @@ function ckMetaTestHtml(tm) {
   const worst = rows.slice().sort((a, b) => a.wins / a.n - b.wins / b.n)[0];
   if (worst && worst.wins / worst.n < 0.35) lacks.push(t('ckMtLackTeam', P(worst.wins / worst.n)));
   const list = (xs) => `<ul class="mtlist">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  const monRow = (x) => `<div class="bsrow">${spr(x.pid, 32)}<span class="grow"><b>${esc(monName(x.pid))}${x === carry && x.ko >= 0.8 ? ` <span class="tag mtok">${esc(t('ckMtCarry'))}</span>` : x === weak && x.down >= 0.8 ? ` <span class="tag mtno">${esc(t('ckMtWeak'))}</span>` : ''}</b><small>${esc(t('bSimRow', num1(x.ko), P(x.down)))}</small></span></div>`;
+  const monRow = (x) => `<div class="bsrow">${spr(x.pid, 32)}<span class="grow"><b>${esc(monName(x.pid))}${x === carry && x.ko >= 0.8 ? ` <span class="tag mtok">${esc(t('ckMtCarry'))}</span>` : x === weak && x.down >= 0.8 ? ` <span class="tag mtno">${esc(t('ckMtWeak'))}</span>` : ''}</b><small>${esc(t('bSimRow', num1(x.ko), P(x.down)))}${prevMon(x) ? ` · ${esc(t('ckMtWas', num1(prevMon(x).ko), P(prevMon(x).down)))}` : ''}</small></span></div>`;
   return `${head}${old ? `<p class="note">${esc(t('ckMtOld'))}</p>` : ''}
-  <div class="card mtsum"><b class="mtpct">${esc(P(rate))}</b><span><b>${esc(t('ckMtTotal', W, N))}</b><small>${esc(verdict)}</small></span></div>
+  <div class="card mtsum"><b class="mtpct">${esc(P(rate))}</b><span><b>${esc(t('ckMtTotal', W, N))}</b><small>${esc(verdict)}</small>${prev ? (() => { const d = Math.round((rate - prev.rate) * 100); return `<small class="mtprev"><span class="mtd ${d > 0 ? 'up' : d < 0 ? 'down' : ''}" aria-hidden="true">${d > 0 ? '▲' : d < 0 ? '▼' : '='}</span> ${esc(t('ckMtPrev', d, P(prev.rate)))}</small>`; })() : ''}</span></div>
   ${works.length ? `<h3 class="sh">${esc(t('ckMtWorks'))}</h3><div class="card mtcard">${list(works)}</div>` : ''}
   ${lacks.length ? `<h3 class="sh">${esc(t('ckMtLacks'))}</h3><div class="card mtcard">${list(lacks)}</div>` : ''}
-  <h3 class="sh">${esc(t('ckMtTeams'))}</h3><div class="card bcmp">${rows.slice().sort((a, b) => a.wins / a.n - b.wins / b.n).map((r) => `<div class="bsrow"><span class="bcmon">${run.teams[r.k].pids.map((p) => (p ? spr(p, 26) : '')).join('')}</span><span class="grow"><b>${esc(run.teams[r.k].name)}</b><small>${esc(t('battleSimRes', r.wins, r.n))}</small></span><b class="bcpct">${esc(P(r.wins / r.n))}</b></div>`).join('')}</div>
+  <h3 class="sh">${esc(t('ckMtTeams'))}</h3><div class="card bcmp">${rows.slice().sort((a, b) => a.wins / a.n - b.wins / b.n).map((r) => `<div class="bsrow"><span class="bcmon">${run.teams[r.k].pids.map((p) => (p ? spr(p, 26) : '')).join('')}</span><span class="grow"><b>${esc(run.teams[r.k].name)}</b><small>${esc(t('battleSimRes', r.wins, r.n))}</small></span><b class="bcpct">${esc(P(r.wins / r.n))}${delta(r.wins / r.n, prevMt(r))}</b></div>`).join('')}</div>
   <h3 class="sh">${esc(t('ckMtMine'))}</h3><div class="card bsper">${mine.map(monRow).join('')}</div>
   ${threats.length ? `<h3 class="sh">${esc(t('ckMtThreats'))}</h3><div class="card bsper">${threats.map((x) => `<div class="bsrow">${spr(x.pid, 32)}<span class="grow"><b>${esc(monName(x.pid))}</b><small>${esc(t('ckMtThreatRow', num1(x.avg), x.k))}</small></span></div>`).join('')}</div>` : ''}
   ${noteI(t('ckMt'), t('ckMtNote'))}${startBtn(t('ckMtAgain'))}`;
