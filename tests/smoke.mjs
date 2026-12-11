@@ -247,6 +247,17 @@ const tests = [
     expect(!sug.includes(473), 'Mamoswine suggested at level 6');
     return p;
   }],
+  ['team check: the meta test plays meta teams and sums up', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Adamant', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: [4, 252, 0, 0, 0, 252] });
+    const teams = [{ id: 'tX', name: 'Meta', game: 'sv', mons: [M(445, [89, 337, 444, 14]), M(130, [127, 89, 349, 242]), M(823, [413, 442, 89, 355])] }];
+    const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tX']] } } });
+    const v = top(p, 'team');
+    await v.locator('[data-act=ckmt]').click();
+    await v.locator('.mtsum').waitFor({ timeout: 240000 });
+    expect(await v.locator('.bcmp .bsrow').count() >= 2, 'matchups missing');
+    expect(await v.locator('.bsper').first().locator('.bsrow').count() === 3, 'numbers per Pokémon missing');
+    return p;
+  }],
   ['settings, team backup and restore', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'settings']] } } });
     expect((await textOf(p, 'hub')).includes('Einstellungen'), 'settings did not open');
