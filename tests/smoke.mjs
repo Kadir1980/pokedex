@@ -51,6 +51,12 @@ async function test(name, fn, browser) {
   }
 }
 function expect(cond, msg) { if (!cond) throw new Error(msg); }
+// the Check tab folds its findings per Pokémon: open all groups
+async function openAll(v) {
+  const b = v.locator('[data-act=ckgrp][data-g=all]');
+  await b.waitFor({ timeout: 15000 });
+  if (/aufklappen|Open all/.test(await b.innerText())) { await b.click(); await v.page().waitForTimeout(300); }
+}
 
 const TEAM = [{ id: 'tA', name: 'Test', game: 'sv', mons: [
   { pid: 248, lv: 60, nat: 'Adamant', ab: 45, item: 234, mv: [446, 444, 157, 89], iv: Array(6).fill(31), ev: [0, 252, 0, 0, 4, 252] },
@@ -121,6 +127,7 @@ const tests = [
     const teams = [{ id: 'tH', name: 'Check', game: 'hgss', mons: [M(6, [19, 53, 337, 163]), M(130, [19, 127, 57, 423]), M(131, [57, 58, 34])] }];
     const p = await page(b, { game: 'hgss', teams, nav: { tab: 'team', st: { team: [['team', 'tH']] } } });
     const v = top(p, 'team');
+    await openAll(v);
     await v.locator('.card.ck').first().waitFor({ timeout: 10000 });
     const txt = (await v.innerText()).replace(/\s+/g, ' ');
     expect(/Glurak und Garados haben beide Fliegen/.test(txt), 'shared Fly not found: ' + txt.slice(0, 300));
@@ -133,17 +140,18 @@ const tests = [
     expect(!mv.includes(19) && mv.includes(to), 'swap did not happen: ' + JSON.stringify(mv));
     expect(!/Glurak und Garados haben beide Fliegen/.test(await v.innerText()), 'the card should be gone after the swap');
     // a role chosen by hand is kept and shown
-    await v.locator('.ckrole').nth(2).click();
+    await v.locator('[data-act=ckrole]').nth(2).click();
     await p.locator('#sheetBody [data-r=sweep]').click();
     await p.waitForTimeout(300);
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[2].role) === 'sweep', 'chosen role not saved');
-    expect(/Sweeper/.test(await v.locator('.ckrole').nth(2).innerText()), 'chosen role not shown');
+    expect(/Sweeper/.test(await v.locator('[data-act=ckrole]').nth(2).innerText()), 'chosen role not shown');
     return p;
   }],
   ['team check: from four Tackles each to a balanced team by following the suggestions', async (b) => {
     const team = [908, 911, 914, 445, 282, 823].map((pid) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv: [33, 33, 33, 33], iv: Array(6).fill(31), ev: Array(6).fill(0) }));
     const p = await page(b, { teams: [{ id: 'tK', name: 'Tackle', game: 'sv', mons: team }], nav: { tab: 'team', st: { team: [['team', 'tK']] } } });
     const v = top(p, 'team');
+    await openAll(v);
     let n = 0;
     for (; n < 50 && await v.locator('[data-act=ckswap]').count(); n++) { await v.locator('[data-act=ckswap]').first().click(); await p.waitForTimeout(80); }
     expect(n < 50, 'the suggestions go round in circles');
@@ -162,16 +170,17 @@ const tests = [
     const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];
     const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tI']] } } });
     const v = top(p, 'team');
+    await openAll(v);
     await v.locator('[data-act=ckitem]').first().waitFor({ timeout: 15000 });
     const txt = (await v.innerText()).replace(/\s+/g, ' ');
     expect(/Wahlband passt nicht zu den Attacken von Guardevoir/.test(txt), 'Choice Band on a special attacker not found');
     expect(/Wahlschal sperrt Knakrack auf eine Attacke/.test(txt), 'Choice Scarf with Swords Dance not found');
-    await v.locator('[data-act=ckitem][data-i="0"][data-to="274"]').click();
+    await v.locator('[data-act=ckitem][data-i="0"][data-to="274"]').first().click();
     await p.waitForTimeout(300);
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0].item) === 274, 'Choice Specs not given');
     expect(!/Wahlband passt nicht/.test(await v.innerText()), 'the card should be gone after the swap');
     // untrained: a nature and EVs to apply
-    await v.locator('[data-act=ckspread][data-i="0"]').click();
+    await v.locator('[data-act=ckspread][data-i="0"]').first().click();
     await p.waitForTimeout(300);
     const g = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0]);
     expect(g.ev.reduce((a, x) => a + x, 0) > 0 && g.nat !== 'Hardy', 'spread not applied: ' + JSON.stringify(g.ev));
@@ -212,6 +221,7 @@ const tests = [
     await p.waitForSelector('#splash', { state: 'detached' });
     const v = top(p, 'team');
     await v.locator('.ckrun').waitFor({ timeout: 10000 });
+    await openAll(v);
     await v.locator('[data-act=ckswap]').first().waitFor();
     const to = await v.locator('[data-act=ckswap]').evaluateAll((bs) => bs.map((x) => +x.dataset.to));
     expect(!to.includes(126) && !to.includes(411), 'Fire Blast or Focus Blast offered at the start of a run: ' + to);
@@ -226,9 +236,10 @@ const tests = [
     const teams = [{ id: 'tT', name: 'Tera', game: 'sv', mons: [M(212, [418, 369, 14, 282], 0), M(184, [453, 583, 276, 389], 47)] }];
     const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tT']] } } });
     const v = top(p, 'team');
+    await openAll(v);
     await v.locator('[data-act=ckab]').first().waitFor({ timeout: 15000 });
     expect(/Kraftkoloss passt besser zu Azumarill als Speckschicht/.test(await v.innerText()), 'Huge Power not suggested');
-    await v.locator('[data-act=ckab][data-i="1"][data-to="37"]').click();
+    await v.locator('[data-act=ckab][data-i="1"][data-to="37"]').first().click();
     await v.locator('[data-act=cktera][data-i="0"]').first().click();
     await p.waitForTimeout(300);
     const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
@@ -241,6 +252,7 @@ const tests = [
     const v = top(p, 'team');
     await v.locator('.ckrun').waitFor({ timeout: 10000 });
     expect(/Level 6/.test(await v.locator('.ckrun').innerText()), 'no level estimate shown');
+    await openAll(v);
     const to = await v.locator('[data-act=ckswap]').evaluateAll((bs) => bs.map((x) => +x.dataset.to));
     expect(!to.includes(200), 'Outrage offered at level 6: ' + to);
     const sug = await v.locator('.sugrow [data-act=addsug]').evaluateAll((bs) => bs.map((x) => +x.dataset.p));
