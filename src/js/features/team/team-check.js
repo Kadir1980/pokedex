@@ -123,6 +123,17 @@ Object.assign(T.en, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
   ckGrpWarn: (n) => `${n} important`,
   ckGrpOk: 'all good',
+  ckTeraUse: (ty, p) => `${p} on Showdown`,
+  ckTeraUseSub: 'What players pick most on Showdown, and ideas for this team: an attacking Tera boosts its strongest attack, a defensive one turns its weaknesses around.',
+  ckDblProtect: (n, k) => `Only ${n} of ${k} have Protect`,
+  ckDblProtectSub: 'In Doubles, Protect wins turns: it waits out the partner’s knock-out, Trick Room or a foe’s Fake Out.',
+  ckDblSpeed: 'No speed control',
+  ckDblSpeedSub: 'Tailwind, Trick Room or Icy Wind decide who moves first in Doubles.',
+  ckDblFake: 'No Fake Out or redirection',
+  ckDblFakeSub: 'Fake Out or Follow Me buys your attacker a free turn.',
+  ckDblAlly: (n, m) => `${n}’s ${m} hits its partner too`,
+  ckDblAllySub: (who) => `It would hit ${who}. A single-target move, or a partner immune to it, avoids that.`,
+  ckDblFor: 'Checked for',
   ckPlayTitle: 'Your playthrough team',
   ckPlayGuess: 'Looks like a playthrough team (by its levels)',
   ckPlaySet: 'This is my playthrough team',
@@ -312,6 +323,17 @@ Object.assign(T.de, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
   ckGrpWarn: (n) => `${n} wichtig`,
   ckGrpOk: 'alles gut',
+  ckTeraUse: (ty, p) => `${p} auf Showdown`,
+  ckTeraUseSub: 'Was Spieler auf Showdown am häufigsten wählen, und Ideen für dieses Team: Ein Angriffs-Tera verstärkt seine stärkste Attacke, ein Abwehr-Tera dreht seine Schwächen um.',
+  ckDblProtect: (n, k) => `Nur ${n} von ${k} haben Schutzschild`,
+  ckDblProtectSub: 'Im Doppel gewinnt Schutzschild Runden: Es wartet den K.O. durch den Partner, Bizarroraum oder einen Mogelhieb ab.',
+  ckDblSpeed: 'Keine Tempo-Kontrolle',
+  ckDblSpeedSub: 'Rückenwind, Bizarroraum oder Eissturm entscheiden im Doppel, wer zuerst angreift.',
+  ckDblFake: 'Kein Mogelhieb und kein Umlenken',
+  ckDblFakeSub: 'Mogelhieb oder Spotlight verschafft deinem Angreifer eine freie Runde.',
+  ckDblAlly: (n, m) => `${m} von ${n} trifft auch den Partner`,
+  ckDblAllySub: (who) => `Es würde ${who} treffen. Eine Attacke gegen ein Ziel oder ein immuner Partner verhindert das.`,
+  ckDblFor: 'Geprüft für',
   ckPlayTitle: 'Dein Durchlauf-Team',
   ckPlayGuess: 'Sieht nach einem Durchlauf-Team aus (nach seinen Leveln)',
   ckPlaySet: 'Das ist mein Durchlauf-Team',
@@ -404,12 +426,21 @@ const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
    Throw), speed and stat control (Icy Wind, Electroweb, Snarl, Rock Tomb, Bulldoze, Nuzzle, Mud Shot), Pursuit,
    Foul Play and Body Press. Priority attacks (Sucker Punch, Aqua Jet…) count too. */
 const CK_JOB = new Set([369, 521, 812, 229, 866, 282, 252, 803, 69, 101, 162, 82, 49, 149, 153, 120, 525, 509, 196, 527, 555, 317, 523, 609, 341, 228, 492, 776, 503]);
-const ckJob = (o) => !!o && (CK_JOB.has(o.id) || o.prio > 0 || ckHM(o.id));
+/* Doubles (Champions' ranked format, VGC): moves that hit both foes are there for that (Heat Wave next to Magma
+   Storm, Rock Slide, Dazzling Gleam, Icy Wind…); moves that also hit the partner; Protect and its cousins;
+   speed control; Fake Out and redirection */
+let CK_DBL = false;
+const CK_SPREAD = new Set([257, 157, 605, 59, 304, 874, 330, 284, 323, 196, 555, 527, 314, 239, 846, 847, 848, 831, 619, 618, 824, 825]);
+const CK_ALLY = [89, 222, 523, 57, 435, 436, 482, 586, 572, 545, 570, 153, 120];
+const CK_PROTECT = [182, 197, 596, 588, 661, 852, 792, 908];
+const CK_SPEED = [366, 433, 196, 527, 86, 184];
+const CK_REDIRECT = [266, 476];
+const ckJob = (o) => !!o && (CK_JOB.has(o.id) || o.prio > 0 || ckHM(o.id) || (CK_DBL && CK_SPREAD.has(o.id)));
 // attacks that spread status often enough to count as the status move of a wall (Body Slam, Scald, Nuzzle, Lava Plume, Discharge)
 const CK_STATUSY = [34, 503, 609, 436, 435];
 // non-attack moves that are never "idle" either: recovery, Protect and Detect, hazards and their removal, screens,
 // speed control and redirection (in Doubles they make the team)
-const CK_FIRM = new Set([...CK_HEAL, 182, 197, 432, 446, 191, 390, 115, 113, 694, 366, 433, 266, 476, 270]);
+const CK_FIRM = new Set([...CK_HEAL, 182, 197, 596, 588, 661, 852, 792, 908, 432, 446, 191, 390, 115, 113, 694, 366, 433, 266, 476, 270, 502, 469, 501, 811]);
 const CK_USEFUL = new Set([...CK_STATUS, ...CK_BOOST_P, ...CK_BOOST_S, ...CK_HEAL, ...CK_UTIL,
   97, 397, 334, 322, 133, 151, 174, 187, 114, 18, 46, 194, 271, 240, 241, 197, 214, 226]); // + speed and defense boosts, phazing, weather…
 const CK_NONATK = { sweep: 1, breaker: 1, wall: 2, support: 2 }; // non-attack moves in each role's plan
@@ -642,6 +673,7 @@ function ckSuggest(mb, team, weight, n = 2, from = null, loose = false) {
 }
 
 function teamCheck(team) {
+  CK_DBL = isChamp() && store.get('ckfmt', 'vgc') !== 'bss';
   const F = [], S = t('stats').slice(), names = team.map((mb) => monName(mb.pid));
   if (G.gen === 1) S[3] = S[4] = t('special'); // one Special stat in Gen 1
   const st = team.map(memberStats);
@@ -677,8 +709,8 @@ function teamCheck(team) {
     if (has(CK_STATUS)) CK_HEX.forEach((id) => kept.add(i + '|' + id));
     if (has(CK_POISON)) CK_VENOM.forEach((id) => kept.add(i + '|' + id));
   });
-  // team balance: something of everything
-  if (team.length >= 4) {
+  // team balance: something of everything (in Doubles, the cards below ask for Protect, speed control and Fake Out)
+  if (team.length >= 4 && !CK_DBL) {
     const n = (ks) => roles.filter((r) => ks.includes(r)).length;
     if (!n(['wall', 'support'])) {
       const b = team.map((mb, i) => i).sort((x, y) => ckBulk(team[y]) - ckBulk(team[x]))[0];
@@ -832,6 +864,40 @@ function teamCheck(team) {
     }
   });
 
+  // Doubles: Protect on most, speed control, Fake Out or redirection, and moves that hit the partner too
+  if (CK_DBL && team.length >= 2) {
+    const has = (mb, list) => mb.mv.some((id) => list.includes(id)), en = (mb) => ((itemObj(mb.item) || {}).en || '');
+    const free = (mb) => !CK_CHOICE.includes(en(mb)) && en(mb) !== 'Assault Vest'; // a Choice item or Assault Vest can't use it
+    const nProt = team.filter((mb) => has(mb, CK_PROTECT)).length;
+    if (team.length >= 4 && nProt < Math.ceil(team.length / 2)) {
+      const fixes = [];
+      team.map((mb, i) => i).filter((i) => free(team[i]) && !has(team[i], CK_PROTECT)).sort((a, b) => (roles[b] === 'sweep' || roles[b] === 'breaker') - (roles[a] === 'sweep' || roles[a] === 'breaker'))
+        .forEach((i) => { if (fixes.length < 2) { const f = fixWith(i, adds[i] > 0 ? null : weakest(i, atk[i]), CK_PROTECT); if (f) fixes.push(f); } });
+      F.push({ sev: 'tip', who: [], title: t('ckDblProtect', nProt, team.length), body: t('ckDblProtectSub'), fixes });
+    }
+    if (team.length >= 4 && !team.some((mb) => has(mb, CK_SPEED))) {
+      const order = team.map((mb, i) => i).sort((a, b) => (['support', 'wall'].includes(roles[b]) ? 1 : 0) - (['support', 'wall'].includes(roles[a]) ? 1 : 0));
+      let f = null;
+      for (const i of order) { if (f) break; if (canAny(i, CK_SPEED.slice(0, 4))) f = fixWith(i, adds[i] > 0 ? null : weakest(i, atk[i]), CK_SPEED.slice(0, 4)); }
+      F.push({ sev: 'tip', who: [], title: t('ckDblSpeed'), body: t('ckDblSpeedSub'), fixes: f ? [f] : [] });
+    }
+    if (team.length >= 4 && !team.some((mb) => has(mb, [252, ...CK_REDIRECT]))) {
+      let f = null;
+      const can = team.some((mb, i) => canAny(i, [252, ...CK_REDIRECT]));
+      for (let i = 0; i < team.length && !f; i++) if (free(team[i]) && canAny(i, [252, ...CK_REDIRECT])) f = fixWith(i, adds[i] > 0 ? null : weakest(i, atk[i]), [252, ...CK_REDIRECT]);
+      if (can) F.push({ sev: 'tip', who: [], title: t('ckDblFake'), body: t('ckDblFakeSub'), fixes: f ? [f] : [] });
+    }
+    // a move that hits the partner: who it hits (no immunity by type or ability), and a single-target one instead
+    const IMM = { 5: [26], 13: [10, 31, 78], 11: [11, 114, 87], 10: [18] };
+    team.forEach((mb, i) => atk[i].filter((o) => CK_ALLY.includes(o.id)).forEach((o) => {
+      const hit = team.filter((x, k) => k !== i && effVs(o.type, memberTypes(x), 0) > 0 && !(IMM[o.type] || []).includes(x.ab));
+      if (!hit.length) return;
+      const alt = { 89: [667, 838, 523], 222: [667, 838], 57: [710, 56, 503], 435: [85, 521], 436: [53, 394] }[o.id] || [];
+      const f = alt.length && !isKept(i, o) ? fixWith(i, o, alt.filter((id) => !CK_ALLY.includes(id))) : null;
+      F.push({ sev: 'tip', who: [mb.pid], title: t('ckDblAlly', names[i], o.name), body: t('ckDblAllySub', ckAnd(hit.map((x) => monName(x.pid)))), fixes: f ? [f] : [] });
+    }));
+  }
+
   // items: each one once in Champions (who keeps it, what the others hold instead), and items that fit the moves
   if (canHold() && itemsReady(true)) {
     const taken = new Set(team.map((mb) => mb.item).filter(Boolean)), avail = (id) => !IG[G.id] || IG[G.id].set.has(id);
@@ -940,8 +1006,11 @@ function teamCheck(team) {
     const weakTypes = sharedWeak(defTable(team)).map((r) => r.at);
     team.forEach((mb, i) => {
       if (mb.tera) return;
-      const ideas = ckTeraIdeas(mb, roles[i], team, weakTypes, st[i]);
-      if (ideas.length) F.push({ sev: 'tip', who: [mb.pid], title: t('ckTera', names[i]), body: t('ckTeraSub'), fixes: [{ i, tera: ideas }] });
+      // what players pick on Showdown first, then the ideas worked out for this team
+      const u = usageOf(mb.pid), tu = (u && Array.isArray(u[6]) ? u[6] : []).filter(([ty, p]) => ty <= 18 && p >= 5).slice(0, 2);
+      const own = ckTeraIdeas(mb, roles[i], team, weakTypes, st[i]);
+      const ideas = [...tu.map(([ty, p]) => ({ k: 'use', ty, p })), ...own].filter((x, k, a) => a.findIndex((y) => y.ty === x.ty) === k).slice(0, 3);
+      if (ideas.length) F.push({ sev: 'tip', who: [mb.pid], title: t('ckTera', names[i]), body: tu.length ? t('ckTeraUseSub') : t('ckTeraSub'), fixes: [{ i, tera: ideas }] });
     });
   }
 
@@ -1056,7 +1125,11 @@ function ckWhy(team, f, o) {
   return out.join(' · ');
 }
 function ckRunBanner(tm) {
-  if (isChamp() || !runData() || !tm.mons.length) return '';
+  if (isChamp()) {
+    const fmt = store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'vgc';
+    return `<div class="pad ckfmt"><span>${esc(t('ckDblFor'))}</span><div class="seg" role="group" aria-label="${esc(t('ckDblFor'))}">${['vgc', 'bss'].map((k) => `<button data-act="ckfmt" data-f="${k}" class="${k === fmt ? 'on' : ''}" aria-pressed="${k === fmt}">${esc(t(k === 'vgc' ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div>`;
+  }
+  if (!runData() || !tm.mons.length) return '';
   const pg = ckProgress(tm), play = ckPlayTeam(), mine = play && play.id === tm.id;
   const btn = (act, label) => `<button class="linkbtn" data-act="${act}">${esc(label)}</button>`;
   // competitive: say why, and offer to make it the playthrough team
@@ -1085,7 +1158,7 @@ function teamCheckHtml(team, tm) {
   const { F, anyAtk, roles } = teamCheck(team);
   // the buttons of one suggestion row (the overview uses the first one)
   const chips = (f) => f.abils ? f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`)
-    : f.tera ? f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`)
+    : f.tera ? f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(x.k === 'use' ? t('ckTeraUse', tname(x.ty), pct(Math.round(x.p))) : t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`)
     : f.spread ? [`<button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button>`]
     : f.items ? f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`)
     : f.sug.map((o) => { const why = ckWhy(team, f, o); return `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}"${why ? ' class="ckwhyb"' : ''}>${pill(o.type, 'xs')}<span>${esc(o.name)}${why ? `<small class="ckwhy">${esc(why)}</small>` : ''}</span>${ICON.swap}</button>`; });

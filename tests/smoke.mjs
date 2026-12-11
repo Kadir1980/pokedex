@@ -276,6 +276,21 @@ const tests = [
     expect(before !== after, 'the counter did not join the team');
     return p;
   }],
+  ['team check in Champions: Doubles asks for Protect and warns about hitting the partner', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const mons = [M(445, [89, 337, 157, 14]), M(727, [394, 663, 369, 282]), M(94, [247, 188, 411, 85]), M(184, [583, 453, 710, 8])];
+    const p = await page(b, { game: 'champions', teams: [{ id: 'tD', name: 'VGC', game: 'champions', mons }], nav: { tab: 'team', st: { team: [['team', 'tD']] } } });
+    const v = top(p, 'team');
+    await openAll(v);
+    let txt = await v.innerText();
+    expect(/Nur 0 von 4 haben Schutzschild/.test(txt), 'no Protect card in Doubles');
+    expect(/Erdbeben von Knakrack trifft auch den Partner/.test(txt), 'no warning that Earthquake hits the partner');
+    await v.locator('.ckfmt [data-f=bss]').click();
+    await p.waitForTimeout(400);
+    txt = await v.innerText();
+    expect(!/Schutzschild Runden/.test(txt) && !/trifft auch den Partner/.test(txt), 'Doubles cards shown in Singles');
+    return p;
+  }],
   ['team check: a Pokémon without moves gets moves for its free slots', async (b) => {
     const teams = [{ id: 'tE', name: 'Leer', game: 'sv', mons: [{ pid: 445, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv: [], iv: Array(6).fill(31), ev: Array(6).fill(0) }] }];
     const p = await page(b, { teams, nav: { tab: 'team', st: { team: [['team', 'tE']] } } });
