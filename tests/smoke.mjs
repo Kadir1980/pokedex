@@ -189,6 +189,33 @@ const tests = [
     expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.every((m) => m.mv.every((x) => x === 33))), 'single change not undone');
     return p;
   }],
+  ['team check: moves with a job stay (pivots, hazard removal, priority, Explosion)', async (b) => {
+    const M = (pid, mv, nat, ev) => ({ pid, lv: 100, nat, ab: 0, item: 0, mv, iv: Array(6).fill(31), ev });
+    const sv = [M(984, [838, 861, 282, 229], 'Jolly', [0, 252, 4, 0, 0, 252]), M(887, [434, 247, 53, 369], 'Timid', [0, 0, 0, 252, 4, 252]),
+      M(823, [413, 355, 432, 369], 'Impish', [252, 0, 168, 0, 88, 0]), M(983, [14, 869, 389, 442], 'Adamant', [252, 252, 0, 0, 4, 0])];
+    const rb = [M(103, [94, 79, 78, 153], 'Hardy', Array(6).fill(0)), M(113, [58, 85, 135, 86], 'Hardy', Array(6).fill(0)), M(143, [34, 115, 156, 120], 'Hardy', Array(6).fill(0))];
+    const p = await page(b, { teams: [{ id: 'tJ', name: 'Job', game: 'sv', mons: sv }, { id: 'tK', name: 'RB', game: 'rb', mons: rb }], nav: { tab: 'team', st: { team: [['team', 'tJ']] } } });
+    const v = top(p, 'team');
+    const btn = v.locator('[data-act=ckopt]');
+    await btn.waitFor({ timeout: 15000 }).catch(() => {});
+    if (await btn.count()) { await btn.click(); await p.waitForTimeout(500); }
+    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.map((m) => m.mv));
+    for (const [k, id] of [[0, 229], [0, 282], [1, 369], [1, 247], [2, 369], [2, 432], [3, 869], [3, 389]]) expect(after[k].includes(id), `move ${id} of member ${k} was replaced: ${JSON.stringify(after)}`);
+    // Gen 1: Explosion, Chansey's Ice Beam and Snorlax's Body Slam stay; the stat is called Special
+    await p.evaluate(() => { localStorage.setItem('pdx.game', '"rb"'); localStorage.setItem('pdx.nav', JSON.stringify({ tab: 'team', st: { team: [['team', 'tK']] } })); });
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    const w = top(p, 'team');
+    await openAll(w);
+    const txt = await w.innerText();
+    expect(!/Sp\.-Angr\./.test(txt), 'Gen 1 shows Sp. Atk instead of Special');
+    expect(!/Chaneira hat keine Attacke seines Typs/.test(txt), 'Chansey is told to use a Normal move');
+    const b2 = w.locator('[data-act=ckopt]');
+    if (await b2.count()) { await b2.click(); await p.waitForTimeout(500); }
+    const rb2 = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[1].mons.map((m) => m.mv));
+    expect(rb2[0].includes(153) && rb2[1].includes(58) && rb2[2].includes(34), 'Explosion, Ice Beam or Body Slam replaced: ' + JSON.stringify(rb2));
+    return p;
+  }],
   ['team check: items that fit the moves, and an item swap', async (b) => {
     const M = (pid, mv, item) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
     const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];
