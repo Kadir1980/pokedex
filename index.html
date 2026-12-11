@@ -1140,6 +1140,8 @@ button.ckrk{min-height:30px}
 .mtd{display:inline-block;margin-left:6px;font:650 12.5px var(--sans);color:var(--ink2);white-space:nowrap}
 .mtd.up{color:var(--good)}.mtd.down{color:var(--bad)}
 .mtprev{margin-top:2px}.mtprev .mtd{margin-left:0}
+.ckmode{display:block;margin:0 0 2px;font:650 14.5px/1.3 var(--round);color:var(--ink)}
+.ckbtnrow{display:flex;flex-wrap:wrap;gap:0 16px}
 /* trainer pictures */
 .tav{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--tb) 24%,var(--cell2))}
 .tav.plain{background:var(--fill)}
@@ -6787,6 +6789,7 @@ function renderTeam(v) {
   }
   const team = tm.mons;
   CK_RUN = ckRunFor(tm); // during a run, suggestions keep to what you can have by now
+  CK_PLAY = !!ckProgress(tm); // a playthrough team (not a competitive one): HMs stay, natures are what you caught
   const tabs = isChamp() ? TEAM_TABS.filter((k) => k !== 'vs') : TEAM_TABS; // Champions has no trainers to face
   const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
@@ -6844,6 +6847,8 @@ function renderTeam(v) {
     ckmt: () => ckMetaTest(tm, v),
     ckgrp: (b) => { ckToggle(tm, b.dataset.g); keep(); },
     ckswap: (b) => ck(() => ckSwap(tm, b)),
+    ckplay: () => { ckSetPlay(tm, true); keep(); },
+    ckcomp: () => { ckSetPlay(tm, false); keep(); },
     ckopt: () => { if (ckOptimise(tm)) keep(); },
     ckundo: () => { if (ckUndo(tm)) keep(); },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
@@ -7120,6 +7125,24 @@ Object.assign(T.en, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
   ckGrpWarn: (n) => `${n} important`,
   ckGrpOk: 'all good',
+  ckPlayTitle: 'Your playthrough team',
+  ckPlayGuess: 'Looks like a playthrough team (by its levels)',
+  ckPlaySet: 'This is my playthrough team',
+  ckCompSet: 'Competitive team',
+  ckCompTitle: 'Competitive team',
+  ckCompIs: 'Everything counts: natures and abilities can be chosen freely, HM moves are moves like any other.',
+  ckCompOther: (n) => `Everything counts here: your playthrough team in this game is “${n}”.`,
+  ckCompLv: 'All at level 50 or 100, so it is checked as a competitive team.',
+  ckRuleHM: 'HM moves stay.',
+  ckRuleNat: 'The nature is the one it was caught with.',
+  ckRuleRelearn: 'Moves of lower levels are marked when they need the Move Reminder.',
+  ckPlayDone: (n) => `“${n}” is your playthrough team`,
+  ckCompDone: (n) => `“${n}” is a competitive team`,
+  ckWhyRelearn: (cost) => (cost ? 'Move Reminder (Heart Scale)' : 'Move Reminder'),
+  ckNatFixed: 'The nature stays: it is the one it was caught with (mints only exist from Sword & Shield).',
+  ckAbilAsk: (n) => `Which ability does your ${n} have?`,
+  ckAbilAskSub: 'It can’t be changed in this game. The check and battles count with the one you pick.',
+  ckAbilOnly: (a) => `It can only have ${a}.`,
   ckWhyPow: (n) => `power ${n}`,
   ckWhyDmg: (d) => `${d > 0 ? '+' : '−'}${Math.abs(d)} % damage`,
   ckWhyNew: (s) => `new: ${s}`,
@@ -7291,6 +7314,24 @@ Object.assign(T.de, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
   ckGrpWarn: (n) => `${n} wichtig`,
   ckGrpOk: 'alles gut',
+  ckPlayTitle: 'Dein Durchlauf-Team',
+  ckPlayGuess: 'Sieht nach einem Durchlauf-Team aus (nach seinen Leveln)',
+  ckPlaySet: 'Das ist mein Durchlauf-Team',
+  ckCompSet: 'Wettkampf-Team',
+  ckCompTitle: 'Wettkampf-Team',
+  ckCompIs: 'Alles zählt: Wesen und Fähigkeiten sind frei wählbar, VM-Attacken sind Attacken wie alle anderen.',
+  ckCompOther: (n) => `Hier zählt alles: Dein Durchlauf-Team in diesem Spiel ist „${n}“.`,
+  ckCompLv: 'Alle auf Level 50 oder 100, darum wird es als Wettkampf-Team geprüft.',
+  ckRuleHM: 'VM-Attacken bleiben.',
+  ckRuleNat: 'Das Wesen ist das, mit dem es gefangen wurde.',
+  ckRuleRelearn: 'Attacken niedrigerer Level sind markiert, wenn sie den Attacken-Erinnerer brauchen.',
+  ckPlayDone: (n) => `„${n}“ ist dein Durchlauf-Team`,
+  ckCompDone: (n) => `„${n}“ ist ein Wettkampf-Team`,
+  ckWhyRelearn: (cost) => (cost ? 'Attacken-Erinnerer (Herzschuppe)' : 'Attacken-Erinnerer'),
+  ckNatFixed: 'Das Wesen bleibt: Es ist das, mit dem es gefangen wurde (Minzen gibt es erst ab Schwert & Schild).',
+  ckAbilAsk: (n) => `Welche Fähigkeit hat dein ${n}?`,
+  ckAbilAskSub: 'In diesem Spiel lässt sie sich nicht ändern. Check und Kämpfe rechnen mit der, die du wählst.',
+  ckAbilOnly: (a) => `Es kann nur ${a} haben.`,
   ckWhyPow: (n) => `Stärke ${n}`,
   ckWhyDmg: (d) => `${d > 0 ? '+' : '−'}${Math.abs(d)} % Schaden`,
   ckWhyNew: (s) => `neu: ${s}`,
@@ -7365,7 +7406,7 @@ const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
    Throw), speed and stat control (Icy Wind, Electroweb, Snarl, Rock Tomb, Bulldoze, Nuzzle, Mud Shot), Pursuit,
    Foul Play and Body Press. Priority attacks (Sucker Punch, Aqua Jet…) count too. */
 const CK_JOB = new Set([369, 521, 812, 229, 866, 282, 252, 803, 69, 101, 162, 82, 49, 149, 153, 120, 525, 509, 196, 527, 555, 317, 523, 609, 341, 228, 492, 776, 503]);
-const ckJob = (o) => !!o && (CK_JOB.has(o.id) || o.prio > 0);
+const ckJob = (o) => !!o && (CK_JOB.has(o.id) || o.prio > 0 || ckHM(o.id));
 // attacks that spread status often enough to count as the status move of a wall (Body Slam, Scald, Nuzzle, Lava Plume, Discharge)
 const CK_STATUSY = [34, 503, 609, 436, 435];
 // non-attack moves that are never "idle" either: recovery, Protect and Detect, hazards and their removal, screens,
@@ -7482,15 +7523,26 @@ function ckValue(mb, o, st) {
    reachable before the next big battle, and Pokémon you can catch (or evolve) by then. CK_RUN is set by the
    team page for the team being checked; null means everything counts. */
 let CK_RUN = null;
+/* a playthrough team (its level fits a point in the story, or "My run" follows it), with the filter on or off:
+   HM moves stay (in Gen 1-4 only the Move Deleter takes them), natures can't change before mints (Gen 8),
+   abilities not before the Ability Capsule (Gen 6), and moves of lower levels need the Move Reminder (none in
+   Gen 1-2: a level-up move it skipped is gone) */
+let CK_PLAY = false;
+const ckHM = (id) => CK_PLAY && G.gen <= 6 && /^HM/.test(String((GD.tm || {})[id] || ''));
 const CK_LUCK = /mom'?s savings|pok[ée]walker|steps|lottery|loto|mystery gift|event|serial code|game sync|wonder trade|link trade|home\b|random/i;
 // the story position to judge by: your run when it is on (and this is its team); otherwise estimated from the
 // team's level, as the last big battle a team of that level could have won. A team all at level 50 or 100 is a
 // competitive team, not a playthrough: no estimate.
+// One team per game can be the playthrough team (the team "My run" uses); a team marked competitive, and every
+// other team once one is the playthrough team, is checked without playthrough rules.
+const ckPlayTeam = () => { const r = runOf(), tm = r.team && teamById(r.team); return tm && tm.game === G.id ? tm : null; };
 function ckProgress(tm) {
-  if (isChamp() || !tm || !tm.mons.length || !runData()) return null;
+  if (isChamp() || !tm || !tm.mons.length || !runData() || tm.comp) return null;
+  const play = ckPlayTeam();
+  if (play && play.id !== tm.id) return null;
   const lvs = tm.mons.map((mb) => mb.lv || 5), A = Math.max(5, ...lvs), r = runOf();
-  if (runOn() && (r.t0 || r.step >= 0) && !(r.team && r.team !== tm.id)) return { src: 'run', r, A };
-  if (lvs.every((l) => l === 50) || lvs.every((l) => l === 100)) return null;
+  if (runOn() && r.step >= 0) return { src: 'run', r, A };
+  if (!play && (lvs.every((l) => l === 50) || lvs.every((l) => l === 100))) return null; // a chosen playthrough team counts at any level
   let step = -1;
   GD.boss.forEach((b, i) => { if (!MAJOR.has(b.c) || fightKind(i) !== 'story') return; const k = stepOf(i); if (k != null && k > step && capOf(i) <= A + 2) step = k; });
   return { src: 'lv', r: Object.assign(r, { step }), A };
@@ -7545,11 +7597,22 @@ function ckUsable(mb) {
   const m = MON.get(mb.pid), lf = m && learnFor(m);
   if (!lf) return out;
   const [L, M, , Tt] = lf.L;
-  for (const [lv, id] of L) if (lv <= mb.lv) out.add(id);
+  const gone = CK_PLAY && G.gen <= 2; // no Move Reminder in Gen 1-2
+  for (const [lv, id] of L) if (lv <= mb.lv && !gone) out.add(id);
   M.forEach((id) => { if (ckHave('m' + id)) out.add(id); }); // during a run: TMs you have found by now
   if (!CK_RUN) (Tt || []).forEach((id) => out.add(id)); // tutors: where and when isn't known, so not during a run
-  for (const [lv, id] of prevoMoves(mb.pid).lvl) if (lv <= mb.lv) out.add(id);
+  for (const [lv, id] of prevoMoves(mb.pid).lvl) if (lv <= mb.lv && !gone) out.add(id);
   return out;
+}
+// a move it only gets back from the Move Reminder: a level-up move below its level, and no TM or tutor for it now
+function ckRelearn(mb, id) {
+  if (!CK_PLAY || isChamp()) return false;
+  const m = MON.get(mb.pid), lf = m && learnFor(m);
+  if (!lf) return false;
+  const [L, M, , Tt] = lf.L;
+  if (M.includes(id) && ckHave('m' + id)) return false;
+  if (!CK_RUN && (Tt || []).includes(id)) return false;
+  return [...L, ...prevoMoves(mb.pid).lvl].some(([lv, x]) => x === id && lv < mb.lv);
 }
 // the best moves to swap in for `from`: strong for this member, not on the team yet, weighted by what the team
 // needs. Two rules keep one card from undoing another: never a type the member keeps attacking with, and never
@@ -7764,7 +7827,7 @@ function teamCheck(team) {
     const rank = (o) => (ckBoostSide(o.id) || CK_BOOST_MIX.includes(o.id) ? 0 : CK_HEAL.includes(o.id) ? 1 : CK_STATUS.includes(o.id) ? 2 : CK_UTIL.includes(o.id) ? 3 : 4);
     const good = non.filter((o) => CK_USEFUL.has(o.id)).sort((a, b) => rank(a) - rank(b));
     // beyond the plan only while fewer than two attacks are left (two attacks, set-up and recovery is a real set)
-    const idle = [...non.filter((o) => !CK_USEFUL.has(o.id) && !CK_FIRM.has(o.id)), ...(atk[i].length < 2 ? good.slice(CK_NONATK[role]).filter((o) => !CK_FIRM.has(o.id)) : [])];
+    const idle = [...non.filter((o) => !CK_USEFUL.has(o.id) && !CK_FIRM.has(o.id) && !ckHM(o.id)), ...(atk[i].length < 2 ? good.slice(CK_NONATK[role]).filter((o) => !CK_FIRM.has(o.id)) : [])];
     if (idle.length) {
       const f = fix(i, idle[0], newType(i));
       F.push({ sev: 'tip', who: [mb.pid], title: t('ckIdle', names[i], ckAnd(idle.map((o) => o.name)), idle.length), body: t('ckIdleSub', t('ckPlan', role)), fixes: f ? [f] : [] });
@@ -7850,14 +7913,21 @@ function teamCheck(team) {
       why = t('ckSpreadRole', t('ckRoleName', role));
     }
     if (mode === 'sp') ev = spFit(inSp ? ev : ev.map(evToSp)); else ev = ev.map((x) => Math.min(x, evCap()));
+    // before mints the nature is the one it was caught with: only its EVs are up to you
+    if (CK_PLAY && G.gen < 8 && natureOf(mb.nat)) { nat = mb.nat; why = `${why} ${t('ckNatFixed')}`; }
     const S = t('statsShort'), txt = ev.map((x, k) => (x ? `${x} ${S[k]}` : '')).filter(Boolean).join(' / ');
     F.push({ sev: 'tip', who: [mb.pid], title: t('ckSpread', names[i]), body: why, fixes: [{ i, spread: { nat, ev, txt } }] });
   });
 
   // abilities: a clearly better one, or one for a member that has none (no hidden ones during a run)
   if (gameHasAbil() && G.gen >= 3) team.forEach((mb, i) => {
-    const list = abilOf(MON.get(mb.pid)).filter((x) => !(CK_RUN && x.h && x.a !== mb.ab));
+    const list = abilOf(MON.get(mb.pid)).filter((x) => !((CK_RUN || CK_PLAY) && x.h && x.a !== mb.ab));
     if (list.length < 2 && mb.ab && list.some((x) => x.a === mb.ab)) return;
+    if (CK_PLAY && G.gen < 6) {
+      if (mb.ab && list.some((x) => x.a === mb.ab)) return; // what it has, it keeps
+      if (list.length === 1) return F.push({ sev: 'tip', who: [mb.pid], title: t('ckAbilNone', names[i]), body: t('ckAbilOnly', abilName(list[0].a)), fixes: [{ i, abils: [list[0].a] }] });
+      return F.push({ sev: 'tip', who: [mb.pid], title: t('ckAbilAsk', names[i]), body: t('ckAbilAskSub'), fixes: [{ i, abils: list.map((x) => x.a), ask: true }] });
+    }
     const u = usageOf(mb.pid), use = (a) => { const r = u && (u[3] || []).find(([x]) => x === a); return r ? r[1] : 0; };
     const score = (a) => use(a) * 0.6 + ckAbilFit(mb, roles[i], a, team);
     const rk = list.map((x) => x.a).sort((a, b) => score(b) - score(a));
@@ -7966,7 +8036,7 @@ function teamCheck(team) {
 // then hits super effectively that it did not before (or no longer), and striking first
 const ckSE = (team) => new Set(typeIds().filter((dt) => team.some((mb) => memberMoves(mb).some((o) => ckDmg(o) && effVs(o.type, [dt], 0) >= 2))));
 function ckWhy(team, f, o) {
-  if (!ckDmg(o) || !o.power) return '';
+  if (!ckDmg(o) || !o.power) return ckRelearn(team[f.i], o.id) ? t('ckWhyRelearn', G.gen <= 7 && G.id !== 'lgpe') : '';
   const mb = team[f.i], st = memberStats(mb), stab = memberTypes(mb).includes(o.type), out = [];
   out.push(`${t('ckWhyPow', o.power)}${stab ? ' · STAB' : ''}`);
   const v0 = f.from && ckDmg(f.from) ? ckValue(mb, f.from, st) : 0;
@@ -7984,15 +8054,34 @@ function ckWhy(team, f, o) {
   if (gain.length) out.push(t('ckWhyNew', gain.slice(0, 3).map(tname).join(', ') + (gain.length > 3 ? ' …' : '')));
   if (lost.length) out.push(t('ckWhyLost', lost.slice(0, 3).map(tname).join(', ')));
   if (o.prio > 0) out.push(t('ckWhyFirst'));
+  if (ckRelearn(mb, o.id)) out.push(t('ckWhyRelearn', G.gen <= 7 && G.id !== 'lgpe'));
   return out.join(' · ');
 }
 function ckRunBanner(tm) {
-  const pg = ckProgress(tm);
-  if (!pg || nextBoss(pg.r) < 0) return '';
+  if (isChamp() || !runData() || !tm.mons.length) return '';
+  const pg = ckProgress(tm), play = ckPlayTeam(), mine = play && play.id === tm.id;
+  const btn = (act, label) => `<button class="linkbtn" data-act="${act}">${esc(label)}</button>`;
+  // competitive: say why, and offer to make it the playthrough team
+  if (!pg) {
+    const why = tm.comp ? t('ckCompIs') : play ? t('ckCompOther', play.name) : t('ckCompLv');
+    return `<div class="ckrun"><b class="ckmode">${esc(t('ckCompTitle'))}</b><p>${esc(why)}</p>${btn('ckplay', t('ckPlaySet'))}</div>`;
+  }
+  const rules = [G.gen <= 6 ? t('ckRuleHM') : '', G.gen < 8 ? t('ckRuleNat') : '', t('ckRuleRelearn')].filter(Boolean).join(' ');
+  const head = `<b class="ckmode">${esc(t(mine ? 'ckPlayTitle' : 'ckPlayGuess'))}</b><p>${esc(rules)}</p>`;
+  const choose = `<div class="ckbtnrow">${mine ? '' : btn('ckplay', t('ckPlaySet'))}${btn('ckcomp', t('ckCompSet'))}</div>`;
+  if (nextBoss(pg.r) < 0) return `<div class="ckrun">${head}${choose}</div>`;
   const on = !!CK_RUN, b = on ? bossName(GD.boss[CK_RUN.nb].n) : '';
   // with the run on but nothing ticked off yet, the hint says how to make it follow the real progress
   const txt = !on ? '' : pg.src === 'lv' ? `${t('ckLvOn', pg.A, b)} ${t(runOn() ? 'ckLvTick' : 'ckLvRun')}` : t('ckRunOn', b);
-  return `<div class="ckrun">${on ? `<p>${esc(txt)}</p>` : ''}<button class="linkbtn" data-act="ckrun">${esc(on ? t('ckRunAll') : t('ckRunUse'))}</button></div>`;
+  return `<div class="ckrun">${head}${on ? `<p>${esc(txt)}</p>` : ''}${btn('ckrun', on ? t('ckRunAll') : t('ckRunUse'))}${choose}</div>`;
+}
+// this team becomes the playthrough team of its game (the one "My run" uses), or a competitive team
+function ckSetPlay(tm, play) {
+  const r = runOf();
+  if (play) { delete tm.comp; r.team = tm.id; } else { tm.comp = true; if (r.team === tm.id) r.team = ''; }
+  saveRun(r);
+  saveTeams();
+  toast(t(play ? 'ckPlayDone' : 'ckCompDone', tm.name));
 }
 function teamCheckHtml(team, tm) {
   const { F, anyAtk, roles } = teamCheck(team);
@@ -8084,7 +8173,7 @@ function ckOptimise(tm) {
   for (let n = 0; n < 60; n++) {
     const { F } = teamCheck(tm.mons);
     const prio = (x) => (x.sev === 'warn' ? 2 : 1);
-    const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
+    const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
     if (!x) break;
     const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.x.fixes[0]);
     const now = JSON.stringify(tm.mons);

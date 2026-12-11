@@ -39,6 +39,7 @@ function renderTeam(v) {
   }
   const team = tm.mons;
   CK_RUN = ckRunFor(tm); // during a run, suggestions keep to what you can have by now
+  CK_PLAY = !!ckProgress(tm); // a playthrough team (not a competitive one): HMs stay, natures are what you caught
   const tabs = isChamp() ? TEAM_TABS.filter((k) => k !== 'vs') : TEAM_TABS; // Champions has no trainers to face
   const tab = tabs.includes(store.get('teamtab')) ? store.get('teamtab') : 'check';
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
@@ -96,6 +97,8 @@ function renderTeam(v) {
     ckmt: () => ckMetaTest(tm, v),
     ckgrp: (b) => { ckToggle(tm, b.dataset.g); keep(); },
     ckswap: (b) => ck(() => ckSwap(tm, b)),
+    ckplay: () => { ckSetPlay(tm, true); keep(); },
+    ckcomp: () => { ckSetPlay(tm, false); keep(); },
     ckopt: () => { if (ckOptimise(tm)) keep(); },
     ckundo: () => { if (ckUndo(tm)) keep(); },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
