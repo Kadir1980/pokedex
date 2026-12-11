@@ -7358,6 +7358,19 @@ const ckBoostSide = (id) => (CK_BOOST_PO.includes(id) ? 2 : CK_BOOST_SO.includes
 const CK_HEAL = [105, 355, 303, 135, 236, 235, 234, 668, 659, 208, 273, 156];
 const CK_UTIL = [446, 191, 390, 115, 113, 694, 269, 366, 433, 227, 432, 73, 164, 575, 215, 312, 270, 266, 476, 220, 182];
 const CK_HEX = [506, 844], CK_VENOM = [474, 839], CK_POISON = [92, 77, 390];
+/* attacks that are there for their job, not their damage: they are never called weak, never asked to give way
+   and never count as a second move of a type. Pivots (U-turn, Volt Switch, Flip Turn), hazard and item removal
+   (Rapid Spin, Mortal Spin, Knock Off), Fake Out, Grassy Glide, fixed damage (Seismic Toss, Night Shade, Super
+   Fang, Dragon Rage, Sonic Boom, Psywave), Explosion and Self-Destruct, phazing attacks (Dragon Tail, Circle
+   Throw), speed and stat control (Icy Wind, Electroweb, Snarl, Rock Tomb, Bulldoze, Nuzzle, Mud Shot), Pursuit,
+   Foul Play and Body Press. Priority attacks (Sucker Punch, Aqua Jet…) count too. */
+const CK_JOB = new Set([369, 521, 812, 229, 866, 282, 252, 803, 69, 101, 162, 82, 49, 149, 153, 120, 525, 509, 196, 527, 555, 317, 523, 609, 341, 228, 492, 776, 503]);
+const ckJob = (o) => !!o && (CK_JOB.has(o.id) || o.prio > 0);
+// attacks that spread status often enough to count as the status move of a wall (Body Slam, Scald, Nuzzle, Lava Plume, Discharge)
+const CK_STATUSY = [34, 503, 609, 436, 435];
+// non-attack moves that are never "idle" either: recovery, Protect and Detect, hazards and their removal, screens,
+// speed control and redirection (in Doubles they make the team)
+const CK_FIRM = new Set([...CK_HEAL, 182, 197, 432, 446, 191, 390, 115, 113, 694, 366, 433, 266, 476, 270]);
 const CK_USEFUL = new Set([...CK_STATUS, ...CK_BOOST_P, ...CK_BOOST_S, ...CK_HEAL, ...CK_UTIL,
   97, 397, 334, 322, 133, 151, 174, 187, 114, 18, 46, 194, 271, 240, 241, 197, 214, 226]); // + speed and defense boosts, phazing, weather…
 const CK_NONATK = { sweep: 1, breaker: 1, wall: 2, support: 2 }; // non-attack moves in each role's plan
@@ -7549,6 +7562,8 @@ function ckSuggest(mb, team, weight, n = 2, from = null, loose = false) {
     const o = mv(id);
     if (!ckDmg(o) || o.flag || o.power < 40) continue;
     if (CK_SKIP.has(id)) continue;
+    // Hex and Venoshock only with a move that sets them up
+    if ((CK_HEX.includes(id) && !mb.mv.some((x) => CK_STATUS.includes(x))) || (CK_VENOM.includes(id) && !mb.mv.some((x) => CK_POISON.includes(x)))) continue;
     // a clearly physical or special member gets moves of its own kind, as the weaker-stat card asks
     const side = (st.atk >= st.spa * 1.2 ? 2 : st.spa >= st.atk * 1.2 ? 3 : 0) || mb.mv.map(ckBoostSide).find(Boolean) || 0;
     if ((mine.has(o.type) && !loose) || (side && o.cat !== side)) continue;
@@ -7566,7 +7581,8 @@ function ckSuggest(mb, team, weight, n = 2, from = null, loose = false) {
 }
 
 function teamCheck(team) {
-  const F = [], S = t('stats'), names = team.map((mb) => monName(mb.pid));
+  const F = [], S = t('stats').slice(), names = team.map((mb) => monName(mb.pid));
+  if (G.gen === 1) S[3] = S[4] = t('special'); // one Special stat in Gen 1
   const st = team.map(memberStats);
   const atk = team.map((mb) => memberMoves(mb).filter(ckDmg));
   const anyAtk = atk.some((a) => a.length);
@@ -7574,7 +7590,8 @@ function teamCheck(team) {
   const hitsGap = (o) => gaps.some((d) => effVs(o.type, [d], 0) >= 2);
   const fixed = new Set(), kept = new Set(), offered = new Map(); // member|move with advice; member|move to keep; move -> member offered to
   const isFixed = (i, o) => fixed.has(i + '|' + o.id), isKept = (i, o) => kept.has(i + '|' + o.id);
-  const lastOwn = (i, o) => memberTypes(team[i]).includes(o.type) && !atk[i].some((x) => x !== o && x.type === o.type && !isFixed(i, x));
+  // (a priority move or one with a job does not count as the other move of its type: Sucker Punch next to Kowtow Cleave)
+  const lastOwn = (i, o) => memberTypes(team[i]).includes(o.type) && !atk[i].some((x) => x !== o && x.type === o.type && !isFixed(i, x) && !ckJob(x));
   // the move to give up: the least useful one; a second move of a type the member already has counts half
   const worth = (i, o) => ckValue(team[i], o, st[i]) * (CK_COST[o.id] || 1) * (atk[i].some((x) => x !== o && x.type === o.type) ? 0.5 : 1);
   const weakest = (i, list) => list.filter((o) => !isFixed(i, o) && !isKept(i, o) && !lastOwn(i, o)).sort((a, b) => worth(i, a) - worth(i, b))[0];
@@ -7595,6 +7612,7 @@ function teamCheck(team) {
   const roles = team.map(ckRole);
   team.forEach((mb, i) => {
     const has = (list) => mb.mv.some((id) => list.includes(id));
+    atk[i].forEach((o) => { if (ckJob(o)) kept.add(i + '|' + o.id); });
     if (has(CK_STATUS)) CK_HEX.forEach((id) => kept.add(i + '|' + id));
     if (has(CK_POISON)) CK_VENOM.forEach((id) => kept.add(i + '|' + id));
   });
@@ -7639,8 +7657,13 @@ function teamCheck(team) {
   const byMove = new Map();
   atk.forEach((ms, i) => ms.forEach((o) => { if (!byMove.has(o.id)) byMove.set(o.id, []); if (!byMove.get(o.id).includes(i)) byMove.get(o.id).push(i); }));
   for (const [id, who] of byMove) {
-    if (who.length < 2) continue;
-    const o = mv(id), val = who.map((i) => ({ i, v: ckValue(team[i], o, st[i]) })).sort((a, b) => b.v - a.v);
+    if (who.length < 2 || ckJob(mv(id))) continue;
+    const o = mv(id), sk0 = STAT_KEYS[ckStatOf(o)];
+    // a move of its own type that runs on its better attacking stat is its own to keep (Shadow Ball on Dragapult);
+    // Fly on special Charizard is not
+    const ownMove = (i) => memberTypes(team[i]).includes(o.type) && st[i][sk0] >= Math.max(st[i].atk, st[i].spa) * 0.9;
+    if (who.every(ownMove)) continue;
+    const val = who.map((i) => ({ i, v: ckValue(team[i], o, st[i]) })).sort((a, b) => b.v - a.v);
     const best = val[0], next = val[1], why = [];
     const stab = (i) => memberTypes(team[i]).includes(o.type);
     if (stab(best.i) && !stab(next.i)) why.push(t('ckStab'));
@@ -7651,10 +7674,10 @@ function teamCheck(team) {
     const clear = !weakAll && best.v >= next.v * 1.15 && why.length;
     if (clear) kept.add(best.i + '|' + id);
     // nobody is asked to give up its only move of its own type; with no clear winner, the one that can spare it changes
-    const onlyStab = (i) => { const ts = memberTypes(team[i]); return ts.includes(o.type) && !atk[i].some((x) => x.id !== id && ts.includes(x.type)); };
+    const onlyStab = ownMove;
     const spare = val.filter(({ i }) => !onlyStab(i));
     const fixes = (weakAll ? val : clear ? val.slice(1).filter(({ i }) => !onlyStab(i)) : spare.slice(-1)).map(({ i }) => fix(i, o, (x) => (x.type === o.type ? 0.4 : 1) * newType(i)(x), 2, false, weakAll)).filter(Boolean);
-    F.push({ sev: 'warn', who: who.map((i) => team[i].pid), title: t('ckShared', o.name, ckAnd(who.map((i) => names[i])), who.length),
+    F.push({ sev: weakAll ? 'warn' : 'tip', who: who.map((i) => team[i].pid), title: t('ckShared', o.name, ckAnd(who.map((i) => names[i])), who.length),
       body: weakAll ? t('ckSharedWeak') : clear ? t('ckFits', names[best.i], ckAnd(why)) : t('ckFitsSame'), fixes });
   }
 
@@ -7682,7 +7705,7 @@ function teamCheck(team) {
     const { atk: A, spa: P } = st[i];
     const strong = A >= P * 1.2 ? 2 : P >= A * 1.2 ? 3 : 0;
     if (!strong) return;
-    const off = atk[i].filter((o) => o.cat !== strong);
+    const off = atk[i].filter((o) => o.cat !== strong && !ckJob(o));
     if (!off.length || off.every((o) => isFixed(i, o))) return;
     const ks = strong === 2 ? [3, 1] : [1, 3];
     const f = fix(i, weakest(i, off), (x) => (x.cat === strong ? 1 : 0.2) * newType(i)(x));
@@ -7694,8 +7717,10 @@ function teamCheck(team) {
   team.forEach((mb, i) => {
     const own = memberTypes(mb).filter((x) => x <= 18);
     if (!atk[i].length || atk[i].some((o) => own.includes(o.type))) return;
-    const f = fix(i, weakest(i, atk[i]), (x) => (own.includes(x.type) ? 1 : 0.05));
-    F.push({ sev: 'warn', who: [mb.pid], title: t('ckNoStab', names[i]), body: t('ckNoStabSub'), fixes: f ? [f] : [] });
+    // (Chansey in Gen 1: its Normal moves would run on 5 Attack; Ice Beam and Thunderbolt are the right call)
+    const f = fix(i, weakest(i, atk[i].filter((o) => !ckJob(o))), (x) => (own.includes(x.type) ? 1 : 0));
+    if (!f) return;
+    F.push({ sev: 'warn', who: [mb.pid], title: t('ckNoStab', names[i]), body: t('ckNoStabSub'), fixes: [f] });
   });
 
   // role plans: a sweeper sets up, walls heal and inflict status, supports inflict status; combos get their partner
@@ -7732,13 +7757,14 @@ function teamCheck(team) {
       if (f) push('tip', t('ckSetup', names[i]), t('ckSetupSub'), f);
       else if (mb.role === 'sweep' && !canAny(i, list)) push('tip', t('ckNoSetup', names[i]), t('ckNoSetupSub'), { none: true }); // chosen by hand: say why nothing comes
     }
-    if ((role === 'wall' || role === 'support') && !has(CK_STATUS) && !hex && !venom) push('tip', t('ckStatus', names[i]), t('ckStatusSub'), fixWith(i, slot(i, 1), CK_STATUS));
+    if ((role === 'wall' || role === 'support') && !has(CK_STATUS) && !has(CK_STATUSY) && !hex && !venom) push('tip', t('ckStatus', names[i]), t('ckStatusSub'), fixWith(i, slot(i, 1), CK_STATUS));
     if (role === 'wall' && !has(CK_HEAL)) push('tip', t('ckHeal', names[i]), t('ckHealSub'), fixWith(i, slot(i, 1), CK_HEAL));
     // non-attack moves: ones that rarely help always go, and beyond the role's plan the least useful go; attacks take their place
     const non = memberMoves(mb).filter((o) => o.cat === 1 && !isKept(i, o));
     const rank = (o) => (ckBoostSide(o.id) || CK_BOOST_MIX.includes(o.id) ? 0 : CK_HEAL.includes(o.id) ? 1 : CK_STATUS.includes(o.id) ? 2 : CK_UTIL.includes(o.id) ? 3 : 4);
     const good = non.filter((o) => CK_USEFUL.has(o.id)).sort((a, b) => rank(a) - rank(b));
-    const idle = [...non.filter((o) => !CK_USEFUL.has(o.id)), ...good.slice(CK_NONATK[role])];
+    // beyond the plan only while fewer than two attacks are left (two attacks, set-up and recovery is a real set)
+    const idle = [...non.filter((o) => !CK_USEFUL.has(o.id) && !CK_FIRM.has(o.id)), ...(atk[i].length < 2 ? good.slice(CK_NONATK[role]).filter((o) => !CK_FIRM.has(o.id)) : [])];
     if (idle.length) {
       const f = fix(i, idle[0], newType(i));
       F.push({ sev: 'tip', who: [mb.pid], title: t('ckIdle', names[i], ckAnd(idle.map((o) => o.name)), idle.length), body: t('ckIdleSub', t('ckPlan', role)), fixes: f ? [f] : [] });
@@ -7865,6 +7891,7 @@ function teamCheck(team) {
   }
 
   // 6. types nobody hits super effectively, and who could learn something for them
+  const onlyAnswer = (i, o) => typeIds().some((dt) => effVs(o.type, [dt], 0) >= 2 && !atk.some((ms, k) => ms.some((x) => (k !== i || x.id !== o.id) && effVs(x.type, [dt], 0) >= 2)));
   if (gaps.length) {
     const fixes = [];
     for (const d of gaps.slice(0, 3)) {
@@ -7873,8 +7900,8 @@ function teamCheck(team) {
       let best = null;
       team.forEach((mb, i) => {
         if (!atk[i].length || fixes.some((f) => f.i === i)) return;
-        // it would give up its weakest move (never the last of its own type)
-        const from = weakest(i, atk[i]);
+        // it would give up its weakest move (never the last of its own type, nor the team's only answer to a type)
+        const from = weakest(i, atk[i].filter((o) => !onlyAnswer(i, o)));
         const sug = from && ckSuggest(mb, team, hits, 1, from)[0];
         if (sug && (!best || ckValue(mb, sug, st[i]) > best.v)) best = { i, from, v: ckValue(mb, sug, st[i]) };
       });
@@ -7908,7 +7935,7 @@ function teamCheck(team) {
   // 10. several moves of one type on one member: the strongest stays, another type reaches more
   team.forEach((mb, i) => {
     const by = new Map();
-    atk[i].forEach((o) => { if (!by.has(o.type)) by.set(o.type, []); if (!by.get(o.type).includes(o)) by.get(o.type).push(o); });
+    atk[i].filter((o) => !ckJob(o)).forEach((o) => { if (!by.has(o.type)) by.set(o.type, []); if (!by.get(o.type).includes(o)) by.get(o.type).push(o); });
     for (const [ty, ms] of by) {
       if (ms.length < 2) continue;
       const rest = ms.slice().sort((a, b) => ckValue(mb, b, st[i]) - ckValue(mb, a, st[i])).slice(1);
@@ -7927,7 +7954,7 @@ function teamCheck(team) {
     });
     // only measured against moves of new types: a weaker move of its own kind is no reason to double a type
     const best = ckSuggest(mb, team, () => 1, 1)[0], top = best ? ckValue(mb, best, st[i]) * (CK_COST[best.id] || 1) : 0;
-    const weakMs = atk[i].filter((o) => !isFixed(i, o) && !isKept(i, o) && !dup.includes(o) && ckValue(mb, o, st[i]) < top * 0.6);
+    const weakMs = atk[i].filter((o) => !ckJob(o) && !isFixed(i, o) && !isKept(i, o) && !dup.includes(o) && ckValue(mb, o, st[i]) < top * 0.6);
     if (!weakMs.length) return;
     const f = fix(i, weakest(i, weakMs), newType(i));
     F.push({ sev: 'tip', who: [mb.pid], title: t('ckWeakMoves', names[i], ckAnd(weakMs.map((o) => o.name)), weakMs.length), body: t('ckWeakMovesSub'), fixes: f ? [f] : [] });
