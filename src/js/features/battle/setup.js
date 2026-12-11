@@ -221,6 +221,7 @@ function openFoePicker(v) {
 const engineSets = (tm, gid) => tm.mons.map((mb) => ({ ...memberSet(tm.game === CHAMP ? { ...mb, ev: mb.ev.map(spToEv) } : mb, gid), pid: mb.pid })); // stat points as EVs
 const playerName = (n) => String(n || t('bFoeTeam')).replace(/[|\n,]/g, ' ').trim().slice(0, 18) || t('bFoeTeam');
 function battleMsg(v, myTeam) {
+  if (v.state.rc) return rcMsg(v.state); // the Red challenge
   const st = v.state, tm = teamById(myTeam || st.team), b = st.foeB, gd = st.foeD || GD;
   const foeTm = st.foe && st.foe[0] === 'team' ? teamById(st.foe[1]) : null;
   if (tm && foeTm) {

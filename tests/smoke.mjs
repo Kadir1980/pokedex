@@ -258,6 +258,25 @@ const tests = [
     expect(await p.evaluate(([k, pid]) => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[k].pid === pid, [r, mons[r].pid]), 'undo did not bring the Pokémon back');
     return p;
   }],
+  ['Red challenge: a random level 100 team, a new one per tap, and a fight against Red', async (b) => {
+    const p = await page(b, { nav: { tab: 'hub', st: { hub: [['page', 'redch']] } } });
+    const v = top(p, 'hub');
+    await v.locator('.rcteam .lrow').nth(5).waitFor({ timeout: 15000 });
+    await v.locator('.bcard.foe .lvb').waitFor({ timeout: 15000 });
+    const before = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.redch.cur')).team.map((x) => x.pid));
+    expect(before.length === 6 && new Set(before).size === 6, 'not six different Pokémon: ' + before);
+    await v.locator('[data-act=rclead][data-i="2"]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate((pid) => JSON.parse(localStorage.getItem('pdx.redch.cur')).team[0].pid === pid, before[2]), 'the chosen Pokémon does not lead');
+    await v.locator('[data-act=rcnew]').click();
+    await p.waitForTimeout(500);
+    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.redch.cur')).team.map((x) => x.pid));
+    expect(after.join() !== before.join(), 'no new team');
+    await v.locator('[data-act=rcgo]').click();
+    await v.locator('.bctl button').first().waitFor({ timeout: 30000 });
+    expect(/Lv\. 100/.test(await v.innerText()), 'not a level 100 battle');
+    return p;
+  }],
   ['team check: items that fit the moves, and an item swap', async (b) => {
     const M = (pid, mv, item) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
     const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];

@@ -37,3 +37,13 @@ button.bcard:active{background:var(--cell2)}
 .bcpct{flex:none;font:800 17px/1 var(--round);font-variant-numeric:tabular-nums}
 .bcmpall{width:100%;margin-top:12px}
 .bftm{display:flex;gap:0;margin-top:2px}
+.rcintro{margin:0 16px 4px}
+.rcstats{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.rcstats b{font:650 16px/1.3 var(--round)}
+.rcstats small{font-size:13px;color:var(--ink2)}
+.rcteam .lrow{align-items:center;gap:10px}
+.rcteam .grow b{display:block;font-weight:600}
+.rcteam small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.rcteam .rcset .iti{vertical-align:-4px;margin-right:3px}
+.rcteam .tag{margin-left:4px;font-size:11px}
+.rcteam .tps,.rcteam .pills{flex:none}
