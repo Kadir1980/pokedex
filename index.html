@@ -6384,7 +6384,7 @@ function coverage(team) {
   });
 }
 const sharedWeak = (rows) => rows.filter((r) => r.weak >= 3 || (r.weak >= 2 && r.res === 0));
-function teamSuggestions(team) {
+function teamSuggestions(team, n = 6) {
   const rows = defTable(team);
   const weak = sharedWeak(rows).map((r) => r.at);
   const cov = team.some((mb) => memberMoves(mb).some(isAttack)) ? coverage(team).filter((c) => c.best < 2).map((c) => c.dt) : [];
@@ -6411,7 +6411,7 @@ function teamSuggestions(team) {
   }
   out.sort((a, c) => c.score - a.score);
   const seen = new Set();
-  return out.filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (seen.has(ch)) return false; seen.add(ch); return true; }).slice(0, 6);
+  return out.filter((r) => { const ch = SP[MON.get(r.pid).sid].chain; if (seen.has(ch)) return false; seen.add(ch); return true; }).slice(0, n);
 }
 
 /* sheets */
@@ -6798,6 +6798,9 @@ function renderTeam(v) {
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
   const rules = isChamp() && team.length ? champRules(team) : [];
   if ((team.some((mb) => mb.item) || tab === 'check') && team.length && canHold()) needItems(v, tab === 'check'); // the check also reads which items each Pokémon holds on Showdown
+  else if (tab === 'check' && team.length && !isChamp() && !USAGE[usageKey()] && !v.useLoad) { // no items (Gen 1): usage still says who is strong
+    v.useLoad = ensureUsage().catch(() => {}).finally(() => refresh(v));
+  }
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
@@ -6850,6 +6853,7 @@ function renderTeam(v) {
     ckmt: () => ckMetaTest(tm, v),
     ckgrp: (b) => { ckToggle(tm, b.dataset.g); keep(); },
     ckswap: (b) => ck(() => ckSwap(tm, b)),
+    ckswapmon: (b) => ck(() => ckSwapMon(tm, b)),
     ckplay: () => { ckSetPlay(tm, true); keep(); },
     ckcomp: () => { ckSetPlay(tm, false); keep(); },
     ckopt: () => { if (ckOptimise(tm)) keep(); },
@@ -7128,6 +7132,16 @@ Object.assign(T.en, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
   ckGrpWarn: (n) => `${n} important`,
   ckGrpOk: 'all good',
+  ckSwapFor: (n) => `Instead of ${n}`,
+  ckSwapKeep: (keep, why, out) => `${keep} fits the team better (${why}); ${out} could make room for:`,
+  ckSwapOut: (out) => `${out} adds the least to the team; in its place:`,
+  ckFitCov: 'hits types nobody else does',
+  ckFitRes: 'takes more of what the team is weak to',
+  ckFitRole: (r) => `the only ${r}`,
+  ckFitBst: 'better stats',
+  ckFitMeta: 'used far more on Showdown',
+  ckWhyRes: (s) => `resists ${s}`,
+  ckSwapDone: (a, b) => `${b} replaces ${a}`,
   ckTeraUse: (ty, p) => `${p} on Showdown`,
   ckTeraUseSub: 'What players pick most on Showdown, and ideas for this team: an attacking Tera boosts its strongest attack, a defensive one turns its weaknesses around.',
   ckDblProtect: (n, k) => `Only ${n} of ${k} have Protect`,
@@ -7328,6 +7342,16 @@ Object.assign(T.de, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
   ckGrpWarn: (n) => `${n} wichtig`,
   ckGrpOk: 'alles gut',
+  ckSwapFor: (n) => `Statt ${n}`,
+  ckSwapKeep: (keep, why, out) => `${keep} passt besser ins Team (${why}); ${out} könnte Platz machen für:`,
+  ckSwapOut: (out) => `${out} bringt dem Team am wenigsten; an seiner Stelle:`,
+  ckFitCov: 'trifft Typen, die sonst keiner trifft',
+  ckFitRes: 'hält mehr von dem aus, wo das Team schwach ist',
+  ckFitRole: (r) => `der einzige ${r}`,
+  ckFitBst: 'bessere Werte',
+  ckFitMeta: 'auf Showdown viel häufiger genutzt',
+  ckWhyRes: (s) => `hält ${s} aus`,
+  ckSwapDone: (a, b) => `${b} ersetzt ${a}`,
   ckTeraUse: (ty, p) => `${p} auf Showdown`,
   ckTeraUseSub: 'Was Spieler auf Showdown am häufigsten wählen, und Ideen für dieses Team: Ein Angriffs-Tera verstärkt seine stärkste Attacke, ein Abwehr-Tera dreht seine Schwächen um.',
   ckDblProtect: (n, k) => `Nur ${n} von ${k} haben Schutzschild`,
@@ -7464,6 +7488,11 @@ function ckRoleAuto(mb) {
     support: (bulk - off) / 25 + (70 - sp) / 40 + 0.5 * nSup,
   };
   return CK_ROLES.reduce((b, k) => (sc[k] > sc[b] ? k : b), 'sweep');
+}
+// a role worth naming for a Pokémon on its stats alone: a wall is bulky, a sweeper fast and strong, a breaker strong
+function ckRoleOk(pid, role) {
+  const [hp, a, d, sa, sd, sp] = MON.get(pid).stats;
+  return role === 'wall' || role === 'support' ? (hp + d + sd) / 3 >= 85 : role === 'sweep' ? sp >= 90 && Math.max(a, sa) >= 95 : Math.max(a, sa) >= 100;
 }
 const ckBulk = (mb) => { const s = MON.get(mb.pid).stats; return (s[0] + s[2] + s[4]) / 3 - Math.max(s[1], s[3]) / 2; };
 // items: what fits whom (English names, as Showdown and the item data use them)
@@ -7677,7 +7706,7 @@ function ckSuggest(mb, team, weight, n = 2, from = null, loose = false) {
   return out;
 }
 
-function teamCheck(team) {
+function teamCheck(team, opt = {}) {
   CK_DBL = isChamp() && store.get('ckfmt', 'vgc') !== 'bss';
   const F = [], S = t('stats').slice(), names = team.map((mb) => monName(mb.pid));
   if (G.gen === 1) S[3] = S[4] = t('special'); // one Special stat in Gen 1
@@ -7714,14 +7743,57 @@ function teamCheck(team) {
     if (has(CK_STATUS)) CK_HEX.forEach((id) => kept.add(i + '|' + id));
     if (has(CK_POISON)) CK_VENOM.forEach((id) => kept.add(i + '|' + id));
   });
+  /* Pokémon swaps for the team-level cards: of the members a card is about, the one that brings the team least
+     makes room, and Pokémon that fix what the card names could take its place (asked, never done by "Improve all") */
+  const seOf = (ms) => new Set(typeIds().filter((dt) => ms.some((o) => effVs(o.type, [dt], 0) >= 2)));
+  // how much players use a Pokémon (0-1, the most used one is 1): Chansey in Gen 1 is no weak link
+  const UK = USAGE[usageKey()], topUse = UK ? Math.max(1, ...Object.values(UK.p).map((e) => e[1] || 0)) : 1;
+  const metaOf = (pid) => { const u = !CK_PLAY && usageOf(pid); return u ? Math.min(1, Math.sqrt((u[1] || 0) / topUse)) : 0; };
+  const weakAt = sharedWeak(defTable(team)).map((r) => r.at);
+  const fitOf = (k) => {
+    const rest = seOf(atk.filter((_, j) => j !== k).flat()), ts = memberTypes(team[k]), ab = team[k].ab;
+    const cov = [...seOf(atk[k])].filter((d) => !rest.has(d)).length;
+    const res = weakAt.filter((at) => effVs(at, ts, ab) < 1).length, worse = weakAt.filter((at) => effVs(at, ts, ab) > 1).length;
+    const role = roles.filter((r) => r === roles[k]).length === 1 ? 1 : 0, bst = MON.get(team[k].pid).stats.reduce((a, x) => a + x, 0);
+    const meta = metaOf(team[k].pid), s = MON.get(team[k].pid).stats;
+    // a wall's worth is its bulk, an attacker's its stats in total
+    const body = roles[k] === 'wall' || roles[k] === 'support' ? Math.max(0, ((s[0] + s[2] + s[4]) / 3 - 80) / 20) : 0;
+    return { cov, res: res - worse, role, bst, meta, v: cov * 1.5 + (res - worse) * 2 + role * 2 + bst / 150 + body + meta * 6 };
+  };
+  const shown = new Set();
+  const swapFor = (idxs, ok) => {
+    if (opt.noSwap || team.length < 3 || !idxs.length) return null;
+    // a staple of the metagame (among the most used) never makes room; when all of them are, no swap is offered
+    const fits = idxs.map((k) => ({ k, f: fitOf(k) })).sort((a, b) => a.f.v - b.f.v), keep = fits[fits.length - 1], out = fits.find((x) => x.f.meta < 0.75);
+    if (!out) return null;
+    const chain = SP[MON.get(team[out.k].pid).sid].chain;
+    // a later card names other Pokémon than an earlier one did (when there are any)
+    const all = teamSuggestions(team.filter((_, j) => j !== out.k), 40).filter((r) => SP[MON.get(r.pid).sid].chain !== chain && ok(r))
+      .map((r) => ({ ...r, s: r.score + metaOf(r.pid) * 4 })).sort((a, b) => b.s - a.s);
+    const fresh = all.filter((r) => !shown.has(r.pid)), mons = (fresh.length ? fresh : all).slice(0, 3);
+    if (!mons.length) return null;
+    mons.forEach((r) => shown.add(r.pid));
+    let note;
+    if (idxs.length === 2 || (idxs.length <= 3 && keep.k !== out.k)) {
+      // why the other one stays: what it has most over the one that makes room
+      const d = [['cov', (keep.f.cov - out.f.cov) * 1.5], ['res', (keep.f.res - out.f.res) * 2], ['role', keep.f.role > out.f.role ? 2 : 0], ['bst', (keep.f.bst - out.f.bst) / 150], ['meta', (keep.f.meta - out.f.meta) * 6]].sort((a, b) => b[1] - a[1])[0][0];
+      const why = d === 'meta' ? t('ckFitMeta') : d === 'cov' ? t('ckFitCov') : d === 'res' ? t('ckFitRes') : d === 'role' ? t('ckFitRole', t('ckRoleName', roles[keep.k])) : t('ckFitBst');
+      note = t('ckSwapKeep', names[keep.k], why, names[out.k]);
+    } else note = t('ckSwapOut', names[out.k]);
+    return { note, fix: { i: out.k, mons, ask: true } };
+  };
+  const withSwap = (card, sw) => { if (sw) { card.body = `${card.body ? card.body + ' ' : ''}${sw.note}`; card.fixes = [...card.fixes, sw.fix]; } return card; };
+  const typesOfPid = (pid) => typesOf(MON.get(pid));
+
   // team balance: something of everything (in Doubles, the cards below ask for Protect, speed control and Fake Out)
   if (team.length >= 4 && !CK_DBL) {
     const n = (ks) => roles.filter((r) => ks.includes(r)).length;
+    const of = (ks) => team.map((_, i) => i).filter((i) => ks.includes(roles[i])), isR = (ks) => (r) => { const role = ckRoleAuto({ pid: r.pid, mv: [] }); return ks.includes(role) && ckRoleOk(r.pid, role); };
     if (!n(['wall', 'support'])) {
       const b = team.map((mb, i) => i).sort((x, y) => ckBulk(team[y]) - ckBulk(team[x]))[0];
-      F.push({ sev: 'warn', who: [], title: t('ckAllOffense'), body: t('ckAllOffenseSub', names[b]), fixes: [] });
-    } else if (n(['wall', 'support']) >= team.length - 1) F.push({ sev: 'warn', who: [], title: t('ckAllDefense'), body: t('ckAllDefenseSub'), fixes: [] });
-    else if (!n(['sweep'])) F.push({ sev: 'tip', who: [], title: t('ckNoSweeper'), body: t('ckNoSweeperSub'), fixes: [] });
+      F.push(withSwap({ sev: 'warn', who: [], title: t('ckAllOffense'), body: t('ckAllOffenseSub', names[b]), fixes: [] }, swapFor(of(['sweep', 'breaker']), isR(['wall', 'support']))));
+    } else if (n(['wall', 'support']) >= team.length - 1) F.push(withSwap({ sev: 'warn', who: [], title: t('ckAllDefense'), body: t('ckAllDefenseSub'), fixes: [] }, swapFor(of(['wall', 'support']), isR(['sweep', 'breaker']))));
+    else if (!n(['sweep'])) F.push(withSwap({ sev: 'tip', who: [], title: t('ckNoSweeper'), body: t('ckNoSweeperSub'), fixes: [] }, swapFor(of(['breaker', 'wall', 'support']), isR(['sweep']))));
   }
   // a non-attack move goes into a free slot, else in place of the weakest attack while enough attacks stay;
   // undefined: no room
@@ -8050,21 +8122,28 @@ function teamCheck(team) {
       const f = best && fix(best.i, best.from, hits, 1, true); // naming a move again here says what it is good for
       if (f) fixes.push({ ...f, dt: d });
     }
-    F.push({ sev: 'warn', who: [], types: gaps, title: t('ckGaps', gaps.length), body: fixes.length ? t('ckGapsSub') : '', fixes });
+    F.push(withSwap({ sev: 'warn', who: [], types: gaps, title: t('ckGaps', gaps.length), body: fixes.length ? t('ckGapsSub') : '', fixes }, fixes.length ? null : swapFor(team.map((_, i) => i), (r) => r.hit.length > 0)));
   }
 
   // 7. weaknesses three or more share
   const weak = sharedWeak(defTable(team));
-  if (weak.length) F.push({ sev: 'warn', who: [], types: weak.map((r) => r.at), title: t('ckWeak'), body: t('ckWeakSub'), fixes: [] });
+  if (weak.length) {
+    const hurt = team.map((_, i) => i).filter((i) => weak.some((r) => effVs(r.at, memberTypes(team[i]), team[i].ab) > 1));
+    F.push(withSwap({ sev: 'warn', who: [], types: weak.map((r) => r.at), title: t('ckWeak'), body: t('ckWeakSub'), fixes: [] }, swapFor(hurt, (r) => r.res.length > 0)));
+  }
 
   // 8. the same type three times, or two members with the same types
   const tcount = new Map();
   team.forEach((mb) => memberTypes(mb).filter((x) => x <= 18).forEach((x) => tcount.set(x, (tcount.get(x) || 0) + 1)));
-  for (const [ty, n] of tcount) if (n >= 3) F.push({ sev: 'tip', who: team.filter((mb) => memberTypes(mb).includes(ty)).map((mb) => mb.pid), title: t('ckStack', tname(ty), n), body: t('ckStackSub'), fixes: [] });
+  for (const [ty, n] of tcount) {
+    if (n < 3) continue;
+    const of = team.map((_, i) => i).filter((i) => memberTypes(team[i]).includes(ty));
+    F.push(withSwap({ sev: 'tip', who: of.map((i) => team[i].pid), title: t('ckStack', tname(ty), n), body: t('ckStackSub'), fixes: [] }, swapFor(of, (r) => !typesOfPid(r.pid).includes(ty))));
+  }
   const key = (mb) => memberTypes(mb).slice().sort().join('/');
   for (let i = 0; i < team.length; i++) for (let j = i + 1; j < team.length; j++) {
     if (key(team[i]) !== key(team[j]) || memberTypes(team[i]).some((ty) => tcount.get(ty) >= 3)) continue;
-    F.push({ sev: 'tip', who: [team[i].pid, team[j].pid], title: t('ckSame', names[i], names[j]), body: t('ckStackSub'), fixes: [] });
+    F.push(withSwap({ sev: 'tip', who: [team[i].pid, team[j].pid], title: t('ckSame', names[i], names[j]), body: t('ckStackSub'), fixes: [] }, swapFor([i, j], (r) => !typesOfPid(r.pid).some((x) => memberTypes(team[i]).includes(x)))));
   }
   // 9. one attacking type on three or more members (not counting a move they share: that has its own card)
   const solo = atk.map((ms) => new Set(ms.filter((o) => byMove.get(o.id).length < 2).map((o) => o.type)));
@@ -8162,18 +8241,21 @@ function ckSetPlay(tm, play) {
 function teamCheckHtml(team, tm) {
   const { F, anyAtk, roles } = teamCheck(team);
   // the buttons of one suggestion row (the overview uses the first one)
-  const chips = (f) => f.abils ? f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`)
+  const chips = (f) => f.mons ? f.mons.map((r) => { const why = [r.role && ckRoleOk(r.pid, r.role) ? t('ckRoleName', r.role) : '', r.res.length ? t('ckWhyRes', r.res.slice(0, 3).map(tname).join(', ')) : '', r.hit.length ? t('ckWhyNew', r.hit.slice(0, 3).map(tname).join(', ')) : ''].filter(Boolean).join(' · ');
+      return `<button data-act="ckswapmon" data-r="${f.i}" data-cp="${r.pid}" class="ckwhyb">${spr(r.pid, 28)}<span>${esc(monName(r.pid))}${why ? `<small class="ckwhy">${esc(why)}</small>` : ''}</span>${ICON.swap}</button>`; })
+    : f.abils ? f.abils.map((a) => `<button data-act="ckab" data-i="${f.i}" data-to="${a}"><span>${esc(abilName(a))}</span>${ICON.swap}</button>`)
     : f.tera ? f.tera.map((x) => `<button data-act="cktera" data-i="${f.i}" data-to="${x.ty}">${pill(x.ty, 'xs')}<span>${esc(x.k === 'use' ? t('ckTeraUse', tname(x.ty), pct(Math.round(x.p))) : t(x.k === 'atk' ? 'ckTeraAtk' : 'ckTeraDef', tname(x.ty)))}</span>${ICON.swap}</button>`)
     : f.spread ? [`<button data-act="ckspread" data-i="${f.i}" data-n="${esc(f.spread.nat)}" data-e="${f.spread.ev.join(',')}"><span>${esc(natureName(f.spread.nat))} · ${esc(f.spread.txt)}</span>${ICON.swap}</button>`]
     : f.items ? f.items.map((id) => `<button data-act="ckitem" data-i="${f.i}" data-to="${id}">${itemIcon(id, 24)}<span>${esc(itemName(id))}</span>${ICON.swap}</button>`)
     : f.sug.map((o) => { const why = ckWhy(team, f, o); return `<button data-act="ckswap" data-i="${f.i}" data-from="${f.from ? f.from.id : ''}" data-to="${o.id}"${why ? ' class="ckwhyb"' : ''}>${pill(o.type, 'xs')}<span>${esc(o.name)}${why ? `<small class="ckwhy">${esc(why)}</small>` : ''}</span>${ICON.swap}</button>`; });
-  const forText = (f) => f.items ? (f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))
+  const forText = (f) => f.mons ? t('ckSwapFor', monName(team[f.i].pid)) : f.items ? (f.item ? t('ckInstead', monName(team[f.i].pid), itemName(f.item)) : t('ckAdd', monName(team[f.i].pid)))
     : f.abils || f.tera || f.spread ? monName(team[f.i].pid)
     : f.from ? t('ckInstead', monName(team[f.i].pid), f.from.name) : t('ckAdd', monName(team[f.i].pid));
   const fixRow = (f) => `<div class="ckfix">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span class="ckfor">${f.dt ? `${pill(f.dt, 'xs')} ` : ''}${esc(forText(f))}</span><div class="ckmv">${chips(f).join('')}</div></div></div>`;
   const card = (x) => `<div class="card ck ${x.sev}"><div class="ckh"><span class="ckic" aria-hidden="true">${x.sev === 'warn' ? '!' : 'i'}</span><div class="grow"><b>${esc(x.title)}</b>${x.types ? `<div class="tps">${x.types.map((d) => pill(d, 'xs')).join('')}</div>` : ''}${x.body ? `<p>${esc(x.body)}</p>` : ''}</div>${x.who.length ? `<span class="ckwho">${x.who.slice(0, 3).map((p) => spr(p, 36)).join('')}</span>` : ''}</div>${x.fixes.map(fixRow).join('')}</div>`;
   // which group a finding belongs to: the one member it is about, else the whole team
   const groupOf = (x) => {
+    if (x.fixes.some((f) => f.mons)) return -1;
     const is = [...new Set(x.fixes.map((f) => f.i))];
     if (is.length === 1 && (x.who.length <= 1 || x.who.every((p) => p === team[is[0]].pid))) return is[0];
     if (!x.fixes.length && x.who.length === 1) { const i = team.findIndex((mb) => mb.pid === x.who[0]); if (i >= 0) return i; }
@@ -8247,7 +8329,7 @@ function ckApply(tm, f) {
 function ckOptimise(tm) {
   const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [], se0 = ckSE(tm.mons).size;
   for (let n = 0; n < 60; n++) {
-    const { F } = teamCheck(tm.mons);
+    const { F } = teamCheck(tm.mons, { noSwap: true });
     const prio = (x) => (x.sev === 'warn' ? 2 : 1);
     const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
     if (!x) break;
@@ -8392,6 +8474,19 @@ function ckMetaAdd(tm, b) {
   if (r >= 0 && tm.mons[r]) tm.mons[r] = mb; else if (tm.mons.length < 6) tm.mons.push(mb); else return false;
   saveTeams();
   toast(t('ckCounterDone', monName(pid)));
+  return true;
+}
+// a Pokémon swap tapped: it takes the member's place (Champions: its top build; competitive: its Showdown set;
+// playthrough: its level-up moves at the member's level)
+function ckSwapMon(tm, b) {
+  const pid = +b.dataset.cp, r = +b.dataset.r, old = tm.mons[r];
+  if (!old || !MON.has(pid)) return false;
+  const mb = newMember(pid, isChamp() ? 50 : old.lv);
+  if (isChamp()) { const bd = champBuildsOf(pid, store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'vgc')[0]; if (bd) applyChampBuild(mb, bd); }
+  else if (!CK_PLAY) { const u = usageOf(pid); if (u) applySet(mb, u); }
+  tm.mons[r] = mb;
+  saveTeams();
+  toast(t('ckSwapDone', monName(old.pid), monName(pid)));
   return true;
 }
 // a spread tapped: nature and EVs (stat points in Champions) as suggested

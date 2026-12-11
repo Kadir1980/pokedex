@@ -45,6 +45,9 @@ function renderTeam(v) {
   if (isChamp() && !CGD) cgdReady().then((d) => { if (d && v.el.isConnected) v.render(); });
   const rules = isChamp() && team.length ? champRules(team) : [];
   if ((team.some((mb) => mb.item) || tab === 'check') && team.length && canHold()) needItems(v, tab === 'check'); // the check also reads which items each Pokémon holds on Showdown
+  else if (tab === 'check' && team.length && !isChamp() && !USAGE[usageKey()] && !v.useLoad) { // no items (Gen 1): usage still says who is strong
+    v.useLoad = ensureUsage().catch(() => {}).finally(() => refresh(v));
+  }
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
@@ -97,6 +100,7 @@ function renderTeam(v) {
     ckmt: () => ckMetaTest(tm, v),
     ckgrp: (b) => { ckToggle(tm, b.dataset.g); keep(); },
     ckswap: (b) => ck(() => ckSwap(tm, b)),
+    ckswapmon: (b) => ck(() => ckSwapMon(tm, b)),
     ckplay: () => { ckSetPlay(tm, true); keep(); },
     ckcomp: () => { ckSetPlay(tm, false); keep(); },
     ckopt: () => { if (ckOptimise(tm)) keep(); },
