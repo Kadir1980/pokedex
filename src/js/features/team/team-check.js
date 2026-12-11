@@ -121,6 +121,12 @@ Object.assign(T.en, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'hint' : 'hints'}`,
   ckGrpWarn: (n) => `${n} important`,
   ckGrpOk: 'all good',
+  ckOpt: 'Improve all',
+  ckOptSub: 'Follows the most important suggestion, one after another, until none is left. You can undo it.',
+  ckOptDone: (n) => `${n} ${n === 1 ? 'change' : 'changes'} made`,
+  ckOptNone: 'Nothing left to change',
+  ckUndo: 'Undo',
+  ckUndone: 'Undone',
   ckGrpAll: 'Open all',
   ckGrpNone: 'Close all',
   ckRoleAuto: 'Automatic',
@@ -278,6 +284,12 @@ Object.assign(T.de, {
   ckGrpCount: (n) => `${n} ${n === 1 ? 'Hinweis' : 'Hinweise'}`,
   ckGrpWarn: (n) => `${n} wichtig`,
   ckGrpOk: 'alles gut',
+  ckOpt: 'Alles verbessern',
+  ckOptSub: 'Folgt dem wichtigsten Vorschlag, einem nach dem anderen, bis keiner mehr übrig ist. Du kannst es rückgängig machen.',
+  ckOptDone: (n) => `${n} ${n === 1 ? 'Änderung' : 'Änderungen'} gemacht`,
+  ckOptNone: 'Nichts mehr zu ändern',
+  ckUndo: 'Rückgängig',
+  ckUndone: 'Rückgängig gemacht',
   ckGrpAll: 'Alle aufklappen',
   ckGrpNone: 'Alle zuklappen',
   ckRoleAuto: 'Automatisch',
@@ -784,8 +796,9 @@ function teamCheck(team) {
   if (mode === 'ev' || mode === 'sp') team.forEach((mb, i) => {
     if (mb.ev.some((x) => x > 0)) return;
     const u = usageOf(mb.pid), us = u && u[5];
-    let nat, ev, why;
-    if (us && natureOf(us[0]) && us[1].some(Boolean)) { nat = us[0]; ev = us[1].slice(); why = t('ckSpreadUse'); }
+    let nat, ev, why, inSp = false;
+    // Champions usage already counts in stat points
+    if (us && natureOf(us[0]) && us[1].some(Boolean)) { nat = us[0]; ev = us[1].slice(); why = t('ckSpreadUse'); inSp = mode === 'sp' && isChamp(); }
     else {
       const s = MON.get(mb.pid).stats, np = atk[i].filter((o) => o.cat === 2).length, ns = atk[i].length - np;
       const phys = np !== ns ? np > ns : st[i].atk >= st[i].spa, role = roles[i];
@@ -797,7 +810,7 @@ function teamCheck(team) {
       else { nat = role === 'sweep' ? (phys ? 'Jolly' : 'Timid') : (phys ? 'Adamant' : 'Modest'); ev = phys ? [4, 252, 0, 0, 0, 252] : [4, 0, 0, 252, 0, 252]; }
       why = t('ckSpreadRole', t('ckRoleName', role));
     }
-    if (mode === 'sp') ev = spFit(ev.map(evToSp)); else ev = ev.map((x) => Math.min(x, evCap()));
+    if (mode === 'sp') ev = spFit(inSp ? ev : ev.map(evToSp)); else ev = ev.map((x) => Math.min(x, evCap()));
     const S = t('statsShort'), txt = ev.map((x, k) => (x ? `${x} ${S[k]}` : '')).filter(Boolean).join(' / ');
     F.push({ sev: 'tip', who: [mb.pid], title: t('ckSpread', names[i]), body: why, fixes: [{ i, spread: { nat, ev, txt } }] });
   });
@@ -941,8 +954,11 @@ function teamCheckHtml(team, tm) {
   const order = F.map((x, k) => ({ x, k, g: groupOf(x) }));
   const top = order.filter((o) => o.x.fixes.length).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k).slice(0, 3);
   const nWarn = F.filter((x) => x.sev === 'warn').length;
-  const sum = F.length ? `<div class="card cksum"><b class="cksumh">${esc(t('ckSumTitle', F.length, nWarn))}</b>${top.length ? `<small>${esc(t('ckSumTop'))}</small>${top.map(({ x }) => { const f = x.fixes[0]; return `<div class="cksrow">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span>${esc(x.title)}</span><div class="ckmv">${chips(f)[0]}</div></div></div>`; }).join('')}` : ''}</div>`
-    : `<p class="note ckok">${esc(t('ckAllGood'))}</p>`;
+  const undo = tm && ckCanUndo(tm), log = tm && CK_LOG.get(tm.id);
+  const btns = (top.length || undo) && tm ? `<div class="ckbtns">${top.length ? `<button class="btn sm" data-act="ckopt">${esc(t('ckOpt'))}</button>` : ''}${undo ? `<button class="btn sm ghost" data-act="ckundo">${esc(t('ckUndo'))}</button>` : ''}</div>` : '';
+  const logHtml = log && log.length ? `<details class="cklog"><summary>${esc(t('ckOptDone', log.length))}</summary><ul>${log.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '';
+  const sum = F.length ? `<div class="card cksum"><b class="cksumh">${esc(t('ckSumTitle', F.length, nWarn))}</b>${logHtml}${top.length ? `<small>${esc(t('ckSumTop'))}</small>${top.map(({ x }) => { const f = x.fixes[0]; return `<div class="cksrow">${spr(team[f.i].pid, 30, team[f.i].shiny)}<div class="grow"><span>${esc(x.title)}</span><div class="ckmv">${chips(f)[0]}</div></div></div>`; }).join('')}` : ''}${btns}${top.length ? `<p class="ckopth">${esc(t('ckOptSub'))}</p>` : ''}</div>`
+    : `<p class="note ckok">${esc(t('ckAllGood'))}</p>${logHtml || btns ? `<div class="card cksum">${logHtml}${btns}</div>` : ''}`;
   const open = CK_OPEN.get(tm ? tm.id : '') || ckOpen0(team);
   const teamCards = order.filter((o) => o.g < 0).map((o) => o.x);
   const groupHtml = (i) => {
@@ -954,6 +970,70 @@ function teamCheckHtml(team, tm) {
   ${F.length ? `<div class="ckall"><button class="linkbtn" data-act="ckgrp" data-g="all">${esc(t(team.every((_, i) => open.has(i)) ? 'ckGrpNone' : 'ckGrpAll'))}</button></div>` : ''}${teamGrp}${team.map((_, i) => groupHtml(i)).join('')}<p class="note ckrnote">${esc(t('ckRolesNote'))}</p>
   ${F.some((x) => x.fixes.length) ? noteI(t('ckNoteShort'), t('ckNote', isChamp())) : ''}
   ${ckMetaHtml(team)}${tm ? ckMetaTestHtml(tm) : ''}`;
+}
+// undo for every change made from the Check tab: the team before, and after (an edit elsewhere ends it)
+const CK_UNDO = new Map(), CK_LOG = new Map();
+function ckPush(tm, before) {
+  const a = CK_UNDO.get(tm.id) || [];
+  a.push({ b: before, a: JSON.stringify(tm.mons) });
+  if (a.length > 30) a.shift();
+  CK_UNDO.set(tm.id, a);
+  CK_LOG.delete(tm.id);
+}
+function ckCanUndo(tm) {
+  const a = CK_UNDO.get(tm.id);
+  if (a && a.length && a[a.length - 1].a !== JSON.stringify(tm.mons)) CK_UNDO.delete(tm.id);
+  return !!(CK_UNDO.get(tm.id) || []).length;
+}
+function ckUndo(tm) {
+  if (!ckCanUndo(tm)) return false;
+  tm.mons = JSON.parse(CK_UNDO.get(tm.id).pop().b);
+  CK_LOG.delete(tm.id);
+  saveTeams();
+  toast(t('ckUndone'));
+  return true;
+}
+// one suggestion applied in place, without saving; returns a line for the log
+function ckApply(tm, f) {
+  const mb = tm.mons[f.i];
+  if (!mb) return '';
+  const who = monName(mb.pid);
+  if (f.abils) { mb.ab = f.abils[0]; return `${who}: ${abilName(f.abils[0])}`; }
+  if (f.tera) { mb.tera = f.tera[0].ty; return `${who}: ${t('teraType')} ${tname(f.tera[0].ty)}`; }
+  if (f.spread) { mb.nat = f.spread.nat; mb.ev = f.spread.ev.slice(); return `${who}: ${natureName(f.spread.nat)} · ${f.spread.txt}`; }
+  if (f.items) { const from = mb.item; mb.item = f.items[0]; return `${who}: ${from ? `${itemName(from)} → ` : ''}${itemName(f.items[0])}`; }
+  if (!f.sug || !f.sug.length) return '';
+  const to = f.sug[0].id;
+  if (!f.from) {
+    const k = mb.mv.findIndex((x) => !x);
+    if (k >= 0) mb.mv[k] = to; else if (mb.mv.length < 4) mb.mv.push(to); else return '';
+    return `${who}: + ${moveName(to)}`;
+  }
+  const k = mb.mv.indexOf(f.from.id);
+  if (k < 0) return '';
+  mb.mv[k] = to;
+  return `${who}: ${f.from.name} → ${moveName(to)}`;
+}
+// follows the most important suggestion again and again until none is left (or it would go round in circles)
+function ckOptimise(tm) {
+  const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [];
+  for (let n = 0; n < 60; n++) {
+    const { F } = teamCheck(tm.mons);
+    const prio = (x) => (x.sev === 'warn' ? 2 : 1);
+    const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
+    if (!x) break;
+    const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.x.fixes[0]);
+    const now = JSON.stringify(tm.mons);
+    if (!line || seen.has(now)) { tm.mons = JSON.parse(keep); break; }
+    seen.add(now);
+    log.push(line);
+  }
+  if (!log.length) { toast(t('ckOptNone')); return false; }
+  ckPush(tm, before);
+  CK_LOG.set(tm.id, log);
+  saveTeams();
+  toast(t('ckOptDone', log.length));
+  return true;
 }
 // which groups are open on the Check tab, per team (the whole-team group starts open)
 const CK_OPEN = new Map();

@@ -212,3 +212,8 @@ button.ckrk{min-height:30px}
 .ckgt .grow{flex:1;min-width:0}
 .ckgb .card.ck{margin:8px 0 0}
 .ckgrp.on+.ckgrp{margin-top:16px}
+.ckbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ckopth{margin:6px 0 0;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.cklog{margin:8px 0 2px;font-size:14px}
+.cklog summary{color:var(--accent);font-weight:600;cursor:pointer;min-height:30px;display:flex;align-items:center}
+.cklog ul{margin:4px 0 0;padding-left:18px;color:var(--ink2);line-height:1.45}

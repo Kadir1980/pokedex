@@ -78,21 +78,26 @@ function renderTeam(v) {
     if (isChamp() && tm.mons.some((x) => MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; } // one of each Pokémon
     tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y;
   };
+  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const ck = (fn) => { const s0 = JSON.stringify(tm.mons); if (fn()) { ckPush(tm, s0); keep(); } };
   v.acts = {
     tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
-    ckrole: (b) => ckRolePick(tm, +b.dataset.i, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }),
-    ckitem: (b) => { if (ckItemSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
-    ckfmt: (b) => { store.set('ckfmt', b.dataset.f); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
-    ckspread: (b) => { if (ckSpreadSet(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
-    ckrun: () => { store.set('ckrun', !CK_RUN); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    ckab: (b) => { if (ckSetField(tm, b, 'ab')) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
-    cktera: (b) => { if (ckSetField(tm, b, 'tera')) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    // every change from the Check tab can be undone
+    ckrole: (b) => { const s0 = JSON.stringify(tm.mons); ckRolePick(tm, +b.dataset.i, () => { ckPush(tm, s0); keep(); }); },
+    ckitem: (b) => ck(() => ckItemSwap(tm, b)),
+    ckfmt: (b) => { store.set('ckfmt', b.dataset.f); keep(); },
+    ckmeta: (b) => ck(() => ckMetaAdd(tm, b)),
+    ckspread: (b) => ck(() => ckSpreadSet(tm, b)),
+    ckrun: () => { store.set('ckrun', !CK_RUN); keep(); },
+    ckab: (b) => ck(() => ckSetField(tm, b, 'ab')),
+    cktera: (b) => ck(() => ckSetField(tm, b, 'tera')),
     ckmt: () => ckMetaTest(tm, v),
-    ckgrp: (b) => { ckToggle(tm, b.dataset.g); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    ckgrp: (b) => { ckToggle(tm, b.dataset.g); keep(); },
+    ckswap: (b) => ck(() => ckSwap(tm, b)),
+    ckopt: () => { if (ckOptimise(tm)) keep(); },
+    ckundo: () => { if (ckUndo(tm)) keep(); },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
       const k = vsKey(GD.boss[+b.dataset.b]);

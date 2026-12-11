@@ -165,6 +165,29 @@ const tests = [
     expect(!(await v.locator('.covcell.gap').count()), 'types left that nobody hits super effectively');
     return p;
   }],
+  ['team check: improve all in one tap, and undo it', async (b) => {
+    const team = [908, 911, 914, 445, 282, 823].map((pid) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv: [33, 33, 33, 33], iv: Array(6).fill(31), ev: Array(6).fill(0) }));
+    const p = await page(b, { teams: [{ id: 'tO', name: 'Opt', game: 'sv', mons: team }], nav: { tab: 'team', st: { team: [['team', 'tO']] } } });
+    const v = top(p, 'team');
+    await v.locator('[data-act=ckopt]').click();
+    await p.waitForTimeout(500);
+    const mons = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(!mons.some((m) => m.mv.includes(33)), 'Tackle left: ' + JSON.stringify(mons.map((m) => m.mv)));
+    expect(mons.every((m) => m.item && m.ev.some(Boolean)), 'items or EVs missing after improving');
+    expect(/Änderungen gemacht/.test(await v.locator('.cklog summary').innerText()), 'no list of changes');
+    await v.locator('[data-act=ckundo]').click();
+    await p.waitForTimeout(400);
+    const back = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(back.every((m) => m.mv.every((x) => x === 33) && !m.item), 'undo did not restore the team');
+    // a single change can be undone too
+    await openAll(v);
+    await v.locator('.ckgb [data-act=ckswap]').first().click();
+    await p.waitForTimeout(300);
+    await v.locator('[data-act=ckundo]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons.every((m) => m.mv.every((x) => x === 33))), 'single change not undone');
+    return p;
+  }],
   ['team check: items that fit the moves, and an item swap', async (b) => {
     const M = (pid, mv, item) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
     const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];
