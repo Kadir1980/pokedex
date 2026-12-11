@@ -41,6 +41,7 @@ function renderHub(v) {
     ['chart', 1, '#383D45', '#fff', t('chart'), t('genN', G.gen), `<span class="tymini">${grid}</span>`],
     G.enc ? ['areas', 2, '#2C7A4B', '#fff', t('locations'), t('nPlaces', GD.byArea.size), route] : null,
     G.enc ? ['ev', 1, '#A84A0C', '#fff', t('evTitle'), '', `<span class="tbars">${bars}</span>`] : null,
+    ['redch', 1, '#B8280A', '#fff', t('rcTitle'), t('rcSub'), `<span class="qtile">${spr(25, 64)}</span>`],
     ['quiz', 1, '#704170', '#fff', t('quiz'), t('quizSub'), `<span class="qtile">${spr(SP[quizPool()[Math.floor(Math.random() * quizPool().length)] || 25].forms[0], 64)}</span>`],
   ].filter(Boolean);
   const cells = ts.reduce((n, x) => n + x[1], 0);

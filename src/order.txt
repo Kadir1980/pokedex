@@ -51,6 +51,7 @@ js/features/battle/move-fx.js
 js/features/battle/field-state.js
 js/features/battle/fight.js
 js/features/battle/controls.js
+js/features/battle/red-challenge.js
 js/features/quiz.js
 js/features/pokedex/list.js
 js/features/pokedex/detail.js
