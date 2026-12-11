@@ -35,7 +35,7 @@ function memberSet(mb, gid) {
     ivs[k] = dv ? Math.min(31, iv * 2 + 1) : iv;
     evs[k] = dv ? Math.min(252, Math.ceil(Math.sqrt(ev))) : av ? 0 : ev;
   });
-  return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: mb.lv, moves: mb.mv.filter(Boolean).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: (ABIL.get(mb.ab) || {}).name || '', item: mb.item ? INF.items[mb.item] || '' : '', nature: mb.nat || '', ivs, evs };
+  return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: mb.lv, moves: mb.mv.filter(Boolean).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: (ABIL.get(mb.ab) || {}).name || '', item: mb.item ? INF.items[mb.item] || '' : '', nature: mb.nat || '', ivs, evs, tera: gen >= 9 && gid !== CHAMP && mb.tera && TYPE.get(mb.tera) ? TYPE.get(mb.tera).name : undefined };
 }
 // a trainer's Pokémon: moves, ability and item from the game; IVs estimated by how strong the trainer is
 function bossSet(p, b, gd) {

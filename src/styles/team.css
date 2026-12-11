@@ -175,3 +175,6 @@ button.frow:active{background:var(--fill)}
 .ckrun{margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .ckrun p{margin:0 0 4px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
 .ckrun .linkbtn{padding-left:0}
+.tygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.tygrid button{display:flex;justify-content:center;padding:6px;border-radius:10px}
+.tygrid button.on{background:var(--fill)}

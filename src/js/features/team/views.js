@@ -88,6 +88,8 @@ function renderTeam(v) {
     ckmeta: (b) => { if (ckMetaAdd(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckspread: (b) => { if (ckSpreadSet(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckrun: () => { store.set('ckrun', !CK_RUN); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    ckab: (b) => { if (ckSetField(tm, b, 'ab')) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
+    cktera: (b) => { if (ckSetField(tm, b, 'tera')) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     ckswap: (b) => { if (ckSwap(tm, b)) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
     vsOpen: (b) => {
