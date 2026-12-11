@@ -216,6 +216,29 @@ const tests = [
     expect(rb2[0].includes(153) && rb2[1].includes(58) && rb2[2].includes(34), 'Explosion, Ice Beam or Body Slam replaced: ' + JSON.stringify(rb2));
     return p;
   }],
+  ['team check: one playthrough team per game keeps its HMs and natures, the others are competitive', async (b) => {
+    const M = (pid, lv, mv) => ({ pid, lv, nat: 'Modest', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const run = [M(156, 28, [52, 98, 172, 108]), M(130, 28, [44, 82, 43, 57]), M(181, 30, [84, 86, 178, 70]), M(153, 24, [75, 77, 15, 29])];
+    const comp = run.map((mb) => ({ ...mb, mv: mb.mv.slice() }));
+    const p = await page(b, { game: 'hgss', teams: [{ id: 'tP', name: 'Run', game: 'hgss', mons: run }, { id: 'tC', name: 'Comp', game: 'hgss', mons: comp }], nav: { tab: 'team', st: { team: [['team', 'tP']] } } });
+    let v = top(p, 'team');
+    await v.locator('[data-act=ckplay]').click();
+    await p.waitForTimeout(400);
+    expect(/Dein Durchlauf-Team/.test(await v.locator('.ckrun').innerText()), 'team not marked as the playthrough team');
+    await v.locator('[data-act=ckopt]').click();
+    await p.waitForTimeout(600);
+    const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons);
+    expect(after[1].mv.includes(57) && after[2].mv.includes(70) && after[3].mv.includes(15), 'an HM move was replaced: ' + JSON.stringify(after.map((m) => m.mv)));
+    expect(after.every((m) => m.nat === 'Modest'), 'a nature was changed in a playthrough');
+    // the other team of the same game is competitive
+    await p.evaluate(() => localStorage.setItem('pdx.nav', JSON.stringify({ tab: 'team', st: { team: [['team', 'tC']] } })));
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    v = top(p, 'team');
+    await v.locator('.ckrun').waitFor({ timeout: 10000 });
+    expect(/Wettkampf-Team/.test(await v.locator('.ckrun').innerText()) && /„Run“/.test(await v.locator('.ckrun').innerText()), 'second team is not competitive');
+    return p;
+  }],
   ['team check: items that fit the moves, and an item swap', async (b) => {
     const M = (pid, mv, item) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
     const teams = [{ id: 'tI', name: 'Items', game: 'sv', mons: [M(282, [585, 94, 85, 412], 197), M(445, [89, 337, 444, 14], 264)] }];
