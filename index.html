@@ -2260,9 +2260,31 @@ const ROUTES = {
   team: (a) => (teamById(a) ? viewTeam(a) : null),
   member: (a) => { const [id, i] = String(a).split(':'); const tm = teamById(id); return tm && tm.mons[+i] ? viewMember(id, +i) : null; },
 };
+/* After a short break the app is exactly where you left it; after a long one (half an hour) it starts like a new
+   visit: Home, every tab on its first page, as iOS apps do. That holds when the app was closed and when it
+   comes back from the background. A battle that is still running is never thrown away. */
+const AWAY = 30 * 60 * 1000;
+const markSeen = () => store.set('seen', Date.now());
+const awayLong = () => { const s = store.get('seen', 0); return !!s && Date.now() - s > AWAY; };
+const battleOn = () => Object.values(STACKS).some((st) => st.some((v) => v.state && v.state.phase === 'fight' && !v.state.over));
+function freshStart() {
+  resetStacks();
+  for (const k in STACKS) if (STACKS[k][0]) STACKS[k][0].sc.scrollTop = 0;
+  setTab('hub', true);
+}
+function watchAway() {
+  markSeen();
+  setInterval(() => { if (document.visibilityState === 'visible') markSeen(); }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') return markSeen();
+    if (awayLong() && !battleOn()) freshStart();
+    markSeen();
+  });
+  window.addEventListener('pagehide', markSeen);
+}
 function restoreNav() {
   const nav = store.get('nav', null);
-  if (!nav || !nav.st) return;
+  if (!nav || !nav.st || awayLong()) return;
   for (const k in STACKS) {
     for (const r of (nav.st[k] || []).slice(0, 12)) {
       const v = Array.isArray(r) && ROUTES[r[0]] ? ROUTES[r[0]](r[1]) : null;
@@ -10248,6 +10270,7 @@ async function boot() {
   STACKS.hub.push(viewHub()); STACKS.dex.push(viewDex()); STACKS.team.push(viewTeams());
   for (const k in STACKS) { const v = STACKS[k][0]; v.render(); $('#tab-' + k).appendChild(v.el); }
   restoreNav();
+  watchAway();
   checkSharedTeam();
   bar.style.width = '100%';
   $('#splash').classList.add('done');
