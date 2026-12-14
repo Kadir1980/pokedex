@@ -258,6 +258,17 @@ const tests = [
     expect(await p.evaluate(([k, pid]) => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[k].pid === pid, [r, mons[r].pid]), 'undo did not bring the Pokémon back');
     return p;
   }],
+  ['battle page: the opponent plays smart or like the games', async (b) => {
+    const p = await page(b, { game: 'hgss', nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
+    const v = top(p, 'hub');
+    await v.locator('[data-act=bai][data-a=smart].on').waitFor({ timeout: 15000 });
+    expect(/Wechselt aus schlechten Duellen/.test(await v.innerText()), 'no explanation of the smart opponent');
+    await v.locator('[data-act=bai][data-a=game]').click();
+    await p.waitForTimeout(300);
+    expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.bai'))) === 'game', 'the choice is not saved');
+    expect(/nur, wenn ein Pokémon besiegt ist/.test(await v.innerText()), 'no explanation of the game-style opponent');
+    return p;
+  }],
   ['the last screen comes back after a short break, Home after a long one', async (b) => {
     const p = await page(b, { nav: { tab: 'dex', st: { dex: [['mon', 6]] } } });
     await p.clock.install();

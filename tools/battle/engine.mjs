@@ -10,6 +10,7 @@ import {LogFormatter} from '@pkmn/view';
 // every Pokémon, move and item the engine knows, also those from other generations: a Gen 5 team can fight Red
 const gens = new Generations(Dex, (d) => !!d.exists && !(d.kind === 'Ability' && d.id === 'noability'));
 const MAX_TURNS = 300;
+let OFF = new Set(); // for tests: parts of the smart opponent switched off
 
 /* ---------------- teams ---------------- */
 
@@ -96,15 +97,49 @@ function estimate(battle, me, foe, move) {
   return d * 0.92;
 }
 
+// the best hit one Pokémon has on another: rough damage (accuracy counted) and the move
+function bestHit(battle, att, def) {
+  let d = 0, mv = null;
+  for (const s of att.moveSlots) {
+    if (s.disabled || s.pp === 0) continue;
+    const m = battle.dex.moves.get(s.id);
+    const x = estimate(battle, att, def, m) * (m.accuracy === true ? 1 : m.accuracy / 100);
+    if (x > d) { d = x; mv = m; }
+  }
+  return {d, mv};
+}
+// who moves first: Speed with its stages, paralysis, Trick Room
+function speedOf(battle, p) {
+  return statOf(p, 'spe') * (p.status === 'par' ? (battle.gen >= 7 ? 0.5 : 0.25) : 1);
+}
+const faster = (battle, a, b) => (battle.field.pseudoWeather.trickroom ? -1 : 1) * (speedOf(battle, a) - speedOf(battle, b)) > 0;
+
 // Trainers in the games score every move: useless ones are dropped (basic), the hardest hit and
 // knock-outs are preferred (strong), a few setups and status moves get a bonus when they make sense
 // (expert). They only switch when a Pokémon faints, and then send the next one in team order.
+// The smart opponent ('smart') thinks one step further, like a good human player: it switches out of a
+// matchup it loses to a Pokémon that takes the hit and hits back, sends in the best answer after a
+// knock-out, sets up and heals only when it is safe, and puts status on what it cannot beat.
 class GameAI extends BattleStreams.BattlePlayer {
-  constructor(stream, battleStream, slot, teraAces) {
+  constructor(stream, battleStream, slot, teraAces, smart) {
     super(stream);
     this.bs = battleStream;
     this.slot = slot;
     this.teraAces = new Set(teraAces || []); // Pokémon that carry a Tera Type in the game's data
+    this.smart = !!smart;
+    this.switched = -9; // the turn of the last switch by choice: never twice in a row
+  }
+
+  // how well a Pokémon of mine does against the foe: the part of the foe's HP it takes, and of its own it keeps
+  matchup(p, foe, incoming) {
+    const battle = this.bs.battle, mine = bestHit(battle, p, foe).d, theirs = bestHit(battle, foe, p).d;
+    const hp = p.hp - (incoming ? theirs : 0); // switching in takes a hit first
+    if (hp <= 0) return -1;
+    const iFirst = faster(battle, p, foe);
+    let v = Math.min(1, mine / Math.max(1, foe.hp)) + Math.max(0, 1 - theirs / Math.max(1, hp));
+    if (mine >= foe.hp && (iFirst || theirs < hp)) v += 1; // wins the exchange
+    if (theirs >= hp && !(mine >= foe.hp && iFirst)) v -= 1; // loses it
+    return v;
   }
 
   receiveError() {
@@ -125,7 +160,35 @@ class GameAI extends BattleStreams.BattlePlayer {
 
   nextIn(req) {
     const k = req.side.pokemon.findIndex((p) => !p.active && !p.condition.endsWith(' fnt'));
-    return k >= 0 ? `switch ${k + 1}` : 'pass';
+    if (k < 0) return 'pass';
+    if (!this.smart || OFF.has('lead')) return `switch ${k + 1}`;
+    const battle = this.bs.battle, foe = battle[this.slot === 'p1' ? 'p2' : 'p1'].active[0];
+    if (!foe || foe.fainted) return `switch ${k + 1}`;
+    const team = battle[this.slot].pokemon;
+    let best = k, bv = -Infinity;
+    team.forEach((p, i) => {
+      if (p.isActive || p.fainted || req.side.pokemon[i].condition.endsWith(' fnt')) return;
+      const v = this.matchup(p, foe, false) + Math.random() * 0.05;
+      if (v > bv) { bv = v; best = i; }
+    });
+    return `switch ${best + 1}`;
+  }
+
+  // switch out of a lost matchup when a teammate takes the hit and does better; null when staying is better
+  wantSwitch(req, me, foe) {
+    const act = req.active[0], battle = this.bs.battle;
+    if (act.trapped || act.maybeTrapped || battle.turn - this.switched <= 1 || me.volatiles.substitute) return null;
+    const stay = this.matchup(me, foe, false), boosted = Object.values(me.boosts).some((b) => b >= 2);
+    if (stay > 0.4 || boosted) return null;
+    let best = -1, bv = -Infinity;
+    battle[this.slot].pokemon.forEach((p, i) => {
+      if (p.isActive || p.fainted || req.side.pokemon[i].condition.endsWith(' fnt')) return;
+      const v = this.matchup(p, foe, true);
+      if (v > bv) { bv = v; best = i; }
+    });
+    if (best < 0 || bv < stay + 0.7 || Math.random() < 0.15) return null; // and a little unpredictable
+    this.switched = battle.turn;
+    return `switch ${best + 1}`;
   }
 
   pickMove(req) {
@@ -133,9 +196,12 @@ class GameAI extends BattleStreams.BattlePlayer {
     const opts = req.active[0].moves.map((m, i) => ({n: i + 1, m, mv: battle.dex.moves.get(m.id)}))
       .filter((o) => !o.m.disabled && (o.m.pp === undefined || o.m.pp > 0));
     if (!opts.length || !me || !foe) return 'move 1';
+    if (this.smart && !OFF.has('switch')) { const sw = this.wantSwitch(req, me, foe); if (sw) return sw; }
     for (const o of opts) o.dmg = estimate(battle, me, foe, o.mv) * (o.mv.accuracy === true ? 1 : o.mv.accuracy / 100);
     const best = Math.max(...opts.map((o) => o.dmg));
     const hp = me.hp / me.maxhp;
+    // what the foe can do to me this turn (the smart opponent looks at it)
+    const theirs = this.smart ? bestHit(battle, foe, me).d / Math.max(1, me.hp) : 0, iFirst = this.smart && faster(battle, me, foe);
     for (const o of opts) {
       const mv = o.mv;
       let s = 100 + Math.random() * 0.6;
@@ -143,6 +209,7 @@ class GameAI extends BattleStreams.BattlePlayer {
         if (o.dmg <= 0) s -= 10;
         else {
           if (o.dmg >= foe.hp) s += mv.priority > 0 ? 6 : 4;
+          if (this.smart && !OFF.has('prio') && !iFirst && theirs >= 1 && mv.priority > 0 && o.dmg > 0) s += o.dmg >= foe.hp ? 3 : 1; // it would not move otherwise
           if (o.dmg === best) s += 2;
           if (mv.self && mv.self.volatileStatus === 'mustrecharge' && o.dmg < foe.hp) s -= 2;
           if (mv.selfdestruct && hp > 0.3) s -= 3;
@@ -156,13 +223,20 @@ class GameAI extends BattleStreams.BattlePlayer {
             (mv.status === 'brn' && foe.hasType('Fire')) || ((mv.status === 'psn' || mv.status === 'tox') && (foe.hasType('Poison') || foe.hasType('Steel'))) ||
             (mv.status === 'par' && battle.gen >= 6 && foe.hasType('Electric'));
           s += blocked ? -10 : mv.status === 'slp' ? 1 : 0;
+          // status on what it can't knock out soon: sleep and paralysis on a faster threat, poison and burn on a wall
+          if (this.smart && !OFF.has('status') && !blocked && best < foe.hp) s += mv.status === 'slp' ? 2 : mv.status === 'par' && !iFirst ? 2 : mv.status === 'brn' && foe.storedStats.atk > foe.storedStats.spa ? 2 : (mv.status === 'tox' || mv.status === 'psn') && best < foe.hp * 0.25 ? 2 : 0;
         } else if (mv.volatileStatus === 'confusion') {
           s += foe.volatiles.confusion || immune ? -10 : 0;
         } else if (mv.boosts && mv.target === 'self') {
           const maxed = Object.keys(mv.boosts).every((k) => me.boosts[k] >= 6);
-          s += maxed ? -10 : hp > 0.7 && me.activeTurns <= 1 ? 1 : -1;
+          if (this.smart && !OFF.has('setup')) {
+            // set up while the foe can't hurt much, and not when a knock-out is already there
+            const up = Object.keys(mv.boosts).reduce((a, k) => a + Math.max(0, me.boosts[k]), 0);
+            s += maxed ? -10 : best >= foe.hp ? -3 : theirs < 0.3 && up < 4 ? 3 : theirs < 0.5 && up < 2 ? 1 : -3;
+          } else s += maxed ? -10 : hp > 0.7 && me.activeTurns <= 1 ? 1 : -1;
         } else if (mv.heal || mv.flags.heal) {
-          s += me.hp >= me.maxhp ? -10 : hp < 0.5 ? 3 : -1;
+          if (this.smart && !OFF.has('heal')) s += me.hp >= me.maxhp ? -10 : hp < 0.55 && theirs < 0.45 * me.maxhp / Math.max(1, me.hp) ? 4 : hp < 0.35 ? 1 : -2;
+          else s += me.hp >= me.maxhp ? -10 : hp < 0.5 ? 3 : -1;
         } else if (mv.weather) {
           s += battle.field.isWeather(mv.weather) ? -10 : 0;
         } else if (mv.boosts) {
@@ -202,11 +276,12 @@ function createEngine(post) {
 
   function start(msg) {
     stop();
+    OFF = new Set();
     const bs = new BattleStreams.BattleStream();
     const streams = BattleStreams.getPlayerStreams(bs);
     // a replay feeds a finished battle's input log back in: same seed, same choices, the same battle again
     const replay = Array.isArray(msg.replay) ? msg.replay.filter((x) => /^>(start|player|p1|p2|forcetie|forcewin|forcelose|tiebreak|reseed) /.test(x + ' ')) : null;
-    if (!replay) void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form))).start();
+    if (!replay) void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form)), msg.ai === 'smart').start();
     const client = new ClientBattle(gens);
     const fmt = new LogFormatter('p1', client);
     const me = {bs, streams, id: msg.id};
@@ -265,14 +340,15 @@ function createEngine(post) {
   }
 
   async function auto(msg) {
+    OFF = new Set(msg.off || []);
     let wins = 0, ties = 0, turns = 0, koBy = {}, best = null;
     const koBy2 = {}, down1 = {}, down2 = {}; // knock-outs by the other side, and how often each Pokémon fainted
     const t0 = Date.now();
     for (let i = 0; i < msg.n; i++) {
       const bs = new BattleStreams.BattleStream();
       const streams = BattleStreams.getPlayerStreams(bs);
-      void new GameAI(streams.p1, bs, 'p1').start();
-      void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form))).start();
+      void new GameAI(streams.p1, bs, 'p1', [], (msg.ai1 || msg.ai) === 'smart').start();
+      void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form)), msg.ai === 'smart').start();
       let winner = null, turn = 0, hitter = '', hitter2 = ''; // the Pokémon of each side that attacked last
       const cmd = startCommand(msg);
       const done = (async () => {
