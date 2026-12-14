@@ -27,6 +27,7 @@ jobs:
       - name: Build item locations and the app
         run: |
           python3 -I tools/items/build_acquisition.py --raw tools/items/raw
+          python3 -I tools/fix_names.py
           python3 -I tools/build_app.py
 
       - name: Keep the raw pages on the serebii-raw branch

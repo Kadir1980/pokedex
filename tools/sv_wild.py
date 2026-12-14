@@ -38,12 +38,21 @@ core = json.load(open(os.path.join(APP, 'data/core.json'), encoding='utf-8'))
 have = {m[0] for m in core['mon']}
 
 
+# the game's form index follows PokéAPI's form_order within a species, cosmetic forms included: Floette's
+# flower colours are forms 0-4 of one Pokémon, so form 2 is still Floette and not the next Pokémon entry
+form_rows = {}
+for pid_, lst_ in forms.items():
+    for r in lst_:
+        form_rows.setdefault(species_of.get(pid_, 0), []).append((int(r['form_order']), pid_))
+
+
 def pid_of(species, form):
     lst = sorted(by_species.get(species, []))
     if not lst:
         return None
-    if form < len(lst) and lst[form] in have:
-        return lst[form]
+    fr = sorted(form_rows.get(species, []))
+    if form < len(fr) and fr[form][1] in have:
+        return fr[form][1]
     return lst[0] if lst[0] in have else None
 
 

@@ -1480,7 +1480,7 @@ const T = {
     evolution: 'Evolution', methodsFor: (g) => `Methods for ${g}`, noEvo: (n) => `${n} doesn't evolve.`, or: 'or', notPossible: (g) => `Not possible in ${g}`, otherForm: 'Other form', otherLine: 'Other line',
     baseMoves: 'Uses the base form’s moves · ', movesIn: 'Moves in', level: 'Level', tm: 'TM', tmtr: 'TM/TR', egg: 'Egg', tutor: 'Tutor', other: 'Other', lv: 'Lv', move: 'Move', pow: 'Pow', acc: 'Acc', pp: 'PP', evoLv: 'Evo',
     mastery: 'M = level at which you can master the move.', plus: '+ = level at which it becomes a Plus Move.', none: 'None.', notIn: (g) => `Not in ${g}`, notInTip: (n) => `${n} can't be obtained or used in this game. Pick a game it appears in:`,
-    whereIn: 'Where to find it in', noLocTitle: 'No location data yet', noLocTip: (g) => `Locations for ${g} aren't in the open data this app uses.`, notWild: 'Not found in the wild',
+    whereIn: 'Where to find it in', noLocTitle: 'No location data yet', noLocTip: (g) => `Locations for ${g} aren't in the open data this app uses.`, notWildForm: (n, g, f) => `${n} isn't caught in ${g}, but ${f} is.`, showForm: (f) => `Show ${f}`, notWildEgg: (n, g, p) => `${n} isn't caught in ${g}. It hatches from an Egg when you breed ${p}.`, notWildEggInc: (n, g, p, i) => `${n} isn't caught in ${g}. It hatches from an Egg when you breed ${p} holding a ${i}.`, orJoin: ' or ', notWild: 'Not found in the wild',
     notWildEvo: (n, g, p) => `${n} isn't caught in ${g}. Evolve ${p} or trade for it.`, notWildOther: (n, g) => `${n} isn't caught in ${g}. It may come from a trade, transfer or event.`,
     otherGames: 'Found in other games', areas: (n) => (n === 1 ? '1 area' : `${n} areas`), routeNote: (g) => `${g} area lists come from nuzlocke.data and have no levels or rates.`, alsoIn: 'Also found in', anyTime: 'Any time',
     moves: 'Moves', searchMoves: 'Search moves', all: 'All', cat: { 1: 'Status', 2: 'Physical', 3: 'Special' }, movesCount: (n, g) => `${n} ${n === 1 ? 'move' : 'moves'} in ${g}`, noMoves: 'No moves found', noMovesTip: 'Try another name or filter.',
@@ -1650,7 +1650,7 @@ const T = {
     evolution: 'Entwicklung', methodsFor: (g) => `Methoden für ${g}`, noEvo: (n) => `${n} entwickelt sich nicht.`, or: 'oder', notPossible: (g) => `In ${g} nicht möglich`, otherForm: 'Andere Form', otherLine: 'Andere Linie',
     baseMoves: 'Attacken der Grundform · ', movesIn: 'Attacken in', level: 'Level', tm: 'TM', tmtr: 'TM/TP', egg: 'Ei', tutor: 'Lehrer', other: 'Sonstige', lv: 'Lv', move: 'Attacke', pow: 'Stä', acc: 'Gen', pp: 'AP', evoLv: 'Entw.',
     mastery: 'M = Level, ab dem du die Attacke meistern kannst.', plus: '+ = Level, ab dem sie zur Plus-Attacke wird.', none: 'Keine.', notIn: (g) => `Nicht in ${g}`, notInTip: (n) => `${n} gibt es in diesem Spiel nicht. Wähle ein Spiel, in dem es vorkommt:`,
-    whereIn: 'Fundorte in', noLocTitle: 'Noch keine Fundorte', noLocTip: (g) => `Für ${g} gibt es in den offenen Daten dieser App noch keine Fundorte.`, notWild: 'Nicht in freier Wildbahn',
+    whereIn: 'Fundorte in', noLocTitle: 'Noch keine Fundorte', noLocTip: (g) => `Für ${g} gibt es in den offenen Daten dieser App noch keine Fundorte.`, notWildForm: (n, g, f) => `${n} wird in ${g} nicht gefangen, ${f} aber schon.`, showForm: (f) => `${f} zeigen`, notWildEgg: (n, g, p) => `${n} wird in ${g} nicht gefangen. Es schlüpft aus einem Ei, wenn du ${p} züchtest.`, notWildEggInc: (n, g, p, i) => `${n} wird in ${g} nicht gefangen. Es schlüpft aus einem Ei, wenn ${p} beim Züchten ${i} trägt.`, orJoin: ' oder ', notWild: 'Nicht in freier Wildbahn',
     notWildEvo: (n, g, p) => `${n} kann in ${g} nicht gefangen werden. Entwickle ${p} oder ertausche es.`, notWildOther: (n, g) => `${n} kann in ${g} nicht gefangen werden. Es stammt aus Tausch, Übertragung oder Event.`,
     otherGames: 'In anderen Spielen', areas: (n) => (n === 1 ? '1 Gebiet' : `${n} Gebiete`), routeNote: (g) => `Die Gebietslisten für ${g} stammen aus nuzlocke.data und haben keine Level oder Raten.`, alsoIn: 'Auch in', anyTime: 'Jederzeit',
     moves: 'Attacken', searchMoves: 'Attacken suchen', all: 'Alle', cat: { 1: 'Status', 2: 'Physisch', 3: 'Speziell' }, movesCount: (n, g) => `${n} ${n === 1 ? 'Attacke' : 'Attacken'} in ${g}`, noMoves: 'Keine Attacken gefunden', noMovesTip: 'Versuch einen anderen Namen oder Filter.',
@@ -2022,6 +2022,10 @@ const bossName = (n) => {
 const bossLoc = (l) => (isDE() && DE.bossLoc[l]) || l;
 const machine = (s) => (LANG === 'de' ? String(s).replace(/^HM/, 'VM').replace(/^TR/, 'TP') : s);
 const evoText = (m) => (LANG === 'de' && m[3] ? m[3] : m[0]);
+// can this way of evolving be used in the game picked? (PokéAPI lists Legends: Arceus' item uses, like Metal Coat
+// for Scizor or the Linking Cord, from that game on; Scarlet & Violet still trade for them)
+const PLA_ONLY = /^Use (Linking Cord|Metal Coat|Protector|Electirizer|Magmarizer|Upgrade|Dubious Disc|Reaper Cloth|Razor Claw|Razor Fang|Oval Stone)\b/;
+const evoHere = (m) => m[1] <= G.vgo && (!m[2].length || m[2].some((r) => G.regions.includes(r))) && !(G.gen > 7 && /affection/i.test(m[0])) && !(m[1] === 26 && G.id !== 'pla' && PLA_ONLY.test(m[0]));
 
 function typesOf(m) {
   const p = PT.get(m.pid);
@@ -5500,7 +5504,7 @@ function tabEvo(m) {
   const focus = roots.some((r) => has(r, m.pid)) ? m.pid : sp.forms[0];
   roots.sort((a, b) => has(b, focus) - has(a, focus) || a - b);
   const how = (ms) => {
-    const okm = ms.filter(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && !(G.gen > 7 && x.includes('affection')));
+    const okm = ms.filter(evoHere);
     if (okm.length) return `<div class="ehow">${okm.map((x) => `<span class="meth">${esc(evoText(x))}</span>`).join(`<em>${esc(t('or'))}</em>`)}</div>`;
     // not in this game: say so, and keep the other games' ways folded away
     const other = [...new Set(ms.map(evoText))];
@@ -5843,6 +5847,27 @@ function encTable(es, wx, hofAll) {
   }).join('');
   return { html, n: pids.size, cls: dim ? ' ecols n' + dim.length : '' };
 }
+// babies that hatch only when a parent holds an incense, from Ruby & Sapphire to Brilliant Diamond & Shining Pearl
+const INCENSE = { 298: ['Sea Incense', 'Seerauch'], 360: ['Lax Incense', 'Laxrauch'], 406: ['Rose Incense', 'Rosenrauch'], 433: ['Pure Incense', 'Scheuchrauch'], 438: ['Rock Incense', 'Steinrauch'], 439: ['Odd Incense', 'Schrägrauch'], 440: ['Luck Incense', 'Glücksrauch'], 446: ['Full Incense', 'Lahmrauch'], 458: ['Wave Incense', 'Wellenrauch'] };
+const NO_BREEDING = new Set(['rb', 'y', 'lgpe', 'pla', 'za']);
+// the first Pokémon of a family hatches from the Egg of a later one that is caught in this game
+function eggFrom(m) {
+  if (NO_BREEDING.has(G.id) || (INF.evo[SP[m.sid].chain] || []).some((e) => e[1] === m.pid)) return null;
+  const found = [], seen = new Set(), next = [m.pid];
+  while (next.length) {
+    const p = next.shift();
+    for (const [tp] of EVO_FROM.get(p) || []) {
+      if (seen.has(tp) || !MON.has(tp)) continue;
+      seen.add(tp);
+      next.push(tp);
+      if ((GD.byPid.get(tp) || []).length) found.push(tp);
+    }
+  }
+  if (!found.length) return null;
+  const names = [...new Set(found.map((p) => monName(p)))].slice(0, 2).join(t('orJoin'));
+  const inc = G.gen >= 3 && G.gen <= 8 && INCENSE[m.sid];
+  return { names, inc: inc ? inc[isDE() ? 1 : 0] : '' };
+}
 function tabWhere(m) {
   const sp = SP[m.sid];
   const trades = tradesFor((x) => x[1] === m.pid);
@@ -5853,7 +5878,12 @@ function tabWhere(m) {
   const others = (C.encIn[m.pid] || []).map((i) => C.games[i]).filter((g) => g.id !== G.id).reverse();
   if (!list.length) {
     const pre = (INF.evo[sp.chain] || []).find((e) => e[1] === m.pid && MON.has(e[0]) && inGame(MON.get(e[0]).sid)); // only a pre-evolution this game has
-    return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0])) : t('notWildOther', monName(m.pid), gameName(G)))}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
+    // another form of it is caught here (Paldean Tauros, Paldean Wooper): show that one
+    const form = sp.forms.find((f) => f !== m.pid && MON.has(f) && (GD.byPid.get(f) || []).length);
+    const egg = !pre && !form ? eggFrom(m) : null;
+    const why = form ? t('notWildForm', monName(m.pid), gameName(G), monName(form)) : pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0]))
+      : egg ? (egg.inc ? t('notWildEggInc', monName(m.pid), gameName(G), egg.names, egg.inc) : t('notWildEgg', monName(m.pid), gameName(G), egg.names)) : t('notWildOther', monName(m.pid), gameName(G));
+    return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(why)}${form ? `<button class="btn sec" style="margin-top:12px" data-act="form" data-f="${form}">${esc(t('showForm', monName(form)))}</button>` : ''}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
   }
   const byArea = new Map();
   for (const e of list) { if (!byArea.has(e[2])) byArea.set(e[2], []); byArea.get(e[2]).push(e); }
@@ -6056,7 +6086,7 @@ function chainLv(pid, depth = 0) {
     best = 99;
     for (const [fp, ms] of from) {
       for (const m of ms) {
-        if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r)))) continue;
+        if (!evoHere(m)) continue;
         best = Math.min(best, Math.max(chainLv(fp, depth + 1), m[5] || 25));
       }
     }
@@ -6129,7 +6159,7 @@ function storyPool(bi, A, starter) {
         if (pool.has(tp) || !MON.has(tp) || (legend(tp) && !post)) continue;
         let best = null;
         for (const m of ms) {
-          if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r))) || (G.gen > 7 && /affection/i.test(m[0]))) continue;
+          if (!evoHere(m)) continue;
           const c = m[5] ? (m[5] <= A + 2 ? { lv: m[5], trade: false } : null) : m[4] === 2 ? (A >= 15 ? { lv: 99, trade: true } : null) : A >= 25 ? { lv: 50, trade: false } : null;
           if (c && (!best || c.lv < best.lv)) best = { ...c, m };
         }
@@ -6208,6 +6238,8 @@ function counters(bi, team, starter) {
 }
 function whereText(e) {
   if (!e) return '';
+  // an in-game trade keeps the level of the Pokémon you hand over (the data says 1–100)
+  if (e[3] === 36 || (e[4] <= 1 && e[5] >= 100)) return `${areaName(e[2])} · ${t('inGameTrade')}`;
   const lv = e[4] == null ? '' : e[5] != null && e[5] > e[4] ? ` · Lv. ${e[4]}–${e[5]}` : ` · Lv. ${e[4]}`;
   return areaName(e[2]) + lv;
 }
@@ -7175,7 +7207,7 @@ function renderTeam(v) {
 // what each member gets next: evolutions that are possible in this game, and the next level-up moves
 function timelineHtml(team) {
   const rows = team.map((mb) => {
-    const ok = (m) => m[1] <= G.vgo && (!m[2].length || m[2].some((r) => G.regions.includes(r)));
+    const ok = evoHere;
     const evo = (EVO_FROM.get(mb.pid) || []).filter(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid)).map(([tp, ms]) => { const m = ms.find(ok); return m ? (m[5] ? (m[5] > mb.lv ? t('evoAt', monName(tp), m[5]) : t('evoNow', monName(tp))) : `${monName(tp)}: ${evoText(m)}`) : ''; }).filter(Boolean);
     const lf = learnFor(MON.get(mb.pid)), next = lf ? lf.L[0].filter(([l, id]) => l > mb.lv && MOVE.has(id)).sort((a, b) => a[0] - b[0]).slice(0, 3) : [];
     if (!evo.length && !next.length) return '';
@@ -9327,7 +9359,7 @@ function evosWith(o) {
   const out = [];
   for (const c in INF.evo) for (const [fp, tp, ms] of INF.evo[c]) {
     if (!MON.has(fp) || !MON.has(tp) || !inGame(MON.get(tp).sid)) continue;
-    const hit = ms.find(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && x.includes(o.en));
+    const hit = ms.find((m) => evoHere(m) && m[0].includes(o.en));
     if (hit) out.push([fp, tp, hit]);
   }
   return out;
@@ -10080,7 +10112,9 @@ function areaExtras(v) {
     }).join('')}</div>`;
   }
   if (e && e.c) {
-    h += `<h3 class="sh">${esc(t('leadsTo'))}</h3><div class="card">${e.c.map(([a, en, de, d]) => {
+    // one row per place: a gate and a road to the same route count once, the direction wins over "entrance"
+    const seen = new Set(), conns = [...e.c].sort((x, y) => (x[3] === 'in') - (y[3] === 'in')).filter((c) => { const k = c[0] >= 0 ? c[0] : c[1]; if (seen.has(k)) return false; seen.add(k); return true; });
+    h += `<h3 class="sh">${esc(t('leadsTo'))}</h3><div class="card">${conns.map(([a, en, de, d]) => {
       const nm = a >= 0 ? areaName(a) : isDE() ? de : en, dir = `<span class="dirk">${esc(t('dirs')[d] || d)}</span>`;
       return a >= 0 ? `<button class="lrow" data-area="${a}">${dir}<span class="grow">${esc(nm)}</span>${ICON.chev}</button>` : `<div class="lrow">${dir}<span class="grow">${esc(nm)}</span></div>`;
     }).join('')}</div>`;

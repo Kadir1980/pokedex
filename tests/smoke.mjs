@@ -546,6 +546,30 @@ const tests = [
     expect(await p.locator('[data-act=bagain]').count(), 'Doubles battle did not finish');
     return p;
   }],
+  ['not caught here: another form, an Egg with an incense, or a trade in the counters', async (b) => {
+    let p = await page(b, { game: 'sv', nav: { tab: 'hub', st: { hub: [['mon', 128]] } } });
+    let v = top(p, 'hub');
+    await v.locator('[data-act=tab][data-k=where]').click();
+    await p.waitForTimeout(500);
+    expect(/Tauros wird in .+ nicht gefangen, .+Tauros.+ aber schon/.test(await v.innerText()), 'no hint at Paldean Tauros');
+    await v.locator('.empty [data-act=form]').click();
+    await p.waitForTimeout(500);
+    expect(await v.locator('.empty').count() === 0, 'the Paldean form has no places');
+    await p.context().close();
+    p = await page(b, { game: 'hgss', nav: { tab: 'hub', st: { hub: [['mon', 440]] } } });
+    v = top(p, 'hub');
+    await v.locator('[data-act=tab][data-k=where]').click();
+    await p.waitForTimeout(500);
+    expect(/schlüpft aus einem Ei, wenn Chaneira beim Züchten Glücksrauch trägt/.test(await v.innerText()), 'no Egg and incense hint for Happiny');
+    // Whitney: the Machop you trade for at the department store is a trade, not "Lv. 1-100"
+    await p.evaluate(() => localStorage.setItem('pdx.nav', JSON.stringify({ tab: 'hub', st: { hub: [['boss', 6]] } })));
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    await p.waitForTimeout(1500);
+    const txt = await top(p, 'hub').innerText();
+    expect(!/Lv\. 1–100/.test(txt), 'a trade shown as Lv. 1-100');
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();
