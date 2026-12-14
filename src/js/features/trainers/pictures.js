@@ -5,7 +5,7 @@ function ensureTrainerPics() {
   if (!TPICS_P) {
     TPICS_P = getJSON(vq('data/trainers.json')).then((d) => {
       const st = document.createElement('style');
-      st.textContent = `.tpic,.tfull{background-image:url(${vq('img/trainers.png')})}`;
+      st.textContent = `.tpic,.tfull{background-image:url(${vq('img/trainers.webp')})}`;
       document.head.appendChild(st);
       TPICS = d;
     }).catch((e) => { TPICS_P = null; throw e; });

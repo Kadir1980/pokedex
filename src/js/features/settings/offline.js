@@ -4,7 +4,7 @@ function offlinePaths() {
   return Object.keys(FILES.f).filter((p) => {
     if (p === 'index.html' || p === 'sw.js') return false;
     if (/^img\/(sps|ars)-/.test(p)) return shinyArt();
-    const era = p.match(/^img\/era-(\w+)\.png$/);
+    const era = p.match(/^img\/era-(\w+)\.webp$/);
     if (era) return eraOn() && (era[1] === G.id || (ERA && ERA[G.id] === era[1]));
     if (/^snd\/cry/.test(p)) return false;
     return true;

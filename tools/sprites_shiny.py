@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Shiny sprites and shiny artwork, packed exactly like the normal atlases (same cell for each Pokémon).
-usage: sprites_shiny.py <sprites/pokemon dir> <app dir>   ->  img/sps-<n>.png, img/ars-<n>.webp"""
+usage: sprites_shiny.py <sprites/pokemon dir> <app dir>   ->  img/sps-<n>.webp (lossless), img/ars-<n>.webp"""
 import json, os, sys
 from PIL import Image
 
@@ -57,8 +57,8 @@ def sheet(cell, cols, per, getter, save):
 
 
 def save_spr(im, s):
-    p = os.path.join(APP, 'img', 'sps-%d.png' % s)
-    im.save(p, optimize=True)
+    p = os.path.join(APP, 'img', 'sps-%d.webp' % s)
+    im.save(p, 'WEBP', lossless=True, method=6, quality=100, exact=True)
     return os.path.getsize(p)
 
 

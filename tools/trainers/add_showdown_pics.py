@@ -6,7 +6,7 @@ Showdown asks to credit the artist when they are used elsewhere: the artists of 
 kept in data/trainers.json ("src": sprite index -> Showdown file, "cr": sprite index -> artist) and shown
 on the About page.
 
-Keeps every picture already in img/trainers.png and appends the new ones. Runs in GitHub Actions
+Keeps every picture already in img/trainers.webp and appends the new ones. Runs in GitHub Actions
 ("Trainer pictures" workflow), since the Showdown server is not reachable from everywhere.
 
   pip install pillow
@@ -89,7 +89,7 @@ def main():
         log('no credits list:', e)
     log(f'{len(credits)} credited sprites')
 
-    sheet = Image.open(os.path.join(ROOT, 'img', 'trainers.png')).convert('RGBA')
+    sheet = Image.open(os.path.join(ROOT, 'img', 'trainers.webp')).convert('RGBA')
     cols, cell = tp['cols'], tp['cell']
     new, missing, used = [], [], {}
     for game in GAME_TAGS:
@@ -140,7 +140,7 @@ def main():
     tp['cr'] = {i: credits[f] for i, f in tp.get('src', {}).items() if f in credits}
     cr = tp['cr']
     tp['w'], tp['h'] = out.size
-    out.save(os.path.join(ROOT, 'img', 'trainers.png'), optimize=True)
+    out.save(os.path.join(ROOT, 'img', 'trainers.webp'), 'WEBP', lossless=True, method=6, quality=100, exact=True)
     with open(os.path.join(ROOT, 'data', 'trainers.json'), 'w', encoding='utf-8') as f:
         json.dump(tp, f, ensure_ascii=False, separators=(',', ':'))
     log(f'sheet is now {out.size[0]}×{out.size[1]}, artists: {sorted(set(cr.values()))}')

@@ -360,6 +360,7 @@ const snapshot = (b) => ({turn: b.turn, weather: b.field.weather || '', p1: side
 // '(Samurott lost ||−260/260||100%|| of its health!)' -> '(Samurott lost 100% of its health!)'
 const clean = (text) => (text || '').replace(/\*\*/g, '').replace(/\|\|[^|]*\|\|([^|]*)\|\|/g, '$1').split('\n').map((x) => x.replace(/^[|]+/, '').trim()).filter(Boolean);
 
+const ON_PAGE = !(typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope);
 function createEngine(post) {
   let live = null;
 
@@ -468,6 +469,8 @@ function createEngine(post) {
       else if (!winner) ties++;
       turns += turn;
       if ((i + 1) % 5 === 0 || i + 1 === msg.n) post({t: 'progress', id: msg.id, done: i + 1, wins});
+      // without a worker (inside Claude) the page runs the battles itself: let it draw between them
+      if (ON_PAGE) await new Promise((r) => setTimeout(r, 0));
       if (live && live.stopAuto === msg.id) break;
     }
     post({t: 'autoDone', id: msg.id, n: msg.n, wins, ties, turns: turns / msg.n, koBy, koBy2, down1, down2, best, ms: Date.now() - t0});

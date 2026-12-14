@@ -15,7 +15,7 @@ async function ensureItems() {
     const d = await getJSON(vq('data/items.json'));
     const [, cols, per, sheets] = d.atlas;
     let css = '';
-    sheets.forEach(([, rows], s) => { css += `.it${s}{background-image:url(${vq(`img/items-${s}.png`)});background-size:${cols * 100}% ${rows * 100}%}`; });
+    sheets.forEach(([, rows], s) => { css += `.it${s}{background-image:url(${vq(`img/items-${s}.webp`)});background-size:${cols * 100}% ${rows * 100}%}`; });
     const st = document.createElement('style');
     st.textContent = css;
     document.head.appendChild(st);
