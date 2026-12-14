@@ -158,6 +158,10 @@ const bossName = (n) => {
 const bossLoc = (l) => (isDE() && DE.bossLoc[l]) || l;
 const machine = (s) => (LANG === 'de' ? String(s).replace(/^HM/, 'VM').replace(/^TR/, 'TP') : s);
 const evoText = (m) => (LANG === 'de' && m[3] ? m[3] : m[0]);
+// can this way of evolving be used in the game picked? (PokéAPI lists Legends: Arceus' item uses, like Metal Coat
+// for Scizor or the Linking Cord, from that game on; Scarlet & Violet still trade for them)
+const PLA_ONLY = /^Use (Linking Cord|Metal Coat|Protector|Electirizer|Magmarizer|Upgrade|Dubious Disc|Reaper Cloth|Razor Claw|Razor Fang|Oval Stone)\b/;
+const evoHere = (m) => m[1] <= G.vgo && (!m[2].length || m[2].some((r) => G.regions.includes(r))) && !(G.gen > 7 && /affection/i.test(m[0])) && !(m[1] === 26 && G.id !== 'pla' && PLA_ONLY.test(m[0]));
 
 function typesOf(m) {
   const p = PT.get(m.pid);

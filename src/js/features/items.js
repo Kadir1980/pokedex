@@ -152,7 +152,7 @@ function evosWith(o) {
   const out = [];
   for (const c in INF.evo) for (const [fp, tp, ms] of INF.evo[c]) {
     if (!MON.has(fp) || !MON.has(tp) || !inGame(MON.get(tp).sid)) continue;
-    const hit = ms.find(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && x.includes(o.en));
+    const hit = ms.find((m) => evoHere(m) && m[0].includes(o.en));
     if (hit) out.push([fp, tp, hit]);
   }
   return out;

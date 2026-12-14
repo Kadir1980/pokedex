@@ -63,7 +63,7 @@ function chainLv(pid, depth = 0) {
     best = 99;
     for (const [fp, ms] of from) {
       for (const m of ms) {
-        if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r)))) continue;
+        if (!evoHere(m)) continue;
         best = Math.min(best, Math.max(chainLv(fp, depth + 1), m[5] || 25));
       }
     }
@@ -136,7 +136,7 @@ function storyPool(bi, A, starter) {
         if (pool.has(tp) || !MON.has(tp) || (legend(tp) && !post)) continue;
         let best = null;
         for (const m of ms) {
-          if (m[1] > G.vgo || (m[2].length && !m[2].some((r) => G.regions.includes(r))) || (G.gen > 7 && /affection/i.test(m[0]))) continue;
+          if (!evoHere(m)) continue;
           const c = m[5] ? (m[5] <= A + 2 ? { lv: m[5], trade: false } : null) : m[4] === 2 ? (A >= 15 ? { lv: 99, trade: true } : null) : A >= 25 ? { lv: 50, trade: false } : null;
           if (c && (!best || c.lv < best.lv)) best = { ...c, m };
         }
@@ -215,6 +215,8 @@ function counters(bi, team, starter) {
 }
 function whereText(e) {
   if (!e) return '';
+  // an in-game trade keeps the level of the Pokémon you hand over (the data says 1–100)
+  if (e[3] === 36 || (e[4] <= 1 && e[5] >= 100)) return `${areaName(e[2])} · ${t('inGameTrade')}`;
   const lv = e[4] == null ? '' : e[5] != null && e[5] > e[4] ? ` · Lv. ${e[4]}–${e[5]}` : ` · Lv. ${e[4]}`;
   return areaName(e[2]) + lv;
 }

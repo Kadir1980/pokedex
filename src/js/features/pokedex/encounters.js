@@ -133,6 +133,27 @@ function encTable(es, wx, hofAll) {
   }).join('');
   return { html, n: pids.size, cls: dim ? ' ecols n' + dim.length : '' };
 }
+// babies that hatch only when a parent holds an incense, from Ruby & Sapphire to Brilliant Diamond & Shining Pearl
+const INCENSE = { 298: ['Sea Incense', 'Seerauch'], 360: ['Lax Incense', 'Laxrauch'], 406: ['Rose Incense', 'Rosenrauch'], 433: ['Pure Incense', 'Scheuchrauch'], 438: ['Rock Incense', 'Steinrauch'], 439: ['Odd Incense', 'Schrägrauch'], 440: ['Luck Incense', 'Glücksrauch'], 446: ['Full Incense', 'Lahmrauch'], 458: ['Wave Incense', 'Wellenrauch'] };
+const NO_BREEDING = new Set(['rb', 'y', 'lgpe', 'pla', 'za']);
+// the first Pokémon of a family hatches from the Egg of a later one that is caught in this game
+function eggFrom(m) {
+  if (NO_BREEDING.has(G.id) || (INF.evo[SP[m.sid].chain] || []).some((e) => e[1] === m.pid)) return null;
+  const found = [], seen = new Set(), next = [m.pid];
+  while (next.length) {
+    const p = next.shift();
+    for (const [tp] of EVO_FROM.get(p) || []) {
+      if (seen.has(tp) || !MON.has(tp)) continue;
+      seen.add(tp);
+      next.push(tp);
+      if ((GD.byPid.get(tp) || []).length) found.push(tp);
+    }
+  }
+  if (!found.length) return null;
+  const names = [...new Set(found.map((p) => monName(p)))].slice(0, 2).join(t('orJoin'));
+  const inc = G.gen >= 3 && G.gen <= 8 && INCENSE[m.sid];
+  return { names, inc: inc ? inc[isDE() ? 1 : 0] : '' };
+}
 function tabWhere(m) {
   const sp = SP[m.sid];
   const trades = tradesFor((x) => x[1] === m.pid);
@@ -143,7 +164,12 @@ function tabWhere(m) {
   const others = (C.encIn[m.pid] || []).map((i) => C.games[i]).filter((g) => g.id !== G.id).reverse();
   if (!list.length) {
     const pre = (INF.evo[sp.chain] || []).find((e) => e[1] === m.pid && MON.has(e[0]) && inGame(MON.get(e[0]).sid)); // only a pre-evolution this game has
-    return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0])) : t('notWildOther', monName(m.pid), gameName(G)))}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
+    // another form of it is caught here (Paldean Tauros, Paldean Wooper): show that one
+    const form = sp.forms.find((f) => f !== m.pid && MON.has(f) && (GD.byPid.get(f) || []).length);
+    const egg = !pre && !form ? eggFrom(m) : null;
+    const why = form ? t('notWildForm', monName(m.pid), gameName(G), monName(form)) : pre ? t('notWildEvo', monName(m.pid), gameName(G), monName(pre[0]))
+      : egg ? (egg.inc ? t('notWildEggInc', monName(m.pid), gameName(G), egg.names, egg.inc) : t('notWildEgg', monName(m.pid), gameName(G), egg.names)) : t('notWildOther', monName(m.pid), gameName(G));
+    return head + `<div class="empty"><b>${esc(t('notWild'))}</b>${esc(why)}${form ? `<button class="btn sec" style="margin-top:12px" data-act="form" data-f="${form}">${esc(t('showForm', monName(form)))}</button>` : ''}</div>${others.length ? `<h3 class="sh">${esc(t('otherGames'))}</h3><div class="card">${gameJump(others)}</div>` : ''}`;
   }
   const byArea = new Map();
   for (const e of list) { if (!byArea.has(e[2])) byArea.set(e[2], []); byArea.get(e[2]).push(e); }

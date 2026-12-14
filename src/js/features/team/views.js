@@ -132,7 +132,7 @@ function renderTeam(v) {
 // what each member gets next: evolutions that are possible in this game, and the next level-up moves
 function timelineHtml(team) {
   const rows = team.map((mb) => {
-    const ok = (m) => m[1] <= G.vgo && (!m[2].length || m[2].some((r) => G.regions.includes(r)));
+    const ok = evoHere;
     const evo = (EVO_FROM.get(mb.pid) || []).filter(([tp]) => MON.has(tp) && inGame(MON.get(tp).sid)).map(([tp, ms]) => { const m = ms.find(ok); return m ? (m[5] ? (m[5] > mb.lv ? t('evoAt', monName(tp), m[5]) : t('evoNow', monName(tp))) : `${monName(tp)}: ${evoText(m)}`) : ''; }).filter(Boolean);
     const lf = learnFor(MON.get(mb.pid)), next = lf ? lf.L[0].filter(([l, id]) => l > mb.lv && MOVE.has(id)).sort((a, b) => a[0] - b[0]).slice(0, 3) : [];
     if (!evo.length && !next.length) return '';

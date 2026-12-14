@@ -64,7 +64,9 @@ function areaExtras(v) {
     }).join('')}</div>`;
   }
   if (e && e.c) {
-    h += `<h3 class="sh">${esc(t('leadsTo'))}</h3><div class="card">${e.c.map(([a, en, de, d]) => {
+    // one row per place: a gate and a road to the same route count once, the direction wins over "entrance"
+    const seen = new Set(), conns = [...e.c].sort((x, y) => (x[3] === 'in') - (y[3] === 'in')).filter((c) => { const k = c[0] >= 0 ? c[0] : c[1]; if (seen.has(k)) return false; seen.add(k); return true; });
+    h += `<h3 class="sh">${esc(t('leadsTo'))}</h3><div class="card">${conns.map(([a, en, de, d]) => {
       const nm = a >= 0 ? areaName(a) : isDE() ? de : en, dir = `<span class="dirk">${esc(t('dirs')[d] || d)}</span>`;
       return a >= 0 ? `<button class="lrow" data-area="${a}">${dir}<span class="grow">${esc(nm)}</span>${ICON.chev}</button>` : `<div class="lrow">${dir}<span class="grow">${esc(nm)}</span></div>`;
     }).join('')}</div>`;

@@ -142,7 +142,7 @@ function tabEvo(m) {
   const focus = roots.some((r) => has(r, m.pid)) ? m.pid : sp.forms[0];
   roots.sort((a, b) => has(b, focus) - has(a, focus) || a - b);
   const how = (ms) => {
-    const okm = ms.filter(([x, vgo, regs]) => vgo <= G.vgo && (!regs.length || regs.some((r) => G.regions.includes(r))) && !(G.gen > 7 && x.includes('affection')));
+    const okm = ms.filter(evoHere);
     if (okm.length) return `<div class="ehow">${okm.map((x) => `<span class="meth">${esc(evoText(x))}</span>`).join(`<em>${esc(t('or'))}</em>`)}</div>`;
     // not in this game: say so, and keep the other games' ways folded away
     const other = [...new Set(ms.map(evoText))];
