@@ -6,6 +6,12 @@ const BST = { par: ['PAR', '#C9A227'], slp: ['SLP', '#7C8490'], psn: ['PSN', '#9
 const BOOST_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const boostLabel = (k) => (k === 'accuracy' ? t('bAcc') : k === 'evasion' ? t('bEva') : t('statsShort')[BOOST_KEYS.indexOf(k)] || k);
 const WEATHER = { raindance: 'rain', primordialsea: 'rain', sunnyday: 'sun', desolateland: 'sun', sandstorm: 'sand', hail: 'snow', snow: 'snow', snowscape: 'snow', deltastream: 'wind' };
+// where a Pokémon stands: 'p1' and 'p2' are the first spot of each side, Doubles adds 'p1b' and 'p2b'
+const spotOf = (st, ident) => { const s = String(ident || ''), side = s.startsWith('p1') ? 'p1' : 'p2'; return st.dbl && s[2] === 'b' ? side + 'b' : side; };
+const sideOf = (spot) => String(spot).slice(0, 2);
+const bSpots = (st) => (st.dbl ? ['p1', 'p1b', 'p2', 'p2b'] : ['p1', 'p2']);
+const spotIx = (spot) => (String(spot).length > 2 ? 1 : 0);
+const spotMon = (sn, spot) => { const sd = sn && sn[sideOf(spot)]; return !sd ? null : sd.act ? sd.act[spotIx(spot)] || null : spotIx(spot) ? null : sd.active; };
 const GIMMICK = { mega: '#2F9E94', zmove: '#C2900B', dynamax: '#D6334D', ultra: '#C9A100' };
 let TYID = null, MVID = null, PSPID = null, ABID = null, ITID = null;
 const typeIdOf = (name) => { if (!TYID) { TYID = new Map(); TYPE.forEach((x) => TYID.set(bid(x.name), x.id)); } return TYID.get(bid(name)) || 0; };
@@ -32,6 +38,7 @@ function pidOfForme(name) {
   return PSPID.get(bid(name)) || 0;
 }
 function bPid(st, side, species) {
+  side = sideOf(side);
   const ids = st.names ? st.names[side] : [], key = bid(species);
   const k = ids.indexOf(key);
   if (k >= 0) return st.pids[side][k];
@@ -105,14 +112,14 @@ async function bSay(v, lines) {
     await bWait(v, readMs(line));
   }
 }
-const bPic = (v, side) => v.sc.querySelector(side === 'p1' ? '.bme .bpic' : '.bfoe .bpic');
+const bPic = (v, spot) => v.sc.querySelector(`.bpic[data-s="${spot}"]`);
 // the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
 // the games, shiny when the team member is; the artwork stays when there is none or no connection
 const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/';
-const bAniUrl = (pid, side, shiny) => `${BANI}${side === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
+const bAniUrl = (pid, side, shiny) => `${BANI}${sideOf(side) === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
 const BANI_BAD = new Set();
 function bShiny(v, side, pid) {
-  if (side !== 'p1') return false;
+  if (sideOf(side) !== 'p1') return false;
   const tm = teamById(v.state.team);
   return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));
 }
@@ -130,7 +137,7 @@ function bSprite(v, side, pid) {
     // pixel sprites at a size that suits the spot: the near side a little larger, like the games' camera
     // never wider or taller than the spot, so big Pokémon (Charizard, Haxorus) stay clear of the name card
     const sp = pic.parentElement, spot = sp.offsetHeight || 140, wide = sp.offsetWidth || spot;
-    const k = Math.min(Math.max(1, spot / (side === 'p1' ? 110 : 88)), (wide * 1.02) / img.naturalWidth, (spot * (side === 'p1' ? 0.98 : 1.02)) / img.naturalHeight);
+    const k = Math.min(Math.max(1, spot / (sideOf(side) === 'p1' ? 110 : 88)), (wide * 1.02) / img.naturalWidth, (spot * (sideOf(side) === 'p1' ? 0.98 : 1.02)) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px';
     const a = pic.querySelector('.art');
     pic.insertBefore(img, a);
@@ -194,11 +201,11 @@ async function bBurst(v, side, col, big) {
 // what a move looks like: physical moves lunge, special moves fire a shot in the move's type colour, the rest glow
 async function bMoveFx(v, side, moveName, target, kw) {
   if (kw.still || kw.notarget) return;
-  const mv = moveOf(moveName), foe = side === 'p1' ? 'p2' : 'p1';
+  const mv = moveOf(moveName), foe = sideOf(side) === 'p1' ? 'p2' : 'p1';
   if (!mv) return;
   const col = TCOL[mv.type] || '#8a8f98', me = bPic(v, side), big = mv.power >= 150 || /^(max|g-max) /i.test(moveName);
-  const self = !target || String(target).slice(0, 2) === side;
-  const pa = sidePan(side), pt = sidePan(foe);
+  const self = !target || spotOf(v.state, target) === side;
+  const pa = sidePan(side), pt = sidePan(target && !self ? spotOf(v.state, target) : foe);
   // the sound on contact: physical moves get a touch of their element, special moves the full sound of their type, status moves a softer one
   const land = () => {
     if (land.done) return;
@@ -270,7 +277,7 @@ async function bSendFx(v, side, pid) {
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
   const [x, y] = bCenter(v, pic), fw = field.offsetWidth;
-  const sx = side === 'p1' ? -16 : fw + 16, sy = side === 'p1' ? field.offsetHeight - 24 : y - 36;
+  const sx = sideOf(side) === 'p1' ? -16 : fw + 16, sy = sideOf(side) === 'p1' ? field.offsetHeight - 24 : y - 36;
   const ball = bFx(v, 'pball', sx, sy, 22);
   await bAnim(v, ball, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(x - sx) * 0.55}px,${(y - sy) * 0.4 - 70}px) rotate(320deg)`, offset: 0.5 }, { transform: `translate(${x - sx}px,${y - sy}px) rotate(640deg)` }], 460, { easing: 'linear' });
   ball.remove();

@@ -25,7 +25,11 @@ async function gameData(gid) {
   if (!OTHER_GAMES.has(gid)) OTHER_GAMES.set(gid, getJSON(vq(`data/game-${gid}.json`)).then((d) => { d.boss.forEach((b) => { b.g = gid; }); return d; }));
   return OTHER_GAMES.get(gid);
 }
-const battleFormat = (gid) => `gen${gameById(gid).gen}customgame`;
+const battleFormat = (gid, dbl) => `gen${gameById(gid).gen}${dbl ? 'doubles' : ''}customgame`;
+// Doubles from Ruby and Sapphire on; Champions starts in Doubles like VGC, the other games in Singles
+// (gid: the game the battle runs in; champ: your team is a Champions team)
+const bDblOk = (gid) => (gameById(gid) || {}).gen >= 3;
+const bDbl = (gid, champ) => bDblOk(gid) && !!store.get(champ ? 'bdblc' : 'bdbl', !!champ);
 // the set of a team member, for the engine
 function memberSet(mb, gid) {
   const m = MON.get(mb.pid), gen = gameById(gid).gen, dv = gen <= 2, av = gid === 'lgpe';
@@ -155,7 +159,11 @@ function renderBattle(v) {
   h += foeTm ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch"><span class="grow"><b>${esc(foeTm.name)}</b><small>${esc([t('bFoeTeam'), gameShort(gameById(foeTm.game)), levelRange(foeTm.mons.map((mb) => mb.lv || 50))].join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${foeTm.mons.map((mb) => spr(mb.pid, 40, mb.shiny)).join('')}</span></button></div>`
     : b ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch">${trainerAv(b, 44)}<span class="grow"><b>${esc(foeName(b))}</b><small>${esc([gameName(gameById(fg)), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${bt.map((p) => spr(p[0], 40)).join('')}</span></button></div>`
     : `<div class="bcards"><div class="bcard foe"><span class="bch"><span class="grow"><small>${esc(t('battleLoading'))}</small></span></span></div></div>`;
-  const ai = store.get('bai', 'smart');
+  const ai = store.get('bai', 'smart'), champ = !!tm && tm.game === CHAMP, bg = foeTm ? (champ ? CHAMP : tm ? tm.game : G.id) : fg;
+  if (bDblOk(bg)) {
+    const d = bDbl(bg, champ);
+    h += `<h3 class="sh">${esc(t('bFmt'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bFmt'))}">${[0, 1].map((k) => `<button data-act="bfmt" data-d="${k}" data-c="${champ ? 1 : 0}" class="${+d === k ? 'on' : ''}" aria-pressed="${+d === k}">${esc(t(k ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div><p class="note">${esc(t(d ? 'bFmtNote2' : 'bFmtNote1'))}</p>`;
+  }
   h += `<h3 class="sh">${esc(t('bAi'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bAi'))}">${['smart', 'game'].map((k) => `<button data-act="bai" data-a="${k}" class="${ai === k ? 'on' : ''}" aria-pressed="${ai === k}">${esc(t(k === 'smart' ? 'bAiSmart' : 'bAiGame'))}</button>`).join('')}</div></div><p class="note">${esc(t(ai === 'smart' ? 'bAiSmartNote' : 'bAiGameNote'))}</p>`;
   h += `<h3 class="sh">${esc(t('bLevels'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bLevels'))}"><button data-act="blv" data-l="own" class="${lvl === 'own' ? 'on' : ''}" aria-pressed="${lvl === 'own'}">${esc(t('bLvOwn'))}</button><button data-act="blv" data-l="match" class="${lvl === 'match' ? 'on' : ''}" aria-pressed="${lvl === 'match'}">${esc(top ? t('bLvMatch', top) : t('bLvMatch0'))}</button></div></div>`;
   const busy = (!!st.sim && !st.sim.done) || (!!st.cmp && !st.cmp.done);
@@ -183,6 +191,7 @@ function renderBattle(v) {
     ballteams: () => { st.allTeams = true; v.render(); },
     bnoteam: () => setTab('team'),
     bfoe: () => openFoePicker(v),
+    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bstart: () => startFight(v),
@@ -234,14 +243,14 @@ function battleMsg(v, myTeam) {
     if (store.get('blevels', 'own') === 'match') { const top = Math.max(...p2.map((x) => x.level)); p1.forEach((x) => { x.level = top; }); }
     let name = playerName(foeTm.name);
     if (name === BATTLE_ME) name += ' 2';
-    return { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
+    return { format: battleFormat(gid, bDbl(gid, tm.game === CHAMP)), p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
   }
   if (!tm || !b) return null;
   const fg = b.g || G.id;
   const p2 = bossTeam(b).map((p) => ({ ...bossSet(p, b, gd), pid: p[0] }));
   const p1 = engineSets(tm, fg);
   if (store.get('blevels', 'own') === 'match') { const top = Math.max(...p2.map((x) => x.level)); p1.forEach((x) => { x.level = top; }); }
-  return { format: battleFormat(fg), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
+  return { format: battleFormat(fg, bDbl(fg, tm.game === CHAMP)), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
 }
 function startSim(v) {
   const st = v.state, msg = battleMsg(v);

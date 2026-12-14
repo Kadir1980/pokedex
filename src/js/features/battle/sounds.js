@@ -122,7 +122,7 @@ document.addEventListener('visibilitychange', () => {
 const SPK_ON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 010 6M15.2 5a7 7 0 010 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const SPK_OFF = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 // sides of the field for left/right sound: the opponent stands on the right
-const sidePan = (side) => (side === 'p1' ? -0.25 : 0.25);
+const sidePan = (side) => (String(side).startsWith('p1') ? -0.25 : 0.25);
 // moves that slice rather than hit
 const SLASHY = /slash|cut|claw|blade|scissor|razor|sword|fury|cross chop/i;
 // physical moves of these types get a touch of their element on contact (Fire Punch, Ice Fang, Rock Slide…)

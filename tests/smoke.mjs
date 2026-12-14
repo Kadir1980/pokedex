@@ -356,6 +356,23 @@ const tests = [
     await p.waitForTimeout(400);
     txt = await v.innerText();
     expect(!/Schutzschild Runden/.test(txt) && !/trifft auch den Partner/.test(txt), 'Doubles cards shown in Singles');
+    // the meta test runs in the format picked here: Doubles for VGC
+    await v.locator('.ckfmt [data-f=vgc]').click();
+    await p.waitForTimeout(300);
+    await p.addInitScript(() => { const pm = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m) { if (m && m.format) (window.__fmt = window.__fmt || []).push(m.format); return pm.apply(this, arguments); }; });
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    const mt = top(p, 'team').locator('[data-act=ckmt]');
+    await mt.first().waitFor({ timeout: 15000 });
+    await mt.first().click();
+    await p.waitForFunction(() => (window.__fmt || []).length, null, { timeout: 30000 });
+    const fmt = await p.evaluate(() => window.__fmt);
+    expect(fmt.every((f) => /doubles/.test(f)), 'the Champions meta test is not Doubles: ' + fmt.join());
+    // the battle page starts Champions teams in Doubles
+    await p.evaluate(() => { localStorage.setItem('pdx.nav', JSON.stringify({ tab: 'hub', st: { hub: [['page', 'battle']] } })); });
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    await top(p, 'hub').locator('[data-act=bfmt][data-d="1"].on').waitFor({ timeout: 15000 });
     return p;
   }],
   ['team check: a Pokémon without moves gets moves for its free slots', async (b) => {
@@ -499,6 +516,34 @@ const tests = [
     await v.locator('.bcmp .bcpct').nth(1).waitFor({ timeout: 300000 });
     await v.locator('[data-act=bstart]').click();
     await v.locator('[data-act=bmove]').first().waitFor({ timeout: 40000 });
+    return p;
+  }],
+  ['a Doubles battle: two Pokémon a side, a target per move, played to the end', async (b) => {
+    const M = (pid, mv) => ({ pid, lv: 50, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const teams = [{ id: 'tD', name: 'Doppel', game: 'sv', mons: [M(445, [89, 157, 182, 337]), M(6, [257, 53, 182, 403]), M(130, [127, 157, 182, 58]), M(25, [85, 98, 182, 86])] },
+      { id: 'tE', name: 'Gegner', game: 'sv', mons: [M(9, [57, 58, 182, 89]), M(3, [202, 188, 182, 79]), M(68, [238, 157, 182, 7]), M(65, [94, 247, 182, 85])] }];
+    const p = await page(b, { teams, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
+    const v = top(p, 'hub');
+    await v.locator('[data-act=bfoe]').click();
+    await p.locator('#sheetBody [data-team="tE"]').click();
+    await p.waitForTimeout(400);
+    await v.locator('[data-act=bfmt][data-d="1"]').click();
+    await p.waitForTimeout(300);
+    expect(/Zwei Pokémon auf jeder Seite/.test(await v.innerText()), 'no explanation of Doubles');
+    await v.locator('[data-act=bstart]').click();
+    await p.locator('[data-act=bmove]').first().waitFor({ timeout: 40000 });
+    expect(await p.locator('.bfield.dbl .bpic:not(.out)').count() === 4, 'not four Pokémon on the field');
+    expect(await p.locator('.bfield.dbl .binfo:not(.off)').count() === 4, 'not four name cards');
+    let targets = 0;
+    for (let i = 0; i < 900 && !(await p.locator('[data-act=bagain]').count()); i++) {
+      const tg = p.locator('[data-act=btgt]'), mv = p.locator('[data-act=bmove]:not([disabled])'), sw = p.locator('[data-act=bsw]:not([disabled])');
+      if (await tg.count()) { targets++; await tg.nth(i % (await tg.count())).click().catch(() => {}); }
+      else if (await mv.count()) { const n = await mv.count(); await mv.nth(i % n).click().catch(() => {}); }
+      else if (await sw.count()) await sw.first().click().catch(() => {});
+      await p.waitForTimeout(200);
+    }
+    expect(targets > 0, 'never asked for a target');
+    expect(await p.locator('[data-act=bagain]').count(), 'Doubles battle did not finish');
     return p;
   }],
   ['a battle plays to the end, in German', async (b) => {

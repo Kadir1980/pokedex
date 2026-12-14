@@ -64,7 +64,7 @@ const SUB_BACK = { p1: 'translate(-30px,10px) scale(1.04)', p2: 'translate(24px,
 async function fieldSub(v, side, on) {
   const pic = bPic(v, side);
   if (!pic || !!pic.dataset.sub === on || (on && pic.classList.contains('out'))) return;
-  const spot = pic.parentElement, back = SUB_BACK[side], moves = motionOK();
+  const spot = pic.parentElement, back = SUB_BACK[sideOf(side)], moves = motionOK();
   const slide = (el, out) => {
     if (!moves) return Promise.resolve();
     const a = el.animate(out ? [{ transform: 'none', opacity: 1 }, { transform: back, opacity: 0 }] : [{ transform: back, opacity: 0 }, { transform: 'none', opacity: 1 }],
@@ -74,7 +74,7 @@ async function fieldSub(v, side, on) {
   if (on) {
     pic.dataset.sub = '1';
     // the sprite is a small doll in the middle of a 96 px square; CSS shows only the doll, scaled up
-    const url = SUB_SPRITE + (side === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
+    const url = SUB_SPRITE + (sideOf(side) === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
     const doll = Object.assign(document.createElement('i'), { className: 'bsub' });
     doll.style.backgroundImage = `url(${url})`;
     doll.style.opacity = '0';

@@ -150,8 +150,8 @@ class GameAI extends BattleStreams.BattlePlayer {
     if (req.wait) return;
     let choice = 'default';
     try {
-      if (req.forceSwitch) choice = this.nextIn(req);
-      else if (req.active && !req.teamPreview) choice = this.pickMove(req);
+      if (req.forceSwitch) choice = req.forceSwitch.length > 1 ? this.nextInDouble(req) : this.nextIn(req);
+      else if (req.active && !req.teamPreview) choice = req.active.length > 1 ? this.pickDouble(req) : this.pickMove(req);
     } catch (e) {
       choice = 'default'; // never stall a battle over a scoring problem
     }
@@ -172,6 +172,95 @@ class GameAI extends BattleStreams.BattlePlayer {
       if (v > bv) { bv = v; best = i; }
     });
     return `switch ${best + 1}`;
+  }
+
+  // Doubles: who replaces a fainted Pokémon (the best answer to both foes when smart, else team order)
+  nextInDouble(req) {
+    const battle = this.bs.battle, foes = battle[this.slot === 'p1' ? 'p2' : 'p1'].active.filter((p) => p && !p.fainted), used = new Set();
+    return req.forceSwitch.map((must) => {
+      if (!must) return 'pass';
+      let best = -1, bv = -Infinity;
+      req.side.pokemon.forEach((p, i) => {
+        if (p.active || p.condition.endsWith(' fnt') || used.has(i)) return;
+        const mon = battle[this.slot].pokemon[i];
+        const v = this.smart && foes.length ? foes.reduce((a, f) => a + this.matchup(mon, f, false), 0) / foes.length + Math.random() * 0.05 : -i;
+        if (v > bv) { bv = v; best = i; }
+      });
+      if (best < 0) return 'pass';
+      used.add(best);
+      return `switch ${best + 1}`;
+    }).join(', ');
+  }
+
+  // Doubles, like a VGC player: spread moves for both foes (not into the partner), Fake Out on the first turn,
+  // Protect when threatened (not twice in a row), Tailwind and Trick Room when they help, redirection to save
+  // the partner, status and set-up as in Singles; every single-target move gets its best target
+  pickDouble(req) {
+    const battle = this.bs.battle, mine = battle[this.slot], other = battle[this.slot === 'p1' ? 'p2' : 'p1'];
+    const out = [];
+    let gimmick = false;
+    const threat = (f, me) => bestHit(battle, f, me).d / Math.max(1, me.hp);
+    req.active.forEach((act, s) => {
+      const me = mine.active[s], mon = req.side.pokemon[s];
+      if (!me || me.fainted || !act || !mon || mon.condition.endsWith(' fnt')) { out.push('pass'); return; }
+      const ally = mine.active[1 - s] && !mine.active[1 - s].fainted ? mine.active[1 - s] : null;
+      const foes = [0, 1].map((k) => ({f: other.active[k], t: k + 1})).filter((x) => x.f && !x.f.fainted);
+      const danger = foes.reduce((a, x) => Math.max(a, threat(x.f, me)), 0);
+      const allyDanger = ally ? foes.reduce((a, x) => Math.max(a, threat(x.f, ally)), 0) : 0;
+      const locked = /^choice/.test(me.item), hp = me.hp / me.maxhp, slower = foes.length && foes.every((x) => speedOf(battle, x.f) > speedOf(battle, me));
+      let best = null;
+      const take = (v, n, t) => { const sc = v + Math.random() * 0.5; if (!best || sc > best.s) best = {s: sc, n, t}; };
+      act.moves.forEach((m, i) => {
+        if (m.disabled || m.pp === 0) return;
+        const mv = battle.dex.moves.get(m.id), tg = m.target || mv.target, acc = mv.accuracy === true ? 1 : mv.accuracy / 100;
+        const hit = (f) => estimate(battle, me, f, mv) * acc;
+        const worth = (d, f) => Math.min(1, d / Math.max(1, f.hp)) * 3 + (d >= f.hp ? 2 + (mv.priority > 0 ? 1 : 0) : 0);
+        if (mv.category !== 'Status') {
+          if (mv.id === 'fakeout' || mv.id === 'firstimpression') {
+            if (me.activeTurns > 0) return;
+            for (const x of foes) take(worth(hit(x.f), x.f) + (mv.id === 'fakeout' && this.smart ? 3.2 + threat(x.f, me) + (ally ? threat(x.f, ally) : 0) : 0), i + 1, x.t);
+            return;
+          }
+          if (tg === 'allAdjacentFoes' || tg === 'allAdjacent') {
+            let v = foes.reduce((a, x) => a + worth(hit(x.f) * 0.75, x.f), 0);
+            if (tg === 'allAdjacent' && ally) { const d = estimate(battle, me, ally, mv); v -= Math.min(1, d / Math.max(1, ally.hp)) * 4 + (d >= ally.hp ? 3 : 0); }
+            take(v, i + 1, 0);
+            return;
+          }
+          if (tg === 'self' || tg === 'randomNormal') { const x = foes[0]; if (x) take(worth(hit(x.f), x.f), i + 1, 0); return; }
+          for (const x of foes) take(worth(hit(x.f), x.f) + (['icywind', 'electroweb', 'snarl'].includes(mv.id) ? 0.4 : 0), i + 1, x.t);
+          return;
+        }
+        const id = mv.id;
+        if (locked) { take(-4, i + 1, 0); return; } // a Choice item would lock it into this move
+        // like the games: now and then a status move, without a plan
+        if (!this.smart) { const x = foes[Math.floor(Math.random() * foes.length)]; take(0.8, i + 1, x && ['normal', 'any', 'adjacentFoe'].includes(tg) ? x.t : 0); return; }
+        if (mv.stallingMove || ['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'obstruct', 'burningbulwark'].includes(id)) {
+          take(me.volatiles.stall ? -5 : danger >= 0.6 ? 2.6 : danger >= 0.35 ? 1.2 : 0.2, i + 1, 0);
+        } else if (id === 'tailwind') take(mine.sideConditions.tailwind ? -10 : slower ? 3 : 1.5, i + 1, 0);
+        else if (id === 'trickroom') take(battle.field.pseudoWeather.trickroom ? -10 : slower ? 3.2 : -2, i + 1, 0);
+        else if (id === 'followme' || id === 'ragepowder') take(ally && allyDanger >= 0.6 && danger < 0.6 ? 2.4 : 0.1, i + 1, 0);
+        else if (id === 'helpinghand') take(ally ? 0.9 : -10, i + 1, 0);
+        else if (mv.boosts && mv.target === 'self') {
+          const up = Object.keys(mv.boosts).reduce((a, k) => a + Math.max(0, me.boosts[k]), 0);
+          take(danger < 0.3 && up < 4 ? 2.2 : danger < 0.5 && up < 2 ? 0.8 : -2, i + 1, 0);
+        } else if (mv.heal || mv.flags.heal) take(hp < 0.5 && danger < 0.45 ? 2.2 : -2, i + 1, 0);
+        else if (mv.status) {
+          for (const x of foes) {
+            const f = x.f, blocked = f.status || !battle.dex.getImmunity(mv, f) || (mv.flags.powder && f.hasType('Grass')) || (mv.status === 'brn' && f.hasType('Fire')) ||
+              ((mv.status === 'psn' || mv.status === 'tox') && (f.hasType('Poison') || f.hasType('Steel'))) || (mv.status === 'par' && f.hasType('Electric'));
+            if (!blocked) take(mv.status === 'slp' ? 2.2 : mv.status === 'par' ? 1.4 + (speedOf(battle, f) > speedOf(battle, me) ? 0.6 : 0) : 1.1, i + 1, x.t);
+          }
+        } else take(0.2, i + 1, tg === 'normal' || tg === 'any' || tg === 'adjacentFoe' ? (foes[0] ? foes[0].t : 0) : 0);
+      });
+      if (!best) { out.push('move 1'); return; }
+      let c = `move ${best.n}${best.t ? ' ' + best.t : ''}`;
+      // Mega Evolution once per side, on the first that can
+      if (act.canMegaEvo && !gimmick) { c += ' mega'; gimmick = true; }
+      else if (act.canTerastallize && !gimmick && me.set.teraType && this.teraAces.has(me.set.species)) { c += ' terastallize'; gimmick = true; }
+      out.push(c);
+    });
+    return out.join(', ');
   }
 
   // switch out of a lost matchup when a teammate takes the hit and does better; null when staying is better
@@ -266,7 +355,7 @@ const mon = (p) => p && {
   boosts: {...p.boosts}, types: p.types, ability: p.ability || '', item: p.item || '', moves: p.moveSlots.map((m) => m.id), tera: p.terastallized || '',
   vol: Object.keys(p.volatiles || {}).filter((k) => VOLS.includes(k)),
 };
-const side = (s) => ({name: s.name, active: mon(s.active[0]), team: s.team.map(mon), total: s.totalPokemon});
+const side = (s) => ({name: s.name, active: mon(s.active[0]), act: s.active.map(mon), team: s.team.map(mon), total: s.totalPokemon});
 const snapshot = (b) => ({turn: b.turn, weather: b.field.weather || '', p1: side(b.p1), p2: side(b.p2)});
 // '(Samurott lost ||−260/260||100%|| of its health!)' -> '(Samurott lost 100% of its health!)'
 const clean = (text) => (text || '').replace(/\*\*/g, '').replace(/\|\|[^|]*\|\|([^|]*)\|\|/g, '$1').split('\n').map((x) => x.replace(/^[|]+/, '').trim()).filter(Boolean);
@@ -359,10 +448,10 @@ function createEngine(post) {
             else if (line.startsWith('|turn|')) {
               turn = +line.slice(6);
               if (turn > MAX_TURNS) void bs.write('>forcetie');
-            } else if (line.startsWith('|move|p1a: ')) hitter = line.split('|')[2].slice(5);
-            else if (line.startsWith('|move|p2a: ')) hitter2 = line.split('|')[2].slice(5);
-            else if (line.startsWith('|faint|p2a: ')) { const n = line.slice(12); down2[n] = (down2[n] || 0) + 1; if (hitter) koBy[hitter] = (koBy[hitter] || 0) + 1; }
-            else if (line.startsWith('|faint|p1a: ')) { const n = line.slice(12); down1[n] = (down1[n] || 0) + 1; if (hitter2) koBy2[hitter2] = (koBy2[hitter2] || 0) + 1; }
+            } else if (/^\|move\|p1[ab]: /.test(line)) hitter = line.split('|')[2].slice(5);
+            else if (/^\|move\|p2[ab]: /.test(line)) hitter2 = line.split('|')[2].slice(5);
+            else if (/^\|faint\|p2[ab]: /.test(line)) { const n = line.slice(12); down2[n] = (down2[n] || 0) + 1; if (hitter) koBy[hitter] = (koBy[hitter] || 0) + 1; }
+            else if (/^\|faint\|p1[ab]: /.test(line)) { const n = line.slice(12); down1[n] = (down1[n] || 0) + 1; if (hitter2) koBy2[hitter2] = (koBy2[hitter2] || 0) + 1; }
           }
           if (winner !== null) break;
         }

@@ -104,11 +104,15 @@ async function fxAura(v, at, size, c1, c2, swords) {
 
 // the whole move: the attacker's side, the move's name, where it goes, and how it ended
 async function bMoveAnim(v, side, mv, target, kw) {
-  const foe = side === 'p1' ? 'p2' : 'p1', name = mv.name, type = mv.type, cat = mv.cat;
+  const st = v.state, name = mv.name, type = mv.type, cat = mv.cat;
+  // the target's spot; in Doubles a spread move aims between the two foes
+  const foe = target ? spotOf(st, target) : sideOf(side) === 'p1' ? 'p2' : 'p1';
   const [shape, c2, tint, tintA] = FX_TYPE[type] || FX_TYPE[1], c1 = TCOL[type] || '#999';
   const me = bPic(v, side), them = bPic(v, foe);
-  const from = bCenter(v, me), to = bCenter(v, them), size = me.offsetHeight || 120;
-  const self = !target || String(target).slice(0, 2) === side;
+  const from = bCenter(v, me), size = me.offsetHeight || 120;
+  let to = bCenter(v, them);
+  if (st.dbl && kw.spread && sideOf(foe) !== sideOf(side)) { const o = bPic(v, spotIx(foe) ? sideOf(foe) : sideOf(foe) + 'b'); if (o && !o.classList.contains('out')) { const b = bCenter(v, o); to = [(to[0] + b[0]) / 2, (to[1] + b[1]) / 2]; } }
+  const self = !target || spotOf(st, target) === side;
   const strong = (mv.power || 0) >= 90 || /^(max|g-max) /i.test(name);
   const field = v.sc.querySelector('.bfield'), fw = field.offsetWidth;
   const tintIt = (ms) => (strong || (cat === 3 && (mv.power || 0) >= 80) ? fxTint(v, tint, tintA, ms) : null);
@@ -160,7 +164,7 @@ async function bMoveAnim(v, side, mv, target, kw) {
   }
   if (FX_WAVE.test(name)) {
     const y = field.offsetHeight * 0.55;
-    await Promise.all([tintIt(900), fxShake(v, strong ? 6 : 3, 600), fxParticles(v, shape, c1, c2, [side === 'p1' ? -20 : fw + 20, y], [side === 'p1' ? fw + 20 : -20, y - 30], { n: 16, spread: 70, size: 24, ms: 720, gap: 22 })]);
+    await Promise.all([tintIt(900), fxShake(v, strong ? 6 : 3, 600), fxParticles(v, shape, c1, c2, [sideOf(side) === 'p1' ? -20 : fw + 20, y], [sideOf(side) === 'p1' ? fw + 20 : -20, y - 30], { n: 16, spread: 70, size: 24, ms: 720, gap: 22 })]);
     return;
   }
   if (FX_SOUND.test(name)) { await fxRings(v, from, to, c1); await hitAt(380); return; }
