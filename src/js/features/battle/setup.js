@@ -73,7 +73,9 @@ function battleEngine() {
     };
     w.onerror = () => { if (!ready) { w.terminate(); onPage(); } else deliver({ t: 'error', msg: t('battleNoEngine') }); };
   } catch (e) { onPage(); }
-  BENGINE = { send: (m) => (send ? send(m) : queue.push(m)), on: (f) => { subs.add(f); return () => subs.delete(f); } };
+  // the opponent plays like the games' trainers or smart (switches, sets up, uses status), as set on the battle page
+  const put = (m) => { if ((m.t === 'start' || m.t === 'auto') && !m.ai) m.ai = store.get('bai', 'smart'); return send ? send(m) : queue.push(m); };
+  BENGINE = { send: put, on: (f) => { subs.add(f); return () => subs.delete(f); } };
   return BENGINE;
 }
 // the opponent the page starts with: the next battle of the run, else Red on Mt. Silver
@@ -153,6 +155,8 @@ function renderBattle(v) {
   h += foeTm ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch"><span class="grow"><b>${esc(foeTm.name)}</b><small>${esc([t('bFoeTeam'), gameShort(gameById(foeTm.game)), levelRange(foeTm.mons.map((mb) => mb.lv || 50))].join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${foeTm.mons.map((mb) => spr(mb.pid, 40, mb.shiny)).join('')}</span></button></div>`
     : b ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch">${trainerAv(b, 44)}<span class="grow"><b>${esc(foeName(b))}</b><small>${esc([gameName(gameById(fg)), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${bt.map((p) => spr(p[0], 40)).join('')}</span></button></div>`
     : `<div class="bcards"><div class="bcard foe"><span class="bch"><span class="grow"><small>${esc(t('battleLoading'))}</small></span></span></div></div>`;
+  const ai = store.get('bai', 'smart');
+  h += `<h3 class="sh">${esc(t('bAi'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bAi'))}">${['smart', 'game'].map((k) => `<button data-act="bai" data-a="${k}" class="${ai === k ? 'on' : ''}" aria-pressed="${ai === k}">${esc(t(k === 'smart' ? 'bAiSmart' : 'bAiGame'))}</button>`).join('')}</div></div><p class="note">${esc(t(ai === 'smart' ? 'bAiSmartNote' : 'bAiGameNote'))}</p>`;
   h += `<h3 class="sh">${esc(t('bLevels'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bLevels'))}"><button data-act="blv" data-l="own" class="${lvl === 'own' ? 'on' : ''}" aria-pressed="${lvl === 'own'}">${esc(t('bLvOwn'))}</button><button data-act="blv" data-l="match" class="${lvl === 'match' ? 'on' : ''}" aria-pressed="${lvl === 'match'}">${esc(top ? t('bLvMatch', top) : t('bLvMatch0'))}</button></div></div>`;
   const busy = (!!st.sim && !st.sim.done) || (!!st.cmp && !st.cmp.done);
   h += `<div class="pad bgo"><button class="btn" data-act="bstart"${ready && !busy ? '' : ' disabled'}>${esc(t('battleStart'))}</button><button class="btn sec" data-act="bsim"${ready && !busy ? '' : ' disabled'}>${esc(busy ? t('battleSimming', 0, st.sim.n) : t('battleSim', 100))}</button></div>`;
@@ -179,6 +183,7 @@ function renderBattle(v) {
     ballteams: () => { st.allTeams = true; v.render(); },
     bnoteam: () => setTab('team'),
     bfoe: () => openFoePicker(v),
+    bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bstart: () => startFight(v),
     bsim: () => startSim(v),
