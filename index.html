@@ -451,6 +451,40 @@ button.bcard:active{background:var(--cell2)}
 .blog h5{margin:12px 0 2px;font:700 13px/1.2 var(--sans);color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.bwx{animation:none!important;transition:none}.bpic,.bhp i,.bsbar i{transition:none}}
 
+/* Doubles: two Pokémon a side; the name cards stack next to the two spots and get smaller */
+.bfield.dbl .binfos{flex:1;min-width:0;max-width:46%;display:flex;flex-direction:column;gap:4px}
+.bfield.dbl .bfoe .binfos{justify-content:flex-start}
+.bfield.dbl .bme .binfos{justify-content:flex-end}
+.bfield.dbl .binfo{flex:none;max-width:none}
+.bfield.dbl .bfoe .binfo,.bfield.dbl .bme .binfo{margin:0}
+.bfield.dbl .bbox{padding:4px 8px 5px}
+.bfield.dbl .bnm b{font-size:13px}
+.bfield.dbl .bnm .lv{font-size:11px}
+.bfield.dbl .bhp{height:6px;margin-top:4px}
+.bfield.dbl .bmeta{margin-top:3px;font-size:11px}
+.bfield.dbl .binfo.b2 .bballs{visibility:hidden}
+.bfield.dbl .bboost{flex-wrap:nowrap;overflow:hidden;margin-top:3px}
+.bfield.dbl .bboost span{flex:none;font-size:9.5px}
+.bspots{position:relative;flex:1;min-width:0;height:100%;display:flex;justify-content:space-evenly}
+.bfoe .bspots{align-items:flex-start}
+.bme .bspots{align-items:flex-end}
+/* one platform per side under both Pokémon, side by side */
+.bfield.dbl .bspot{height:80%;width:46%;max-width:none;aspect-ratio:auto;flex:none}
+.bfield.dbl .bme .bspot{height:94%;width:48%}
+.bfield.dbl .bspot::before{display:none}
+.bfield.dbl .bspots::before{content:"";position:absolute;left:-2%;right:-2%;height:24%;background:var(--plat) center/100% 100% no-repeat}
+.bfield.dbl .bfoe .bspots::before{top:calc(80% - 20%)}
+.bfield.dbl .bme .bspots::before{bottom:-4%;height:28%}
+/* choosing the target of a move */
+.btgts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btgt{display:flex;align-items:center;gap:6px;min-height:60px;padding:8px 10px;border-radius:14px;background:var(--cell);box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:left;font:inherit;color:inherit}
+.btgt span{flex:1;min-width:0;display:flex;flex-direction:column}
+.btgt b{font:700 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btgt small{font-size:12px;color:var(--ink2)}
+.btgt.ally small{color:var(--accent)}
+.btgt em{flex:none;padding:2px 6px;border-radius:6px;font:800 11px/1.3 var(--round);font-style:normal}
+.btgt em.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.btgt em.low,.btgt em.none{background:var(--fill);color:var(--ink2)}
 /* move animations (features/battle/move-fx.js): particles in the move's type, marks, beams, shields, tints */
 .bfx.p{background:var(--c);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
 .bfx.p.star{-webkit-mask:var(--m-star) center/contain no-repeat;mask:var(--m-star) center/contain no-repeat}
@@ -1495,7 +1529,7 @@ const T = {
     backupDone: 'Backup saved', backupEmpty: 'There are no teams to back up yet.', restoreBad: "That file isn't a team backup.", restoreNone: 'All teams in the backup are already here.',
     restoreDone: (n) => (n === 1 ? '1 team added' : `${n} teams added`),
     aboutTrainerPics: (who) => `Trainer pictures: the in-game sprites of Generations 1–5 come from the <a href="https://github.com/smogon/sprites">Smogon sprite repository</a>; from Generation 6 on they are <a href="https://play.pokemonshowdown.com/sprites/trainers/">Pokémon Showdown's trainer sprites</a>${who ? `, drawn by ${who}` : ''}. Trainers without a picture show their strongest Pokémon.`,
-    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', battle: 'Battle', battleSub: 'Test your team against any trainer', battleYou: 'Your team', battleFoe: 'Opponent', battleNoTeam: 'Build a team first', battleNoTeamSub: 'The Team tab is where your teams live', battleStart: 'Start battle', battleSim: (n) => `Simulate ${n} battles`, battleSimming: (a, n) => `Simulating ${n} battles…`, battleSimProg: (a, n) => `${a} of ${n} battles played`, battleSimRes: (w, n) => `Your team won ${w} of ${n} battles`, battleSimTurns: (n) => `About ${n} turns per battle.`, battleSimTop: (m, n) => `Top scorer: ${m} with ${n} knock-out${n === 1 ? '' : 's'}.`, battleNoteShort: 'Runs on Pokémon Showdown’s battle engine.', battleNote: 'The battles run on the battle engine of Pokémon Showdown, so the rules of the opponent’s game apply. Set to “Like the games”, trainers pick their moves the way they do in the games and only switch when a Pokémon faints; set to “Smart”, they play like a good player. Items from the bag are not used, and the IVs and natures of their Pokémon are estimated. The simulation lets the same AI play your team. During a battle, tap the field or the text to jump to the next message; the arrow button makes all text faster.', battleClassics: 'Classic battles', battleThisGame: (g) => `Trainers in ${g}`, battleNoEngine: 'The battle engine could not start.', battleLoading: 'Loading…', battleFainted: 'Fainted', battleActive: 'In battle', battlePickNext: 'Choose your next Pokémon.', battleWhat: (n) => `What will ${n} do?`, battleSwitch: 'Pokémon', battleLog: 'Log', battleQuit: 'Give up', battleQuitYes: 'Give up this battle', battleTurn: (n) => `Turn ${n}`, battleWon: 'You won!', battleLost: 'You lost', battleTie: 'Draw', battleTurns: (n) => `${n} turns`, battleAgain: 'Rematch', battleOther: 'New battle', battlePP: 'PP', bLeaveQ: 'Leave the battle?', bLeaveSub: 'The battle ends here. Nothing is saved.', bLeave: 'Leave battle', bPickFoe: 'Choose opponent', bAi: 'How the opponent plays', bAiSmart: 'Smart', bAiGame: 'Like the games', bAiSmartNote: 'Switches out of bad matchups, sends in the best answer, sets up and heals when it is safe, and uses status on what it cannot beat.', bAiGameNote: 'Like the trainers in the games: picks the strongest move and only switches when a Pokémon faints.', bLevels: 'Levels', bLvOwn: 'Your levels', bLvMatch: (n) => `All at Lv. ${n}`, bLvMatch0: 'Opponent’s level', bFind: 'Search trainers or places', bNoFoe: 'No trainer found.', bChallenge: (n) => `You are challenged by ${n}!`, bWonVs: (n) => `You defeated ${n}!`, bLostVs: (n) => `${n} won the battle!`, bDraw: 'The battle ended in a draw.', bTurnsL: 'turns', bLeftL: 'Pokémon left', bMvp: (n) => (n === 1 ? '1 knock-out' : `${n} knock-outs`), bShowLog: 'Show battle log', bMega: 'Mega Evolve', bUltra: 'Ultra Burst', bZ: 'Z-Power', bDmax: 'Dynamax', bTera: (x) => `Terastallize · ${x}`, bEff0: 'No effect', bEff2: 'Super effective', bEffH: 'Not very effective', bHp: 'HP', bStats: 'Stats', bBoosts: 'Stat changes', bEffects: 'Effects', bMoves: 'Moves', bSeen: 'Moves seen so far', bTeraOn: 'Terastallized', bInfo: 'Details', bSpeed: 'Faster text', bQuitSub: 'Your opponent wins this battle.', bFailed: 'The battle engine stopped with an error.', bSound: 'Battle sounds', bSoundSub: 'Sound effects in battles. Your iPhone’s silent switch mutes them.', bSoundBtn: 'Sound', bVol_substitute: 'Substitute', bVol_confusion: 'Confused', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Leech Seed', bVol_taunt: 'Taunt', bVol_encore: 'Encore', bVol_perishsong: 'Perish Song', bVol_yawn: 'Drowsy', bVol_curse: 'Cursed', bVol_attract: 'In love', bAcc: 'Acc', bEva: 'Eva', bBestWin: 'Watch the best win', bBestWinSub: (l, n, x) => `${l} of ${n} Pokémon left after ${x} turns`, bBestTry: 'Watch the closest battle', bBestTrySub: (l, x) => `The opponent had ${l} Pokémon left, ${x} turns`, bReplay: 'Replay', bReplayEnd: 'End replay', bReplayAgain: 'Watch again', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
+    game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', battle: 'Battle', battleSub: 'Test your team against any trainer', battleYou: 'Your team', battleFoe: 'Opponent', battleNoTeam: 'Build a team first', battleNoTeamSub: 'The Team tab is where your teams live', battleStart: 'Start battle', battleSim: (n) => `Simulate ${n} battles`, battleSimming: (a, n) => `Simulating ${n} battles…`, battleSimProg: (a, n) => `${a} of ${n} battles played`, battleSimRes: (w, n) => `Your team won ${w} of ${n} battles`, battleSimTurns: (n) => `About ${n} turns per battle.`, battleSimTop: (m, n) => `Top scorer: ${m} with ${n} knock-out${n === 1 ? '' : 's'}.`, battleNoteShort: 'Runs on Pokémon Showdown’s battle engine.', battleNote: 'The battles run on the battle engine of Pokémon Showdown, so the rules of the opponent’s game apply. Set to “Like the games”, trainers pick their moves the way they do in the games and only switch when a Pokémon faints; set to “Smart”, they play like a good player. Items from the bag are not used, and the IVs and natures of their Pokémon are estimated. The simulation lets the same AI play your team. During a battle, tap the field or the text to jump to the next message; the arrow button makes all text faster.', battleClassics: 'Classic battles', battleThisGame: (g) => `Trainers in ${g}`, battleNoEngine: 'The battle engine could not start.', battleLoading: 'Loading…', battleFainted: 'Fainted', battleActive: 'In battle', battlePickNext: 'Choose your next Pokémon.', battleWhat: (n) => `What will ${n} do?`, battleSwitch: 'Pokémon', battleLog: 'Log', battleQuit: 'Give up', battleQuitYes: 'Give up this battle', battleTurn: (n) => `Turn ${n}`, battleWon: 'You won!', battleLost: 'You lost', battleTie: 'Draw', battleTurns: (n) => `${n} turns`, battleAgain: 'Rematch', battleOther: 'New battle', battlePP: 'PP', bLeaveQ: 'Leave the battle?', bLeaveSub: 'The battle ends here. Nothing is saved.', bLeave: 'Leave battle', bPickFoe: 'Choose opponent', bAi: 'How the opponent plays', bAiSmart: 'Smart', bAiGame: 'Like the games', bAiSmartNote: 'Switches out of bad matchups, sends in the best answer, sets up and heals when it is safe, and uses status on what it cannot beat.', bAiGameNote: 'Like the trainers in the games: picks the strongest move and only switches when a Pokémon faints.', bPickFor: (n) => `Who comes in for ${n}?`, bTargetQ: (m) => `Use ${m} on which Pokémon?`, bFoeL: 'Opponent', bAllyL: 'Partner', bFmt: 'Battle style', bFmtNote1: 'One Pokémon on each side, like the main games.', bFmtNote2: 'Two Pokémon on each side, like VGC and Pokémon Champions. Moves like Earthquake hit everyone next to the user, your partner included.', bLevels: 'Levels', bLvOwn: 'Your levels', bLvMatch: (n) => `All at Lv. ${n}`, bLvMatch0: 'Opponent’s level', bFind: 'Search trainers or places', bNoFoe: 'No trainer found.', bChallenge: (n) => `You are challenged by ${n}!`, bWonVs: (n) => `You defeated ${n}!`, bLostVs: (n) => `${n} won the battle!`, bDraw: 'The battle ended in a draw.', bTurnsL: 'turns', bLeftL: 'Pokémon left', bMvp: (n) => (n === 1 ? '1 knock-out' : `${n} knock-outs`), bShowLog: 'Show battle log', bMega: 'Mega Evolve', bUltra: 'Ultra Burst', bZ: 'Z-Power', bDmax: 'Dynamax', bTera: (x) => `Terastallize · ${x}`, bEff0: 'No effect', bEff2: 'Super effective', bEffH: 'Not very effective', bHp: 'HP', bStats: 'Stats', bBoosts: 'Stat changes', bEffects: 'Effects', bMoves: 'Moves', bSeen: 'Moves seen so far', bTeraOn: 'Terastallized', bInfo: 'Details', bSpeed: 'Faster text', bQuitSub: 'Your opponent wins this battle.', bFailed: 'The battle engine stopped with an error.', bSound: 'Battle sounds', bSoundSub: 'Sound effects in battles. Your iPhone’s silent switch mutes them.', bSoundBtn: 'Sound', bVol_substitute: 'Substitute', bVol_confusion: 'Confused', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Leech Seed', bVol_taunt: 'Taunt', bVol_encore: 'Encore', bVol_perishsong: 'Perish Song', bVol_yawn: 'Drowsy', bVol_curse: 'Cursed', bVol_attract: 'In love', bAcc: 'Acc', bEva: 'Eva', bBestWin: 'Watch the best win', bBestWinSub: (l, n, x) => `${l} of ${n} Pokémon left after ${x} turns`, bBestTry: 'Watch the closest battle', bBestTrySub: (l, x) => `The opponent had ${l} Pokémon left, ${x} turns`, bReplay: 'Replay', bReplayEnd: 'End replay', bReplayAgain: 'Watch again', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
     offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
     install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
@@ -1666,7 +1700,7 @@ const T = {
     restoreDone: (n) => (n === 1 ? '1 Team hinzugefügt' : `${n} Teams hinzugefügt`),
     bChallenge: (n) => `${n} fordert dich zum Kampf heraus!`, bWonVs: (n) => `Du hast ${n} besiegt!`, bLostVs: (n) => `${n} hat den Kampf gewonnen!`, bDraw: 'Unentschieden!',
     aboutTrainerPics: (who) => `Trainerbilder: Die Sprites aus den Spielen der Generationen 1–5 stammen aus dem <a href="https://github.com/smogon/sprites">Sprite-Archiv von Smogon</a>, ab Generation 6 sind es die <a href="https://play.pokemonshowdown.com/sprites/trainers/">Trainer-Sprites von Pokémon Showdown</a>${who ? `, gezeichnet von ${who}` : ''}. Trainer ohne Bild zeigen ihr stärkstes Pokémon.`,
-    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.O..`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Mit „Wie im Spiel“ wählen Trainer ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist; mit „Clever“ spielen sie wie ein guter Spieler. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bAi: 'Spielweise des Gegners', bAiSmart: 'Clever', bAiGame: 'Wie im Spiel', bAiSmartNote: 'Wechselt aus schlechten Duellen, schickt die beste Antwort, stärkt und heilt sich, wenn es sicher ist, und setzt Statusprobleme gegen das, was es nicht besiegen kann.', bAiGameNote: 'Wie die Trainer in den Spielen: nimmt die stärkste Attacke und wechselt nur, wenn ein Pokémon besiegt ist.', bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => `${n} K.O.`, bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
+    game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.O..`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Mit „Wie im Spiel“ wählen Trainer ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist; mit „Clever“ spielen sie wie ein guter Spieler. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bAi: 'Spielweise des Gegners', bAiSmart: 'Clever', bAiGame: 'Wie im Spiel', bAiSmartNote: 'Wechselt aus schlechten Duellen, schickt die beste Antwort, stärkt und heilt sich, wenn es sicher ist, und setzt Statusprobleme gegen das, was es nicht besiegen kann.', bAiGameNote: 'Wie die Trainer in den Spielen: nimmt die stärkste Attacke und wechselt nur, wenn ein Pokémon besiegt ist.', bPickFor: (n) => `Wer kommt für ${n}?`, bTargetQ: (m) => `${m} gegen welches Pokémon?`, bFoeL: 'Gegner', bAllyL: 'Partner', bFmt: 'Kampfart', bFmtNote1: 'Ein Pokémon auf jeder Seite, wie in den Hauptspielen.', bFmtNote2: 'Zwei Pokémon auf jeder Seite, wie bei VGC und in Pokémon Champions. Attacken wie Erdbeben treffen alle daneben, auch deinen Partner.', bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => `${n} K.O.`, bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
     offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
@@ -3274,7 +3308,11 @@ async function gameData(gid) {
   if (!OTHER_GAMES.has(gid)) OTHER_GAMES.set(gid, getJSON(vq(`data/game-${gid}.json`)).then((d) => { d.boss.forEach((b) => { b.g = gid; }); return d; }));
   return OTHER_GAMES.get(gid);
 }
-const battleFormat = (gid) => `gen${gameById(gid).gen}customgame`;
+const battleFormat = (gid, dbl) => `gen${gameById(gid).gen}${dbl ? 'doubles' : ''}customgame`;
+// Doubles from Ruby and Sapphire on; Champions starts in Doubles like VGC, the other games in Singles
+// (gid: the game the battle runs in; champ: your team is a Champions team)
+const bDblOk = (gid) => (gameById(gid) || {}).gen >= 3;
+const bDbl = (gid, champ) => bDblOk(gid) && !!store.get(champ ? 'bdblc' : 'bdbl', !!champ);
 // the set of a team member, for the engine
 function memberSet(mb, gid) {
   const m = MON.get(mb.pid), gen = gameById(gid).gen, dv = gen <= 2, av = gid === 'lgpe';
@@ -3404,7 +3442,11 @@ function renderBattle(v) {
   h += foeTm ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch"><span class="grow"><b>${esc(foeTm.name)}</b><small>${esc([t('bFoeTeam'), gameShort(gameById(foeTm.game)), levelRange(foeTm.mons.map((mb) => mb.lv || 50))].join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${foeTm.mons.map((mb) => spr(mb.pid, 40, mb.shiny)).join('')}</span></button></div>`
     : b ? `<div class="bcards"><button class="bcard foe" data-act="bfoe" aria-label="${esc(t('bPickFoe'))}"><span class="bch">${trainerAv(b, 44)}<span class="grow"><b>${esc(foeName(b))}</b><small>${esc([gameName(gameById(fg)), bossLoc(b.l)].filter(Boolean).join(' · '))}</small></span><span class="lvb">Lv. ${top}</span>${ICON.chev}</span><span class="bcm">${bt.map((p) => spr(p[0], 40)).join('')}</span></button></div>`
     : `<div class="bcards"><div class="bcard foe"><span class="bch"><span class="grow"><small>${esc(t('battleLoading'))}</small></span></span></div></div>`;
-  const ai = store.get('bai', 'smart');
+  const ai = store.get('bai', 'smart'), champ = !!tm && tm.game === CHAMP, bg = foeTm ? (champ ? CHAMP : tm ? tm.game : G.id) : fg;
+  if (bDblOk(bg)) {
+    const d = bDbl(bg, champ);
+    h += `<h3 class="sh">${esc(t('bFmt'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bFmt'))}">${[0, 1].map((k) => `<button data-act="bfmt" data-d="${k}" data-c="${champ ? 1 : 0}" class="${+d === k ? 'on' : ''}" aria-pressed="${+d === k}">${esc(t(k ? 'chDoubles' : 'chSingles'))}</button>`).join('')}</div></div><p class="note">${esc(t(d ? 'bFmtNote2' : 'bFmtNote1'))}</p>`;
+  }
   h += `<h3 class="sh">${esc(t('bAi'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bAi'))}">${['smart', 'game'].map((k) => `<button data-act="bai" data-a="${k}" class="${ai === k ? 'on' : ''}" aria-pressed="${ai === k}">${esc(t(k === 'smart' ? 'bAiSmart' : 'bAiGame'))}</button>`).join('')}</div></div><p class="note">${esc(t(ai === 'smart' ? 'bAiSmartNote' : 'bAiGameNote'))}</p>`;
   h += `<h3 class="sh">${esc(t('bLevels'))}</h3><div class="pad"><div class="seg" role="group" aria-label="${esc(t('bLevels'))}"><button data-act="blv" data-l="own" class="${lvl === 'own' ? 'on' : ''}" aria-pressed="${lvl === 'own'}">${esc(t('bLvOwn'))}</button><button data-act="blv" data-l="match" class="${lvl === 'match' ? 'on' : ''}" aria-pressed="${lvl === 'match'}">${esc(top ? t('bLvMatch', top) : t('bLvMatch0'))}</button></div></div>`;
   const busy = (!!st.sim && !st.sim.done) || (!!st.cmp && !st.cmp.done);
@@ -3432,6 +3474,7 @@ function renderBattle(v) {
     ballteams: () => { st.allTeams = true; v.render(); },
     bnoteam: () => setTab('team'),
     bfoe: () => openFoePicker(v),
+    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
     bstart: () => startFight(v),
@@ -3483,14 +3526,14 @@ function battleMsg(v, myTeam) {
     if (store.get('blevels', 'own') === 'match') { const top = Math.max(...p2.map((x) => x.level)); p1.forEach((x) => { x.level = top; }); }
     let name = playerName(foeTm.name);
     if (name === BATTLE_ME) name += ' 2';
-    return { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
+    return { format: battleFormat(gid, bDbl(gid, tm.game === CHAMP)), p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
   }
   if (!tm || !b) return null;
   const fg = b.g || G.id;
   const p2 = bossTeam(b).map((p) => ({ ...bossSet(p, b, gd), pid: p[0] }));
   const p1 = engineSets(tm, fg);
   if (store.get('blevels', 'own') === 'match') { const top = Math.max(...p2.map((x) => x.level)); p1.forEach((x) => { x.level = top; }); }
-  return { format: battleFormat(fg), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
+  return { format: battleFormat(fg, bDbl(fg, tm.game === CHAMP)), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
 }
 function startSim(v) {
   const st = v.state, msg = battleMsg(v);
@@ -3777,7 +3820,7 @@ document.addEventListener('visibilitychange', () => {
 const SPK_ON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 010 6M15.2 5a7 7 0 010 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const SPK_OFF = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.5l5 5M18 7.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 // sides of the field for left/right sound: the opponent stands on the right
-const sidePan = (side) => (side === 'p1' ? -0.25 : 0.25);
+const sidePan = (side) => (String(side).startsWith('p1') ? -0.25 : 0.25);
 // moves that slice rather than hit
 const SLASHY = /slash|cut|claw|blade|scissor|razor|sword|fury|cross chop/i;
 // physical moves of these types get a touch of their element on contact (Fire Punch, Ice Fang, Rock Slide…)
@@ -3791,6 +3834,12 @@ const BST = { par: ['PAR', '#C9A227'], slp: ['SLP', '#7C8490'], psn: ['PSN', '#9
 const BOOST_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const boostLabel = (k) => (k === 'accuracy' ? t('bAcc') : k === 'evasion' ? t('bEva') : t('statsShort')[BOOST_KEYS.indexOf(k)] || k);
 const WEATHER = { raindance: 'rain', primordialsea: 'rain', sunnyday: 'sun', desolateland: 'sun', sandstorm: 'sand', hail: 'snow', snow: 'snow', snowscape: 'snow', deltastream: 'wind' };
+// where a Pokémon stands: 'p1' and 'p2' are the first spot of each side, Doubles adds 'p1b' and 'p2b'
+const spotOf = (st, ident) => { const s = String(ident || ''), side = s.startsWith('p1') ? 'p1' : 'p2'; return st.dbl && s[2] === 'b' ? side + 'b' : side; };
+const sideOf = (spot) => String(spot).slice(0, 2);
+const bSpots = (st) => (st.dbl ? ['p1', 'p1b', 'p2', 'p2b'] : ['p1', 'p2']);
+const spotIx = (spot) => (String(spot).length > 2 ? 1 : 0);
+const spotMon = (sn, spot) => { const sd = sn && sn[sideOf(spot)]; return !sd ? null : sd.act ? sd.act[spotIx(spot)] || null : spotIx(spot) ? null : sd.active; };
 const GIMMICK = { mega: '#2F9E94', zmove: '#C2900B', dynamax: '#D6334D', ultra: '#C9A100' };
 let TYID = null, MVID = null, PSPID = null, ABID = null, ITID = null;
 const typeIdOf = (name) => { if (!TYID) { TYID = new Map(); TYPE.forEach((x) => TYID.set(bid(x.name), x.id)); } return TYID.get(bid(name)) || 0; };
@@ -3817,6 +3866,7 @@ function pidOfForme(name) {
   return PSPID.get(bid(name)) || 0;
 }
 function bPid(st, side, species) {
+  side = sideOf(side);
   const ids = st.names ? st.names[side] : [], key = bid(species);
   const k = ids.indexOf(key);
   if (k >= 0) return st.pids[side][k];
@@ -3890,14 +3940,14 @@ async function bSay(v, lines) {
     await bWait(v, readMs(line));
   }
 }
-const bPic = (v, side) => v.sc.querySelector(side === 'p1' ? '.bme .bpic' : '.bfoe .bpic');
+const bPic = (v, spot) => v.sc.querySelector(`.bpic[data-s="${spot}"]`);
 // the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
 // the games, shiny when the team member is; the artwork stays when there is none or no connection
 const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/';
-const bAniUrl = (pid, side, shiny) => `${BANI}${side === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
+const bAniUrl = (pid, side, shiny) => `${BANI}${sideOf(side) === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
 const BANI_BAD = new Set();
 function bShiny(v, side, pid) {
-  if (side !== 'p1') return false;
+  if (sideOf(side) !== 'p1') return false;
   const tm = teamById(v.state.team);
   return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));
 }
@@ -3915,7 +3965,7 @@ function bSprite(v, side, pid) {
     // pixel sprites at a size that suits the spot: the near side a little larger, like the games' camera
     // never wider or taller than the spot, so big Pokémon (Charizard, Haxorus) stay clear of the name card
     const sp = pic.parentElement, spot = sp.offsetHeight || 140, wide = sp.offsetWidth || spot;
-    const k = Math.min(Math.max(1, spot / (side === 'p1' ? 110 : 88)), (wide * 1.02) / img.naturalWidth, (spot * (side === 'p1' ? 0.98 : 1.02)) / img.naturalHeight);
+    const k = Math.min(Math.max(1, spot / (sideOf(side) === 'p1' ? 110 : 88)), (wide * 1.02) / img.naturalWidth, (spot * (sideOf(side) === 'p1' ? 0.98 : 1.02)) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px';
     const a = pic.querySelector('.art');
     pic.insertBefore(img, a);
@@ -3979,11 +4029,11 @@ async function bBurst(v, side, col, big) {
 // what a move looks like: physical moves lunge, special moves fire a shot in the move's type colour, the rest glow
 async function bMoveFx(v, side, moveName, target, kw) {
   if (kw.still || kw.notarget) return;
-  const mv = moveOf(moveName), foe = side === 'p1' ? 'p2' : 'p1';
+  const mv = moveOf(moveName), foe = sideOf(side) === 'p1' ? 'p2' : 'p1';
   if (!mv) return;
   const col = TCOL[mv.type] || '#8a8f98', me = bPic(v, side), big = mv.power >= 150 || /^(max|g-max) /i.test(moveName);
-  const self = !target || String(target).slice(0, 2) === side;
-  const pa = sidePan(side), pt = sidePan(foe);
+  const self = !target || spotOf(v.state, target) === side;
+  const pa = sidePan(side), pt = sidePan(target && !self ? spotOf(v.state, target) : foe);
   // the sound on contact: physical moves get a touch of their element, special moves the full sound of their type, status moves a softer one
   const land = () => {
     if (land.done) return;
@@ -4055,7 +4105,7 @@ async function bSendFx(v, side, pid) {
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
   const [x, y] = bCenter(v, pic), fw = field.offsetWidth;
-  const sx = side === 'p1' ? -16 : fw + 16, sy = side === 'p1' ? field.offsetHeight - 24 : y - 36;
+  const sx = sideOf(side) === 'p1' ? -16 : fw + 16, sy = sideOf(side) === 'p1' ? field.offsetHeight - 24 : y - 36;
   const ball = bFx(v, 'pball', sx, sy, 22);
   await bAnim(v, ball, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${(x - sx) * 0.55}px,${(y - sy) * 0.4 - 70}px) rotate(320deg)`, offset: 0.5 }, { transform: `translate(${x - sx}px,${y - sy}px) rotate(640deg)` }], 460, { easing: 'linear' });
   ball.remove();
@@ -4217,11 +4267,15 @@ async function fxAura(v, at, size, c1, c2, swords) {
 
 // the whole move: the attacker's side, the move's name, where it goes, and how it ended
 async function bMoveAnim(v, side, mv, target, kw) {
-  const foe = side === 'p1' ? 'p2' : 'p1', name = mv.name, type = mv.type, cat = mv.cat;
+  const st = v.state, name = mv.name, type = mv.type, cat = mv.cat;
+  // the target's spot; in Doubles a spread move aims between the two foes
+  const foe = target ? spotOf(st, target) : sideOf(side) === 'p1' ? 'p2' : 'p1';
   const [shape, c2, tint, tintA] = FX_TYPE[type] || FX_TYPE[1], c1 = TCOL[type] || '#999';
   const me = bPic(v, side), them = bPic(v, foe);
-  const from = bCenter(v, me), to = bCenter(v, them), size = me.offsetHeight || 120;
-  const self = !target || String(target).slice(0, 2) === side;
+  const from = bCenter(v, me), size = me.offsetHeight || 120;
+  let to = bCenter(v, them);
+  if (st.dbl && kw.spread && sideOf(foe) !== sideOf(side)) { const o = bPic(v, spotIx(foe) ? sideOf(foe) : sideOf(foe) + 'b'); if (o && !o.classList.contains('out')) { const b = bCenter(v, o); to = [(to[0] + b[0]) / 2, (to[1] + b[1]) / 2]; } }
+  const self = !target || spotOf(st, target) === side;
   const strong = (mv.power || 0) >= 90 || /^(max|g-max) /i.test(name);
   const field = v.sc.querySelector('.bfield'), fw = field.offsetWidth;
   const tintIt = (ms) => (strong || (cat === 3 && (mv.power || 0) >= 80) ? fxTint(v, tint, tintA, ms) : null);
@@ -4273,7 +4327,7 @@ async function bMoveAnim(v, side, mv, target, kw) {
   }
   if (FX_WAVE.test(name)) {
     const y = field.offsetHeight * 0.55;
-    await Promise.all([tintIt(900), fxShake(v, strong ? 6 : 3, 600), fxParticles(v, shape, c1, c2, [side === 'p1' ? -20 : fw + 20, y], [side === 'p1' ? fw + 20 : -20, y - 30], { n: 16, spread: 70, size: 24, ms: 720, gap: 22 })]);
+    await Promise.all([tintIt(900), fxShake(v, strong ? 6 : 3, 600), fxParticles(v, shape, c1, c2, [sideOf(side) === 'p1' ? -20 : fw + 20, y], [sideOf(side) === 'p1' ? fw + 20 : -20, y - 30], { n: 16, spread: 70, size: 24, ms: 720, gap: 22 })]);
     return;
   }
   if (FX_SOUND.test(name)) { await fxRings(v, from, to, c1); await hitAt(380); return; }
@@ -4369,7 +4423,7 @@ const SUB_BACK = { p1: 'translate(-30px,10px) scale(1.04)', p2: 'translate(24px,
 async function fieldSub(v, side, on) {
   const pic = bPic(v, side);
   if (!pic || !!pic.dataset.sub === on || (on && pic.classList.contains('out'))) return;
-  const spot = pic.parentElement, back = SUB_BACK[side], moves = motionOK();
+  const spot = pic.parentElement, back = SUB_BACK[sideOf(side)], moves = motionOK();
   const slide = (el, out) => {
     if (!moves) return Promise.resolve();
     const a = el.animate(out ? [{ transform: 'none', opacity: 1 }, { transform: back, opacity: 0 }] : [{ transform: back, opacity: 0 }, { transform: 'none', opacity: 1 }],
@@ -4379,7 +4433,7 @@ async function fieldSub(v, side, on) {
   if (on) {
     pic.dataset.sub = '1';
     // the sprite is a small doll in the middle of a 96 px square; CSS shows only the doll, scaled up
-    const url = SUB_SPRITE + (side === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
+    const url = SUB_SPRITE + (sideOf(side) === 'p1' ? 'back/' : '') + 'substitute.png', img = new Image();
     const doll = Object.assign(document.createElement('i'), { className: 'bsub' });
     doll.style.backgroundImage = `url(${url})`;
     doll.style.opacity = '0';
@@ -4415,8 +4469,8 @@ const hpCol = (p) => (p > 50 ? 'var(--good)' : p > 20 ? '#E8A21B' : 'var(--bad)'
 function bSync(v) {
   const st = v.state, sn = st.snap;
   if (!sn) return;
-  for (const side of ['p1', 'p2']) {
-    const btn = v.sc.querySelector(side === 'p1' ? '.bme .binfo' : '.bfoe .binfo'), mon = sn[side].active;
+  for (const side of bSpots(st)) {
+    const btn = v.sc.querySelector(`.binfo[data-s="${side}"]`), mon = spotMon(sn, side), own = sideOf(side) === 'p1';
     if (!btn) continue;
     const show = !!(st.out[side] && mon && !st.down[side]), box = btn.firstElementChild;
     if (!show) { btn.classList.add('off'); btn.setAttribute('aria-hidden', 'true'); btn.tabIndex = -1; continue; }
@@ -4424,7 +4478,7 @@ function bSync(v) {
       btn.classList.remove('off');
       btn.removeAttribute('aria-hidden');
       btn.tabIndex = 0;
-      bAnim(v, box, [{ transform: `translateX(${side === 'p1' ? 24 : -24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 280, { easing: 'ease-out' });
+      bAnim(v, box, [{ transform: `translateX(${own ? 24 : -24}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 280, { easing: 'ease-out' });
     }
     const pid = bPid(st, side, mon.species), pct = Math.max(0, Math.min(100, (mon.hp / (mon.maxhp || 1)) * 100));
     box.querySelector('b').textContent = spName(MON.get(pid).sid);
@@ -4438,9 +4492,9 @@ function bSync(v) {
     const bar = box.querySelector('.bhp i');
     bar.style.width = pct + '%';
     bar.style.background = hpCol(pct);
-    const team = sn[side].team, total = Math.max(sn[side].total || 0, team.length);
+    const team = sn[sideOf(side)].team, total = Math.max(sn[sideOf(side)].total || 0, team.length);
     box.querySelector('.bballs').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${team[i] && team[i].fainted ? 'out' : team[i] && team[i].status ? 'st' : 'on'}"></i>`).join('');
-    bCount(v, box.querySelector('.hpt'), side, side === 'p1' ? mon.hp : Math.round(pct), side === 'p1' ? mon.maxhp : 0);
+    bCount(v, box.querySelector('.hpt'), side, own ? mon.hp : Math.round(pct), own ? mon.maxhp : 0);
     box.querySelector('.bboost').innerHTML = Object.entries(mon.boosts || {}).filter(([, x]) => x).map(([k, x]) => `<span class="${x > 0 ? 'up' : 'down'}">${esc(boostLabel(k))} ${x > 0 ? '+' : '−'}${Math.abs(x)}</span>`).join('') + (mon.vol || []).filter((x) => x !== 'dynamax').map((x) => `<span class="vol">${esc(t('bVol_' + x))}</span>`).join('');
     bPic(v, side).classList.toggle('dmax', (mon.vol || []).includes('dynamax'));
     // the doll also stays after Baton Pass and comes back when a running fight is drawn again
@@ -4469,7 +4523,7 @@ function startFight(v, replay, simMsg) {
   sndInit();
   battleStop(v);
   const id = 'b' + Date.now();
-  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, gen: +((msg.format.match(/^gen(\d+)/) || [0, 9])[1]), fast: !!store.get('bfast', false) });
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, dbl: /doubles/.test(msg.format), pick: null, gen: +((msg.format.match(/^gen(\d+)/) || [0, 9])[1]), fast: !!store.get('bfast', false) });
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;
@@ -4486,10 +4540,17 @@ function startFight(v, replay, simMsg) {
     const items = m.items;
     // like the games, the opponent sends out first
     if (!st.lead) {
-      const i1 = items.findIndex((x) => x.k === 'switch' && String(x.a[0]).startsWith('p1')), i2 = items.findIndex((x) => x.k === 'switch' && String(x.a[0]).startsWith('p2'));
-      if (i1 >= 0 && i2 >= 0) {
+      const sw = (p) => items.map((x, i) => (x.k === 'switch' && String(x.a[0]).startsWith(p) ? i : -1)).filter((i) => i >= 0);
+      const i1 = sw('p1'), i2 = sw('p2');
+      if (i1.length && i2.length) {
         st.lead = true;
-        if (i2 > i1) { const s2 = items.splice(i2, 1)[0]; items.splice(i1, 0, s2); items[i1 + 1].snap = s2.snap; }
+        if (i2[0] > i1[0]) {
+          // the opponent's Pokémon first (both in Doubles); each shows the field as it is once all are out
+          const all = [...i1, ...i2], last = items[Math.max(...all)].snap, theirs = i2.map((i) => items[i]);
+          for (const i of [...i2].reverse()) items.splice(i, 1);
+          items.splice(i1[0], 0, ...theirs);
+          for (let i = i1[0]; i < i1[0] + all.length; i++) if (items[i].snap) items[i].snap = last;
+        }
       }
     }
     st.queue.push(...items);
@@ -4520,7 +4581,7 @@ async function bRun(v) {
 }
 async function bStep(v, it) {
   const st = v.state, k = it.k, a = it.a || [], kw = it.kw || {}, lines = it.text || [], id = st.id;
-  const side = String(a[0] || '').startsWith('p1') ? 'p1' : 'p2';
+  const side = spotOf(st, a[0]);
   const gone = () => st.id !== id || !v.el.isConnected;
   if (it.snap) st.snap = it.snap;
   // "It's super effective!" and "A critical hit!" come after the hit, like in the games
@@ -4542,6 +4603,7 @@ async function bStep(v, it) {
       return;
     case 'error':
       st.req = st.lastReq;
+      st.pick = null;
       return;
     case 'switch': case 'drag': case 'replace': {
       const pid = bPid(st, side, String(a[1]).split(',')[0]);
@@ -4551,7 +4613,7 @@ async function bStep(v, it) {
         if (gone()) return;
         await bRecallFx(v, side);
       }
-      if (side === 'p2') await bTrainerOut(v);
+      if (sideOf(side) === 'p2') await bTrainerOut(v);
       if (gone()) return;
       const say = bSay(v, rest);
       st.hpShown[side] = null;
@@ -4566,7 +4628,7 @@ async function bStep(v, it) {
     }
     case 'move': {
       st.mover = side;
-      if (side === 'p1' && st.snap.p1.active) st.hitter = st.snap.p1.active.species;
+      if (sideOf(side) === 'p1' && spotMon(st.snap, side)) st.hitter = spotMon(st.snap, side).species;
       const say = bSay(v, lines);
       await bMoveFx(v, side, a[1], a[2], kw);
       return say;
@@ -4594,7 +4656,7 @@ async function bStep(v, it) {
       await Promise.all([bHealFx(v, side), bSay(v, lines)]);
       return;
     case 'faint':
-      if (side === 'p2' && st.mover === 'p1' && st.hitter) st.ko[st.hitter] = (st.ko[st.hitter] || 0) + 1;
+      if (sideOf(side) === 'p2' && sideOf(st.mover) === 'p1' && st.hitter) st.ko[st.hitter] = (st.ko[st.hitter] || 0) + 1;
       await Promise.all([bFaintFx(v, side), bSay(v, lines)]);
       if (gone()) return;
       st.down[side] = true;
@@ -4617,7 +4679,7 @@ async function bStep(v, it) {
     case 'detailschange': case '-formechange': {
       const sp = String(a[1] || '').split(',')[0], pid = sp ? bPid(st, side, sp) : 0, nx = st.queue[0];
       let pre = [], post = lines;
-      if (nx && ['-mega', '-primal', '-burst'].includes(nx.k) && String(nx.a[0] || '').slice(0, 2) === side) {
+      if (nx && ['-mega', '-primal', '-burst'].includes(nx.k) && spotOf(st, nx.a[0]) === side) {
         st.queue.shift();
         if (nx.snap) st.snap = nx.snap;
         pre = nx.text.slice(0, -1);
@@ -4664,10 +4726,11 @@ async function bFinish(v) {
   const st = v.state, id = st.id;
   if (st.outro) { if (st.outro === 'done') bResult(v); return; }
   st.outro = 'playing';
-  if (st.out.p2 && !bPic(v, 'p2').classList.contains('out')) {
-    await bRecallFx(v, 'p2');
+  for (const s of bSpots(st).filter((x) => sideOf(x) === 'p2')) {
+    if (!st.out[s] || bPic(v, s).classList.contains('out')) continue;
+    await bRecallFx(v, s);
     if (st.id !== id) return;
-    st.out.p2 = '';
+    st.out[s] = '';
   }
   bSync(v);
   const name = st.last.p2.name;
@@ -4697,7 +4760,13 @@ function bResult(v) {
 // Hyper Beam, being locked into Outrage, sending out your last Pokémon): '' otherwise
 function autoChoice(req) {
   const mons = req.side.pokemon, healthy = mons.map((p, i) => [p, i]).filter(([p]) => !p.active && !p.condition.endsWith(' fnt'));
-  if (req.forceSwitch) return healthy.length === 1 ? `switch ${healthy[0][1] + 1}` : '';
+  if (req.forceSwitch) {
+    // as many Pokémon left as spots to fill (in Doubles the other spot passes)
+    if (healthy.length > req.forceSwitch.filter(Boolean).length) return '';
+    let j = 0;
+    return req.forceSwitch.map((f) => (f && healthy[j] ? `switch ${healthy[j++][1] + 1}` : 'pass')).join(', ');
+  }
+  if (req.active && req.active.length > 1) return '';
   const a = req.active && req.active[0];
   if (!a || a.canMegaEvo || a.canZMove || a.canDynamax || a.canTerastallize || a.canUltraBurst) return '';
   const usable = a.moves.map((m, i) => [m, i]).filter(([m]) => !m.disabled && m.pp !== 0);
@@ -4718,6 +4787,7 @@ function bControls(v, wait) {
     }
     return;
   }
+  if (st.dbl) return bControlsDbl(v, el, req);
   const mons = req.side.pokemon;
   if (req.forceSwitch) {
     bSayNow(v, t('battlePickNext'));
@@ -4726,12 +4796,18 @@ function bControls(v, wait) {
   }
   const a = req.active[0], cur = mons.find((p) => p.active), foe = st.snap && st.snap.p2.active;
   bSayNow(v, t('battleWhat', cur ? spName(MON.get(bPid(st, 'p1', cur.details.split(',')[0])).sid) : ''));
+  const canSwitch = !a.trapped && mons.some((p) => !p.active && !p.condition.endsWith(' fnt'));
+  el.innerHTML = `${bMoveBtns(st, a, foe, true)}
+    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
+}
+// the move buttons of one Pokémon, with Mega, Z, Dynamax or Tera above them when it can (and its side still may)
+function bMoveBtns(st, a, foe, gimOk) {
   const foeTypes = foe && foe.types ? foe.types.map(typeIdOf).filter(Boolean) : [];
   const dmaxed = !!a.maxMoves && !a.canDynamax;
   const tera = a.canTerastallize ? typeIdOf(a.canTerastallize) : 0;
   const gim = a.canMegaEvo ? ['mega', t('bMega'), GIMMICK.mega] : a.canUltraBurst ? ['ultra', t('bUltra'), GIMMICK.ultra] : a.canZMove ? ['zmove', t('bZ'), GIMMICK.zmove]
     : a.canDynamax ? ['dynamax', t('bDmax'), GIMMICK.dynamax] : a.canTerastallize ? ['terastallize', t('bTera', tera ? tname(tera) : a.canTerastallize), TCOL[tera] || '#3B8FD9'] : null;
-  if (!gim) st.gim = '';
+  if (!gim || !gimOk) st.gim = '';
   const btn = (m, i) => {
     const base = moveOf(m.id) || moveOf(m.move);
     let shown = base, off = !!m.disabled || m.pp === 0, alt = '';
@@ -4745,14 +4821,78 @@ function bControls(v, wait) {
     const pow = !alt && base && base.power > 1 ? base.power : '';
     return `<button data-act="bmove" data-i="${i + 1}"${off ? ' disabled' : ''} style="${tvars(ty)}"><span class="bmt"><b>${esc(name)}</b>${tag ? `<em class="${tag[0]}" aria-hidden="true">${tag[1]}</em><span class="vh">${esc(tag[2])}</span>` : ''}</span><small>${ICON.cat[cat] || ''}<span>${esc(tname(ty))}${pow ? ` · ${pow}` : ''}</span><span class="pp">${m.maxpp ? `${m.pp}/${m.maxpp}` : ''}</span></small></button>`;
   };
-  const canSwitch = !a.trapped && mons.some((p) => !p.active && !p.condition.endsWith(' fnt'));
-  el.innerHTML = `${gim ? `<button class="bgim${st.gim ? ' on' : ''}" data-act="bgim" data-g="${gim[0]}" aria-pressed="${!!st.gim}" style="--gc:${gim[2]}"><i aria-hidden="true"></i>${esc(gim[1])}</button>` : ''}<div class="bmoves">${a.moves.map(btn).join('')}</div>
-    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
+  return `${gim && gimOk ? `<button class="bgim${st.gim ? ' on' : ''}" data-act="bgim" data-g="${gim[0]}" aria-pressed="${!!st.gim}" style="--gc:${gim[2]}"><i aria-hidden="true"></i>${esc(gim[1])}</button>` : ''}<div class="bmoves">${a.moves.map(btn).join('')}</div>`;
 }
-function bMonRow(st, p, i) {
+/* Doubles: one Pokémon after the other, each with its move and target; st.pick holds what is chosen so far */
+const B_FOE_TGT = new Set(['normal', 'any', 'adjacentFoe']);
+function bSlotFree(req, k) {
+  const p = req.side.pokemon[k];
+  if (req.forceSwitch) return !!req.forceSwitch[k];
+  return !!(req.active[k] && p && !p.condition.endsWith(' fnt') && !p.commanding);
+}
+// the Pokémon a move of slot k can aim at: [target number for Showdown, spot]
+function bTargets(st, k, tg) {
+  const sn = st.snap, alive = (s) => { const m = spotMon(sn, s); return m && !m.fainted && m.hp > 0 && st.out[s] && !st.down[s]; };
+  if (B_FOE_TGT.has(tg)) return [['p2b', 2], ['p2', 1]].filter(([s]) => alive(s)).map(([s, n]) => [n, s]);
+  if (tg === 'adjacentAlly' || tg === 'adjacentAllyOrSelf') { const s = k ? 'p1' : 'p1b'; return alive(s) ? [[-(k ? 1 : 2), s]] : tg === 'adjacentAllyOrSelf' ? [[-(k + 1), k ? 'p1b' : 'p1']] : []; }
+  return null; // no target to choose
+}
+function bControlsDbl(v, el, req) {
+  const st = v.state, mons = req.side.pokemon, n = (req.forceSwitch || req.active).length;
+  if (!st.pick || st.pick.req !== req) st.pick = { req, k: 0, parts: [], gim: '', used: [], tgt: 0 };
+  const pk = st.pick;
+  while (pk.k < n && !bSlotFree(req, pk.k)) { pk.parts.push('pass'); pk.k++; }
+  if (pk.k >= n) { const c = pk.parts.join(', '); st.pick = null; bChoose(v, c); return; }
+  const k = pk.k, me = mons[k], name = spName(MON.get(bPid(st, 'p1', me.details.split(',')[0])).sid);
+  const back = pk.parts.some((x) => x !== 'pass') ? `<button class="btn sec" data-act="bback">${esc(t('back'))}</button>` : '';
+  if (req.forceSwitch) {
+    bSayNow(v, t('bPickFor', name));
+    el.innerHTML = `<div class="list">${mons.map((p, i) => bMonRow(st, p, i, pk.used)).join('')}</div>${back ? `<div class="brow">${back}</div>` : ''}`;
+    return;
+  }
+  const a = req.active[k];
+  if (pk.tgt) {
+    const mv = a.moves[pk.tgt - 1], base = moveOf(mv.id) || moveOf(mv.move), ty = base ? base.type : 1;
+    bSayNow(v, t('bTargetQ', base ? moveName(base.id) : mv.move));
+    el.innerHTML = `<div class="btgts">${bTargets(st, k, mv.target).map(([num, s]) => {
+      const m = spotMon(st.snap, s), pid = bPid(st, s, m.species), foe = sideOf(s) === 'p2';
+      const eff = foe && base && base.cat > 1 ? bEff(ty, (m.types || []).map(typeIdOf).filter(Boolean), st.gen, m.ability) : 1;
+      const tag = eff === 1 ? '' : eff === 0 ? ['none', '0×'] : eff > 1 ? ['good', `${eff}×`] : ['low', eff === 0.25 ? '¼×' : '½×'];
+      return `<button class="btgt${foe ? '' : ' ally'}" data-act="btgt" data-t="${num}">${spr(pid, 44)}<span><b>${esc(spName(MON.get(pid).sid))}</b><small>${esc(foe ? t('bFoeL') : t('bAllyL'))}</small></span>${tag ? `<em class="${tag[0]}">${tag[1]}</em>` : ''}</button>`;
+    }).join('')}</div><div class="brow"><button class="btn sec" data-act="btgtx">${esc(t('back'))}</button></div>`;
+    return;
+  }
+  bSayNow(v, t('battleWhat', name));
+  const foes = ['p2', 'p2b'].map((s) => spotMon(st.snap, s)).filter((m) => m && !m.fainted && m.hp > 0);
+  const canSwitch = !a.trapped && mons.some((p, i) => !p.active && !p.condition.endsWith(' fnt') && !pk.used.includes(i + 1));
+  el.innerHTML = `${bMoveBtns(st, a, foes.length === 1 ? foes[0] : null, !pk.gim)}
+    <div class="brow">${back}<button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
+}
+// one part of the Doubles choice is made: on to the next Pokémon
+function bPickPart(v, part) {
+  const st = v.state, pk = st.pick;
+  if (!pk) return;
+  if (st.gim && /^move /.test(part)) { part += ' ' + st.gim; pk.gim = st.gim; }
+  st.gim = '';
+  pk.parts.push(part);
+  pk.tgt = 0;
+  pk.k++;
+  sndInit();
+  sfx('tap');
+  bControls(v);
+}
+function bPickMove(v, i) {
+  const st = v.state, pk = st.pick, a = pk && pk.req.active[pk.k];
+  if (!a) return;
+  const mv = a.moves[i - 1], z = st.gim === 'zmove' && a.canZMove && a.canZMove[i - 1], mx = (st.gim === 'dynamax' || (a.maxMoves && !a.canDynamax)) && a.maxMoves && a.maxMoves.maxMoves[i - 1];
+  const tg = (z && z.target) || (mx && mx.target) || mv.target, ts = bTargets(st, pk.k, tg);
+  if (ts && ts.length > 1 && B_FOE_TGT.has(tg)) { pk.tgt = i; sndInit(); sfx('tap'); bControls(v); return; }
+  bPickPart(v, `move ${i}${ts && ts.length ? ' ' + ts[0][0] : ''}`);
+}
+function bMonRow(st, p, i, used) {
   const fnt = p.condition.endsWith(' fnt'), [hp, mx] = p.condition.split(' ')[0].split('/').map(Number), stt = BST[p.condition.split(' ')[1]];
   const pid = bPid(st, 'p1', p.details.split(',')[0]), lv = (p.details.match(/, L(\d+)/) || [])[1] || 100, pct = fnt ? 0 : Math.round(((hp || 0) / (mx || hp || 1)) * 100);
-  return `<button class="lrow bmon" data-act="bsw" data-i="${i + 1}"${fnt || p.active ? ' disabled' : ''}>${spr(pid, 44)}<span class="grow"><span class="bmn">${esc(spName(MON.get(pid).sid))}<small>Lv. ${lv}</small>${stt ? `<em style="background:${stt[1]}">${stt[0]}</em>` : ''}</span><span class="bhp sm"><i style="width:${pct}%;background:${hpCol(pct)}"></i></span><small>${fnt ? esc(t('battleFainted')) : p.active ? esc(t('battleActive')) : `${hp}/${mx} ${esc(t('bHp'))}`}</small></span>${pills(typesOf(MON.get(pid)), 'xs')}</button>`;
+  return `<button class="lrow bmon" data-act="bsw" data-i="${i + 1}"${fnt || p.active || (used && used.includes(i + 1)) ? ' disabled' : ''}>${spr(pid, 44)}<span class="grow"><span class="bmn">${esc(spName(MON.get(pid).sid))}<small>Lv. ${lv}</small>${stt ? `<em style="background:${stt[1]}">${stt[0]}</em>` : ''}</span><span class="bhp sm"><i style="width:${pct}%;background:${hpCol(pct)}"></i></span><small>${fnt ? esc(t('battleFainted')) : p.active ? esc(t('battleActive')) : `${hp}/${mx} ${esc(t('bHp'))}`}</small></span>${pills(typesOf(MON.get(pid)), 'xs')}</button>`;
 }
 function bChoose(v, choice, auto) {
   const st = v.state;
@@ -4768,11 +4908,11 @@ function bLogSheet(v) {
 }
 // what is known about a Pokémon on the field: types, changes, revealed ability and item, moves seen
 function bInfoSheet(v, side) {
-  const st = v.state, mon = st.snap && st.snap[side].active;
+  const st = v.state, mon = spotMon(st.snap, side);
   if (!mon || !st.out[side]) return;
-  const pid = bPid(st, side, mon.species), m = MON.get(pid), rows = [], req = st.req || st.lastReq;
-  const own = side === 'p1' && req && req.side.pokemon.find((p) => p.active);
-  rows.push([t('bHp'), side === 'p1' ? `${mon.hp}/${mon.maxhp}` : pct(Math.round((mon.hp / (mon.maxhp || 1)) * 100))]);
+  const pid = bPid(st, side, mon.species), m = MON.get(pid), rows = [], req = st.req || st.lastReq, mine = sideOf(side) === 'p1';
+  const own = mine && req && (st.dbl ? req.side.pokemon[spotIx(side)] : req.side.pokemon.find((p) => p.active));
+  rows.push([t('bHp'), mine ? `${mon.hp}/${mon.maxhp}` : pct(Math.round((mon.hp / (mon.maxhp || 1)) * 100))]);
   if (own) rows.push([t('bStats'), BSTAT.slice(1).map((k) => `${boostLabel(k)} ${own.stats[k]}`).join(' · ')]);
   const ab = own ? own.ability || own.baseAbility : mon.ability, it = own ? own.item : mon.item;
   if (ab) rows.push([t('ability'), abilShown(ab)]);
@@ -4781,7 +4921,7 @@ function bInfoSheet(v, side) {
   if (boosts.length) rows.push([t('bBoosts'), boosts.map(([k, x]) => `${boostLabel(k)} ${x > 0 ? '+' : '−'}${Math.abs(x)}`).join(' · ')]);
   if ((mon.vol || []).length) rows.push([t('bEffects'), mon.vol.map((x) => t('bVol_' + x)).join(' · ')]);
   const mv = [...new Set(own ? own.moves : mon.moves)];
-  rows.push([side === 'p1' ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
+  rows.push([mine ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
   const ty = mon.tera ? typeIdOf(mon.tera) : 0;
   openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
@@ -4790,14 +4930,19 @@ function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');
   v.title(st.last ? st.last.p2.name : t('battle'));
-  v.sc.innerHTML = `<div class="bt"><div class="bfield bw" data-w="" style="--bg:url(${vq('img/battle-bg.webp')});--plat:url(${vq('img/battle-platform.webp')})"><div class="bwx" aria-hidden="true"></div><div class="bground p2" aria-hidden="true"></div><div class="bground p1" aria-hidden="true"></div>
-      <div class="bfoe"><button class="binfo off" data-act="binfo" data-s="p2" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button><div class="bspot"><div class="bpic out"></div></div></div>
-      <div class="bme"><div class="bspot"><div class="bpic out"></div></div><button class="binfo off" data-act="binfo" data-s="p1" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button></div></div>
+  const info = (s) => `<button class="binfo off${s.length > 2 ? ' b2' : ''}" data-act="binfo" data-s="${s}" aria-hidden="true" tabindex="-1" aria-label="${esc(t('bInfo'))}">${bBoxHtml()}</button>`;
+  const spot = (s) => `<div class="bspot"><div class="bpic out" data-s="${s}"></div></div>`;
+  // Doubles: the opponent's two face yours, so their first spot is on the right
+  const foeRow = st.dbl ? `<div class="binfos">${info('p2')}${info('p2b')}</div><div class="bspots">${spot('p2b')}${spot('p2')}</div>` : `${info('p2')}${spot('p2')}`;
+  const meRow = st.dbl ? `<div class="bspots">${spot('p1')}${spot('p1b')}</div><div class="binfos">${info('p1')}${info('p1b')}</div>` : `${spot('p1')}${info('p1')}`;
+  v.sc.innerHTML = `<div class="bt"><div class="bfield bw${st.dbl ? ' dbl' : ''}" data-w=""" style="--bg:url(${vq('img/battle-bg.webp')});--plat:url(${vq('img/battle-platform.webp')})"><div class="bwx" aria-hidden="true"></div><div class="bground p2" aria-hidden="true"></div><div class="bground p1" aria-hidden="true"></div>
+      <div class="bfoe">${foeRow}</div>
+      <div class="bme">${meRow}</div></div>
     <div class="btext" aria-live="polite"><p>${esc(t('battleLoading'))}</p><div class="bside"><span class="bturn"></span><span class="bbtns"><button class="bsnd" data-act="bsnd" aria-pressed="${sndOn()}" aria-label="${esc(t('bSoundBtn'))}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="bspeed${st.fast ? ' on' : ''}" data-act="bspeed" aria-pressed="${!!st.fast}" aria-label="${esc(t('bSpeed'))}"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 2.5v11l8.5-5.5zM12.5 2.5v11L21 8z" fill="currentColor"/></svg></button></span></div></div>
     <div class="bctl"></div></div>`;
   // coming back to a running battle: show what is on the field now
-  for (const side of ['p1', 'p2']) {
-    const mon = st.snap && st.snap[side].active;
+  for (const side of bSpots(st)) {
+    const mon = spotMon(st.snap, side);
     if (st.out[side] && mon && !st.down[side]) { const pic = bPic(v, side), pid = bPid(st, side, mon.species); bSprite(v, side, pid); pic.classList.remove('out'); pic.classList.toggle('tera', !!mon.tera); }
   }
   st.hpShown = {};
@@ -4807,8 +4952,11 @@ function renderFight(v) {
   if (st.over && st.outro === 'done') { const el = bTrainerEl(v); if (el) el.hidden = false; }
   if (!st.playing) { if (st.over) bFinish(v); else bControls(v, !st.req); }
   v.acts = {
-    bmove: (x) => bChoose(v, `move ${x.dataset.i}${st.gim ? ' ' + st.gim : ''}`),
-    bsw: (x) => { closeSheet(); bChoose(v, `switch ${x.dataset.i}`); },
+    bmove: (x) => (st.dbl ? bPickMove(v, +x.dataset.i) : bChoose(v, `move ${x.dataset.i}${st.gim ? ' ' + st.gim : ''}`)),
+    bsw: (x) => { closeSheet(); if (st.dbl) { st.pick.used.push(+x.dataset.i); bPickPart(v, `switch ${x.dataset.i}`); } else bChoose(v, `switch ${x.dataset.i}`); },
+    btgt: (x) => bPickPart(v, `move ${st.pick.tgt} ${x.dataset.t}`),
+    btgtx: () => { st.pick.tgt = 0; bControls(v); },
+    bback: () => { st.pick = null; st.gim = ''; bControls(v); },
     bgim: () => { st.gim = st.gim ? '' : v.sc.querySelector('.bgim').dataset.g; sndInit(); sfx('toggle', { on: !!st.gim }); bControls(v); },
     bsnd: (x) => {
       const on = !sndOn();
@@ -4822,11 +4970,11 @@ function renderFight(v) {
     bswitch: () => {
       const req = st.req;
       if (!req) return;
-      openSheet(t('battleSwitch'), `<div class="list">${req.side.pokemon.map((p, i) => bMonRow(st, p, i)).join('')}</div>`, (e) => {
+      openSheet(t('battleSwitch'), `<div class="list">${req.side.pokemon.map((p, i) => bMonRow(st, p, i, st.dbl && st.pick ? st.pick.used : null)).join('')}</div>`, (e) => {
         const b = e.target.closest('[data-i]');
         if (!b || b.disabled) return;
         closeSheet();
-        bChoose(v, `switch ${b.dataset.i}`);
+        if (st.dbl && st.pick) { st.pick.used.push(+b.dataset.i); bPickPart(v, `switch ${b.dataset.i}`); } else bChoose(v, `switch ${b.dataset.i}`);
       });
     },
     blog: () => bLogSheet(v),
@@ -8687,7 +8835,8 @@ function ckMtSum(run) {
   const mine = (run.pids || []).map((pid, i) => { let ko = 0, down = 0; rows.forEach((r) => { const x = r.per && r.per.p1[i]; if (x) { ko += x.ko; down += x.down; } }); return { pid, ko: ko / N, down: down / N }; });
   return { rate: rows.reduce((a, r) => a + r.wins, 0) / N, mt: run.rows.map((r, k) => (r ? { name: run.teams[k].name, rate: r.wins / r.n } : null)), mine, at: run.at || 0 };
 }
-const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera]));
+// Champions runs the test in the format picked above it, Doubles (VGC) or Singles, so a switch asks for a new run
+const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera])) + (tm.game === CHAMP ? '|' + (store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'dbl') : '');
 const ckSp = (s) => { const a = String(s || '').split('/').map(Number); const o = {}; BSTAT.forEach((k, i) => { o[k] = spToEv(a[i] || 0); }); return o; };
 function ckMetaTeams(tm) {
   if (isChamp()) {
@@ -8714,7 +8863,10 @@ function ckMetaTeams(tm) {
 function ckMetaTest(tm, v) {
   const teams = ckMetaTeams(tm), eng = battleEngine(), gid = tm.game === CHAMP ? CHAMP : tm.game;
   if (!teams.length) return;
-  const last = ckMtGet(tm), prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
+  const fmtOf = (k) => (String(k || '').match(/\|(bss|dbl)$/) || [])[1] || '';
+  let last = ckMtGet(tm);
+  if (last && fmtOf(last.key) !== fmtOf(ckMtKey(tm))) last = null; // no before and after across Singles and Doubles
+  const prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
   const run = { key: ckMtKey(tm), pids: tm.mons.map((mb) => mb.pid), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false, prev };
   CK_MT.set(tm.id, run);
   const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
@@ -8723,7 +8875,7 @@ function ckMetaTest(tm, v) {
     if (CK_MT.get(tm.id) !== run) return;
     if (k >= teams.length) { run.done = true; run.at = Date.now(); ckMtSave(tm, run); redraw(); return; }
     run.cur = k; run.prog = 0;
-    const msg = { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
+    const msg = { format: battleFormat(gid, gid === CHAMP && store.get('ckfmt', 'vgc') !== 'bss'), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
     const off = eng.on((m) => {
       if (m.id !== id) return;
       if (m.t === 'progress') { run.prog = m.done; if (m.done % 20 === 0) redraw(); }

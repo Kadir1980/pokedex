@@ -1536,7 +1536,8 @@ function ckMtSum(run) {
   const mine = (run.pids || []).map((pid, i) => { let ko = 0, down = 0; rows.forEach((r) => { const x = r.per && r.per.p1[i]; if (x) { ko += x.ko; down += x.down; } }); return { pid, ko: ko / N, down: down / N }; });
   return { rate: rows.reduce((a, r) => a + r.wins, 0) / N, mt: run.rows.map((r, k) => (r ? { name: run.teams[k].name, rate: r.wins / r.n } : null)), mine, at: run.at || 0 };
 }
-const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera]));
+// Champions runs the test in the format picked above it, Doubles (VGC) or Singles, so a switch asks for a new run
+const ckMtKey = (tm) => JSON.stringify(tm.mons.map((mb) => [mb.pid, mb.lv, mb.mv, mb.item, mb.ab, mb.nat, mb.ev, mb.tera])) + (tm.game === CHAMP ? '|' + (store.get('ckfmt', 'vgc') === 'bss' ? 'bss' : 'dbl') : '');
 const ckSp = (s) => { const a = String(s || '').split('/').map(Number); const o = {}; BSTAT.forEach((k, i) => { o[k] = spToEv(a[i] || 0); }); return o; };
 function ckMetaTeams(tm) {
   if (isChamp()) {
@@ -1563,7 +1564,10 @@ function ckMetaTeams(tm) {
 function ckMetaTest(tm, v) {
   const teams = ckMetaTeams(tm), eng = battleEngine(), gid = tm.game === CHAMP ? CHAMP : tm.game;
   if (!teams.length) return;
-  const last = ckMtGet(tm), prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
+  const fmtOf = (k) => (String(k || '').match(/\|(bss|dbl)$/) || [])[1] || '';
+  let last = ckMtGet(tm);
+  if (last && fmtOf(last.key) !== fmtOf(ckMtKey(tm))) last = null; // no before and after across Singles and Doubles
+  const prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
   const run = { key: ckMtKey(tm), pids: tm.mons.map((mb) => mb.pid), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false, prev };
   CK_MT.set(tm.id, run);
   const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
@@ -1572,7 +1576,7 @@ function ckMetaTest(tm, v) {
     if (CK_MT.get(tm.id) !== run) return;
     if (k >= teams.length) { run.done = true; run.at = Date.now(); ckMtSave(tm, run); redraw(); return; }
     run.cur = k; run.prog = 0;
-    const msg = { format: battleFormat(gid), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
+    const msg = { format: battleFormat(gid, gid === CHAMP && store.get('ckfmt', 'vgc') !== 'bss'), p1: { name: BATTLE_ME, team: p1 }, p2: { name: 'Meta', team: teams[k].sets } }, id = 'mt' + Date.now() + k;
     const off = eng.on((m) => {
       if (m.id !== id) return;
       if (m.t === 'progress') { run.prog = m.done; if (m.done % 20 === 0) redraw(); }
