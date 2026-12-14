@@ -48,10 +48,10 @@ function indexData() {
   [SPC, SPP] = C.atlas.spr;
   [ARC, ARP] = C.atlas.art;
   let css = '';
-  for (let s = 0; s * SPP < NMON; s++) css += `.s${s}{background-image:url(${vq(`img/spr-${s}.png`)});background-size:${SPC * 100}% ${Math.ceil(Math.min(SPP, NMON - s * SPP) / SPC) * 100}%}`;
+  for (let s = 0; s * SPP < NMON; s++) css += `.s${s}{background-image:url(${vq(`img/spr-${s}.webp`)});background-size:${SPC * 100}% ${Math.ceil(Math.min(SPP, NMON - s * SPP) / SPC) * 100}%}`;
   for (let s = 0; s * ARP < NMON; s++) css += `.a${s}{background-image:url(${vq(`img/art-${s}.webp`)});background-size:${ARC * 100}% ${Math.ceil(Math.min(ARP, NMON - s * ARP) / ARC) * 100}%}`;
   // shiny pictures sit in the same cells of their own sheets; the browser only fetches a sheet once a shiny shows up
-  for (let s = 0; s * SPP < NMON; s++) css += `.spr.sh.s${s}{background-image:url(${vq(`img/sps-${s}.png`)})}`;
+  for (let s = 0; s * SPP < NMON; s++) css += `.spr.sh.s${s}{background-image:url(${vq(`img/sps-${s}.webp`)})}`;
   for (let s = 0; s * ARP < NMON; s++) css += `.art.sh.a${s}{background-image:url(${vq(`img/ars-${s}.webp`)})}`;
   const st = document.createElement('style');
   st.textContent = css;

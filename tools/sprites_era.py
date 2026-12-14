@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Each game's own sprites (Generations 1-5), one sheet per game, for the "game sprites" setting.
 usage: sprites_era.py <sprites/pokemon/versions dir> <app dir>
-Writes img/era-<game>.png and data/era.json: {game: [cell px, columns, rows, [pid, ...] in cell order]}."""
+Writes img/era-<game>.webp (lossless) and data/era.json: {game: [cell px, columns, rows, [pid, ...] in cell order]}."""
 import glob, json, os, sys
 from PIL import Image
 
@@ -33,12 +33,9 @@ for gid, (folder, maxsid) in GAMES.items():
     for i, im in enumerate(imgs):
         x, y = (i % COLS) * cell + (cell - im.size[0]) // 2, (i // COLS) * cell + (cell - im.size[1])
         sheet.paste(im, (x, y), im)
-    p = os.path.join(APP, 'img', 'era-%s.png' % gid)
-    # palette PNGs are far smaller for pixel art; keep full colour if the sprites use too many colours
-    if len(sheet.getcolors(1 << 24) or []) <= 256:
-        sheet.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(p, optimize=True)
-    else:
-        sheet.save(p, optimize=True)
+    p = os.path.join(APP, 'img', 'era-%s.webp' % gid)
+    # lossless WebP keeps every pixel and is about a third of a PNG's size
+    sheet.save(p, 'WEBP', lossless=True, method=6, quality=100, exact=True)
     total += os.path.getsize(p)
     out[gid] = [cell, COLS, rows, pids]
     print(gid, len(pids), 'sprites', cell, 'px', round(os.path.getsize(p) / 1024), 'KB')

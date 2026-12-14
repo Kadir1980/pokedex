@@ -24,9 +24,9 @@ jobs:
 
       - name: Commit
         run: |
-          if git diff --quiet -- data/trainers.json img/trainers.png; then echo "Nothing new."; exit 0; fi
+          if git diff --quiet -- data/trainers.json img/trainers.webp; then echo "Nothing new."; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/trainers.json img/trainers.png index.html files.json
+          git add data/trainers.json img/trainers.webp index.html files.json
           git commit -m "Trainer pictures from Pokémon Showdown"
           git push origin HEAD:${GITHUB_REF_NAME}

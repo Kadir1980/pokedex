@@ -18,7 +18,7 @@ function renderMon(v) {
   const m = MON.get(v.pid), sp = SP[m.sid], types = typesOf(m), t0 = types[0];
   v.route = ['mon', v.pid];
   v.title(monName(m.pid));
-  v.el.style.setProperty('--hc', TCOL[t0]);
+  v.el.style.setProperty('--hc', TB[t0]); // the type colour, darkened where white text needs it
   v.el.style.setProperty('--hx', TX[t0]);
   const tab = store.get('montab', 'about');
   const rn = dexNum(sp.sid);

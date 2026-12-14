@@ -5,7 +5,7 @@ function apos(i, per, cols) {
   const c = n % cols, r = Math.floor(n / cols);
   return [s, ((c * 100) / (cols - 1)).toFixed(3), rows > 1 ? ((r * 100) / (rows - 1)).toFixed(3) : '0'];
 }
-/* "game sprites": each Generation 1-5 game's own sprites, one sheet per game (data/era.json, img/era-<game>.png) */
+/* "game sprites": each Generation 1-5 game's own sprites, one sheet per game (data/era.json, img/era-<game>.webp) */
 let ERA = null, ERA_P = null, ERA_POS = null;
 const eraOn = () => !!store.get('eraSprites', false);
 function eraLoad() {
@@ -13,7 +13,7 @@ function eraLoad() {
   ERA_P = getJSON(vq('data/era.json')).then((d) => {
     ERA = d;
     let css = '';
-    for (const [g, e] of Object.entries(d)) if (Array.isArray(e)) css += `.spr.era.eg-${g}{background-image:url(${vq(`img/era-${g}.png`)});background-size:${e[1] * 100}% ${e[2] * 100}%}`;
+    for (const [g, e] of Object.entries(d)) if (Array.isArray(e)) css += `.spr.era.eg-${g}{background-image:url(${vq(`img/era-${g}.webp`)});background-size:${e[1] * 100}% ${e[2] * 100}%}`;
     const st = document.createElement('style');
     st.textContent = css;
     document.head.appendChild(st);
