@@ -41,6 +41,7 @@ async function boot() {
   STACKS.hub.push(viewHub()); STACKS.dex.push(viewDex()); STACKS.team.push(viewTeams());
   for (const k in STACKS) { const v = STACKS[k][0]; v.render(); $('#tab-' + k).appendChild(v.el); }
   restoreNav();
+  watchAway();
   checkSharedTeam();
   bar.style.width = '100%';
   $('#splash').classList.add('done');

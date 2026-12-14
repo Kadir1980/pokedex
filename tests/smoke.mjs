@@ -258,6 +258,24 @@ const tests = [
     expect(await p.evaluate(([k, pid]) => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[k].pid === pid, [r, mons[r].pid]), 'undo did not bring the Pokémon back');
     return p;
   }],
+  ['the last screen comes back after a short break, Home after a long one', async (b) => {
+    const p = await page(b, { nav: { tab: 'dex', st: { dex: [['mon', 6]] } } });
+    await p.clock.install();
+    const vis = (v) => p.evaluate((v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    const where = async () => [await p.locator('#tab-dex .view').count(), !(await p.locator('#tab-hub').isHidden())];
+    expect((await where()).join() === '2,false', 'the Pokémon page was not restored');
+    await vis('hidden'); await p.clock.fastForward('05:00'); await vis('visible'); await p.waitForTimeout(200);
+    expect((await where()).join() === '2,false', 'left the Pokémon page after 5 minutes away');
+    await vis('hidden'); await p.clock.fastForward('02:00:00'); await vis('visible'); await p.waitForTimeout(300);
+    expect((await where()).join() === '1,true', 'not back at Home after 2 hours away');
+    // opened again after a long time: Home too
+    await p.evaluate(() => localStorage.setItem('pdx.nav', JSON.stringify({ tab: 'dex', st: { dex: [['mon', 6]] } })));
+    await p.addInitScript(() => localStorage.setItem('pdx.seen', String(Date.now() - 3 * 3600e3)));
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    expect((await where()).join() === '1,true', 'not at Home when opened after 3 hours');
+    return p;
+  }],
   ['Red challenge: a random level 100 team, a new one per tap, and a fight against Red', async (b) => {
     const p = await page(b, { nav: { tab: 'hub', st: { hub: [['page', 'redch']] } } });
     const v = top(p, 'hub');
