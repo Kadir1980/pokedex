@@ -191,9 +191,9 @@ function renderBattle(v) {
     ballteams: () => { st.allTeams = true; v.render(); },
     bnoteam: () => setTab('team'),
     bfoe: () => openFoePicker(v),
-    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; renderInPlace(v); },
+    bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; renderInPlace(v); },
+    blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; renderInPlace(v); },
     bstart: () => startFight(v),
     bsim: () => startSim(v),
     bcmp: () => startCompare(v, mine),
@@ -267,7 +267,7 @@ function startSim(v) {
       Object.assign(st.sim, { done: true, wins: m.wins, turns: m.turns, top: top ? [who ? monName(who.pid) : top[0], top[1]] : null, best: m.best && m.best.log ? m.best : null, per: simPer(msg, m) });
       off();
     } else if (m.t === 'error') { off(); st.sim = null; toast(m.msg || t('battleNoEngine')); }
-    if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+    if (v.el.isConnected && st.phase === 'setup') { renderInPlace(v); }
   });
   eng.send({ t: 'auto', id, n: 100, ...msg });
   const y = v.sc.scrollTop;
@@ -287,7 +287,7 @@ function startCompare(v, mine) {
   const st = v.state, eng = battleEngine(), foeName0 = (battleMsg(v) || { p2: { name: '' } }).p2.name;
   st.cmp = { foe: st.foe.join('|'), lvl: store.get('blevels', 'own'), foeName: foeName0, rows: mine.map((x) => ({ id: x.id, n: 100, wins: 0, done: false })), done: false };
   const c = st.cmp;
-  const redraw = () => { if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  const redraw = () => { if (v.el.isConnected && st.phase === 'setup') { renderInPlace(v); } };
   const next = (k) => {
     if (st.cmp !== c) return;
     if (k >= c.rows.length) { c.done = true; redraw(); return; }

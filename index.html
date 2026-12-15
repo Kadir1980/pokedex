@@ -2226,9 +2226,28 @@ function View(o) {
   }, { passive: true });
   return v;
 }
+// Pages deep in a stack (Pokémon -> evolution -> move -> Pokémon …) give up their content and keep only their
+// state and scroll position; they are drawn again when the reader comes back to them. A running battle keeps its page.
+const WARM = 5;
+function coolDeep(st) {
+  for (let i = 1; i < st.length - WARM; i++) {
+    const v = st[i];
+    if (v.cold || (v.state && v.state.phase === 'fight')) continue;
+    v.coldY = v.sc.scrollTop;
+    v.sc.replaceChildren();
+    v.cold = true;
+  }
+}
+function warm(v) {
+  if (!v.cold) return;
+  v.cold = false;
+  v.render();
+  v.sc.scrollTop = v.coldY || 0;
+}
 function push(v, tab = TAB, animate = true) {
   const st = STACKS[tab], prev = st[st.length - 1];
   st.push(v);
+  coolDeep(st);
   v.render();
   $('#tab-' + tab).appendChild(v.el);
   if (prev) {
@@ -2250,7 +2269,8 @@ function pop(toRoot) {
     if (toRoot && st.length > 1) { v.el.remove(); continue; }
     prev.el.classList.remove('gone', 'behind', 'drag');
     prev.el.style.transform = '';
-    if (prev.o.fresh) { const y = prev.sc.scrollTop; prev.render(); prev.sc.scrollTop = y; } // shows edits made deeper in the stack
+    if (prev.cold) warm(prev);
+    else if (prev.o.fresh) renderInPlace(prev); // shows edits made deeper in the stack
     if (reduced()) v.el.remove();
     else { v.el.classList.remove('drag'); v.el.style.transform = ''; v.el.classList.add('enter'); setTimeout(() => v.el.remove(), 360); }
     if (!toRoot) break;
@@ -2271,12 +2291,16 @@ function setTab(tb, quiet) {
   document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   saveNav();
 }
-// draws a view again when data it waited for has arrived: same scroll position, a short fade
-function refresh(v) {
-  if (!v.el.isConnected) return;
+// draw a view again where the reader is (after a tap that changes it)
+function renderInPlace(v) {
   const y = v.sc.scrollTop;
   v.render();
   v.sc.scrollTop = y;
+}
+// draws a view again when data it waited for has arrived: same scroll position, a short fade
+function refresh(v) {
+  if (!v.el.isConnected) return;
+  renderInPlace(v);
   if (reduced()) return;
   v.sc.classList.remove('arrive');
   void v.sc.offsetWidth;
@@ -2341,7 +2365,7 @@ function resetStacks() {
   }
 }
 function rerenderAll() {
-  for (const k in STACKS) for (const v of STACKS[k]) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+  for (const k in STACKS) for (const v of STACKS[k]) if (!v.cold) renderInPlace(v);
 }
 function chrome() {
   document.documentElement.lang = LANG;
@@ -2683,7 +2707,7 @@ function champRefresh() {
   const before = CH && CH.built;
   return champLoad().then((d) => {
     if (!d || d.built === before) return;
-    for (const k in STACKS) for (const v of STACKS[k]) if ((v.o.render === renderHub || v.o.render === renderChamp) && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+    for (const k in STACKS) for (const v of STACKS[k]) if ((v.o.render === renderHub || v.o.render === renderChamp) && v.el.isConnected) { renderInPlace(v); }
   });
 }
 document.addEventListener('visibilitychange', () => {
@@ -2937,7 +2961,7 @@ function renderChamp(v) {
   }
 
   // teams from open team sheets, and the way into the team builder
-  if (!CGD && !v.state.cgd) { v.state.cgd = true; cgdReady().then((d) => { if (d && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!CGD && !v.state.cgd) { v.state.cgd = true; cgdReady().then((d) => { if (d && v.el.isConnected) { renderInPlace(v); } }); }
   if (CGD && CGD.teams.length) h += `<h3 class="sh">${esc(t('chTeams'))}<b>${esc(t('chDoubles'))}</b></h3><div class="list">${CGD.teams.slice(0, v.state.tall ? 24 : 6).map(champTeamRow).join('')}</div>${CGD.teams.length > 6 && !v.state.tall ? `<div class="pad cbtn"><button class="btn sm ghost" data-act="tall">${esc(t('chShowAll', CGD.teams.length))}</button></div>` : ''}<p class="note">${esc(t('chTeamsSub', CGD.teams.length))}</p>`;
   h += `<div class="list" style="margin-top:14px"><button class="lrow" data-act="cplay"><span class="ic" style="background:#1B5659"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span><span class="grow">${esc(t('chPlayAs'))}<small>${esc(t('chGameSub'))}</small></span>${ICON.chev}</button></div>`;
 
@@ -3479,9 +3503,9 @@ function renderBattle(v) {
     ballteams: () => { st.allTeams = true; v.render(); },
     bnoteam: () => setTab('team'),
     bfoe: () => openFoePicker(v),
-    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    bfmt: (x) => { store.set(x.dataset.c === '1' ? 'bdblc' : 'bdbl', x.dataset.d === '1'); st.sim = null; st.cmp = null; renderInPlace(v); },
+    bai: (x) => { store.set('bai', x.dataset.a); st.sim = null; renderInPlace(v); },
+    blv: (x) => { store.set('blevels', x.dataset.l); st.sim = null; renderInPlace(v); },
     bstart: () => startFight(v),
     bsim: () => startSim(v),
     bcmp: () => startCompare(v, mine),
@@ -3555,7 +3579,7 @@ function startSim(v) {
       Object.assign(st.sim, { done: true, wins: m.wins, turns: m.turns, top: top ? [who ? monName(who.pid) : top[0], top[1]] : null, best: m.best && m.best.log ? m.best : null, per: simPer(msg, m) });
       off();
     } else if (m.t === 'error') { off(); st.sim = null; toast(m.msg || t('battleNoEngine')); }
-    if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+    if (v.el.isConnected && st.phase === 'setup') { renderInPlace(v); }
   });
   eng.send({ t: 'auto', id, n: 100, ...msg });
   const y = v.sc.scrollTop;
@@ -3575,7 +3599,7 @@ function startCompare(v, mine) {
   const st = v.state, eng = battleEngine(), foeName0 = (battleMsg(v) || { p2: { name: '' } }).p2.name;
   st.cmp = { foe: st.foe.join('|'), lvl: store.get('blevels', 'own'), foeName: foeName0, rows: mine.map((x) => ({ id: x.id, n: 100, wins: 0, done: false })), done: false };
   const c = st.cmp;
-  const redraw = () => { if (v.el.isConnected && st.phase === 'setup') { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  const redraw = () => { if (v.el.isConnected && st.phase === 'setup') { renderInPlace(v); } };
   const next = (k) => {
     if (st.cmp !== c) return;
     if (k >= c.rows.length) { c.done = true; redraw(); return; }
@@ -5133,7 +5157,7 @@ function renderRedChallenge(v) {
       : `<div class="card bsim"><div class="bsh"><span>${esc(t('battleSimProg', r.prog || 0, r.n))}</span></div><div class="bsbar run"><i style="width:${((r.prog || 0) / r.n) * 100}%"></i></div></div>`;
   }
   v.sc.innerHTML = h + noteI(t('rcTitle'), t('rcNote'));
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     rcfoe: () => rcPicker(v),
     rclead: (x) => { const c = rcCur(f), i = +x.dataset.i; if (!c || !i) return; c.team.unshift(c.team.splice(i, 1)[0]); store.set(rcKey(f, 'cur'), c); st.sim = null; keep(); },
@@ -5466,7 +5490,7 @@ function renderMon(v) {
       monTab(v);
       if (pinned) v.sc.scrollTop = top;
     },
-    form: (b) => { v.pid = +b.dataset.f; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; saveNav(); },
+    form: (b) => { v.pid = +b.dataset.f; renderInPlace(v); saveNav(); },
     cry: () => playCry(v.pid),
     shiny: (b) => {
       const on = !shinyArt();
@@ -6111,11 +6135,16 @@ function lvStats(m, L) {
     atk: st(s[1]), def: st(s[2]), spa: st(G.gen === 1 ? special : s[3]), spd: st(G.gen === 1 ? special : s[4]), spe: st(s[5]),
   };
 }
-// expected damage of one use of a move, with the usual damage formula
+// the damage formula before random roll, STAB and type: ((2L/5+2) * power * A/D) / 50 + 2, rounded down at each
+// step like the games. The damage calculator and the counter scores both start from it.
+function baseDmg(o, aSt, aL, dSt) {
+  const phys = o.cat === 2;
+  return Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+}
+// expected damage of one use of a move: the average roll (0.925), accuracy and hits
 function hitDmg(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
   if (!o || !o.power || o.cat === 1 || o.flag === 1) return 0;
-  const phys = o.cat === 2;
-  const base = Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+  const base = baseDmg(o, aSt, aL, dSt);
   return base * (aTypes.includes(o.type) ? 1.5 : 1) * effVs(o.type, dTypes, dAbil) * 0.925 * ((o.acc || 100) / 100) * (o.hits || 1) * FLAG_X[o.flag || 0];
 }
 function sureAbil(m) {
@@ -6454,7 +6483,7 @@ function ensureTrainerPics() {
 function needTrainerPics(v) {
   if (TPICS || v.tpWait) return;
   v.tpWait = true;
-  ensureTrainerPics().then(() => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }).catch(() => { /* letters stay */ }).finally(() => { v.tpWait = false; });
+  ensureTrainerPics().then(() => { if (v.el.isConnected) { renderInPlace(v); } }).catch(() => { /* letters stay */ }).finally(() => { v.tpWait = false; });
 }
 function picIndex(b, starter) {
   const g = TPICS && TPICS.g[b.g || G.id], list = g && g[b.n];
@@ -6527,7 +6556,7 @@ function renderBosses(v) {
   if (r) h += upNextHtml(r);
   h += bossBlocks().map((bl) => `<h3 class="sh">${esc(bl.title)}</h3><div class="list">${bl.items.map((i) => bossRow(i, r, true)).join('')}</div>`).join('');
   v.sc.innerHTML = h + noteI(t('bossNoteShort'), t('bossNote'));
-  v.acts = { beat: (btn) => { setBeaten(+btn.dataset.b, true); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  v.acts = { beat: (btn) => { setBeaten(+btn.dataset.b, true); renderInPlace(v); } };
 }
 function viewBoss(i) { const v = View({ title: '', back: true, render: renderBoss, route: ['boss', i] }); v.i = i; return v; }
 // notes from the trainer lists are English and often repeat the game or the trainer's name: keep only useful ones
@@ -6646,8 +6675,8 @@ function renderBoss(v) {
   ${best.length ? `<h3 class="sh">${esc(t('goodTypes'))}<b>${esc(t('byTypeOnly'))}</b></h3><div class="card picks">${best.map((a) => `<div class="pk">${pill(a, 'sm')}<span>${esc(t('superOn', score[a], team.length))}</span></div>`).join('')}</div>` : ''}
   ${b.p.some((p) => p[2].length) ? '' : `<p class="note">${esc(t('noBossMoves'))}</p>`}`;
   v.acts = {
-    pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    beat: () => { setBeaten(v.i, !isBeaten(v.i)); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    pick: (btn) => { store.set(key, btn.dataset.c); renderInPlace(v); },
+    beat: () => { setBeaten(v.i, !isBeaten(v.i)); renderInPlace(v); },
   };
 }
 
@@ -6659,9 +6688,22 @@ const HP_TYPES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const teams = () => store.get('teams', []);
 const saveTeams = (arr) => store.set('teams', arr || teams());
 const teamById = (id) => teams().find((x) => x.id === id);
-const statMode = () => (G.id === CHAMP ? 'sp' : G.gen <= 2 ? 'dv' : G.id === 'lgpe' ? 'av' : 'ev');
-const ivCap = () => (statMode() === 'dv' ? 15 : 31);
-const evCap = () => (statMode() === 'dv' ? 65535 : statMode() === 'av' ? 200 : statMode() === 'sp' ? SP_MAX : G.gen >= 6 ? 252 : 255);
+// how a game counts training: DVs and Stat Exp (Gen 1-2), Awakening Values (Let's Go), Stat Points (Champions), EVs
+const statModeOf = (g) => (g.id === CHAMP ? 'sp' : g.gen <= 2 ? 'dv' : g.id === 'lgpe' ? 'av' : 'ev');
+const statMode = () => statModeOf(G);
+const ivCapOf = (g) => (statModeOf(g) === 'dv' ? 15 : 31);
+const evCapOf = (g) => { const m = statModeOf(g); return m === 'dv' ? 65535 : m === 'av' ? 200 : m === 'sp' ? SP_MAX : g.gen >= 6 ? 252 : 255; };
+const evTotalOf = (g) => { const m = statModeOf(g); return m === 'ev' ? 510 : m === 'sp' ? SP_TOTAL : Infinity; };
+const ivCap = () => ivCapOf(G);
+const evCap = () => evCapOf(G);
+// IVs and EVs from outside (a shared link, an import) kept inside what the game allows
+function fitStats(iv, ev, g) {
+  const ivs = [0, 1, 2, 3, 4, 5].map((k) => clampN((iv || [])[k] ?? ivCapOf(g), 0, ivCapOf(g)));
+  const evs = [0, 1, 2, 3, 4, 5].map((k) => clampN((ev || [])[k], 0, evCapOf(g)));
+  let over = evs.reduce((a, x) => a + x, 0) - evTotalOf(g);
+  for (let k = 5; over > 0 && k >= 0; k--) { const cut = Math.min(over, evs[k]); evs[k] -= cut; over -= cut; }
+  return { iv: ivs, ev: evs };
+}
 const clampN = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x || 0)));
 const natureOf = (name) => INF.natures.find((n) => n[0] === name) || null;
 function natureName(name) {
@@ -6983,6 +7025,7 @@ function parseTeamText(text) {
     }
     if (moves.length) mb.mv = moves.slice(0, 4);
     else if (!lvSet) mb.mv = lastMoves(pid, mb.lv);
+    if (statMode() === 'ev') Object.assign(mb, fitStats(mb.iv, mb.ev, G)); // "252 / 252 / 252" is more than the 510 a Pokémon can have
     if (statMode() === 'sp') { mb.lv = 50; if (out.some((x) => MON.get(x.pid).sid === pm.sid)) { skipped++; continue; } } // one of each Pokémon
     out.push(mb);
     if (out.length === 6) break;
@@ -7010,9 +7053,8 @@ function checkSharedTeam() {
   try { d = JSON.parse(b64d(m[1])); } catch (e) { return; }
   const g = d && gameById(d.g);
   if (!g || !Array.isArray(d.m)) return;
-  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev, shiny]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: String(nat || ''), ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), iv: (iv || []).map(Number).slice(0, 6), ev: (ev || []).map(Number).slice(0, 6), ...(shiny ? { shiny: true } : {}) }));
+  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev, shiny]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: natureOf(String(nat || '')) ? String(nat) : '', ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), ...fitStats(iv, ev, g), ...(shiny ? { shiny: true } : {}) }));
   if (!mons.length) return;
-  mons.forEach((mb) => { if (mb.iv.length !== 6) mb.iv = Array(6).fill(31); if (mb.ev.length !== 6) mb.ev = Array(6).fill(0); });
   const name = String(d.n || t('teamName', 1)).slice(0, 40);
   openSheet(t('sharedTitle'), `<p class="note" style="margin:0 var(--gy) 12px var(--gx);font-size:15px">${esc(t('sharedQ', name, gameName(g)))}</p><div class="card" style="padding:10px 12px">${mons.map((mb) => spr(mb.pid, 48, mb.shiny)).join('')}</div><div class="pad" style="margin-top:14px"><button class="btn" style="width:100%" data-x="add">${esc(t('sharedAdd'))}</button></div>`, async (e) => {
     if (!e.target.closest('[data-x]')) return;
@@ -7216,12 +7258,12 @@ function renderTeam(v) {
   const add = (pid) => {
     if (tm.mons.length >= 6) { toast(t('teamFull')); return; }
     if (isChamp() && tm.mons.some((x) => MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; } // one of each Pokémon
-    tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y;
+    tm.mons.push(newMember(pid)); saveTeams(); renderInPlace(v);
   };
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   const ck = (fn) => { const s0 = JSON.stringify(tm.mons); if (fn()) { ckPush(tm, s0); keep(); } };
   v.acts = {
-    tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    tt: (b) => { store.set('teamtab', b.dataset.k); renderInPlace(v); },
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
     // every change from the Check tab can be undone
@@ -7252,8 +7294,8 @@ function renderTeam(v) {
       v.sc.scrollTop = y;
     },
     calc: (b) => openCalc(tm, +b.dataset.b, +b.dataset.k),
-    vsf: (b) => { store.set('vsf', b.dataset.g); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    vslv: (b) => { store.set('vslv', b.dataset.m); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    vsf: (b) => { store.set('vsf', b.dataset.g); renderInPlace(v); },
+    vslv: (b) => { store.set('vslv', b.dataset.m); renderInPlace(v); },
     rename: () => openRename(tm, () => v.render()),
     export: () => openExport(tm),
     share: () => shareTeam(tm),
@@ -8710,17 +8752,23 @@ function ckApply(tm, f) {
 }
 // follows the most important suggestion again and again until none is left (or it would go round in circles)
 function ckOptimise(tm) {
+  // greedy: apply the most important fix, check again, repeat. A fix that changes nothing or leads back to a team
+  // seen before is undone and skipped, and the next one is tried, so one circular pair of tips doesn't end the run.
   const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [], se0 = ckSE(tm.mons).size;
+  const prio = (x) => (x.sev === 'warn' ? 2 : 1);
   for (let n = 0; n < 60; n++) {
     const { F } = teamCheck(tm.mons, { noSwap: true });
-    const prio = (x) => (x.sev === 'warn' ? 2 : 1);
-    const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
-    if (!x) break;
-    const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.x.fixes[0]);
-    const now = JSON.stringify(tm.mons);
-    if (!line || seen.has(now)) { tm.mons = JSON.parse(keep); break; }
-    seen.add(now);
-    log.push(line);
+    const cand = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k);
+    let moved = false;
+    for (const { x } of cand) {
+      const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.fixes[0]), now = JSON.stringify(tm.mons);
+      if (!line || seen.has(now)) { tm.mons = JSON.parse(keep); continue; }
+      seen.add(now);
+      log.push(line);
+      moved = true;
+      break;
+    }
+    if (!moved) break;
   }
   if (!log.length) { toast(t('ckOptNone')); return false; }
   ckPush(tm, before);
@@ -8962,7 +9010,7 @@ function ckMetaTest(tm, v) {
   const prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
   const run = { key: ckMtKey(tm), pids: tm.mons.map((mb) => mb.pid), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false, prev };
   CK_MT.set(tm.id, run);
-  const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  const redraw = () => { if (v.el.isConnected) { renderInPlace(v); } };
   const p1 = engineSets(tm, gid);
   const next = (k) => {
     if (CK_MT.get(tm.id) !== run) return;
@@ -9086,8 +9134,7 @@ function speakEntry(m) {
 
 /* damage check: one team member against one opponent, both ways */
 function dmgRange(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
-  const phys = o.cat === 2;
-  const base = Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+  const base = baseDmg(o, aSt, aL, dSt);
   const stab = aTypes.includes(o.type) ? 1.5 : 1, eff = effVs(o.type, dTypes, dAbil), n = o.hits || 1;
   return [Math.floor(Math.floor(Math.floor(base * 0.85) * stab) * eff) * n, Math.floor(Math.floor(base * stab) * eff) * n, eff];
 }
@@ -9134,7 +9181,7 @@ function renderMember(v) {
   v.title(monName(mb.pid));
   const mode = statMode();
   const save = () => saveTeams();
-  const rerender = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const rerender = () => { renderInPlace(v); };
   const S = t('stats'), N = natureOf(mb.nat);
   const statRows = mode === 'dv' ? [0, 1, 2, 3, 5] : [0, 1, 2, 3, 4, 5];
   const label = (i) => (mode === 'dv' && i === 3 ? t('special') : S[i]);
@@ -9879,7 +9926,7 @@ function renderEv(v) {
     : `<div class="empty">${esc(t('evNone'))}</div>`;
   v.sc.innerHTML = h;
   v.acts = {
-    st: (b) => { v.state.st = +b.dataset.i; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    st: (b) => { v.state.st = +b.dataset.i; renderInPlace(v); },
     reach: () => { v.state.reach = !v.state.reach; v.render(); },
   };
 }
@@ -9957,7 +10004,7 @@ function renderRun(v) {
   }
   h += `<div class="list" style="margin-top:22px"><button class="lrow" data-act="reset"><span class="grow" style="color:#d1373a">${esc(t('resetRun'))}</span></button></div>`;
   v.sc.innerHTML = h;
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     beat: (b) => { setBeaten(+b.dataset.b, true); keep(); },
     rule: (b) => { const x = runOf(), k = b.dataset.k; if (k === 'nuz') x.nuz = !x.nuz; else x.rules[k] = !x.rules[k]; saveRun(x); keep(); },
@@ -10231,7 +10278,7 @@ function renderArea(v) {
     v.sc.classList.add(d > 0 ? 'slidein-r' : 'slidein-l');
     saveNav();
   };
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     go: (b) => go(+b.dataset.d),
     wx: (b) => { v.state.wx = +b.dataset.c; keep(); },
@@ -10324,8 +10371,8 @@ function renderChart(v) {
   <div class="tchart"><table><thead><tr><th class="r"><span class="vh">${esc(t('chartCorner'))}</span></th>${ids.map((x) => `<th><span class="tp" style="${tvars(x)}">${esc(tname(x).slice(0, 3))}</span></th>`).join('')}</tr></thead><tbody>${ids.map((a) => `<tr><th class="r"><span class="tp" style="${tvars(a)}">${esc(tname(a).slice(0, 3))}</span></th>${ids.map((d) => { const x = ch[a][d]; return `<td class="${x === 0 ? 'e0' : x < 1 ? 'e5' : x > 1 ? 'e2' : ''}" title="${esc(tname(a))} → ${esc(tname(d))}: ${multTxt(x)}">${x === 1 ? '' : x === 0 ? '0' : x < 1 ? '½' : '2'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="note">${esc(t('chartNote'))}</p>`;
   v.acts = {
-    tcmode: (b) => { st.mode = b.dataset.m; st.types = st.types.slice(0, st.mode === 'def' ? 2 : 1); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
+    tcmode: (b) => { st.mode = b.dataset.m; st.types = st.types.slice(0, st.mode === 'def' ? 2 : 1); renderInPlace(v); },
+    tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { renderInPlace(v); }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
   };
 }
 /* version exclusives: species met in only one version of this game (wild data), with their evolutions */

@@ -41,7 +41,7 @@ function renderBosses(v) {
   if (r) h += upNextHtml(r);
   h += bossBlocks().map((bl) => `<h3 class="sh">${esc(bl.title)}</h3><div class="list">${bl.items.map((i) => bossRow(i, r, true)).join('')}</div>`).join('');
   v.sc.innerHTML = h + noteI(t('bossNoteShort'), t('bossNote'));
-  v.acts = { beat: (btn) => { setBeaten(+btn.dataset.b, true); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  v.acts = { beat: (btn) => { setBeaten(+btn.dataset.b, true); renderInPlace(v); } };
 }
 function viewBoss(i) { const v = View({ title: '', back: true, render: renderBoss, route: ['boss', i] }); v.i = i; return v; }
 // notes from the trainer lists are English and often repeat the game or the trainer's name: keep only useful ones
@@ -160,8 +160,8 @@ function renderBoss(v) {
   ${best.length ? `<h3 class="sh">${esc(t('goodTypes'))}<b>${esc(t('byTypeOnly'))}</b></h3><div class="card picks">${best.map((a) => `<div class="pk">${pill(a, 'sm')}<span>${esc(t('superOn', score[a], team.length))}</span></div>`).join('')}</div>` : ''}
   ${b.p.some((p) => p[2].length) ? '' : `<p class="note">${esc(t('noBossMoves'))}</p>`}`;
   v.acts = {
-    pick: (btn) => { store.set(key, btn.dataset.c); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    beat: () => { setBeaten(v.i, !isBeaten(v.i)); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    pick: (btn) => { store.set(key, btn.dataset.c); renderInPlace(v); },
+    beat: () => { setBeaten(v.i, !isBeaten(v.i)); renderInPlace(v); },
   };
 }
 

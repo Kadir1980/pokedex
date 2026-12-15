@@ -28,7 +28,7 @@ function renderEv(v) {
     : `<div class="empty">${esc(t('evNone'))}</div>`;
   v.sc.innerHTML = h;
   v.acts = {
-    st: (b) => { v.state.st = +b.dataset.i; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    st: (b) => { v.state.st = +b.dataset.i; renderInPlace(v); },
     reach: () => { v.state.reach = !v.state.reach; v.render(); },
   };
 }

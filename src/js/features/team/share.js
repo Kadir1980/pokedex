@@ -19,9 +19,8 @@ function checkSharedTeam() {
   try { d = JSON.parse(b64d(m[1])); } catch (e) { return; }
   const g = d && gameById(d.g);
   if (!g || !Array.isArray(d.m)) return;
-  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev, shiny]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: String(nat || ''), ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), iv: (iv || []).map(Number).slice(0, 6), ev: (ev || []).map(Number).slice(0, 6), ...(shiny ? { shiny: true } : {}) }));
+  const mons = d.m.filter((x) => Array.isArray(x) && MON.has(+x[0])).slice(0, 6).map(([pid, lv, nat, ab, item, mvs, iv, ev, shiny]) => ({ pid: +pid, lv: clampN(lv, 1, 100), nat: natureOf(String(nat || '')) ? String(nat) : '', ab: +ab || 0, item: +item || 0, mv: (mvs || []).map(Number).filter((x) => MOVE.has(x)).slice(0, 4), ...fitStats(iv, ev, g), ...(shiny ? { shiny: true } : {}) }));
   if (!mons.length) return;
-  mons.forEach((mb) => { if (mb.iv.length !== 6) mb.iv = Array(6).fill(31); if (mb.ev.length !== 6) mb.ev = Array(6).fill(0); });
   const name = String(d.n || t('teamName', 1)).slice(0, 40);
   openSheet(t('sharedTitle'), `<p class="note" style="margin:0 var(--gy) 12px var(--gx);font-size:15px">${esc(t('sharedQ', name, gameName(g)))}</p><div class="card" style="padding:10px 12px">${mons.map((mb) => spr(mb.pid, 48, mb.shiny)).join('')}</div><div class="pad" style="margin-top:14px"><button class="btn" style="width:100%" data-x="add">${esc(t('sharedAdd'))}</button></div>`, async (e) => {
     if (!e.target.closest('[data-x]')) return;

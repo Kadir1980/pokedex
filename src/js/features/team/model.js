@@ -6,9 +6,22 @@ const HP_TYPES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const teams = () => store.get('teams', []);
 const saveTeams = (arr) => store.set('teams', arr || teams());
 const teamById = (id) => teams().find((x) => x.id === id);
-const statMode = () => (G.id === CHAMP ? 'sp' : G.gen <= 2 ? 'dv' : G.id === 'lgpe' ? 'av' : 'ev');
-const ivCap = () => (statMode() === 'dv' ? 15 : 31);
-const evCap = () => (statMode() === 'dv' ? 65535 : statMode() === 'av' ? 200 : statMode() === 'sp' ? SP_MAX : G.gen >= 6 ? 252 : 255);
+// how a game counts training: DVs and Stat Exp (Gen 1-2), Awakening Values (Let's Go), Stat Points (Champions), EVs
+const statModeOf = (g) => (g.id === CHAMP ? 'sp' : g.gen <= 2 ? 'dv' : g.id === 'lgpe' ? 'av' : 'ev');
+const statMode = () => statModeOf(G);
+const ivCapOf = (g) => (statModeOf(g) === 'dv' ? 15 : 31);
+const evCapOf = (g) => { const m = statModeOf(g); return m === 'dv' ? 65535 : m === 'av' ? 200 : m === 'sp' ? SP_MAX : g.gen >= 6 ? 252 : 255; };
+const evTotalOf = (g) => { const m = statModeOf(g); return m === 'ev' ? 510 : m === 'sp' ? SP_TOTAL : Infinity; };
+const ivCap = () => ivCapOf(G);
+const evCap = () => evCapOf(G);
+// IVs and EVs from outside (a shared link, an import) kept inside what the game allows
+function fitStats(iv, ev, g) {
+  const ivs = [0, 1, 2, 3, 4, 5].map((k) => clampN((iv || [])[k] ?? ivCapOf(g), 0, ivCapOf(g)));
+  const evs = [0, 1, 2, 3, 4, 5].map((k) => clampN((ev || [])[k], 0, evCapOf(g)));
+  let over = evs.reduce((a, x) => a + x, 0) - evTotalOf(g);
+  for (let k = 5; over > 0 && k >= 0; k--) { const cut = Math.min(over, evs[k]); evs[k] -= cut; over -= cut; }
+  return { iv: ivs, ev: evs };
+}
 const clampN = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x || 0)));
 const natureOf = (name) => INF.natures.find((n) => n[0] === name) || null;
 function natureName(name) {

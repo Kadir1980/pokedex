@@ -72,7 +72,7 @@ function renderRun(v) {
   }
   h += `<div class="list" style="margin-top:22px"><button class="lrow" data-act="reset"><span class="grow" style="color:#d1373a">${esc(t('resetRun'))}</span></button></div>`;
   v.sc.innerHTML = h;
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     beat: (b) => { setBeaten(+b.dataset.b, true); keep(); },
     rule: (b) => { const x = runOf(), k = b.dataset.k; if (k === 'nuz') x.nuz = !x.nuz; else x.rules[k] = !x.rules[k]; saveRun(x); keep(); },

@@ -82,6 +82,7 @@ function parseTeamText(text) {
     }
     if (moves.length) mb.mv = moves.slice(0, 4);
     else if (!lvSet) mb.mv = lastMoves(pid, mb.lv);
+    if (statMode() === 'ev') Object.assign(mb, fitStats(mb.iv, mb.ev, G)); // "252 / 252 / 252" is more than the 510 a Pokémon can have
     if (statMode() === 'sp') { mb.lv = 50; if (out.some((x) => MON.get(x.pid).sid === pm.sid)) { skipped++; continue; } } // one of each Pokémon
     out.push(mb);
     if (out.length === 6) break;

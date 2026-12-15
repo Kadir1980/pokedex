@@ -21,7 +21,7 @@ function renderChart(v) {
   <div class="tchart"><table><thead><tr><th class="r"><span class="vh">${esc(t('chartCorner'))}</span></th>${ids.map((x) => `<th><span class="tp" style="${tvars(x)}">${esc(tname(x).slice(0, 3))}</span></th>`).join('')}</tr></thead><tbody>${ids.map((a) => `<tr><th class="r"><span class="tp" style="${tvars(a)}">${esc(tname(a).slice(0, 3))}</span></th>${ids.map((d) => { const x = ch[a][d]; return `<td class="${x === 0 ? 'e0' : x < 1 ? 'e5' : x > 1 ? 'e2' : ''}" title="${esc(tname(a))} → ${esc(tname(d))}: ${multTxt(x)}">${x === 1 ? '' : x === 0 ? '0' : x < 1 ? '½' : '2'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="note">${esc(t('chartNote'))}</p>`;
   v.acts = {
-    tcmode: (b) => { st.mode = b.dataset.m; st.types = st.types.slice(0, st.mode === 'def' ? 2 : 1); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
+    tcmode: (b) => { st.mode = b.dataset.m; st.types = st.types.slice(0, st.mode === 'def' ? 2 : 1); renderInPlace(v); },
+    tcpick: () => openTypeFilter(st.types, st.mode === 'def' ? 2 : 1, () => { renderInPlace(v); }, t(st.mode === 'def' ? 'tcChoose2' : 'tcChoose1'), st.mode === 'def' ? t('tcHint2') : t('typeHint1')),
   };
 }

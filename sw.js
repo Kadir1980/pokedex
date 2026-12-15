@@ -17,22 +17,23 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-// Fresh copy when the network answers in time, otherwise the saved copy.
+// Fresh copy when the network answers in time, otherwise the saved copy. An error page (a 404 or 5xx while
+// GitHub Pages deploys) counts as no answer when a saved copy exists.
 function networkFirst(e, key) {
   const url = new URL(key, self.location).href;
-  const net = fetch(url, { cache: 'no-cache' }).then((r) => {
-    if (r.ok) {
-      const cp = r.clone();
-      e.waitUntil(caches.open(CACHE).then((c) => c.put(key, cp)));
-    }
-    return r;
-  });
+  const net = fetch(url, { cache: 'no-cache' });
+  // saving the fresh copy may finish after the page got the saved one, so the event stays alive for it here
+  e.waitUntil(net.then((r) => (r.ok ? caches.open(CACHE).then((c) => c.put(key, r.clone())) : null)).catch(() => {}));
   const saved = () => caches.match(key).then((hit) => hit || (key === 'index.html' ? caches.match('./') : undefined));
   return new Promise((resolve, reject) => {
     let done = false;
     const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
     const timer = setTimeout(() => saved().then(finish), WAIT_MS);
-    net.then((r) => { clearTimeout(timer); finish(r); }).catch(() => {
+    net.then((r) => {
+      clearTimeout(timer);
+      if (r.ok) return finish(r);
+      return saved().then((hit) => finish(hit || r));
+    }).catch(() => {
       clearTimeout(timer);
       saved().then((hit) => (hit ? finish(hit) : done || reject(new Error('offline'))));
     });

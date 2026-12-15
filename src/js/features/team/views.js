@@ -80,12 +80,12 @@ function renderTeam(v) {
   const add = (pid) => {
     if (tm.mons.length >= 6) { toast(t('teamFull')); return; }
     if (isChamp() && tm.mons.some((x) => MON.get(x.pid).sid === MON.get(pid).sid)) { toast(t('chSpeciesTaken', monName(pid))); return; } // one of each Pokémon
-    tm.mons.push(newMember(pid)); saveTeams(); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y;
+    tm.mons.push(newMember(pid)); saveTeams(); renderInPlace(v);
   };
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   const ck = (fn) => { const s0 = JSON.stringify(tm.mons); if (fn()) { ckPush(tm, s0); keep(); } };
   v.acts = {
-    tt: (b) => { store.set('teamtab', b.dataset.k); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    tt: (b) => { store.set('teamtab', b.dataset.k); renderInPlace(v); },
     add: () => pickPokemon(add),
     addsug: (b) => add(+b.dataset.p),
     // every change from the Check tab can be undone
@@ -116,8 +116,8 @@ function renderTeam(v) {
       v.sc.scrollTop = y;
     },
     calc: (b) => openCalc(tm, +b.dataset.b, +b.dataset.k),
-    vsf: (b) => { store.set('vsf', b.dataset.g); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
-    vslv: (b) => { store.set('vslv', b.dataset.m); const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; },
+    vsf: (b) => { store.set('vsf', b.dataset.g); renderInPlace(v); },
+    vslv: (b) => { store.set('vslv', b.dataset.m); renderInPlace(v); },
     rename: () => openRename(tm, () => v.render()),
     export: () => openExport(tm),
     share: () => shareTeam(tm),
