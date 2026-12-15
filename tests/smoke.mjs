@@ -578,6 +578,19 @@ const tests = [
     expect(!/Lv\. 1–100/.test(txt), 'a trade shown as Lv. 1-100');
     return p;
   }],
+  ['deep pages give up their content and get it back on the way out', async (b) => {
+    const pids = [1, 4, 7, 25, 6, 150, 133, 143, 94];
+    const p = await page(b, { nav: { tab: 'hub', st: { hub: pids.map((x) => ['mon', x]) } } });
+    await p.waitForTimeout(800);
+    const views = await p.locator('#tab-hub .view').count();
+    expect(views === pids.length + 1, 'not every page is in the stack: ' + views);
+    const empty = await p.evaluate(() => [...document.querySelectorAll('#tab-hub .view')].filter((el) => el.innerText.trim().length < 5).length);
+    expect(empty >= 3, 'deep pages kept their content: ' + empty);
+    for (let i = 0; i < pids.length - 1; i++) { await p.locator('#tab-hub .view').last().locator('.nav-back').click(); await p.waitForTimeout(450); }
+    const txt = await top(p, 'hub').innerText();
+    expect(/Bisasam/.test(txt), 'the first page did not come back: ' + txt.slice(0, 80));
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();

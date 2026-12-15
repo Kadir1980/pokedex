@@ -87,7 +87,7 @@ function champRefresh() {
   const before = CH && CH.built;
   return champLoad().then((d) => {
     if (!d || d.built === before) return;
-    for (const k in STACKS) for (const v of STACKS[k]) if ((v.o.render === renderHub || v.o.render === renderChamp) && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+    for (const k in STACKS) for (const v of STACKS[k]) if ((v.o.render === renderHub || v.o.render === renderChamp) && v.el.isConnected) { renderInPlace(v); }
   });
 }
 document.addEventListener('visibilitychange', () => {
@@ -341,7 +341,7 @@ function renderChamp(v) {
   }
 
   // teams from open team sheets, and the way into the team builder
-  if (!CGD && !v.state.cgd) { v.state.cgd = true; cgdReady().then((d) => { if (d && v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }); }
+  if (!CGD && !v.state.cgd) { v.state.cgd = true; cgdReady().then((d) => { if (d && v.el.isConnected) { renderInPlace(v); } }); }
   if (CGD && CGD.teams.length) h += `<h3 class="sh">${esc(t('chTeams'))}<b>${esc(t('chDoubles'))}</b></h3><div class="list">${CGD.teams.slice(0, v.state.tall ? 24 : 6).map(champTeamRow).join('')}</div>${CGD.teams.length > 6 && !v.state.tall ? `<div class="pad cbtn"><button class="btn sm ghost" data-act="tall">${esc(t('chShowAll', CGD.teams.length))}</button></div>` : ''}<p class="note">${esc(t('chTeamsSub', CGD.teams.length))}</p>`;
   h += `<div class="list" style="margin-top:14px"><button class="lrow" data-act="cplay"><span class="ic" style="background:#1B5659"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span><span class="grow">${esc(t('chPlayAs'))}<small>${esc(t('chGameSub'))}</small></span>${ICON.chev}</button></div>`;
 

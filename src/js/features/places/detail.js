@@ -122,7 +122,7 @@ function renderArea(v) {
     v.sc.classList.add(d > 0 ? 'slidein-r' : 'slidein-l');
     saveNav();
   };
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     go: (b) => go(+b.dataset.d),
     wx: (b) => { v.state.wx = +b.dataset.c; keep(); },

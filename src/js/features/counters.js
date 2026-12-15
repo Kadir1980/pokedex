@@ -27,11 +27,16 @@ function lvStats(m, L) {
     atk: st(s[1]), def: st(s[2]), spa: st(G.gen === 1 ? special : s[3]), spd: st(G.gen === 1 ? special : s[4]), spe: st(s[5]),
   };
 }
-// expected damage of one use of a move, with the usual damage formula
+// the damage formula before random roll, STAB and type: ((2L/5+2) * power * A/D) / 50 + 2, rounded down at each
+// step like the games. The damage calculator and the counter scores both start from it.
+function baseDmg(o, aSt, aL, dSt) {
+  const phys = o.cat === 2;
+  return Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+}
+// expected damage of one use of a move: the average roll (0.925), accuracy and hits
 function hitDmg(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
   if (!o || !o.power || o.cat === 1 || o.flag === 1) return 0;
-  const phys = o.cat === 2;
-  const base = Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+  const base = baseDmg(o, aSt, aL, dSt);
   return base * (aTypes.includes(o.type) ? 1.5 : 1) * effVs(o.type, dTypes, dAbil) * 0.925 * ((o.acc || 100) / 100) * (o.hits || 1) * FLAG_X[o.flag || 0];
 }
 function sureAbil(m) {

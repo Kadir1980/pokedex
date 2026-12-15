@@ -17,6 +17,7 @@ each version once and the app notices when a new version is out.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -53,8 +54,24 @@ def parts():
     return css, js
 
 
+TOP_NAME = re.compile(r'^(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)', re.M)
+
+
+def check_names(js):
+    """All script parts share one scope, so a name declared twice breaks the page at load time ("already
+    been declared") and the message does not say where. Say it here, with both files."""
+    seen = {}
+    for name in js:
+        for m in TOP_NAME.finditer(read(os.path.join(SRC, name))):
+            n = m.group(1)
+            if n in seen:
+                sys.exit(f'{n} is declared in both {seen[n]} and {name}; all script parts share one scope')
+            seen[n] = name
+
+
 def build_page():
     css, js = parts()
+    check_names(js)
     join = lambda names: ''.join(read(os.path.join(SRC, n)) for n in names).rstrip('\n')
     page = read(os.path.join(SRC, 'index.html'))
     for mark in ('@@STYLES@@', '@@SCRIPTS@@'):

@@ -132,7 +132,7 @@ function renderRedChallenge(v) {
       : `<div class="card bsim"><div class="bsh"><span>${esc(t('battleSimProg', r.prog || 0, r.n))}</span></div><div class="bsbar run"><i style="width:${((r.prog || 0) / r.n) * 100}%"></i></div></div>`;
   }
   v.sc.innerHTML = h + noteI(t('rcTitle'), t('rcNote'));
-  const keep = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const keep = () => { renderInPlace(v); };
   v.acts = {
     rcfoe: () => rcPicker(v),
     rclead: (x) => { const c = rcCur(f), i = +x.dataset.i; if (!c || !i) return; c.team.unshift(c.team.splice(i, 1)[0]); store.set(rcKey(f, 'cur'), c); st.sim = null; keep(); },

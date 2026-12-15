@@ -43,7 +43,7 @@ function renderMon(v) {
       monTab(v);
       if (pinned) v.sc.scrollTop = top;
     },
-    form: (b) => { v.pid = +b.dataset.f; const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; saveNav(); },
+    form: (b) => { v.pid = +b.dataset.f; renderInPlace(v); saveNav(); },
     cry: () => playCry(v.pid),
     shiny: (b) => {
       const on = !shinyArt();

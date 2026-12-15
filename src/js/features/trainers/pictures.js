@@ -15,7 +15,7 @@ function ensureTrainerPics() {
 function needTrainerPics(v) {
   if (TPICS || v.tpWait) return;
   v.tpWait = true;
-  ensureTrainerPics().then(() => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } }).catch(() => { /* letters stay */ }).finally(() => { v.tpWait = false; });
+  ensureTrainerPics().then(() => { if (v.el.isConnected) { renderInPlace(v); } }).catch(() => { /* letters stay */ }).finally(() => { v.tpWait = false; });
 }
 function picIndex(b, starter) {
   const g = TPICS && TPICS.g[b.g || G.id], list = g && g[b.n];

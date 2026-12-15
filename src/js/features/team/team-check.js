@@ -1318,17 +1318,23 @@ function ckApply(tm, f) {
 }
 // follows the most important suggestion again and again until none is left (or it would go round in circles)
 function ckOptimise(tm) {
+  // greedy: apply the most important fix, check again, repeat. A fix that changes nothing or leads back to a team
+  // seen before is undone and skipped, and the next one is tried, so one circular pair of tips doesn't end the run.
   const before = JSON.stringify(tm.mons), seen = new Set([before]), log = [], se0 = ckSE(tm.mons).size;
+  const prio = (x) => (x.sev === 'warn' ? 2 : 1);
   for (let n = 0; n < 60; n++) {
     const { F } = teamCheck(tm.mons, { noSwap: true });
-    const prio = (x) => (x.sev === 'warn' ? 2 : 1);
-    const x = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k)[0];
-    if (!x) break;
-    const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.x.fixes[0]);
-    const now = JSON.stringify(tm.mons);
-    if (!line || seen.has(now)) { tm.mons = JSON.parse(keep); break; }
-    seen.add(now);
-    log.push(line);
+    const cand = F.map((x, k) => ({ x, k })).filter((o) => o.x.fixes.length && !o.x.fixes[0].ask).sort((p, q) => prio(q.x) - prio(p.x) || p.k - q.k);
+    let moved = false;
+    for (const { x } of cand) {
+      const keep = JSON.stringify(tm.mons), line = ckApply(tm, x.fixes[0]), now = JSON.stringify(tm.mons);
+      if (!line || seen.has(now)) { tm.mons = JSON.parse(keep); continue; }
+      seen.add(now);
+      log.push(line);
+      moved = true;
+      break;
+    }
+    if (!moved) break;
   }
   if (!log.length) { toast(t('ckOptNone')); return false; }
   ckPush(tm, before);
@@ -1570,7 +1576,7 @@ function ckMetaTest(tm, v) {
   const prev = last && last.done && last.rows.some(Boolean) ? ckMtSum(last) : last ? last.prev : null;
   const run = { key: ckMtKey(tm), pids: tm.mons.map((mb) => mb.pid), teams, rows: teams.map(() => null), cur: 0, prog: 0, done: false, prev };
   CK_MT.set(tm.id, run);
-  const redraw = () => { if (v.el.isConnected) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; } };
+  const redraw = () => { if (v.el.isConnected) { renderInPlace(v); } };
   const p1 = engineSets(tm, gid);
   const next = (k) => {
     if (CK_MT.get(tm.id) !== run) return;

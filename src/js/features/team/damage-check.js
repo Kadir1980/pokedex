@@ -1,7 +1,6 @@
 /* damage check: one team member against one opponent, both ways */
 function dmgRange(o, aSt, aL, aTypes, dSt, dTypes, dAbil) {
-  const phys = o.cat === 2;
-  const base = Math.floor(Math.floor(((Math.floor((2 * aL) / 5) + 2) * o.power * (phys ? aSt.atk : aSt.spa)) / (phys ? dSt.def : dSt.spd)) / 50) + 2;
+  const base = baseDmg(o, aSt, aL, dSt);
   const stab = aTypes.includes(o.type) ? 1.5 : 1, eff = effVs(o.type, dTypes, dAbil), n = o.hits || 1;
   return [Math.floor(Math.floor(Math.floor(base * 0.85) * stab) * eff) * n, Math.floor(Math.floor(base * stab) * eff) * n, eff];
 }
@@ -48,7 +47,7 @@ function renderMember(v) {
   v.title(monName(mb.pid));
   const mode = statMode();
   const save = () => saveTeams();
-  const rerender = () => { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; };
+  const rerender = () => { renderInPlace(v); };
   const S = t('stats'), N = natureOf(mb.nat);
   const statRows = mode === 'dv' ? [0, 1, 2, 3, 5] : [0, 1, 2, 3, 4, 5];
   const label = (i) => (mode === 'dv' && i === 3 ? t('special') : S[i]);

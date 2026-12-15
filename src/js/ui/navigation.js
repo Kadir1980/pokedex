@@ -23,9 +23,28 @@ function View(o) {
   }, { passive: true });
   return v;
 }
+// Pages deep in a stack (Pokémon -> evolution -> move -> Pokémon …) give up their content and keep only their
+// state and scroll position; they are drawn again when the reader comes back to them. A running battle keeps its page.
+const WARM = 5;
+function coolDeep(st) {
+  for (let i = 1; i < st.length - WARM; i++) {
+    const v = st[i];
+    if (v.cold || (v.state && v.state.phase === 'fight')) continue;
+    v.coldY = v.sc.scrollTop;
+    v.sc.replaceChildren();
+    v.cold = true;
+  }
+}
+function warm(v) {
+  if (!v.cold) return;
+  v.cold = false;
+  v.render();
+  v.sc.scrollTop = v.coldY || 0;
+}
 function push(v, tab = TAB, animate = true) {
   const st = STACKS[tab], prev = st[st.length - 1];
   st.push(v);
+  coolDeep(st);
   v.render();
   $('#tab-' + tab).appendChild(v.el);
   if (prev) {
@@ -47,7 +66,8 @@ function pop(toRoot) {
     if (toRoot && st.length > 1) { v.el.remove(); continue; }
     prev.el.classList.remove('gone', 'behind', 'drag');
     prev.el.style.transform = '';
-    if (prev.o.fresh) { const y = prev.sc.scrollTop; prev.render(); prev.sc.scrollTop = y; } // shows edits made deeper in the stack
+    if (prev.cold) warm(prev);
+    else if (prev.o.fresh) renderInPlace(prev); // shows edits made deeper in the stack
     if (reduced()) v.el.remove();
     else { v.el.classList.remove('drag'); v.el.style.transform = ''; v.el.classList.add('enter'); setTimeout(() => v.el.remove(), 360); }
     if (!toRoot) break;
@@ -68,12 +88,16 @@ function setTab(tb, quiet) {
   document.querySelectorAll('.tabbar button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === tb); if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   saveNav();
 }
-// draws a view again when data it waited for has arrived: same scroll position, a short fade
-function refresh(v) {
-  if (!v.el.isConnected) return;
+// draw a view again where the reader is (after a tap that changes it)
+function renderInPlace(v) {
   const y = v.sc.scrollTop;
   v.render();
   v.sc.scrollTop = y;
+}
+// draws a view again when data it waited for has arrived: same scroll position, a short fade
+function refresh(v) {
+  if (!v.el.isConnected) return;
+  renderInPlace(v);
   if (reduced()) return;
   v.sc.classList.remove('arrive');
   void v.sc.offsetWidth;
@@ -138,7 +162,7 @@ function resetStacks() {
   }
 }
 function rerenderAll() {
-  for (const k in STACKS) for (const v of STACKS[k]) { const y = v.sc.scrollTop; v.render(); v.sc.scrollTop = y; }
+  for (const k in STACKS) for (const v of STACKS[k]) if (!v.cold) renderInPlace(v);
 }
 function chrome() {
   document.documentElement.lang = LANG;
