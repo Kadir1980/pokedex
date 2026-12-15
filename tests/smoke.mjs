@@ -287,7 +287,7 @@ const tests = [
     expect((await where()).join() === '1,true', 'not at Home when opened after 3 hours');
     return p;
   }],
-  ['Red challenge: a random level 100 team, a new one per tap, and a fight against Red', async (b) => {
+  ['Random challenge: a random level 100 team, a new one per tap, a fight against Red, and Cynthia as another legend', async (b) => {
     const p = await page(b, { nav: { tab: 'hub', st: { hub: [['page', 'redch']] } } });
     const v = top(p, 'hub');
     await v.locator('.rcteam .lrow').nth(5).waitFor({ timeout: 15000 });
@@ -301,6 +301,14 @@ const tests = [
     await p.waitForTimeout(500);
     const after = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.redch.cur')).team.map((x) => x.pid));
     expect(after.join() !== before.join(), 'no new team');
+    expect(/Gegen Rot kämpfen/.test(await v.locator('[data-act=rcgo]').innerText()), 'Red is not the default');
+    // another legendary fight: its own team, from its own generation
+    await v.locator('[data-act=rcfoe]').click();
+    await p.locator('#sheetBody [data-k=cynthia]').click();
+    await v.locator('[data-act=rcgo]:not([disabled])').waitFor({ timeout: 20000 });
+    expect(/Gegen Cynthia kämpfen/.test(await v.locator('[data-act=rcgo]').innerText()), 'Cynthia not picked');
+    const cyn = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.redch.cur.cynthia')).team.map((x) => x.pid));
+    expect(cyn.length === 6, 'no team for Cynthia');
     await v.locator('[data-act=rcgo]').click();
     await v.locator('.bctl button').first().waitFor({ timeout: 30000 });
     expect(/Lv\. 100/.test(await v.innerText()), 'not a level 100 battle');
