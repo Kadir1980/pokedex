@@ -9,20 +9,19 @@ function renderRun(v) {
     return;
   }
   needTrainerPics(v);
-  const r = runOf(), gyms = gymList(), nb = nextBoss(r), nf = nextFight(r), tm = runTeam(r), mons = runMons(r), st = v.state;
+  const r = runOf(), gyms = gymList(), nf = nextFight(r), tm = runTeam(r), mons = runMons(r), st = v.state;
   const done = gyms.filter((i) => isBeaten(i, r)).length, won = GD.boss.map((b, i) => i).filter((i) => isBeaten(i, r));
   const alive = mons.filter((m) => m.s === 'caught'), dead = mons.filter((m) => m.s === 'dead');
   const missed = Object.values(r.log).filter((x) => x.s === 'missed').length;
   // at a glance
   const stat = (n, l) => `<div><b>${n}</b><small>${esc(l)}</small></div>`;
   h += `<div class="rstats">${stat(`${done}/${gyms.length}`, vsGroupName('gym'))}${r.nuz ? stat(alive.length, t('nz_caught')) + stat(dead.length, t('nz_dead')) + stat(missed, t('nz_missed')) : stat(won.length, t('battlesWon')) + stat(tm ? tm.mons.length : 0, t('inTeam'))}</div>`;
-  // what's next: the battle, the level cap (set by the next big battle), how the team does against it
+  // what's next: the battle, the level cap (its strongest Pokémon), how the team does against it
   if (nf >= 0) {
-    const cap = nb >= 0 ? capOf(nb) : 0, over = tm && r.rules.cap && cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
+    const cap = capOf(nf), over = tm && r.rules.cap && cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
     const rd = tm && tm.mons.length ? readiness(tm, nf) : null;
     h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nf, r)}
-      ${r.rules.cap && cap ? (nb === nf ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>`
-        : `<button class="lrow" data-boss="${nb}"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapBy', bossName(GD.boss[nb].n)))}</small></span><b class="capv">Lv. ${cap}</b>${ICON.chev}</button>`) : ''}
+      ${r.rules.cap && cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
       ${over.length ? `<div class="lrow capwarn"><span class="grow">${esc(t('overCap', over.map((mb) => `${monName(mb.pid)} (Lv. ${mb.lv})`).join(', ')))}</span></div>` : ''}
       ${rd ? `<button class="lrow" data-act="vs" data-b="${nf}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
       <button class="lrow" data-act="beat" data-b="${nf}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;
@@ -30,7 +29,7 @@ function renderRun(v) {
   // the party, the box and the graveyard
   h += `<h3 class="sh">${esc(t('runParty'))}${tm ? `<b><button class="linkbtn" data-act="link">${esc(t('change'))}</button></b>` : ''}</h3>`;
   if (tm) {
-    const cap = nb >= 0 && r.rules.cap ? capOf(nb) : 0;
+    const cap = nf >= 0 && r.rules.cap ? capOf(nf) : 0;
     h += `<div class="list">${tm.mons.map((mb, i) => `<button class="lrow prow" data-act="mem" data-i="${i}">${spr(mb.pid, 44, mb.shiny)}<span class="grow">${esc(monName(mb.pid))}${pills(typesOf(MON.get(mb.pid)), 'xs')}</span>${cap && mb.lv > cap ? `<span class="nzt nz-dead">${esc(t('aboveCap'))}</span>` : ''}<span class="lvb">Lv. ${mb.lv}</span>${ICON.chev}</button>`).join('')}
       ${tm.mons.length < 6 ? `<button class="lrow" data-act="team"><span class="grow" style="color:var(--accent)">${esc(tm.mons.length ? t('editTeam') : t('noMembers'))}</span>${ICON.chev}</button>` : ''}</div>`;
   } else h += `<div class="list"><button class="lrow" data-act="link"><span class="grow">${esc(t('linkTeam'))}<small>${esc(t('linkTeamSub'))}</small></span>${ICON.chev}</button></div>`;
