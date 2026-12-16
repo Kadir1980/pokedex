@@ -92,7 +92,8 @@ function runTeam(r) {
   const mine = teams().filter((x) => x.game === G.id);
   return !r.team && mine.length === 1 ? mine[0] : null;
 }
-const capOf = (bi) => Math.max(0, ...GD.boss[bi].p.map((p) => p[1]));
+// the strongest Pokémon of a battle; rivals bring one of three teams, so only the one for your starter counts
+const capOf = (bi) => Math.max(0, ...bossTeam(GD.boss[bi]).map((p) => p[1]));
 const famOf = (pid) => SP[MON.get(pid).sid].chain;
 // how many of the opponent's Pokémon at least one team member beats one on one
 function readiness(tm, bi) {

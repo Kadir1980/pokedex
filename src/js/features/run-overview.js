@@ -21,7 +21,8 @@ function renderRun(v) {
     const cap = nb >= 0 ? capOf(nb) : 0, over = tm && r.rules.cap && cap ? tm.mons.filter((mb) => mb.lv > cap) : [];
     const rd = tm && tm.mons.length ? readiness(tm, nf) : null;
     h += `<h3 class="sh">${esc(t('upNext'))}</h3><div class="list">${bossRow(nf, r)}
-      ${r.rules.cap && cap ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>` : ''}
+      ${r.rules.cap && cap ? (nb === nf ? `<div class="lrow"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapSub'))}</small></span><b class="capv">Lv. ${cap}</b></div>`
+        : `<button class="lrow" data-boss="${nb}"><span class="grow">${esc(t('levelCap'))}<small>${esc(t('levelCapBy', bossName(GD.boss[nb].n)))}</small></span><b class="capv">Lv. ${cap}</b>${ICON.chev}</button>`) : ''}
       ${over.length ? `<div class="lrow capwarn"><span class="grow">${esc(t('overCap', over.map((mb) => `${monName(mb.pid)} (Lv. ${mb.lv})`).join(', ')))}</span></div>` : ''}
       ${rd ? `<button class="lrow" data-act="vs" data-b="${nf}"><span class="grow">${esc(t('readyTitle'))}<small>${esc(t('readySub', rd[0], rd[1]))}</small></span><span class="rdots" aria-hidden="true">${Array.from({ length: rd[1] }, (_, k) => `<i class="${k < rd[0] ? 'on' : ''}"></i>`).join('')}</span>${ICON.chev}</button>` : ''}
       <button class="lrow" data-act="beat" data-b="${nf}"><span class="grow" style="color:var(--accent)">${esc(t('markBeaten'))}</span></button></div>`;

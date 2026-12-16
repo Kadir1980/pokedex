@@ -15,7 +15,7 @@ function hubHero(v) {
   const finished = bi < 0;
   if (finished) bi = GD.boss.findIndex((b) => b.c === 'champ');
   if (bi < 0) return '';
-  const b = GD.boss[bi], lv = Math.max(0, ...b.p.map((p) => p[1]));
+  const b = GD.boss[bi], lv = capOf(bi);
   const dead = r.nuz ? runMons(r).filter((x) => x.s === 'dead').length : 0;
   const meta = finished ? t('hubDone') : [t('upNext'), 'Lv. ' + lv, bossLoc(b.l)].filter(Boolean).join(' · ');
   const pic = TPICS ? trainerFull(b) : '';
