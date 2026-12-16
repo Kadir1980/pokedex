@@ -1,8 +1,9 @@
 /* ---------------- trainers ---------------- */
 function viewBosses() { return View({ title: '', back: true, large: true, render: renderBosses, fresh: true, route: ['page', 'trainers'] }); }
 function bossRow(i, r, grouped) {
-  const b = GD.boss[i], lv = Math.max(0, ...b.p.map((p) => p[1]));
-  const seen = new Set(), team = b.p.filter((p) => { const k = p[0] + ':' + p[1]; if (seen.has(k)) return false; seen.add(k); return true; });
+  // the team for your starter (a rival does not bring all three starters)
+  const b = GD.boss[i], mine = bossTeam(b), lv = Math.max(0, ...mine.map((p) => p[1]));
+  const seen = new Set(), team = mine.filter((p) => { const k = p[0] + ':' + p[1]; if (seen.has(k)) return false; seen.add(k); return true; });
   const done = r && isBeaten(i, r);
   return `<button class="trow${done ? ' done' : ''}" data-boss="${i}">${trainerAv(b, 52, team)}<span class="grow"><span class="tl1"><b>${esc(bossName(b.n))}</b>${verBadge(b.v)}<span class="tlv">${done ? `<span class="okmark" aria-label="${esc(t('beaten'))}">✓</span>` : ''}Lv. ${lv}</span></span><small>${esc([grouped ? bossKind(b) : bossLoc(b.l), b.t ? tname(b.t) : ''].filter(Boolean).join(' · '))}</small><span class="minis">${team.slice(0, 6).map((p) => spr(p[0], 40)).join('')}</span></span></button>`;
 }
