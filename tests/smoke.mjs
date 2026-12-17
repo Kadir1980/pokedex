@@ -591,6 +591,15 @@ const tests = [
     expect(/Bisasam/.test(txt), 'the first page did not come back: ' + txt.slice(0, 80));
     return p;
   }],
+  ['a #mon= link opens that Pokémon in the Pokédex tab', async (b) => {
+    const p = await page(b, {});
+    await p.goto(URL + '#mon=25');
+    await p.waitForSelector('#splash', { state: 'detached' });
+    await p.waitForTimeout(800);
+    expect(/Pikachu/.test(await top(p, 'dex').innerText()), 'the linked Pokémon did not open');
+    expect(!/#mon=/.test(p.url()), 'the link stays in the address');
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();

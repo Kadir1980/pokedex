@@ -43,6 +43,8 @@ async function boot() {
   restoreNav();
   watchAway();
   checkSharedTeam();
+  openLinkedMon();
+  addEventListener('hashchange', openLinkedMon);
   bar.style.width = '100%';
   $('#splash').classList.add('done');
   setTimeout(() => $('#splash').remove(), 400);

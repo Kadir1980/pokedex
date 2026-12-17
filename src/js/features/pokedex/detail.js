@@ -1,5 +1,15 @@
 /* ---------------- Pokémon detail ---------------- */
 const MTABS = ['about', 'stats', 'evo', 'moves', 'where'];
+// a link like …/pokedex/#mon=25 (from the Claude widget, or shared) opens that Pokémon in the Pokédex tab
+function openLinkedMon() {
+  const m = location.hash.match(/^#mon=(\d+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const pid = +m[1];
+  if (!MON.has(pid)) return;
+  setTab('dex', true);
+  push(viewMon(pid), 'dex', false);
+}
 function viewMon(pid) {
   const v = View({ title: '', back: true, cls: 'monv', render: renderMon, route: ['mon', pid] });
   v.pid = pid;
