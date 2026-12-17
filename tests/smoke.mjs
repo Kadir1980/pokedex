@@ -600,6 +600,27 @@ const tests = [
     expect(!/#mon=/.test(p.url()), 'the link stays in the address');
     return p;
   }],
+  ['team slots: + levels up and asks about a new move, then an evolution', async (b) => {
+    const M = (pid, lv, mv) => ({ pid, lv, nat: 'Hardy', ab: 0, item: 0, mv, iv: Array(6).fill(31), ev: Array(6).fill(0) });
+    const p = await page(b, { game: 'hgss', teams: [{ id: 'tL', name: 'Johto', game: 'hgss', mons: [M(155, 12, [33, 43, 108, 52])] }], nav: { tab: 'team', st: { team: [['team', 'tL']] } } });
+    const v = top(p, 'team');
+    await v.locator('[data-act=lvup][data-i="0"]').click();
+    await p.waitForTimeout(600);
+    expect(/Ruckzuckhieb/.test(await p.locator('#sheet').innerText()), 'no question about Quick Attack at 13');
+    await p.locator('#sheetBody [data-act=lvlearn][data-k="1"]').click();
+    await p.waitForTimeout(800);
+    await v.locator('[data-act=lvup][data-i="0"]').click();
+    await p.waitForTimeout(600);
+    expect(/Igelavar/.test(await p.locator('#sheet').innerText()), 'no evolution question at 14');
+    await p.locator('#sheetBody [data-act=lvevo]').click();
+    await p.waitForTimeout(800);
+    const mb = await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.teams'))[0].mons[0]);
+    expect(mb.pid === 156 && mb.lv === 14 && mb.mv.join() === '33,98,108,52', 'not saved: ' + JSON.stringify(mb));
+    await v.locator('[data-act=lvdn][data-i="0"]').click();
+    await p.waitForTimeout(300);
+    expect(/Lv\. 13/.test(await v.locator('.lvstep').first().innerText()), 'minus did not lower the level');
+    return p;
+  }],
   ['a battle plays to the end, in German', async (b) => {
     const p = await page(b, { teams: TEAM, nav: { tab: 'hub', st: { hub: [['page', 'battle']] } } });
     await p.locator('[data-act=bstart]').first().click();

@@ -48,11 +48,17 @@ function renderTeam(v) {
   else if (tab === 'check' && team.length && !isChamp() && !USAGE[usageKey()] && !v.useLoad) { // no items (Gen 1): usage still says who is strong
     v.useLoad = ensureUsage().catch(() => {}).finally(() => refresh(v));
   }
+  // quick levels for a playthrough team (Champions keeps everyone at 50); the run's cap marks who is over it
+  const quickLv = !isChamp(), run = runOn() ? runOf() : null, nf = run && run.rules.cap && (runTeam(run) || {}).id === tm.id ? nextFight(run) : -1, cap = nf >= 0 ? capOf(nf) : 0;
   // a party of six: filled slots first, then placeholders; the next free one carries the label
   const slots = Array.from({ length: 6 }, (_, i) => {
     const mb = team[i];
     if (!mb) return `<button class="slot open${i === team.length ? ' next' : ''}" data-act="add" aria-label="${esc(t('addPkmn'))}">${ICON.plus}${i === team.length ? `<span>${esc(t('addShort'))}</span>` : ''}</button>`;
-    return `<button class="slot" data-act="edit" data-i="${i}">${spr(mb.pid, 56, mb.shiny)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span><span class="sl">Lv. ${mb.lv}</span>${pills(memberTypes(mb), 'xs')}</button>`;
+    const edit = `<button class="sedit" data-act="edit" data-i="${i}">${spr(mb.pid, 56, mb.shiny)}${mb.item && ITEMS && canHold() ? `<span class="sit">${itemIcon(mb.item, 22)}</span>` : ''}<span class="sn">${esc(monName(mb.pid))}</span>${quickLv ? '' : `<span class="sl">Lv. ${mb.lv}</span>`}${pills(memberTypes(mb), 'xs')}</button>`;
+    if (!quickLv) return `<div class="slot fill">${edit}</div>`;
+    // − and + for the level; a level up asks about new moves and evolutions
+    const over = cap && mb.lv > cap;
+    return `<div class="slot fill">${edit}<div class="lvstep"><button data-act="lvdn" data-i="${i}" aria-label="${esc(t('lvDown', monName(mb.pid)))}"${mb.lv <= 1 ? ' disabled' : ''}>−</button><b class="${over ? 'over' : ''}" aria-live="polite">Lv. ${mb.lv}</b><button data-act="lvup" data-i="${i}" aria-label="${esc(t('lvUp', monName(mb.pid)))}"${mb.lv >= 100 ? ' disabled' : ''}>+</button></div></div>`;
   }).join('');
   let body = '';
   if (!team.length) body = `<p class="note">${esc(t('teamEmptyTip'))}</p>`;
@@ -106,6 +112,8 @@ function renderTeam(v) {
     ckopt: () => { if (ckOptimise(tm)) keep(); },
     ckundo: () => { if (ckUndo(tm)) keep(); },
     edit: (b) => push(viewMember(tm.id, +b.dataset.i)),
+    lvup: (b) => levelStep(v, +b.dataset.i, 1),
+    lvdn: (b) => levelStep(v, +b.dataset.i, -1),
     vsOpen: (b) => {
       const k = vsKey(GD.boss[+b.dataset.b]);
       tm.vsKey = tm.vsKey === k ? '' : k;
