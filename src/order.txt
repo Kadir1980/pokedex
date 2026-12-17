@@ -70,6 +70,7 @@ js/features/team/showdown.js
 js/features/team/share.js
 js/features/team/backup.js
 js/features/team/views.js
+js/features/team/level-up.js
 js/features/team/team-check.js
 js/features/team/catch-chance.js
 js/features/pokedex/read-aloud.js
