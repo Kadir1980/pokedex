@@ -719,6 +719,23 @@ const tests = [
     expect(await top(p, 'dex').locator('.rcm').count() === 0, 'clear did not clear');
     return p;
   }],
+  ['Daily Pokémon: wrong guesses compare and give hints, six misses reveal it, Home shows the result', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'hub', st: { hub: [['page', 'daily']] } } });
+    await p.clock.setFixedTime(new Date('2026-12-19T13:00:00'));
+    await p.reload(); await p.waitForSelector('#splash', { state: 'detached' }); await p.waitForTimeout(500);
+    const v = top(p, 'hub');
+    const guess = async (n) => { await v.locator('.qguess input').fill(n); await p.waitForTimeout(150); await v.locator('.qsug .chip').first().click(); await p.waitForTimeout(250); };
+    await guess('pikachu');
+    expect(await v.locator('.dg').count() === 1 && await v.locator('.qh').count() === 1, 'no comparison row or hint after a wrong guess');
+    for (const n of ['garchomp', 'eevee', 'snorlax', 'magikarp', 'ditto']) if (await v.locator('.qguess input').count()) await guess(n);
+    expect(await v.locator('.qnm').count() === 1, 'answer not revealed after six guesses');
+    const ans = await v.locator('.qnm').innerText();
+    expect(ans === 'Trapinch', 'the Pokémon of 2026-12-19 changed: ' + ans);
+    await v.locator('.nav button').first().click();
+    await p.waitForTimeout(400);
+    expect(/Daily Pokémon/.test(await textOf(p, 'hub')), 'no Daily row on Home');
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];

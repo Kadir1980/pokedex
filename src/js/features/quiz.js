@@ -26,6 +26,19 @@ function quizHints(pid) {
     entry ? [t('quizEntry'), esc(entry)] : [t('ability'), esc(abilOf(m).map((x) => abilName(x.a)).join(', '))],
   ];
 }
+// name search over every species, so the list does not give away which ones can come up
+function speciesMatch(q) {
+  const n = norm(q);
+  if (!n) return [];
+  const hit = [];
+  for (let sid = 1; sid < SP.length && hit.length < 30; sid++) {
+    if (!SP[sid]) continue;
+    const a = norm(spName(sid)), b = norm(SP[sid].name);
+    if (a.startsWith(n) || b.startsWith(n)) hit.push([0, sid]);
+    else if (n.length > 2 && (a.includes(n) || b.includes(n))) hit.push([1, sid]);
+  }
+  return hit.sort((x, y) => x[0] - y[0] || spName(x[1]).localeCompare(spName(y[1]), locale())).slice(0, 5).map((x) => x[1]);
+}
 function viewQuiz() { return View({ title: '', back: true, render: renderQuiz, route: ['page', 'quiz'], state: { phase: 'intro', score: 0, streak: 0, recent: [] } }); }
 function renderQuiz(v) {
   const st = v.state;
@@ -59,20 +72,8 @@ function renderQuiz(v) {
     guess: (b) => quizGuess(v, +b.dataset.s),
   };
   if (done) return;
-  // name search: every species, so the list does not give away which ones can come up
   const inp = v.sc.querySelector('.qguess input'), sug = v.sc.querySelector('.qsug');
-  const match = (q) => {
-    const n = norm(q);
-    if (!n) return [];
-    const hit = [];
-    for (let sid = 1; sid < SP.length && hit.length < 30; sid++) {
-      if (!SP[sid]) continue;
-      const a = norm(spName(sid)), b = norm(SP[sid].name);
-      if (a.startsWith(n) || b.startsWith(n)) hit.push([0, sid]);
-      else if (n.length > 2 && (a.includes(n) || b.includes(n))) hit.push([1, sid]);
-    }
-    return hit.sort((x, y) => x[0] - y[0] || spName(x[1]).localeCompare(spName(y[1]), locale())).slice(0, 5).map((x) => x[1]);
-  };
+  const match = speciesMatch;
   inp.addEventListener('input', () => { sug.innerHTML = match(inp.value).map((sid) => `<button class="chip" data-act="guess" data-s="${sid}">${esc(spName(sid))}</button>`).join(''); });
   inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const m2 = match(inp.value); if (m2.length) quizGuess(v, m2[0]); });
   // the clock only runs while this page is on screen
