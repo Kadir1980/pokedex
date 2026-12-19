@@ -26,7 +26,7 @@ const eggFromTxt = (sid, id) => {
   return t('eggFrom', ps.slice(0, 2).map(([p, lv]) => `${monName(p)}${lv > 1 ? ' ' + lv : ''}`).join(', ') + (ps.length > 2 ? ` +${ps.length - 2}` : ''));
 };
 function breedCard(m) {
-  if (NO_BREED.has(G.id)) return shinyRow() ? `<div class="list" style="margin-top:12px">${shinyRow()}</div>` : '';
+  if (NO_BREED.has(G.id)) return shinyRow(m) ? `<div class="list" style="margin-top:12px">${shinyRow(m)}</div>` : '';
   const sp = SP[m.sid], egg = sp.egg;
   let partner;
   if (egg.includes(13)) partner = `<b>${esc(t('breedDitto'))}</b>`;
@@ -38,9 +38,9 @@ function breedCard(m) {
   return `<h3 class="sh">${esc(t('breeding'))}</h3><div class="card kv">
     <div class="w"><span>${esc(t('breedsWith'))}</span>${partner}</div>
     <div class="w"><span>${esc(t('hatchesAfter'))}</span><b>${esc(hatch)}</b>${cyc != null && G.gen >= 3 ? `<small class="kvs">${esc(t('flameBody'))}</small>` : ''}</div></div>
-    <div class="list" style="margin-top:12px"><button class="lrow" data-act="breedrules"><span class="ic" style="background:#E07A2E">${ICON.egg || ICON.ballw}</span><span class="grow">${esc(t('breedRules', gameName(G)))}<small>${esc(t('breedRulesSub'))}</small></span>${ICON.chev}</button>${shinyRow()}</div>`;
+    <div class="list" style="margin-top:12px"><button class="lrow" data-act="breedrules"><span class="ic" style="background:#E07A2E">${ICON.egg || ICON.ballw}</span><span class="grow">${esc(t('breedRules', gameName(G)))}<small>${esc(t('breedRulesSub'))}</small></span>${ICON.chev}</button>${shinyRow(m)}</div>`;
 }
-const shinyRow = () => (G.gen < 2 || G.id === 'champions' ? '' : `<button class="lrow" data-act="shinyguide"><span class="ic" style="background:#C98A0C">${ICON.shiny}</span><span class="grow">${esc(t('shTitle', gameName(G)))}<small>${esc(t('shSub'))}</small></span>${ICON.chev}</button>`);
+const shinyRow = (m) => (G.gen < 2 || G.id === 'champions' ? '' : `<button class="lrow" data-act="shinyguide"><span class="ic" style="background:#C98A0C">${ICON.shiny}</span><span class="grow">${esc(t('shTitle', gameName(G)))}<small>${esc(m && hunts()[m.sid] ? t('huntOn', hunts()[m.sid].n.toLocaleString(locale())) : t('shSub'))}</small></span>${ICON.chev}</button>`);
 function openPartners(m) {
   const sp = SP[m.sid], groups = sp.egg, seen = new Set();
   const rows = [];
