@@ -22,6 +22,11 @@ function hubHero(v) {
   return `<button class="hhero${pic ? ' pic' : ''}" data-go="run" style="${tvars(bossType(b))}"><span class="hht"><span class="hk">${esc(t('runTitle'))}${r.nuz ? ` · Nuzlocke${dead ? ' · ' + esc(t('nDead', dead)) : ''}` : ''}</span><b>${esc(bossName(b.n))}</b><span class="hm">${esc(meta)}</span>
     ${gyms.length ? `<span class="hb" aria-label="${esc(`${done}/${gyms.length} ${vsGroupName('gym')}`)}">${gyms.map((i) => `<i class="${isBeaten(i, r) ? 'on' : ''}"></i>`).join('')}<em>${done}/${gyms.length}</em></span>` : ''}</span>${pic || `<span class="hav">${trainerAv(b, 72)}</span>`}</button>`;
 }
+function dailyRowHome(it) {
+  const st = dailyState(), n = dailyStreakNow();
+  const sub = st.done === 'ok' ? t('dailySolved', st.g.length) : st.done ? t('dailyMissed') : st.g.length ? t('dailyGoing', st.g.length, DAILY_TRIES) : t('dailySub');
+  return it('daily', '#D9452B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12" rx="2.5"/><path d="M3 8.5h14M7 2.5v3.5M13 2.5v3.5"/></svg>', t('dailyTitle'), n ? `${sub} · ${t('dailyStreakN', n)}` : sub);
+}
 function renderHub(v) {
   v.title(t('tab_hub'));
   needTrainerPics(v);
@@ -53,6 +58,7 @@ function renderHub(v) {
   ${champBanner()}
   <div class="bento">${tiles}</div>
   <div class="list" style="margin-top:22px">
+    ${dailyRowHome(it)}
     ${it('abilities', '#7B4FD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/></svg>', t('abilities'), t('abilSub'))}
     ${it('natures', '#E8A21B', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>', t('natures'), t('natSub'))}
     ${G.gen >= 3 && !['lgpe', 'pla', 'za', 'champions'].includes(G.id) ? it('ivcalc', '#1F8A70', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 15l4-5 3 3 5-7"/></svg>', t('ivTitle'), t('ivSub')) : ''}

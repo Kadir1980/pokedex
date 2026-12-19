@@ -36,3 +36,18 @@
 @keyframes qshake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.qh.new,.search.shake{animation:none}.qstage .art{transition:none}}
 
+/* Daily Pokémon */
+.dgs .dg{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 6px;border-bottom:.5px solid var(--line)}
+.dgs .dg:last-child{border-bottom:0}
+.dg>.grow{min-width:0}
+.dg b{display:block;font:700 16px/1.2 var(--round);margin-bottom:5px}
+.dcs{display:flex;flex-wrap:wrap;gap:5px}
+.dt{display:inline-flex;align-items:center;gap:2px;opacity:.55}
+.dt.hit{opacity:1}
+.dt em,.dc em{font-style:normal;font-weight:800}
+.dt em{font-size:12px;color:var(--bad)}
+.dt.hit em{color:var(--good)}
+.dc{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:11px;background:var(--fill);color:var(--ink);font:650 12px/1 var(--round)}
+.dc.dok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.dc.dup em,.dc.ddn em{color:var(--accent)}
+.dnext{text-align:center}
