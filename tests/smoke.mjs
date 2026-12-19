@@ -660,6 +660,29 @@ const tests = [
     expect(await v.locator('.row .sval').count() === 0, 'sorting did not reset');
     return p;
   }],
+  ['shiny hunt: count on the Pokémon page and on Home, then found', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: { dex: [['mon', 25]] } } });
+    await top(p, 'dex').locator('[data-act=shinyguide]').click();
+    await p.locator('#sheetBody [data-h=start]').click();
+    for (let i = 0; i < 3; i++) await p.locator('#sheetBody [data-h=up]').click();
+    await p.locator('#sheetBody [data-h=dn]').click();
+    expect((await p.locator('#sheetBody .hcnt b').innerText()) === '2', 'counter is not 2');
+    await p.locator('#sheetBody [data-h=method]').click();
+    await p.locator('#sheetBody [data-i="1"]').click();
+    expect((await p.locator('#sheetBody .hunt').innerText()).includes('1 in 1,365'), 'method odds not shown');
+    await p.evaluate(() => closeSheet());
+    await p.waitForTimeout(400);
+    await p.click('.tabbar button[data-tab=hub]');
+    const h = top(p, 'hub');
+    await h.locator('[data-act=hplus]').click();
+    expect((await h.locator('.hhunt .hn').innerText()) === '3', 'Home +1 did not count');
+    await h.locator('[data-act=hunt]').click();
+    await p.locator('#sheetBody [data-h=found]').click();
+    expect((await p.locator('#sheetBody .hdone').innerText()).includes('3'), 'no found note');
+    const st = await p.evaluate(() => [JSON.parse(localStorage.getItem('pdx.dexmarks')).sv[25], localStorage.getItem('pdx.hunts')]);
+    expect(st[0] === 2 && st[1] === '{}', 'not marked shiny or hunt left over: ' + st);
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];

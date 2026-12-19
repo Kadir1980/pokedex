@@ -188,3 +188,33 @@ table.rng tr:last-child td{border-bottom:0}
 .alsoin{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
 .alsoin button{min-height:32px;padding:0 12px;border-radius:16px;background:var(--fill);font:600 13px var(--sans)}
 
+/* shiny hunt counter */
+.huntbox{margin:0 0 6px}
+.hstart{width:calc(100% - var(--gx) - var(--gy));margin:0 var(--gy) 0 var(--gx);gap:8px;background:#C98A0C}
+.hstart svg,.hacts .btn svg,.hdone svg{width:18px;height:18px;flex:none}
+.hdone{display:flex;align-items:center;gap:6px;margin:0 var(--gy) 10px var(--gx);color:#A87006;font:650 14px/1.3 var(--round)}
+.hunt{padding:14px 0 0}
+.hrow{display:flex;align-items:center;gap:12px;padding:0 16px}
+.hcnt{flex:1;display:flex;flex-direction:column;align-items:center}
+.hcnt b{font:800 48px/1 var(--round);font-variant-numeric:tabular-nums}
+.hcnt small{margin-top:4px;color:var(--ink3);font:600 13px/1 var(--round)}
+.hustep{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--fill);color:var(--ink);font:750 22px/1 var(--round)}
+.hustep.up{width:76px;background:#C98A0C;color:#fff}
+.hustep:disabled{opacity:.35}
+.hustep:active{transform:scale(.94)}
+.hbar{height:6px;margin:16px 16px 0;border-radius:3px;background:var(--fill);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:3px;background:#C98A0C;transition:width .3s}
+.hnote{margin:8px 16px 6px;color:var(--ink3);font:500 13px/1.3 var(--round)}
+.hunt .lrow{border-top:.5px solid var(--line)}
+.hacts{display:flex;gap:10px;padding:12px 16px 16px;border-top:.5px solid var(--line)}
+.hacts .btn{flex:1;gap:6px;padding:0 10px}
+.hacts .btn:first-child{background:#C98A0C}
+@media (prefers-color-scheme:dark){.hdone{color:#E8B13A}}
+/* hunts on the start page */
+.hunts .hhunt{display:flex;align-items:center;gap:10px;padding:0 12px 0 4px;border-bottom:.5px solid var(--line)}
+.hunts .hhunt:last-child{border-bottom:0}
+.hopen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:62px;text-align:left}
+.hopen .grow{min-width:0;font:650 17px/1.2 var(--round)}
+.hopen small{display:block;color:var(--ink3);font:500 13px/1.3 var(--round)}
+.hopen .hn{font:800 22px/1 var(--round);font-variant-numeric:tabular-nums}
+.hunts .hustep.up{width:56px;height:44px;border-radius:12px;font-size:18px}

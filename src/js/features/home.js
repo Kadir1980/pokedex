@@ -48,6 +48,7 @@ function renderHub(v) {
   const tiles = ts.map((x, k) => tile(x[0], x[1] === 2 ? ' tall' : cells % 2 && k === ts.length - 1 ? ' wide' : '', x[2], x[3], x[4], x[5], x[6])).join('');
   v.sc.innerHTML = `<div class="lt"><h2>${esc(t('tab_hub'))}</h2>${gamePill()}</div>
   ${hubHero(v)}
+  ${huntStrip()}
   ${battleBanner()}
   ${champBanner()}
   <div class="bento">${tiles}</div>
@@ -58,6 +59,16 @@ function renderHub(v) {
     ${G.vers.length > 1 && GD.enc && GD.enc.length ? it('excl', '#B23A48', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h6v10H3zM11 5h6v10h-6z"/></svg>', t('exclTitle'), t('exclSub')) : ''}
     ${teams().length >= 2 ? it('compare', '#2F6BD6', '<svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v12M13 4v12M3 8l4-4 4 4M9 12l4 4 4-4"/></svg>', t('compare'), t('cmpSub')) : ''}
   </div>`;
-  v.acts = {};
+  v.acts = { // the hunt counters: +1 in place, or the whole hunt in a sheet
+    hplus: (b) => {
+      const sid = +b.dataset.s, h = hunts()[sid];
+      if (!h) return;
+      h.n++; setHunt(sid, h);
+      const row = b.closest('.hhunt');
+      row.querySelector('.hn').textContent = h.n.toLocaleString(locale());
+      row.querySelector('small').textContent = t('huntShort', pct(huntChance(h) * 100));
+    },
+    hunt: (b) => { const sid = +b.dataset.s, h = hunts()[sid]; openShinyGuide(MON.get((h && h.p) || SP[sid].forms[0])); },
+  };
 }
 
