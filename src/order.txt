@@ -59,6 +59,7 @@ js/features/pokedex/breeding.js
 js/features/pokedex/shiny.js
 js/features/pokedex/gimmicks.js
 js/features/pokedex/encounters.js
+js/features/pokedex/compare-mon.js
 js/features/moves.js
 js/features/counters.js
 js/features/run-tracker.js

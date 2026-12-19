@@ -71,6 +71,7 @@ function renderMon(v) {
     partners: () => openPartners(MON.get(v.pid)),
     breedrules: () => openBreedRules(),
     shinyguide: () => openShinyGuide(MON.get(v.pid)),
+    vsmon: () => pickPokemon((pid) => push(viewVsMon(v.pid, pid))),
     mark: (b) => { const cur = marks()[sp.sid] || 0, val = +b.dataset.v; setMark(sp.sid, val === 1 ? (cur ? 0 : 1) : cur === 2 ? 1 : 2); monTab(v); },
     speak: () => speakEntry(MON.get(v.pid)),
   };
@@ -124,6 +125,7 @@ function tabStats(m) {
   const rows = G.gen === 1 ? [[N[0], s[0]], [N[1], s[1]], [N[2], s[2]], [N[5], s[5]], [t('special'), special]] : N.map((n, i) => [n, s[i]]);
   const tot = rows.reduce((a, r) => a + r[1], 0);
   let h = `<h3 class="sh">${esc(t('baseStats'))}<b>${esc(gameShort(G))}</b></h3><div class="card">${rows.map(([n, x]) => `<div class="stat"><span>${esc(n)}</span><b>${x}</b><div class="bar"><i style="width:${Math.min(100, (x / 200) * 100)}%;background:${statColor(x)}"></i></div></div>`).join('')}<div class="stat tot"><span>${esc(t('total'))}</span><b>${tot}</b><div></div></div></div>`;
+  h += `<div class="list" style="margin-top:12px"><button class="lrow" data-act="vsmon"><span class="ic" style="background:#2F6BD6">${ICON.swap}</span><span class="grow">${esc(t('vsWith'))}<small>${esc(t('vsWithSub'))}</small></span>${ICON.chev}</button></div>`;
   const shed = m.sid === 292;
   const range = (b, isHp, L) => {
     if (G.gen <= 2) {
