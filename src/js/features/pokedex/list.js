@@ -69,6 +69,7 @@ function renderDex(v) {
     untype: (b) => { v.state.types = v.state.types.filter((x) => x !== +b.dataset.t); refresh(); },
     clearf: () => { v.state.types = []; refresh(); },
     sort: () => openDexSort(resort),
+    clearrecent: () => { store.set('recent', []); dexList(v); },
     unsort: () => { store.set('dexsort', ''); resort(); },
   };
   const resort = () => {
@@ -92,6 +93,19 @@ function searchOthers(v) {
   add(t('trainers'), GD.boss.map((b, i) => i).filter((i) => hit(bossName(GD.boss[i].n), GD.boss[i].n)).map((i) => `<button class="lrow" data-boss="${i}"><span class="grow">${esc(bossName(GD.boss[i].n))}<small>${esc(bossLoc(GD.boss[i].l))}</small></span>${ICON.chev}</button>`));
   if (GD.byArea) add(t('locations'), [...GD.byArea.keys()].filter((a) => hit(areaName(a), GD.areas[a])).map((a) => `<button class="lrow" data-area="${a}"><span class="grow">${esc(areaName(a))}</span>${ICON.chev}</button>`));
   return out.join('');
+}
+// the Pokémon opened last, newest first, one per species, across games (each game shows the ones it has)
+function noteRecent(pid) {
+  const m = MON.get(pid);
+  if (!m) return;
+  const list = store.get('recent', []).filter((p) => MON.has(p) && MON.get(p).sid !== m.sid);
+  list.unshift(pid);
+  store.set('recent', list.slice(0, 20));
+}
+function recentStrip() {
+  const list = store.get('recent', []).filter((p) => MON.has(p) && inGame(MON.get(p).sid)).slice(0, 12);
+  if (!list.length) return '';
+  return `<h3 class="sh">${esc(t('recentTitle'))}<button class="linkbtn" data-act="clearrecent">${esc(t('recentClear'))}</button></h3><div class="recent">${list.map((p) => `<button class="rcm" data-pid="${p}">${spr(p, 56)}<span>${esc(monName(p))}</span></button>`).join('')}</div>`;
 }
 // caught (1) and shiny (2) marks per game, for a Living Dex checklist
 const marksAll = () => store.get('dexmarks', {});
@@ -157,6 +171,7 @@ function dexList(v) {
   const others = q.length >= 2 ? searchOthers(v) : '';
   if (!total && others) { v.sc.querySelector('.dexOut').innerHTML = others; return; }
   if (prog) html = prog + html;
+  if (!q && !qn && !tys.length && !v.state.missing) html = recentStrip() + html;
   v.sc.querySelector('.dexOut').innerHTML = !total ? (prog || '') + `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>` : others ? `${html}${others}` : total ? `${mode === 'national' ? `<div class="count">${esc(t('countNat', total, gameName(G)))}</div>` : ''}${cs ? `<div class="count">${esc(nb >= 0 ? t('catchNote', total, bossName(GD.boss[nb].n)) : t('catchAll', total))}</div>` : ''}${html}` : `<div class="empty"><b>${esc(t('noMon'))}</b>${esc(t('noMonTip'))}</div>`;
 }
 

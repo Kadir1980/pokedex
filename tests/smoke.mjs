@@ -701,6 +701,24 @@ const tests = [
     expect(txt.includes('Compare') && txt.indexOf('Gyarados') < txt.indexOf('Pikachu'), 'compare page not restored');
     return p;
   }],
+  ['recently viewed Pokémon show above the Pokédex list, newest first', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: {} } });
+    for (const n of ['pikachu', 'eevee', 'pikachu']) {
+      await top(p, 'dex').locator('input[type=search]').fill(n);
+      await p.waitForTimeout(250);
+      await top(p, 'dex').locator('.row').first().click();
+      await p.waitForTimeout(350);
+      await top(p, 'dex').locator('.nav button').first().click();
+      await p.waitForTimeout(350);
+    }
+    await top(p, 'dex').locator('input[type=search]').fill('');
+    await p.waitForTimeout(300);
+    const names = await top(p, 'dex').locator('.rcm').allInnerTexts();
+    expect(names.join() === 'Pikachu,Eevee', 'recent row is ' + names.join());
+    await top(p, 'dex').locator('[data-act=clearrecent]').click();
+    expect(await top(p, 'dex').locator('.rcm').count() === 0, 'clear did not clear');
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];

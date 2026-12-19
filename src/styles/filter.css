@@ -18,3 +18,10 @@
 .row .sval{flex:none;min-width:34px;text-align:right;font:750 17px/1 var(--round);font-variant-numeric:tabular-nums}
 .lrow .tick{flex:none;width:22px;height:22px;color:var(--accent)}
 .lrow .tick svg{width:100%;height:100%}
+/* recently viewed Pokémon above the list */
+.sh .linkbtn{font:500 13px/1.25 var(--sans);color:var(--accent)}
+.recent{display:flex;gap:8px;overflow-x:auto;padding:0 var(--gy) 4px var(--gx);scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.recent::-webkit-scrollbar{display:none}
+.rcm{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:14px;background:var(--cell);scroll-snap-align:start}
+.rcm:active{background:var(--fill)}
+.rcm span{width:100%;text-align:center;font:600 12px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
