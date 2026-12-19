@@ -36,12 +36,12 @@ function spr(pid, size = 54, shiny = false) {
   if (ep) return `<i class="spr era px eg-${ep[0]}" style="width:${size}px;height:${size}px;background-position:${ep[1]}% ${ep[2]}%" aria-hidden="true"></i>`;
   const m = MON.get(pid) || MON.get(1);
   const [s, x, y] = apos(m.idx, SPP, SPC);
-  return `<i class="spr s${s}${m.px ? ' px' : ''}${shiny ? ' sh' : ''}" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%" aria-hidden="true"></i>`;
+  return `<i class="spr s${s}${m.px ? ' px' : ''}${shiny ? ' shy' : ''}" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%" aria-hidden="true"></i>`;
 }
 function art(pid, shiny = false) {
   const m = MON.get(pid);
   const [s, x, y] = apos(m.idx, ARP, ARC);
-  return `<i class="art a${s}${shiny ? ' sh' : ''}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid) + (shiny ? ' · ' + t('shinyWord') : ''))}"></i>`;
+  return `<i class="art a${s}${shiny ? ' shy' : ''}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid) + (shiny ? ' · ' + t('shinyWord') : ''))}"></i>`;
 }
 const shinyArt = () => !!store.get('shinyArt', false);
 // cries from the PokéAPI cries collection: the old 8-bit cry in Generation 1-5 games, today's cry elsewhere

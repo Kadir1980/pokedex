@@ -736,6 +736,16 @@ const tests = [
     expect(/Daily Pokémon/.test(await textOf(p, 'hub')), 'no Daily row on Home');
     return p;
   }],
+  ['shiny artwork sits exactly where the normal artwork does', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: { dex: [['mon', 6]] } } });
+    const v = top(p, 'dex'), box = async () => JSON.stringify(await v.locator('.hero .art').first().boundingBox());
+    const normal = await box();
+    await v.locator('[data-act=shiny]').click();
+    await p.waitForTimeout(300);
+    expect((await v.locator('.hero .art').first().getAttribute('class')).includes('shy'), 'shiny art not shown');
+    expect((await box()) === normal, 'shiny art moved: ' + normal + ' -> ' + (await box()));
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];
