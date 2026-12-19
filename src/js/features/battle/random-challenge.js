@@ -47,16 +47,46 @@ const rcFight = () => RC_FIGHTS.find((f) => f.k === store.get('redch.fight', 're
 const rcKey = (f, what) => (f.k === 'red' ? `redch.${what}` : `redch.${what}.${f.k}`);
 const RC_GEN_MAX = [0, 151, 251, 386, 493, 649, 721, 809, 905, 1025];
 const rcLastGen = (f) => RC_GEN_MAX.findIndex((x) => x >= f.max);
-// six different Pokémon, each with one of its sets
+// a Pokémon's types in the fight's generation (Clefairy is Normal before Gen 6, Magnemite only Electric in Gen 1)
+function rcTypes(pid, gen) {
+  const m = MON.get(pid), p = PT.get(pid);
+  if (p) for (const [g, ts] of p) if (g >= gen) return ts.filter(Boolean);
+  return m.types.filter(Boolean);
+}
+// The attacking types of a generation: no Dark or Steel in Gen 1, no Fairy before Gen 6
+const rcAttackTypes = (gen) => Array.from({ length: 18 }, (_, k) => k + 1).filter((t) => !(gen < 2 && (t === 9 || t === 17)) && !(gen < 6 && t === 18));
+// Six different Pokémon, each with one of its sets, picked at random but balanced the way Showdown's random battles
+// are: at most 2 of a type, no type pairing twice (no two plain Normal types), at most 3 weak to the same attacking
+// type and only one 4x weak to it. If the pool runs out first (a small pool with legends off), the rest fill freely.
 function rcRoll(data, f) {
-  const leg = store.get('redch.leg', false);
+  const leg = store.get('redch.leg', false), gen = gameById(f.g).gen, atk = rcAttackTypes(gen);
   const pool = Object.keys(data.p).map(Number).filter((pid) => MON.has(pid) && MON.get(pid).sid <= f.max && (leg || !data.p[pid].l));
-  const team = [], sids = new Set();
-  while (team.length < 6 && pool.length) {
-    const pid = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], sets = data.p[pid].s, sid = MON.get(pid).sid;
-    if (sids.has(sid)) continue; // one Rotom, one Landorus
-    sids.add(sid);
-    team.push({ pid, ...sets[Math.floor(Math.random() * sets.length)] });
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const team = [], sids = new Set(), perType = {}, combos = new Set(), weak = {}, weak4 = {};
+  const fits = (pid, set) => {
+    const ts = rcTypes(pid, gen), combo = [...ts].sort().join('/'), ab = set.a && gen >= 3 ? (ABIL.get(set.a) || {}).name : '';
+    if (ts.some((t) => (perType[t] || 0) >= 2) || combos.has(combo)) return null;
+    const mult = atk.map((t) => bEff(t, ts, gen, ab));
+    if (atk.some((t, k) => mult[k] > 1 && (weak[t] || 0) >= 3) || atk.some((t, k) => mult[k] >= 4 && weak4[t])) return null;
+    return { ts, combo, mult };
+  };
+  const add = (pid, set, info) => {
+    team.push({ pid, ...set });
+    sids.add(MON.get(pid).sid);
+    if (!info) return;
+    info.ts.forEach((t) => { perType[t] = (perType[t] || 0) + 1; });
+    combos.add(info.combo);
+    atk.forEach((t, k) => { if (info.mult[k] > 1) weak[t] = (weak[t] || 0) + 1; if (info.mult[k] >= 4) weak4[t] = 1; });
+  };
+  for (const pid of pool) {
+    if (team.length >= 6) break;
+    if (sids.has(MON.get(pid).sid)) continue; // one Rotom, one Landorus
+    const sets = data.p[pid].s, set = sets[Math.floor(Math.random() * sets.length)], info = fits(pid, set);
+    if (info) add(pid, set, info);
+  }
+  for (const pid of pool) {
+    if (team.length >= 6) break;
+    if (!sids.has(MON.get(pid).sid)) add(pid, data.p[pid].s[0], null);
   }
   return { f: f.k, team, tries: 0, won: false };
 }
