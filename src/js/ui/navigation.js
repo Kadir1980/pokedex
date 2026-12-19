@@ -111,6 +111,7 @@ function saveNav() {
 }
 const ROUTES = {
   mon: (a) => (MON.has(a) ? viewMon(a) : null),
+  vs: (a) => { const [x, y] = String(a).split(':').map(Number); return MON.has(x) && MON.has(y) ? viewVsMon(x, y) : null; },
   move: (a) => (MOVE.has(a) ? viewMove(a) : null),
   abil: (a) => (ABIL.has(a) ? viewAbility(a) : null),
   boss: (a) => (GD.boss[a] ? viewBoss(a) : null),

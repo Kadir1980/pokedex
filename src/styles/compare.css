@@ -20,3 +20,32 @@
 .cmpgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;border-bottom:.5px solid var(--line)}
 .cmpgrp:last-child{border-bottom:0}
 .cmpgrp>span:first-child{flex:0 0 100%;font-size:13px;color:var(--ink2)}
+/* two Pokémon side by side */
+.vshead{display:flex;align-items:stretch;gap:6px;margin:8px var(--gy) 0 var(--gx)}
+.vsm{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border-radius:18px;background:var(--cell);text-align:center}
+.vsm:active{background:var(--fill)}
+.vsart{display:block;width:110px;height:110px}
+.vsart .art{width:100%;height:100%}
+.vsm b{font:750 18px/1.2 var(--round)}
+.vsm small{color:var(--ink3);font:500 12px/1 var(--round)}
+.vsvs{align-self:center;font:900 15px/1 var(--round);color:var(--ink3)}
+.vsstats{padding:6px 0}
+.vsrow{display:grid;grid-template-columns:36px 1fr 74px 1fr 36px;align-items:center;gap:6px;padding:7px 12px}
+.vsrow span{text-align:center;color:var(--ink2);font:600 13px/1.1 var(--round)}
+.vsv{font:600 16px/1 var(--round);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.vsrow .vsv:first-child{text-align:right}
+.vsv.win{color:var(--ink);font-weight:800}
+.vsb{display:flex;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.vsb.l{justify-content:flex-end}
+.vsb s{display:block;height:100%;border-radius:4px;text-decoration:none}
+.vsrow.tot{border-top:.5px solid var(--line);margin-top:4px;padding-top:10px}
+.vsp{padding:12px 16px;margin:0}
+.vshit,.vsweak{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 16px 6px 8px;border-bottom:.5px solid var(--line)}
+.vshit:last-child,.vsweak:last-child{border-bottom:0}
+.vshit .grow{font:500 15px/1.3 var(--round)}
+.vshit .x{font:800 18px/1 var(--round);color:var(--ink2)}
+.vshit .x.good{color:var(--good)}.vshit .x.bad{color:var(--bad)}
+.vsweak .grow{display:flex;flex-wrap:wrap;gap:5px}
+.vsweak .wk{display:inline-flex;align-items:center;gap:3px}
+.vsweak em{font:800 12px/1 var(--round);font-style:normal;color:var(--bad)}
+.vswap{gap:8px}.vswap svg{width:18px;height:18px;flex:none}

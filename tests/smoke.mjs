@@ -683,6 +683,24 @@ const tests = [
     expect(st[0] === 2 && st[1] === '{}', 'not marked shiny or hunt left over: ' + st);
     return p;
   }],
+  ['compare two Pokémon from the Stats tab, swap and reopen after a reload', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: { dex: [['mon', 25]] } } });
+    await p.evaluate(() => localStorage.setItem('pdx.montab', '"stats"'));
+    await p.reload(); await p.waitForSelector('#splash', { state: 'detached' });
+    await top(p, 'dex').locator('[data-act=vsmon]').click();
+    await p.locator('#sheetBody input').fill('gyarados');
+    await p.locator('#sheetBody .row:visible').first().click();
+    await p.waitForTimeout(400);
+    let txt = await textOf(p, 'dex');
+    expect(/Pikachu is faster: 156 against 146/.test(txt), 'speed line wrong: ' + txt.slice(0, 300));
+    expect(/Electric moves on Gyarados 4×/.test(txt), 'type line wrong');
+    await top(p, 'dex').locator('[data-act=swap]').click();
+    expect((await top(p, 'dex').locator('.vsm b').first().innerText()) === 'Gyarados', 'swap did not swap');
+    await p.reload(); await p.waitForSelector('#splash', { state: 'detached' }); await p.waitForTimeout(500);
+    txt = await textOf(p, 'dex');
+    expect(txt.includes('Compare') && txt.indexOf('Gyarados') < txt.indexOf('Pikachu'), 'compare page not restored');
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];
