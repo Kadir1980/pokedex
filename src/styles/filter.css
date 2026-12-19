@@ -13,3 +13,8 @@
 .tbtn.on{background:var(--tb);color:var(--tx);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 18%,transparent)}
 .tbtn:active{opacity:.8}
 .btn.ghost{background:var(--fill);color:var(--accent)}
+.sbar .fbtn + .fbtn{margin-left:-2px}
+.ssum .chip svg:first-child{width:13px;height:13px}
+.row .sval{flex:none;min-width:34px;text-align:right;font:750 17px/1 var(--round);font-variant-numeric:tabular-nums}
+.lrow .tick{flex:none;width:22px;height:22px;color:var(--accent)}
+.lrow .tick svg{width:100%;height:100%}

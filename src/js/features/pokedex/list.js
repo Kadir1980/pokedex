@@ -20,15 +20,36 @@ function openTypeFilter(selected, max, onChange, title, hint) {
     onChange();
   });
 }
+// sorting by base stats: 'bst' or a stat index ('0'..'5'; Gen 1 shows Special as '3')
+const dexSort = () => store.get('dexsort', '');
+const sortKeys = () => ['', 'bst', ...(G.gen === 1 ? ['0', '1', '2', '3', '5'] : ['0', '1', '2', '3', '4', '5'])];
+const sortName = (k) => (k === '' ? t('sortNum') : k === 'bst' ? t('sortBst') : G.gen === 1 && k === '3' ? t('special') : t('stats')[+k]);
+function sortVal(pid, k) {
+  const { s, special } = statsOf(MON.get(pid));
+  if (k === 'bst') return G.gen === 1 ? s[0] + s[1] + s[2] + s[5] + special : s.reduce((a, b) => a + b, 0);
+  return G.gen === 1 && k === '3' ? special : s[+k];
+}
+const sortBtn = (k) => `<button class="fbtn${k ? ' on' : ''}" data-act="sort" aria-label="${esc(t('sortBy'))}${k ? `: ${esc(sortName(k))}` : ''}">${ICON.sort}</button>`;
+function openDexSort(onChange) {
+  const body = () => `<div class="list">${sortKeys().map((k) => `<button class="lrow" data-k="${k}" aria-pressed="${dexSort() === k}"><span class="grow">${esc(sortName(k))}</span>${dexSort() === k ? `<span class="tick">${ICON.check}</span>` : ''}</button>`).join('')}</div>`;
+  openSheet(t('sortBy'), body(), (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    store.set('dexsort', b.dataset.k);
+    closeSheet();
+    onChange();
+  });
+}
 function renderDex(v) {
   v.title('Pokédex');
   const mode = store.get('mode', 'regional');
   const regionLabel = shortDex(dexName(G.dex[0])) + (G.dex.length > 1 ? ' +' + (G.dex.length - 1) : '');
   const types = (v.state.types = (v.state.types || []).filter((x) => typeIds().includes(x)));
   v.sc.innerHTML = `<div class="lt"><h2>Pokédex</h2>${gamePill()}</div>
-  <div class="pad"><div class="sbar"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchDexAria'))}" value="${esc(v.state.q)}"></label>${filterBtn(types.length)}</div>
+  <div class="pad"><div class="sbar"><label class="search">${ICON.search}<input type="search" placeholder="${esc(t('searchDex'))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(t('searchDexAria'))}" value="${esc(v.state.q)}"></label>${sortBtn(dexSort())}${filterBtn(types.length)}</div>
   <div class="seg" role="group" aria-label="${esc(t('whichDex'))}"><button data-act="mode" data-m="regional" class="${mode === 'regional' ? 'on' : ''}">${esc(regionLabel)}</button>${runAvail() && G.enc ? `<button data-act="mode" data-m="catch" class="${mode === 'catch' ? 'on' : ''}">${esc(t('catchable'))}</button>` : ''}<button data-act="mode" data-m="national" class="${mode === 'national' ? 'on' : ''}">${esc(t('national'))}</button></div></div>
   <div class="fsum" role="group" aria-label="${esc(t('typeFilter'))}"${types.length ? '' : ' hidden'}>${filterSum(types)}</div>
+  <div class="fsum ssum"${dexSort() ? '' : ' hidden'}>${sortSum()}</div>
   <div class="dexOut"></div>`;
   const inp = v.sc.querySelector('input');
   let deb;
@@ -47,9 +68,19 @@ function renderDex(v) {
     filter: () => openTypeFilter(v.state.types, 2, refresh),
     untype: (b) => { v.state.types = v.state.types.filter((x) => x !== +b.dataset.t); refresh(); },
     clearf: () => { v.state.types = []; refresh(); },
+    sort: () => openDexSort(resort),
+    unsort: () => { store.set('dexsort', ''); resort(); },
+  };
+  const resort = () => {
+    v.sc.querySelector('[data-act=sort]').outerHTML = sortBtn(dexSort());
+    const ss = v.sc.querySelector('.ssum');
+    ss.innerHTML = sortSum();
+    ss.hidden = !dexSort();
+    dexList(v);
   };
   dexList(v);
 }
+const sortSum = () => (dexSort() && sortKeys().includes(dexSort()) ? `<button class="chip on" data-act="unsort" aria-label="${esc(t('reset'))}: ${esc(sortName(dexSort()))}">${ICON.sort}${esc(t('sortedBy', sortName(dexSort())))}${ICON.x}</button>` : '');
 function searchOthers(v) {
   const q = norm(v.state.q || ''), lim = 5, out = [];
   const add = (title, rows) => { if (rows.length) out.push(`<h3 class="sh">${esc(title)}<b>${rows.length > lim ? `${lim} / ${rows.length}` : rows.length}</b></h3><div class="list">${rows.slice(0, lim).join('')}</div>`); };
@@ -99,14 +130,20 @@ function dexList(v) {
     for (let s = 1; s < SP.length; s++) if (ok(s, s)) rows.push([s, s]);
     groups.push(['', rows]);
   }
-  const w = mode === 'regional' ? 3 : 4;
+  const w = mode === 'regional' ? 3 : 4, sk = sortKeys().includes(dexSort()) ? dexSort() : '';
+  if (sk) { // one list from the strongest down; the number column keeps each Pokémon's own number
+    const all = [], once = new Set();
+    for (const [, rows, gw] of groups) for (const r of rows) if (!once.has(r[1]) && once.add(r[1])) all.push([r[0], r[1], sortVal(SP[r[1]].forms[0], sk), gw]);
+    all.sort((a, b) => b[2] - a[2] || a[0] - b[0]);
+    groups.splice(0, groups.length, ['', all]);
+  }
   let total = 0;
   let html = groups.map(([name, rows, ww]) => {
     total += rows.length;
-    return `${name ? `<h3 class="sh">${esc(name)}<b>${rows.length}</b></h3>` : ''}<div class="list">${rows.map(([n, s]) => {
+    return `${name ? `<h3 class="sh">${esc(name)}<b>${rows.length}</b></h3>` : ''}<div class="list">${rows.map(([n, s, sv, rw]) => {
       const m = MON.get(SP[s].forms[0]);
       const mk = mks[s];
-      return `<button class="row${(mode === 'national' || ww) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, ww || w)}</span>${spr(m.pid, 58, mk === 2)}<span class="nm">${esc(spName(s))}${mk ? `<span class="mk${mk === 2 ? ' sh' : ''}" aria-label="${esc(t(mk === 2 ? 'markShiny' : 'markCaught'))}">${mk === 2 ? '✦' : '✓'}</span>` : ''}</span>${pills(typesOf(m), 'sm')}</button>`;
+      return `<button class="row${(mode === 'national' || ww || rw) && !inGame(s) ? ' out' : ''}" data-pid="${m.pid}"><span class="num">#${pad(n, rw || ww || w)}</span>${spr(m.pid, 58, mk === 2)}<span class="nm">${esc(spName(s))}${mk ? `<span class="mk${mk === 2 ? ' sh' : ''}" aria-label="${esc(t(mk === 2 ? 'markShiny' : 'markCaught'))}">${mk === 2 ? '✦' : '✓'}</span>` : ''}</span>${pills(typesOf(m), 'sm')}${sk ? `<b class="sval">${sv}</b>` : ''}</button>`;
     }).join('')}</div>`;
   }).join('');
   const nb = cs ? nextBoss() : -1;

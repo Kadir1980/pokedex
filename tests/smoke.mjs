@@ -644,6 +644,22 @@ const tests = [
     expect(!/ used .+!/.test(log), 'English lines left in the battle log');
     return p;
   }],
+  ['Pokédex sorts by a base stat, strongest first', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: {} } });
+    const v = top(p, 'dex');
+    await v.locator('[data-act=sort]').click();
+    await p.locator('#sheetBody [data-k="5"]').click();
+    await p.waitForTimeout(300);
+    const vals = await v.locator('.row .sval').evaluateAll((e) => e.slice(0, 30).map((x) => +x.textContent));
+    expect(vals.length === 30 && vals.every((x, i) => !i || x <= vals[i - 1]), 'not sorted by Speed: ' + vals.join(','));
+    const names = await v.locator('.row .nm').evaluateAll((e) => e.map((x) => x.textContent));
+    expect(new Set(names).size === names.length, 'a Pokémon is listed twice');
+    expect((await textOf(p, 'dex')).includes('Sorted by Speed'), 'no sort chip');
+    await v.locator('[data-act=unsort]').click();
+    await p.waitForTimeout(300);
+    expect(await v.locator('.row .sval').count() === 0, 'sorting did not reset');
+    return p;
+  }],
   ['every game loads', async (b) => {
     const p = await page(b);
     const games = ['rb', 'y', 'gs', 'c', 'rs', 'e', 'frlg', 'dp', 'pt', 'hgss', 'bw', 'b2w2', 'xy', 'oras', 'sm', 'usum', 'lgpe', 'swsh', 'bdsp', 'pla', 'sv', 'za'];
