@@ -22,6 +22,7 @@ async function bFinish(v) {
 function bResult(v) {
   const st = v.state, el = v.sc.querySelector('.bctl');
   if (st.rc) rcRecord(st);
+  if (st.fr) { frRecord(st); if (el) frResult(v, el); return; }
   if (!el) return;
   if (st.over === 'error') { el.innerHTML = `<div class="brow"><button class="btn" data-act="bsetup">${esc(t('battleOther'))}</button></div>`; return; }
   const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;

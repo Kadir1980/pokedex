@@ -72,6 +72,7 @@ function startFight(v, replay, simMsg) {
       return;
     }
     if (m.t !== 'log') return;
+    if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
     // like the games, the opponent sends out first
     if (!st.lead) {

@@ -1,0 +1,183 @@
+/* ---------------- Battle Frontier ---------------- */
+:root{--frgold:#C98A0C;--frgoldink:#7A5200}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--frgold:#E8B13A;--frgoldink:#F3C96A}}
+:root[data-theme=dark]{--frgold:#E8B13A;--frgoldink:#F3C96A}
+
+/* badges: a gem in the leader's type colour; empty slots stay faint */
+.frgem{display:inline-block;flex:none;width:17px;height:19px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--fill)}
+.frgem.on{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#fff) 0 30%,var(--tc) 31% 70%,color-mix(in srgb,var(--tc) 75%,#000) 71%)}
+.frgem.big{width:44px;height:50px}
+
+/* the start of the Frontier */
+.frhero{margin:6px var(--gy) 0 var(--gx);padding:18px 18px 16px;border-radius:20px;background:linear-gradient(160deg,#1C2550,#0E1430);color:#fff}
+.frhgems{display:flex;gap:6px;margin-bottom:14px}
+.frhero b{display:block;font:800 21px/1.2 var(--round)}
+.frhero p{margin:6px 0 0;font:500 14.5px/1.4 var(--sans);color:rgba(255,255,255,.82)}
+.frregs .lrow{gap:12px;min-height:64px}
+.frace{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--tc) 20%,var(--cell));overflow:hidden}
+.frregs .grow{font:600 17px/1.2 var(--round)}
+.frwon{display:inline-flex;width:16px;height:16px;margin-left:6px;vertical-align:-2px;color:var(--frgold)}
+.frwon svg,.frcrown svg{width:100%;height:100%}
+.frseg{margin-top:0}
+.frseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.frseg button svg{width:12px;height:12px;flex:none}
+.frseg button:disabled{opacity:.45}
+.frgo{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.frgo .btn{width:100%}
+.frhow{padding:6px 0}
+.frhw{display:flex;align-items:flex-start;gap:12px;padding:9px 16px;font:500 15px/1.35 var(--sans)}
+.frhi{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--fill);color:var(--accent)}
+.frhi svg{width:18px;height:18px}
+.frhof .lrow{align-items:flex-start;padding-top:10px;padding-bottom:10px}
+.frhof .grow b{font:700 16px/1.2 var(--round)}
+.frhofteam{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+.frhofteam>span{position:relative}
+.frhofteam em,.frmon .frlv{position:absolute;right:0;bottom:2px;min-width:20px;padding:1px 4px;border-radius:7px;background:var(--cell);box-shadow:0 0 0 1px var(--line);font:700 10.5px/1.2 var(--round);font-style:normal;text-align:center;color:var(--ink2)}
+
+/* ranks */
+.frrank{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font:700 11.5px/1 var(--sans);color:#fff;background:#5C6370;vertical-align:1px}
+.frrank.r1{background:#B85E0A}.frrank.r2{background:#B8280A}.frrank.r3{background:#6B3FA0}
+
+/* the strip at the top of a run */
+.frbar{margin:4px var(--gy) 0 var(--gx);padding:12px 14px;border-radius:16px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line)}
+.frtop{display:flex;align-items:center;gap:8px}
+.frtop>b{font:750 17px/1.2 var(--round)}
+.frbp,.frbpinl{display:inline-flex;align-items:center;gap:4px;font:750 16px/1 var(--round);color:var(--frgoldink)}
+.frbp svg,.frbpinl svg,.frcoin svg{width:20px;height:20px;color:var(--frgold);--frcoinink:#fff6d8}
+.frbpinl{font-size:13px}
+.frbpinl svg{width:15px;height:15px}
+.frtrack{display:flex;align-items:center;gap:5px;margin-top:10px}
+.frgems{display:flex;gap:4px}
+.frsep{width:1px;height:16px;margin:0 3px;background:var(--line)}
+.frpips{display:flex;gap:5px}
+.frpip{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--fill)}
+.frpip.on{background:var(--ink2)}
+.frpip.now,.frcrown.now{box-shadow:0 0 0 2px var(--accent)}
+.frcrown{display:inline-flex;width:22px;height:22px;margin-left:3px;padding:2px;border-radius:7px;color:var(--ink3);opacity:.55}
+.frcrown.on{color:var(--frgold);opacity:1}
+.frcrown.now{opacity:1;color:var(--accent)}
+
+/* the party */
+.frparty{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 var(--gy) 0 var(--gx)}
+.frmon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:4px 3px 6px;border-radius:12px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line)}
+.frmon .spr{max-width:100%}
+.frmon .frlv{top:3px;right:3px;bottom:auto}
+.frmon .frhp{width:calc(100% - 8px)}
+.frmon.down .spr{filter:grayscale(1);opacity:.4}
+.frmon.empty{align-self:stretch;min-height:76px;background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
+.frhp{display:block;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}
+.frhp i{display:block;height:100%;border-radius:3px}
+.frdown{color:var(--bad);font-weight:650}
+
+/* choosing: numbered picks */
+.frord{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font:750 13px/1 var(--round);color:#fff}
+.lrow.on .frord{background:var(--accent);box-shadow:none}
+.frdraft .lrow,.frpicks .lrow{gap:10px;align-items:center}
+.frdraft .lrow.on,.frpicks .lrow.on{background:color-mix(in srgb,var(--accent) 7%,var(--cell))}
+.frdraft .grow b,.frpicks .grow b{display:block;font-weight:650}
+.frset,.frmv{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.frset .iti{vertical-align:-3px;margin-right:2px}
+.frl{font:600 13px/1 var(--round);color:var(--ink3)}
+.frpicks .frhp{width:110px;margin:5px 0 3px}
+.frpicks small.frmt{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--ink2)}
+.frmt .good{color:var(--good);font-weight:650}.frmt .bad{color:var(--bad);font-weight:650}
+.frpicks .lrow.down{opacity:.5}
+.frlead{margin-top:0}
+.frquit{display:block;margin:6px auto 0;color:var(--ink3)}
+.frwarn{color:var(--bad)}
+
+/* the doors */
+.frdoors{display:flex;flex-direction:column;gap:10px;margin:0 var(--gy) 0 var(--gx)}
+.frdoor,.frfoe{display:flex;flex-direction:column;width:100%;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 16%,var(--cell)),var(--cell) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 35%,var(--line));text-align:left;overflow:hidden}
+.frdh,.frfh{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px}
+.frdh .tav,.frfh .tav{border-radius:14px}
+.frdh small,.frfh small{display:block;font:600 12px/1.2 var(--sans);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.frdh b,.frfh b{display:block;margin:1px 0 5px;font:800 20px/1.15 var(--round)}
+.frdm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font:600 13px/1.2 var(--sans);color:var(--ink2)}
+.frany{font-weight:650}
+.frdh>svg{flex:none;width:18px;height:18px;color:var(--ink3)}
+.frbonus{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:.5px solid color-mix(in srgb,var(--tc) 30%,var(--line));font:600 14px/1.25 var(--sans);color:var(--ink)}
+.frbonus.sm{padding:0;border:0;font-size:12.5px;color:var(--ink2)}
+.frbi{flex:none;display:grid;place-items:center;width:22px;height:22px;color:var(--frgold)}
+.frbi svg{width:20px;height:20px}
+.frbonus.sm .frbi{width:16px;height:16px}
+.frbonus.sm .frbi svg{width:15px;height:15px}
+.frbi .iti{width:22px!important;height:22px!important}
+.frft{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 12px}
+.frfm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 8px;border-radius:12px;background:color-mix(in srgb,var(--cell) 75%,transparent)}
+.frfm em{font:700 12px/1 var(--round);font-style:normal;color:var(--ink2)}
+.frfoe{margin:12px var(--gy) 0 var(--gx);width:auto}
+
+/* rewards */
+.frwin{padding:4px 0}
+.frbadge,.frgain{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.frbadge{border-bottom:.5px solid var(--line)}
+.frbadge b{display:block;font:750 18px/1.2 var(--round)}
+.frbadge small{color:var(--ink2);font-size:13px}
+.frgain{font:600 15px/1.3 var(--sans);padding-top:8px;padding-bottom:8px}
+.frcoin{flex:none;display:grid;place-items:center;width:28px;height:28px}
+.frcoin svg{width:24px;height:24px}
+.frgain .frbi{width:28px;height:28px}
+.frlvs{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:6px 12px 10px;border-top:.5px solid var(--line)}
+.frlvup{display:flex;align-items:center;gap:4px;min-width:0}
+.frlvup>span{min-width:0}
+.frlvup b{display:block;font:650 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frlvup small{font:600 12.5px/1.2 var(--round);color:var(--ink2)}
+.frlvup em{font-style:normal;color:var(--good);font-weight:800}
+.frcards{display:flex;flex-direction:column;gap:10px;margin:0 var(--gy) 0 var(--gx)}
+.frcard{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 14px;border-radius:18px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.04);text-align:left;transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+.frcard:active{transform:scale(.97);transition:transform .08s ease-out}
+.frcard b{display:block;font:750 17px/1.2 var(--round)}
+.frcard small{display:block;margin-top:3px;font:500 13.5px/1.35 var(--sans);color:var(--ink2)}
+.frci{flex:none;display:grid;place-items:center;min-width:56px;height:56px;padding:0 4px;border-radius:15px;background:var(--fill)}
+.frci.sm{min-width:44px;height:44px;border-radius:12px}
+.frcard.k-recruit{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,var(--line))}
+.frcard.k-recruit .frci{background:color-mix(in srgb,var(--accent) 12%,var(--cell));min-width:76px}
+.frcteam{display:grid;grid-template-columns:1fr 1fr;margin:-4px}
+.frcteam .spr{width:34px!important;height:34px!important}
+.frcard.k-revive .frci,.frcard.k-potion .frci,.frcard.k-hyper .frci{background:color-mix(in srgb,var(--good) 14%,var(--cell))}
+.frcard.k-candy .frci,.frcard.k-exp .frci{background:color-mix(in srgb,#8E5BD6 16%,var(--cell))}
+.frcard.k-bp .frci{background:color-mix(in srgb,var(--frgold) 18%,var(--cell))}
+.frtm{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tc);color:var(--tx);font:850 14px/1 var(--round);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.frtm.sm{width:34px;height:34px;font-size:12px}
+.frgo .btn svg{width:18px;height:18px;margin-right:6px;color:var(--frgold)}
+
+/* the Pokémon Center */
+.frcenter{display:flex;align-items:center;gap:14px;margin:12px var(--gy) 0 var(--gx);padding:14px 16px}
+.frcenter b{display:block;font:700 16px/1.3 var(--round)}
+.frcenter small{color:var(--ink2);font-size:13px}
+.frcross{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E3350D;color:#fff}
+.frcross svg{width:24px;height:24px}
+.frshop .lrow{gap:12px}
+.frbuy{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:64px;height:34px;padding:0 12px;border-radius:17px;background:color-mix(in srgb,var(--frgold) 18%,var(--cell));color:var(--frgoldink);font:750 15px/1 var(--round);justify-content:center}
+.frbuy svg{width:17px;height:17px;color:var(--frgold)}
+.frbuy:disabled{background:var(--fill);color:var(--ink3)}
+.frbuy:disabled svg{color:var(--ink3)}
+
+/* the end */
+.frover{display:flex;align-items:center;gap:14px;margin:6px var(--gy) 0 var(--gx);padding:14px 16px}
+.frover b{display:block;font:750 18px/1.25 var(--round)}
+.frover small{display:block;margin:2px 0 6px;color:var(--ink2);font-size:13.5px}
+.frstats{display:flex;gap:8px;margin:12px var(--gy) 0 var(--gx)}
+.frstats span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;background:var(--cell);font-size:12.5px;color:var(--ink2)}
+.frstats b{font:750 20px/1.1 var(--round);color:var(--ink)}
+.frhofbig{margin:6px var(--gy) 0 var(--gx);padding:18px 14px 16px;border-radius:22px;background:radial-gradient(120% 80% at 50% 0,#3B2A08,#14100A 70%);color:#fff;text-align:center}
+.frhofsh{display:flex;flex-direction:column;align-items:center;gap:2px}
+.frhofsh svg{width:40px;height:40px;color:#F3C64A;filter:drop-shadow(0 2px 8px rgba(243,198,74,.45))}
+.frhofsh b{font:850 22px/1.2 var(--round)}
+.frhofsh small{font:650 13px/1 var(--sans);color:#E9D9A8}
+.frhofgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.frhofm{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;border-radius:16px;background:rgba(255,255,255,.07)}
+.frhofm .art{width:84px;height:84px}
+.frhofm b{font:700 13.5px/1.2 var(--round);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frhofm small{font:650 12px/1 var(--round);color:#E9D9A8}
+.frunlock{color:var(--frgoldink);font-weight:650}
+
+/* one Pokémon of the party */
+.frms{display:flex;align-items:center;gap:12px;padding:4px 16px 12px}
+.frms .grow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.frms b{font:800 22px/1.15 var(--round)}
+.frms .frhp{width:160px}
+.frms small{color:var(--ink2);font-size:13px}
+.frsheetmon .frhp{width:110px;margin-top:5px}
+.frrec .grow b,.frsheetmon .grow b{display:block;font-weight:650}

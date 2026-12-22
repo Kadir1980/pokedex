@@ -25,6 +25,7 @@ styles/battle-overview.css
 styles/filter.css
 styles/team-vs-trainers.css
 styles/items.css
+styles/frontier.css
 styles/motion.css
 
 js/core/helpers.js
@@ -52,6 +53,9 @@ js/features/battle/field-state.js
 js/features/battle/fight.js
 js/features/battle/controls.js
 js/features/battle/random-challenge.js
+js/features/frontier/strings.js
+js/features/frontier/run.js
+js/features/frontier/page.js
 js/features/quiz.js
 js/features/daily.js
 js/features/pokedex/list.js

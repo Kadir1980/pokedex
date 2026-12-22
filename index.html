@@ -1439,6 +1439,189 @@ button.ckrk{min-height:30px}
 .slot .sit{position:absolute;left:38px;top:calc(50% + 6px);line-height:0}
 .lrow small.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:370px){.row .num{width:38px}.tp{min-width:56px}.mhead,.mrow{grid-template-columns:34px minmax(0,1fr) 32px 32px 26px}}
+/* ---------------- Battle Frontier ---------------- */
+:root{--frgold:#C98A0C;--frgoldink:#7A5200}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--frgold:#E8B13A;--frgoldink:#F3C96A}}
+:root[data-theme=dark]{--frgold:#E8B13A;--frgoldink:#F3C96A}
+
+/* badges: a gem in the leader's type colour; empty slots stay faint */
+.frgem{display:inline-block;flex:none;width:17px;height:19px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--fill)}
+.frgem.on{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#fff) 0 30%,var(--tc) 31% 70%,color-mix(in srgb,var(--tc) 75%,#000) 71%)}
+.frgem.big{width:44px;height:50px}
+
+/* the start of the Frontier */
+.frhero{margin:6px var(--gy) 0 var(--gx);padding:18px 18px 16px;border-radius:20px;background:linear-gradient(160deg,#1C2550,#0E1430);color:#fff}
+.frhgems{display:flex;gap:6px;margin-bottom:14px}
+.frhero b{display:block;font:800 21px/1.2 var(--round)}
+.frhero p{margin:6px 0 0;font:500 14.5px/1.4 var(--sans);color:rgba(255,255,255,.82)}
+.frregs .lrow{gap:12px;min-height:64px}
+.frace{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--tc) 20%,var(--cell));overflow:hidden}
+.frregs .grow{font:600 17px/1.2 var(--round)}
+.frwon{display:inline-flex;width:16px;height:16px;margin-left:6px;vertical-align:-2px;color:var(--frgold)}
+.frwon svg,.frcrown svg{width:100%;height:100%}
+.frseg{margin-top:0}
+.frseg button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.frseg button svg{width:12px;height:12px;flex:none}
+.frseg button:disabled{opacity:.45}
+.frgo{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.frgo .btn{width:100%}
+.frhow{padding:6px 0}
+.frhw{display:flex;align-items:flex-start;gap:12px;padding:9px 16px;font:500 15px/1.35 var(--sans)}
+.frhi{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--fill);color:var(--accent)}
+.frhi svg{width:18px;height:18px}
+.frhof .lrow{align-items:flex-start;padding-top:10px;padding-bottom:10px}
+.frhof .grow b{font:700 16px/1.2 var(--round)}
+.frhofteam{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+.frhofteam>span{position:relative}
+.frhofteam em,.frmon .frlv{position:absolute;right:0;bottom:2px;min-width:20px;padding:1px 4px;border-radius:7px;background:var(--cell);box-shadow:0 0 0 1px var(--line);font:700 10.5px/1.2 var(--round);font-style:normal;text-align:center;color:var(--ink2)}
+
+/* ranks */
+.frrank{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font:700 11.5px/1 var(--sans);color:#fff;background:#5C6370;vertical-align:1px}
+.frrank.r1{background:#B85E0A}.frrank.r2{background:#B8280A}.frrank.r3{background:#6B3FA0}
+
+/* the strip at the top of a run */
+.frbar{margin:4px var(--gy) 0 var(--gx);padding:12px 14px;border-radius:16px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line)}
+.frtop{display:flex;align-items:center;gap:8px}
+.frtop>b{font:750 17px/1.2 var(--round)}
+.frbp,.frbpinl{display:inline-flex;align-items:center;gap:4px;font:750 16px/1 var(--round);color:var(--frgoldink)}
+.frbp svg,.frbpinl svg,.frcoin svg{width:20px;height:20px;color:var(--frgold);--frcoinink:#fff6d8}
+.frbpinl{font-size:13px}
+.frbpinl svg{width:15px;height:15px}
+.frtrack{display:flex;align-items:center;gap:5px;margin-top:10px}
+.frgems{display:flex;gap:4px}
+.frsep{width:1px;height:16px;margin:0 3px;background:var(--line)}
+.frpips{display:flex;gap:5px}
+.frpip{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--fill)}
+.frpip.on{background:var(--ink2)}
+.frpip.now,.frcrown.now{box-shadow:0 0 0 2px var(--accent)}
+.frcrown{display:inline-flex;width:22px;height:22px;margin-left:3px;padding:2px;border-radius:7px;color:var(--ink3);opacity:.55}
+.frcrown.on{color:var(--frgold);opacity:1}
+.frcrown.now{opacity:1;color:var(--accent)}
+
+/* the party */
+.frparty{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 var(--gy) 0 var(--gx)}
+.frmon{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:4px 3px 6px;border-radius:12px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line)}
+.frmon .spr{max-width:100%}
+.frmon .frlv{top:3px;right:3px;bottom:auto}
+.frmon .frhp{width:calc(100% - 8px)}
+.frmon.down .spr{filter:grayscale(1);opacity:.4}
+.frmon.empty{align-self:stretch;min-height:76px;background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
+.frhp{display:block;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}
+.frhp i{display:block;height:100%;border-radius:3px}
+.frdown{color:var(--bad);font-weight:650}
+
+/* choosing: numbered picks */
+.frord{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);font:750 13px/1 var(--round);color:#fff}
+.lrow.on .frord{background:var(--accent);box-shadow:none}
+.frdraft .lrow,.frpicks .lrow{gap:10px;align-items:center}
+.frdraft .lrow.on,.frpicks .lrow.on{background:color-mix(in srgb,var(--accent) 7%,var(--cell))}
+.frdraft .grow b,.frpicks .grow b{display:block;font-weight:650}
+.frset,.frmv{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.frset .iti{vertical-align:-3px;margin-right:2px}
+.frl{font:600 13px/1 var(--round);color:var(--ink3)}
+.frpicks .frhp{width:110px;margin:5px 0 3px}
+.frpicks small.frmt{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:var(--ink2)}
+.frmt .good{color:var(--good);font-weight:650}.frmt .bad{color:var(--bad);font-weight:650}
+.frpicks .lrow.down{opacity:.5}
+.frlead{margin-top:0}
+.frquit{display:block;margin:6px auto 0;color:var(--ink3)}
+.frwarn{color:var(--bad)}
+
+/* the doors */
+.frdoors{display:flex;flex-direction:column;gap:10px;margin:0 var(--gy) 0 var(--gx)}
+.frdoor,.frfoe{display:flex;flex-direction:column;width:100%;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 16%,var(--cell)),var(--cell) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 35%,var(--line));text-align:left;overflow:hidden}
+.frdh,.frfh{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px}
+.frdh .tav,.frfh .tav{border-radius:14px}
+.frdh small,.frfh small{display:block;font:600 12px/1.2 var(--sans);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.frdh b,.frfh b{display:block;margin:1px 0 5px;font:800 20px/1.15 var(--round)}
+.frdm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font:600 13px/1.2 var(--sans);color:var(--ink2)}
+.frany{font-weight:650}
+.frdh>svg{flex:none;width:18px;height:18px;color:var(--ink3)}
+.frbonus{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:.5px solid color-mix(in srgb,var(--tc) 30%,var(--line));font:600 14px/1.25 var(--sans);color:var(--ink)}
+.frbonus.sm{padding:0;border:0;font-size:12.5px;color:var(--ink2)}
+.frbi{flex:none;display:grid;place-items:center;width:22px;height:22px;color:var(--frgold)}
+.frbi svg{width:20px;height:20px}
+.frbonus.sm .frbi{width:16px;height:16px}
+.frbonus.sm .frbi svg{width:15px;height:15px}
+.frbi .iti{width:22px!important;height:22px!important}
+.frft{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 12px}
+.frfm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 8px;border-radius:12px;background:color-mix(in srgb,var(--cell) 75%,transparent)}
+.frfm em{font:700 12px/1 var(--round);font-style:normal;color:var(--ink2)}
+.frfoe{margin:12px var(--gy) 0 var(--gx);width:auto}
+
+/* rewards */
+.frwin{padding:4px 0}
+.frbadge,.frgain{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.frbadge{border-bottom:.5px solid var(--line)}
+.frbadge b{display:block;font:750 18px/1.2 var(--round)}
+.frbadge small{color:var(--ink2);font-size:13px}
+.frgain{font:600 15px/1.3 var(--sans);padding-top:8px;padding-bottom:8px}
+.frcoin{flex:none;display:grid;place-items:center;width:28px;height:28px}
+.frcoin svg{width:24px;height:24px}
+.frgain .frbi{width:28px;height:28px}
+.frlvs{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:6px 12px 10px;border-top:.5px solid var(--line)}
+.frlvup{display:flex;align-items:center;gap:4px;min-width:0}
+.frlvup>span{min-width:0}
+.frlvup b{display:block;font:650 14px/1.2 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frlvup small{font:600 12.5px/1.2 var(--round);color:var(--ink2)}
+.frlvup em{font-style:normal;color:var(--good);font-weight:800}
+.frcards{display:flex;flex-direction:column;gap:10px;margin:0 var(--gy) 0 var(--gx)}
+.frcard{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 14px;border-radius:18px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.04);text-align:left;transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+.frcard:active{transform:scale(.97);transition:transform .08s ease-out}
+.frcard b{display:block;font:750 17px/1.2 var(--round)}
+.frcard small{display:block;margin-top:3px;font:500 13.5px/1.35 var(--sans);color:var(--ink2)}
+.frci{flex:none;display:grid;place-items:center;min-width:56px;height:56px;padding:0 4px;border-radius:15px;background:var(--fill)}
+.frci.sm{min-width:44px;height:44px;border-radius:12px}
+.frcard.k-recruit{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,var(--line))}
+.frcard.k-recruit .frci{background:color-mix(in srgb,var(--accent) 12%,var(--cell));min-width:76px}
+.frcteam{display:grid;grid-template-columns:1fr 1fr;margin:-4px}
+.frcteam .spr{width:34px!important;height:34px!important}
+.frcard.k-revive .frci,.frcard.k-potion .frci,.frcard.k-hyper .frci{background:color-mix(in srgb,var(--good) 14%,var(--cell))}
+.frcard.k-candy .frci,.frcard.k-exp .frci{background:color-mix(in srgb,#8E5BD6 16%,var(--cell))}
+.frcard.k-bp .frci{background:color-mix(in srgb,var(--frgold) 18%,var(--cell))}
+.frtm{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tc);color:var(--tx);font:850 14px/1 var(--round);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.frtm.sm{width:34px;height:34px;font-size:12px}
+.frgo .btn svg{width:18px;height:18px;margin-right:6px;color:var(--frgold)}
+
+/* the Pokémon Center */
+.frcenter{display:flex;align-items:center;gap:14px;margin:12px var(--gy) 0 var(--gx);padding:14px 16px}
+.frcenter b{display:block;font:700 16px/1.3 var(--round)}
+.frcenter small{color:var(--ink2);font-size:13px}
+.frcross{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E3350D;color:#fff}
+.frcross svg{width:24px;height:24px}
+.frshop .lrow{gap:12px}
+.frbuy{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:64px;height:34px;padding:0 12px;border-radius:17px;background:color-mix(in srgb,var(--frgold) 18%,var(--cell));color:var(--frgoldink);font:750 15px/1 var(--round);justify-content:center}
+.frbuy svg{width:17px;height:17px;color:var(--frgold)}
+.frbuy:disabled{background:var(--fill);color:var(--ink3)}
+.frbuy:disabled svg{color:var(--ink3)}
+
+/* the end */
+.frover{display:flex;align-items:center;gap:14px;margin:6px var(--gy) 0 var(--gx);padding:14px 16px}
+.frover b{display:block;font:750 18px/1.25 var(--round)}
+.frover small{display:block;margin:2px 0 6px;color:var(--ink2);font-size:13.5px}
+.frstats{display:flex;gap:8px;margin:12px var(--gy) 0 var(--gx)}
+.frstats span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;background:var(--cell);font-size:12.5px;color:var(--ink2)}
+.frstats b{font:750 20px/1.1 var(--round);color:var(--ink)}
+.frhofbig{margin:6px var(--gy) 0 var(--gx);padding:18px 14px 16px;border-radius:22px;background:radial-gradient(120% 80% at 50% 0,#3B2A08,#14100A 70%);color:#fff;text-align:center}
+.frhofsh{display:flex;flex-direction:column;align-items:center;gap:2px}
+.frhofsh svg{width:40px;height:40px;color:#F3C64A;filter:drop-shadow(0 2px 8px rgba(243,198,74,.45))}
+.frhofsh b{font:850 22px/1.2 var(--round)}
+.frhofsh small{font:650 13px/1 var(--sans);color:#E9D9A8}
+.frhofgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.frhofm{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;border-radius:16px;background:rgba(255,255,255,.07)}
+.frhofm .art{width:84px;height:84px}
+.frhofm b{font:700 13.5px/1.2 var(--round);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frhofm small{font:650 12px/1 var(--round);color:#E9D9A8}
+.frunlock{color:var(--frgoldink);font-weight:650}
+
+/* one Pokémon of the party */
+.frms{display:flex;align-items:center;gap:12px;padding:4px 16px 12px}
+.frms .grow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.frms b{font:800 22px/1.15 var(--round)}
+.frms .frhp{width:160px}
+.frms small{color:var(--ink2);font-size:13px}
+.frsheetmon .frhp{width:110px;margin-top:5px}
+.frrec .grow b,.frsheetmon .grow b{display:block;font-weight:650}
 /* motion: depth between pages, soft press feedback, sheets, tab and content fades, loading placeholders.
    Last in the styles so it can refine the parts above; prefers-reduced-motion (base.css) turns it all off. */
 
@@ -3672,6 +3855,7 @@ const engineSets = (tm, gid) => tm.mons.map((mb) => ({ ...memberSet(tm.game === 
 const playerName = (n) => String(n || t('bFoeTeam')).replace(/[|\n,]/g, ' ').trim().slice(0, 18) || t('bFoeTeam');
 function battleMsg(v, myTeam) {
   if (v.state.rc) return rcMsg(v.state); // the Red challenge
+  if (v.state.fr) return frMsg(v.state); // the Battle Frontier
   const st = v.state, tm = teamById(myTeam || st.team), b = st.foeB, gd = st.foeD || GD;
   const foeTm = st.foe && st.foe[0] === 'team' ? teamById(st.foe[1]) : null;
   if (tm && foeTm) {
@@ -4100,6 +4284,7 @@ const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 const bAniUrl = (pid, side, shiny) => `${BANI}${sideOf(side) === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
 const BANI_BAD = new Set();
 function bShiny(v, side, pid) {
+  if (v.state.fr) return frShinyIn(side, pid); // the Battle Frontier keeps its own Pokémon
   if (sideOf(side) !== 'p1') return false;
   const tm = teamById(v.state.team);
   return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));
@@ -4690,6 +4875,7 @@ function startFight(v, replay, simMsg) {
       return;
     }
     if (m.t !== 'log') return;
+    if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
     // like the games, the opponent sends out first
     if (!st.lead) {
@@ -4898,6 +5084,7 @@ async function bFinish(v) {
 function bResult(v) {
   const st = v.state, el = v.sc.querySelector('.bctl');
   if (st.rc) rcRecord(st);
+  if (st.fr) { frRecord(st); if (el) frResult(v, el); return; }
   if (!el) return;
   if (st.over === 'error') { el.innerHTML = `<div class="brow"><button class="btn" data-act="bsetup">${esc(t('battleOther'))}</button></div>`; return; }
   const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
@@ -5207,8 +5394,8 @@ const rcAttackTypes = (gen) => Array.from({ length: 18 }, (_, k) => k + 1).filte
 // Six different Pokémon, each with one of its sets, picked at random but balanced the way Showdown's random battles
 // are: at most 2 of a type, no type pairing twice (no two plain Normal types), at most 3 weak to the same attacking
 // type and only one 4x weak to it. If the pool runs out first (a small pool with legends off), the rest fill freely.
-function rcRoll(data, f) {
-  const leg = store.get('redch.leg', false), gen = gameById(f.g).gen, atk = rcAttackTypes(gen);
+function rcRoll(data, f, leg = store.get('redch.leg', false), n = 6) {
+  const gen = gameById(f.g).gen, atk = rcAttackTypes(gen);
   const pool = Object.keys(data.p).map(Number).filter((pid) => MON.has(pid) && MON.get(pid).sid <= f.max && (leg || !data.p[pid].l));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const team = [], sids = new Set(), perType = {}, combos = new Set(), weak = {}, weak4 = {};
@@ -5228,30 +5415,33 @@ function rcRoll(data, f) {
     atk.forEach((t, k) => { if (info.mult[k] > 1) weak[t] = (weak[t] || 0) + 1; if (info.mult[k] >= 4) weak4[t] = 1; });
   };
   for (const pid of pool) {
-    if (team.length >= 6) break;
+    if (team.length >= n) break;
     if (sids.has(MON.get(pid).sid)) continue; // one Rotom, one Landorus
     const sets = data.p[pid].s, set = sets[Math.floor(Math.random() * sets.length)], info = fits(pid, set);
     if (info) add(pid, set, info);
   }
   for (const pid of pool) {
-    if (team.length >= 6) break;
+    if (team.length >= n) break;
     if (!sids.has(MON.get(pid).sid)) add(pid, data.p[pid].s[0], null);
   }
   return { f: f.k, team, tries: 0, won: false };
 }
 const rcCur = (f = rcFight()) => store.get(rcKey(f, 'cur'), null);
 const rcStats = (f = rcFight()) => Object.assign({ w: 0, l: 0, s: 0 }, store.get(rcKey(f, 'stats'), {}));
+// a random-battle set ({m, i, a, v, t}) as the engine wants it; hp: share of max HP to start with (Battle Frontier)
+function rcSetMsg(pid, x, level, gen, hp) {
+  const ivs = six(31), m = MON.get(pid);
+  if (x.v) BSTAT.forEach((k, i) => { ivs[k] = x.v[i]; });
+  const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level, moves: x.m.map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 ? (ABIL.get(x.a) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: 'Hardy', ivs, evs: six(84), tera: gen >= 9 && x.t ? (TYPE.get(x.t) || {}).name : undefined, pid };
+  if (hp != null && hp < 1) o.hp = hp;
+  return o;
+}
 // the battle: your team and the trainer's at level 100, with the rules of the trainer's game
 function rcMsg(st) {
   const f = rcFight(), cur = rcCur(f), b = st.foeB;
   if (!cur || !b || st.foeK !== f.k) return null;
   const gen = gameById(f.g).gen;
-  const p1 = cur.team.map((x) => {
-    const ivs = six(31);
-    if (x.v) BSTAT.forEach((k, i) => { ivs[k] = x.v[i]; });
-    const m = MON.get(x.pid);
-    return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: 100, moves: x.m.map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 ? (ABIL.get(x.a) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: 'Hardy', ivs, evs: six(84), tera: gen >= 9 && x.t ? (TYPE.get(x.t) || {}).name : undefined, pid: x.pid };
-  });
+  const p1 = cur.team.map((x) => rcSetMsg(x.pid, x, 100, gen));
   // the trainer at full strength too: perfect IVs and the same spread as yours
   const p2 = bossTeam(b).map((p) => ({ ...bossSet([p[0], 100, ...p.slice(2)], b, st.foeD), ivs: six(31), evs: six(84), pid: p[0] }));
   return { format: battleFormat(f.g), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };
@@ -5337,6 +5527,1063 @@ function rcPicker(v) {
     const y = v.sc.scrollTop;
     v.render();
     v.sc.scrollTop = y;
+  });
+}
+/* ---------------- Battle Frontier: text ---------------- */
+Object.assign(T.en, {
+  frTitle: 'Battle Frontier', frSub: 'A roguelike run through a League', frHomeGo: (r, s) => `${r}: ${s}`,
+  frHeroT: 'Eight Gyms, the Elite Four, the Champion. One loss ends the run.',
+  frHeroP: 'Rent three Pokémon, choose your path, recruit from the trainers you beat. Damage stays between battles.',
+  frRegion: 'Region', frRank: 'Rank', frRanks: ['Normal', 'Hard', 'Expert', 'Master'],
+  frRankSub: [
+    'Gym Leaders battle like in the games; the Elite Four and the Champion think ahead.',
+    'Every trainer thinks ahead, and their Pokémon are 2 levels higher.',
+    'Every trainer thinks ahead, their Pokémon are 5 levels higher, and the Pokémon Center heals only half.',
+    'Every trainer thinks ahead, their Pokémon are 8 levels higher, and the Pokémon Center does not heal.',
+  ],
+  frRankNext: (r) => `Become Champion to unlock ${r}.`,
+  frCleared: (r) => `Champion at ${r}`, frBest: (s) => `Best: ${s}`,
+  frStart: (r) => `Start in ${r}`, frHow: 'How it works',
+  frHowL: [
+    'Pick 3 of 6 rental Pokémon. They start at level 50.',
+    'Choose which Gym to take on next. Each one shows its type, its team size and a bonus.',
+    'See the trainer’s team, then choose who fights and who leads.',
+    'HP stays between battles. A fainted Pokémon stays down until you revive it.',
+    'After a win, take one of three rewards: a Pokémon of the trainer you beat, an item, a move or healing.',
+    'Lose once and the run is over. Become Champion to enter the Hall of Fame and unlock the next rank.',
+  ],
+  frHof: 'Hall of Fame', frRecord: (r, w) => `${r} ${r === 1 ? 'run' : 'runs'}, ${w} as Champion`,
+  frDraftT: 'Choose your rentals', frDraftP: (r, k) => `${r}, ${k}. Pick three; you can recruit more on the way.`,
+  frDraftGo: 'Start the run', frDraftLeft: (n) => `Pick ${n} more`, frRedraft: 'Show 6 others (once)', frRedraftNo: 'No more new rentals',
+  frAbandon: 'Give up this run', frAbandonQ: 'Give up this run?', frAbandonSub: 'The run ends here. Your records stay.',
+  frGymN: (n) => `Gym ${n}`, frE4N: (n) => `Elite Four ${n}`, frChampion: 'Champion',
+  frPickGym: (n) => `Choose your ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][n - 1] || n + 'th'} Gym`,
+  frNextE4: (n) => `Elite Four, battle ${n} of 4`, frNextChamp: 'The Champion awaits',
+  frLeaderC: 'Gym Leader', frE4C: 'Elite Four', frChampC: 'Champion', frAnyType: 'Mixed types',
+  frTeamOf: (n) => `${n} Pokémon`, frYourTeam: 'Your team',
+  frBonus: { bp: '+3 Battle Points', heal: 'Heals your team by 25%', candy: 'Rare Candy for your best fighter', more: 'Four rewards to choose from' },
+  frBonusGot: { bp: '+3 Battle Points from the bonus', heal: 'Your team healed by 25%', candy: 'Rare Candy for your best fighter', more: 'Four rewards this time' },
+  frNoneLeft: 'Nobody can fight any more. Revive someone at the Pokémon Center, or give up the run.',
+  frChoose: (n) => `Choose ${n} to fight`, frLeadHint: 'The first one you choose leads. Tap again to take one out.',
+  frGood: (n) => `Strong vs ${n}`, frBad: (n) => `Weak to ${n}`, frEven: 'No type edge',
+  frDown: 'Fainted', frHpL: (p) => `${p} HP`, frBpL: (n) => `${n} Battle Points`,
+  frTrackL: (b, e) => `${b} of 8 badges, ${e} of 4 Elite Four`,
+  frFight: (n) => `Battle ${n}`, frOther: 'Choose another Gym',
+  frInterrupted: 'The last battle was interrupted. Start it again.',
+  frLeaveQ: 'Leave the battle?', frLeaveSub: 'Leaving counts as a loss and ends your run.', frLeave: 'Leave and end the run',
+  frRunOver: 'Run over', frToReward: 'Choose your reward', frToHof: 'Enter the Hall of Fame', frSeeEnd: 'See how far you got', frBackPrep: 'Back',
+  frVictory: 'Victory!', frBadgeGot: (n) => `${n}’s badge`, frBadgeN: (n) => `Badge ${n} of 8`,
+  frBpGot: (n) => `+${n} Battle Points`, frFlawless: 'Nobody fainted', frPickReward: 'Choose one reward',
+  frReroll: (n) => `New rewards for ${n}`,
+  frCard: {
+    recruit: ['Recruit', 'A Pokémon of the trainer you beat joins at its level.'],
+    recruitFull: 'Your party is full: one has to leave to make room.',
+    item: 'A held item for one of your Pokémon.',
+    candy: ['Rare Candy', 'One Pokémon gains 5 levels.'],
+    potion: ['Max Potion', 'Fully heals one Pokémon.'],
+    hyper: ['Hyper Potions', 'Heals every Pokémon that can fight by 50%.'],
+    revive: ['Revive', 'A fainted Pokémon comes back with half its HP.'],
+    exp: ['Exp. Share', 'Your whole party gains 2 levels.'],
+    bp: 'Save them for new rewards or the Pokémon Center.',
+  },
+  frTmT: (m) => `TM: ${m}`, frTmS: (n, ty) => `For ${n}, a ${ty} move it can learn.`, frBpT: (n) => `+${n} Battle Points`,
+  frTmQ: (n, m) => `Which move should ${n} forget to learn ${m}?`, frPow: (n) => `Power ${n}`,
+  frGrew: (n, lv) => `${n} grew to Lv. ${lv}!`, frGave: (n, i) => `${n} now holds ${i}.`, frSwapped: (n, i, o) => `${n} now holds ${i} instead of ${o}.`,
+  frLearned: (n, m, o) => `${n} forgot ${o} and learned ${m}!`, frJoined: (n) => `${n} joined your team!`,
+  frWhoLeaves: 'Who leaves the team?', frWhoLeavesSub: (n) => `Your party is full. Choose who leaves to make room for ${n}.`,
+  frCenterT: 'Pokémon Center', frHealed: 'Your Pokémon are fully healed.', frHealedHalf: 'Your Pokémon got back half their HP.', frNoHeal: 'No healing at this rank.',
+  frCenterSub: 'Fainted Pokémon need a Revive.', frShop: 'Spend Battle Points', frSold: 'Bought',
+  frContinue: 'On to the next Gym', frToE4: 'On to the Elite Four',
+  frChampT: (r) => `Champion of ${r}`, frUnlocked: (r) => `New rank unlocked: ${r}.`,
+  frBeatenBy: (n) => `Beaten by ${n}`, frReached: (s, r, k) => `${s} in ${r}, ${k}`, frNewBest: 'New best',
+  frBadgesL: 'badges', frWinsL: 'wins', frKoL: 'knock-outs', frMvp: (n, k) => `Best fighter: ${n} with ${k} ${k === 1 ? 'knock-out' : 'knock-outs'}.`,
+  frAgain: 'New run', frToFrontier: 'Back to the Frontier',
+  frHeld: 'Held item', frMemStats: (k, f) => `${k} ${k === 1 ? 'knock-out' : 'knock-outs'} in ${f} ${f === 1 ? 'battle' : 'battles'}`,
+  frRelease: 'Release from the team', frReleaseSure: (n) => `Tap again to release ${n}`,
+});
+Object.assign(T.de, {
+  frTitle: 'Kampfzone', frSub: 'Ein Roguelike-Lauf durch eine Liga', frHomeGo: (r, s) => `${r}: ${s}`,
+  frHeroT: 'Acht Arenen, die Top Vier, der Champ. Eine Niederlage beendet den Lauf.',
+  frHeroP: 'Leih dir drei Pokémon, wähle deinen Weg, rekrutiere von besiegten Trainern. Schaden bleibt zwischen den Kämpfen.',
+  frRegion: 'Region', frRank: 'Rang', frRanks: ['Normal', 'Schwer', 'Experte', 'Meister'],
+  frRankSub: [
+    'Arenaleiter kämpfen wie in den Spielen; die Top Vier und der Champ denken voraus.',
+    'Alle Trainer denken voraus, und ihre Pokémon sind 2 Level höher.',
+    'Alle Trainer denken voraus, ihre Pokémon sind 5 Level höher, und das Pokémon-Center heilt nur zur Hälfte.',
+    'Alle Trainer denken voraus, ihre Pokémon sind 8 Level höher, und das Pokémon-Center heilt nicht.',
+  ],
+  frRankNext: (r) => `Werde Champ, um ${r} freizuschalten.`,
+  frCleared: (r) => `Champ auf ${r}`, frBest: (s) => `Bestes: ${s}`,
+  frStart: (r) => `In ${r} starten`, frHow: 'So funktioniert’s',
+  frHowL: [
+    'Wähle 3 von 6 Leih-Pokémon. Sie starten auf Level 50.',
+    'Wähle die nächste Arena. Jede zeigt ihren Typ, die Teamgröße und einen Bonus.',
+    'Sieh dir das Team des Trainers an und wähle, wer kämpft und wer beginnt.',
+    'KP bleiben zwischen den Kämpfen. Ein besiegtes Pokémon bleibt besiegt, bis du es belebst.',
+    'Nach einem Sieg wählst du eine von drei Belohnungen: ein Pokémon des besiegten Trainers, ein Item, eine Attacke oder Heilung.',
+    'Eine Niederlage beendet den Lauf. Werde Champ, um in die Ruhmeshalle zu kommen und den nächsten Rang freizuschalten.',
+  ],
+  frHof: 'Ruhmeshalle', frRecord: (r, w) => `${r} ${r === 1 ? 'Lauf' : 'Läufe'}, ${w}-mal Champ`,
+  frDraftT: 'Wähle deine Leih-Pokémon', frDraftP: (r, k) => `${r}, ${k}. Wähle drei; unterwegs kannst du weitere rekrutieren.`,
+  frDraftGo: 'Lauf starten', frDraftLeft: (n) => `Noch ${n} wählen`, frRedraft: '6 andere zeigen (einmal)', frRedraftNo: 'Keine neuen Leih-Pokémon mehr',
+  frAbandon: 'Diesen Lauf aufgeben', frAbandonQ: 'Diesen Lauf aufgeben?', frAbandonSub: 'Der Lauf endet hier. Deine Rekorde bleiben.',
+  frGymN: (n) => `Arena ${n}`, frE4N: (n) => `Top Vier ${n}`, frChampion: 'Champ',
+  frPickGym: (n) => `Wähle deine ${n}. Arena`,
+  frNextE4: (n) => `Top Vier, Kampf ${n} von 4`, frNextChamp: 'Der Champ wartet',
+  frLeaderC: 'Arenaleiter', frE4C: 'Top Vier', frChampC: 'Champ', frAnyType: 'Gemischte Typen',
+  frTeamOf: (n) => `${n} Pokémon`, frYourTeam: 'Dein Team',
+  frBonus: { bp: '+3 Kampfpunkte', heal: 'Heilt dein Team um 25 %', candy: 'Sonderbonbon für deinen besten Kämpfer', more: 'Vier Belohnungen zur Wahl' },
+  frBonusGot: { bp: '+3 Kampfpunkte durch den Bonus', heal: 'Dein Team wurde um 25 % geheilt', candy: 'Sonderbonbon für deinen besten Kämpfer', more: 'Diesmal vier Belohnungen' },
+  frNoneLeft: 'Niemand kann mehr kämpfen. Belebe jemanden im Pokémon-Center oder gib den Lauf auf.',
+  frChoose: (n) => `Wähle ${n} für den Kampf`, frLeadHint: 'Das zuerst gewählte Pokémon beginnt. Nochmal tippen nimmt es heraus.',
+  frGood: (n) => `Stark gegen ${n}`, frBad: (n) => `Schwach gegen ${n}`, frEven: 'Kein Typvorteil',
+  frDown: 'Besiegt', frHpL: (p) => `${p} KP`, frBpL: (n) => `${n} Kampfpunkte`,
+  frTrackL: (b, e) => `${b} von 8 Orden, ${e} von 4 Top Vier`,
+  frFight: (n) => `Gegen ${n} kämpfen`, frOther: 'Andere Arena wählen',
+  frInterrupted: 'Der letzte Kampf wurde unterbrochen. Starte ihn erneut.',
+  frLeaveQ: 'Kampf verlassen?', frLeaveSub: 'Verlassen zählt als Niederlage und beendet deinen Lauf.', frLeave: 'Verlassen und Lauf beenden',
+  frRunOver: 'Lauf vorbei', frToReward: 'Belohnung wählen', frToHof: 'Zur Ruhmeshalle', frSeeEnd: 'Sieh, wie weit du kamst', frBackPrep: 'Zurück',
+  frVictory: 'Sieg!', frBadgeGot: (n) => `Orden von ${n}`, frBadgeN: (n) => `Orden ${n} von 8`,
+  frBpGot: (n) => `+${n} Kampfpunkte`, frFlawless: 'Niemand besiegt', frPickReward: 'Wähle eine Belohnung',
+  frReroll: (n) => `Neue Belohnungen für ${n}`,
+  frCard: {
+    recruit: ['Rekrutieren', 'Ein Pokémon des besiegten Trainers kommt mit seinem Level dazu.'],
+    recruitFull: 'Dein Team ist voll: Eines muss Platz machen.',
+    item: 'Ein Item zum Tragen für eines deiner Pokémon.',
+    candy: ['Sonderbonbon', 'Ein Pokémon steigt 5 Level auf.'],
+    potion: ['Top-Trank', 'Heilt ein Pokémon vollständig.'],
+    hyper: ['Hypertränke', 'Heilt jedes kampffähige Pokémon um 50 %.'],
+    revive: ['Beleber', 'Ein besiegtes Pokémon kommt mit halben KP zurück.'],
+    exp: ['EP-Teiler', 'Dein ganzes Team steigt 2 Level auf.'],
+    bp: 'Spare sie für neue Belohnungen oder das Pokémon-Center.',
+  },
+  frTmT: (m) => `TM: ${m}`, frTmS: (n, ty) => `Für ${n}, eine ${ty}-Attacke, die es lernen kann.`, frBpT: (n) => `+${n} Kampfpunkte`,
+  frTmQ: (n, m) => `Welche Attacke soll ${n} vergessen, um ${m} zu lernen?`, frPow: (n) => `Stärke ${n}`,
+  frGrew: (n, lv) => `${n} ist jetzt Lv. ${lv}!`, frGave: (n, i) => `${n} trägt jetzt ${i}.`, frSwapped: (n, i, o) => `${n} trägt jetzt ${i} statt ${o}.`,
+  frLearned: (n, m, o) => `${n} hat ${o} vergessen und ${m} gelernt!`, frJoined: (n) => `${n} ist deinem Team beigetreten!`,
+  frWhoLeaves: 'Wer verlässt das Team?', frWhoLeavesSub: (n) => `Dein Team ist voll. Wähle, wer für ${n} Platz macht.`,
+  frCenterT: 'Pokémon-Center', frHealed: 'Deine Pokémon sind vollständig geheilt.', frHealedHalf: 'Deine Pokémon haben die Hälfte ihrer KP zurück.', frNoHeal: 'Auf diesem Rang wird nicht geheilt.',
+  frCenterSub: 'Besiegte Pokémon brauchen einen Beleber.', frShop: 'Kampfpunkte ausgeben', frSold: 'Gekauft',
+  frContinue: 'Weiter zur nächsten Arena', frToE4: 'Weiter zu den Top Vier',
+  frChampT: (r) => `Champ von ${r}`, frUnlocked: (r) => `Neuer Rang freigeschaltet: ${r}.`,
+  frBeatenBy: (n) => `Besiegt von ${n}`, frReached: (s, r, k) => `${s} in ${r}, ${k}`, frNewBest: 'Neuer Rekord',
+  frBadgesL: 'Orden', frWinsL: 'Siege', frKoL: 'K.O.s', frMvp: (n, k) => `Bester Kämpfer: ${n} mit ${k} ${k === 1 ? 'K.O.' : 'K.O.s'}.`,
+  frAgain: 'Neuer Lauf', frToFrontier: 'Zurück zur Kampfzone',
+  frHeld: 'Getragenes Item', frMemStats: (k, f) => `${k} ${k === 1 ? 'K.O.' : 'K.O.s'} in ${f} ${f === 1 ? 'Kampf' : 'Kämpfen'}`,
+  frRelease: 'Aus dem Team entlassen', frReleaseSure: (n) => `Nochmal tippen, um ${n} zu entlassen`,
+});
+/* ---------------- Battle Frontier: a roguelike run through a region ----------------
+   Start with one of the region's starters at level 5 and climb nine floors. Each floor is a stretch of the real game
+   (Route 1, Viridian Forest...) with a small map of rooms to choose from: wild Pokémon of those places at their
+   levels, trainers, the rival and villain battles of that stretch, mystery events, Poké Marts and Pokémon Centers.
+   The floor ends with its Gym Leader and their real team; the last floor is the Elite Four and the Champion.
+   Experience, evolutions and new moves work like in the games, damage stays from one battle to the next, and one
+   lost battle ends the run. After trainer battles you pick one of three rewards; wild Pokémon can be caught.
+   Ideas from PokéRogue (no healing between battles, catching, stacking rewards), Slay the Spire (a map of rooms,
+   ascension ranks) and the Battle Factory. */
+// g: the game (story, places, teams, rules), max: highest species number in that generation, ace: region tile
+const FR_REGIONS = [
+  { k: 'kanto', n: 'Kanto', g: 'frlg', gen: 3, max: 386, ace: 6 },
+  { k: 'johto', n: 'Johto', g: 'hgss', gen: 4, max: 493, ace: 149 },
+  { k: 'hoenn', n: 'Hoenn', g: 'oras', gen: 6, max: 721, ace: 376 },
+  { k: 'sinnoh', n: 'Sinnoh', g: 'pt', gen: 4, max: 493, ace: 445 },
+  { k: 'unova', n: 'Unova', g: 'b2w2', gen: 5, max: 649, ace: 612 },
+  { k: 'kalos', n: 'Kalos', g: 'xy', gen: 6, max: 721, ace: 282 },
+  { k: 'galar', n: 'Galar', g: 'swsh', gen: 8, max: 905, ace: 887 },
+  { k: 'paldea', n: 'Paldea', g: 'sv', gen: 9, max: 1025, ace: 970 },
+];
+const frRegion = (k) => FR_REGIONS.find((r) => r.k === k) || FR_REGIONS[0];
+// ranks: stronger trainers, smarter trainers, less healing
+const FR_RANK_LV = [0, 2, 4, 6], FR_HEAL = [1, 1, 0.5, 0.25];
+const frSmart = (run, kind) => kind === 'boss' ? run.rank > 0 || run.floor >= 8 : kind === 'elite' ? run.rank > 0 : run.rank > 1;
+const FR_FLOORS = 9, FR_ROWS = 4, FR_PARTY = 6, FR_EXP = 3, FR_START_LV = 5, FR_FLEE = 0.25, FR_SHINY = 1 / 64;
+// the ways of meeting wild Pokémon that are open from the start (no Surf, no Good Rod, no gifts or legends)
+const FR_WILD = new Set([1, 2, 8, 9, 10, 14, 15, 16, 17, 38, 44, 56, 57, 63, 64, 65, 66, 900]);
+// items: ids in the items list
+const FR_IT = { ball: 2220, great: 2221, ultra: 2222, potion: 17, super: 26, hyper: 25, max: 24, revive: 28, maxrev: 29, candy: 50 };
+const FR_HEALS = { potion: 20, super: 50, hyper: 200, max: 9999 }; // HP a potion gives back
+const FR_BALL = { ball: 1, great: 1.5, ultra: 2 };
+const FR_PRICE = { ball: 200, great: 600, ultra: 1200, potion: 300, super: 700, hyper: 1200, revive: 1500, max: 2500 };
+// run-long charms: the relics of this roguelike, each at most once
+const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94 };
+// held items a reward can bring: [item id, first generation]
+const FR_HELD = [[211, 2], [197, 3], [274, 4], [264, 4], [247, 4], [252, 4], [135, 3], [134, 3], [245, 4], [683, 6], [583, 5], [230, 3], [209, 2], [194, 2], [244, 4], [243, 4], [682, 6], [1178, 8], [584, 5], [180, 3], [178, 3], [181, 3], [191, 3], [1698, 9], [1701, 9], [1702, 9], [1176, 8], [190, 2]];
+
+const frRun = () => store.get('fr.run', null);
+const frSave = (run) => store.set('fr.run', run);
+const frMeta = () => Object.assign({ rank: 0, best: {}, clear: {}, hof: [], runs: 0, wins: 0 }, store.get('fr.meta', {}));
+const frMem = (run, u) => run.party.find((m) => m.u === u);
+const frAlive = (run) => run.party.filter((m) => m.hp > 0 && !m.egg);
+const frRand = (a) => a[Math.floor(Math.random() * a.length)];
+const frInt = (a, z) => a + Math.floor(Math.random() * (z - a + 1));
+const frShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const frWeighted = (list) => { const sum = list.reduce((a, x) => a + x[1], 0); let r = Math.random() * sum; for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; } return list[list.length - 1][0]; };
+
+// the game of a region, kept once loaded so results can be worked out at once
+const FR_GD = {};
+const frLoad = (R) => (FR_GD[R.g] ? Promise.resolve(FR_GD[R.g]) : gameData(R.g).then((d) => (FR_GD[R.g] = d)));
+const frReady = (R) => !!FR_GD[R.g];
+
+/* ---------------- Pokémon: levels, experience, moves, evolutions ---------------- */
+// experience needed for a level, by growth rate (1 slow, 2 medium fast, 3 fast, 4 medium slow, 5 erratic, 6 fluctuating)
+function frExpAt(g, n) {
+  if (n <= 1) return 0;
+  const c = n ** 3;
+  if (g === 3) return Math.floor((4 * c) / 5);
+  if (g === 2) return c;
+  if (g === 4) return Math.max(0, Math.floor(1.2 * c - 15 * n * n + 100 * n - 140));
+  if (g === 1) return Math.floor((5 * c) / 4);
+  if (g === 5) return n < 50 ? Math.floor((c * (100 - n)) / 50) : n < 68 ? Math.floor((c * (150 - n)) / 100) : n < 98 ? Math.floor((c * Math.floor((1911 - 10 * n) / 3)) / 500) : Math.floor((c * (160 - n)) / 100);
+  if (g === 6) return n < 15 ? Math.floor((c * (Math.floor((n + 1) / 3) + 24)) / 50) : n < 36 ? Math.floor((c * (n + 14)) / 50) : Math.floor((c * (Math.floor(n / 2) + 32)) / 50);
+  return c;
+}
+const frGrowth = (pid) => SP[MON.get(pid).sid].growth || 2;
+const frLevelOf = (pid, e) => { const g = frGrowth(pid); let n = 1; while (n < 100 && frExpAt(g, n + 1) <= e) n++; return n; };
+// the level-up moves of a Pokémon in the region's game
+const frLearn = (R, pid) => { const L = FR_GD[R.g].learn; const row = L[pid] || L[SP[MON.get(pid).sid].forms[0]]; return (row && row[0]) || []; };
+// what a Pokémon knows at a level: its last four level-up moves, like a wild one
+function frMovesAt(R, pid, lv) {
+  const out = [];
+  for (const [l, id] of frLearn(R, pid).slice().sort((a, b) => a[0] - b[0])) {
+    if (l > lv) break;
+    const i = out.indexOf(id);
+    if (i >= 0) out.splice(i, 1);
+    if (MOVE.has(id)) out.push(id);
+  }
+  return out.slice(-4).length ? out.slice(-4) : [33];
+}
+// a new Pokémon: random IVs and nature, one of its usual abilities
+function frMon(run, pid, lv, from, extra) {
+  const R = frRegion(run.r), m = MON.get(pid), abs = (m.abil || []).filter((a) => !a[1]).map((a) => a[0]);
+  const shiny = Math.random() < FR_SHINY * (run.charms && run.charms.includes('honey') ? 4 : 1);
+  return Object.assign({ u: ++run.n, pid, lv, exp: frExpAt(frGrowth(pid), lv), hp: 1, iv: Array.from({ length: 6 }, () => frInt(shiny ? 10 : 0, 31)), nat: frInt(0, 24), ab: abs.length ? frRand(abs) : 0, m: frMovesAt(R, pid, lv), i: 0, ko: 0, f: 0, from, shiny }, extra || {});
+}
+// max HP, for potions that heal a fixed amount
+function frMaxHp(run, m) {
+  const gen = frRegion(run.r).gen, b = MON.get(m.pid).stats[0];
+  if (m.pid === 292) return 1;
+  return Math.floor(((2 * b + (m.iv ? m.iv[0] : 15) + (gen >= 3 ? Math.floor(Math.min(252, m.lv * 2) / 4) : 0)) * m.lv) / 100) + m.lv + 10;
+}
+// experience from beating a Pokémon (Generation 5 formula), times FR_EXP since a run has fewer battles than a journey
+const frExpFor = (b, L, Lp, trainer) => Math.floor(((b * L) / 5) * Math.pow((2 * L + 10) / (L + Lp + 10), 2.5) + 1) * (trainer ? 1.5 : 1);
+// evolutions a Pokémon can make at its level: level ones at their level, everything else (stones, trade, friendship) at 32
+function frEvos(R, pid, lv) {
+  return (EVO_FROM.get(pid) || []).filter(([to]) => MON.has(to) && MON.get(to).sid <= R.max && (to < 10000 || pid > 10000)).map(([to, ms]) => {
+    const lvs = ms.map((x) => x[5]).filter((x) => x > 0);
+    return [to, lvs.length ? Math.min(...lvs) : 32];
+  }).filter(([, l]) => l <= lv);
+}
+// Give experience to everyone who can still fight; level-ups queue their new moves and evolutions.
+// Returns [[u, from, to]] for the levels gained.
+function frGrant(run, foes, trainer) {
+  const R = frRegion(run.r), boost = run.charms && run.charms.includes('egg') ? 1.5 : 1, lv = [];
+  for (const m of frAlive(run)) {
+    const from = m.lv;
+    for (const f of foes) m.exp += Math.floor(FR_EXP * boost * frExpFor(MON.get(f.pid).exp || 60, f.lv, m.lv, trainer));
+    m.exp = Math.min(m.exp, frExpAt(frGrowth(m.pid), 100));
+    m.lv = frLevelOf(m.pid, m.exp);
+    if (m.lv > from) { lv.push([m.u, from, m.lv]); m.no = []; frLevelUp(run, m, from); }
+  }
+  return lv;
+}
+function frLevelUp(run, m, from) {
+  const R = frRegion(run.r);
+  for (const [l, id] of frLearn(R, m.pid)) if (l > from && l <= m.lv && MOVE.has(id) && !m.m.includes(id)) frLearnMove(run, m, id);
+  const evo = frEvos(R, m.pid, m.lv).filter(([to]) => !(m.no || []).includes(to));
+  if (evo.length && !run.queue.some((q) => q.k === 'evo' && q.u === m.u)) run.queue.push({ k: 'evo', u: m.u, to: evo.map((x) => x[0]) });
+}
+// a move to learn: straight in while there is room, else a question
+function frLearnMove(run, m, id) {
+  if (m.m.includes(id) || run.queue.some((q) => q.k === 'move' && q.u === m.u && q.mv === id)) return;
+  if (m.m.length < 4) { m.m.push(id); (run.learned = run.learned || []).push([m.u, id]); }
+  else run.queue.push({ k: 'move', u: m.u, mv: id });
+}
+function frEvolve(run, m, to) {
+  const R = frRegion(run.r), share = m.hp, abs = (MON.get(to).abil || []).filter((a) => !a[1]).map((a) => a[0]);
+  m.pid = to;
+  m.hp = share;
+  if (abs.length && !abs.includes(m.ab)) m.ab = abs[0];
+  // moves the new form learns on evolving (level 0) or at its level
+  for (const [l, id] of frLearn(R, to)) if ((l === 0 || l === m.lv) && MOVE.has(id)) frLearnMove(run, m, id);
+  // it may evolve again right away (a Rare Candy past two levels)
+  frLevelUp(run, m, m.lv);
+}
+
+/* ---------------- the floors ---------------- */
+// Nine floors from the game's story: the places between one Gym and the next, the rival and villain battles there,
+// and the Gym Leader; the ninth is the way to the League with the Elite Four and the Champion.
+const FR_FLOOR_CACHE = {};
+function frFloors(R) {
+  if (FR_FLOOR_CACHE[R.k]) return FR_FLOOR_CACHE[R.k];
+  const d = FR_GD[R.g], pr = d.prog || { s: [[]], a: [] }, s = pr.s[0], byId = new Map(d.boss.map((b) => [b.id, b]));
+  const kind = (id) => (byId.get(id) || {}).c;
+  const gyms = s.map((id, i) => [id, i]).filter(([id]) => kind(id) === 'gym').slice(0, 8);
+  const champAt = s.findIndex((id) => kind(id) === 'champ');
+  const seenE4 = new Set(), e4 = s.filter((id) => kind(id) === 'e4' && !seenE4.has(byId.get(id).n) && seenE4.add(byId.get(id).n)).slice(0, 4);
+  const step = (i) => { const a = pr.a[i]; if (!a) return -1; const k = (Array.isArray(a) ? a : [a]).filter((x) => x >= 0); return k.length ? Math.min(...k) : -1; };
+  const out = [];
+  let prev = -1, lastPool = [];
+  const segs = gyms.map(([id, at]) => ({ boss: id, to: at })).concat([{ boss: s[champAt] || (d.boss.find((b) => b.c === 'champ') || {}).id, to: champAt >= 0 ? champAt : s.length, league: true }]);
+  for (const sg of segs) {
+    const b = byId.get(sg.boss), top = b ? Math.max(...bossTeam(b).map((p) => p[1])) : 50;
+    const areas = new Set(d.areas.map((_, i) => i).filter((i) => { const k = step(i); return k > prev && k <= sg.to; }));
+    let pool = d.enc.filter((r) => areas.has(r[2]) && FR_WILD.has(r[3]) && r[4] != null && r[5] != null && r[5] <= top && MON.has(r[0]) && MON.get(r[0]).sid <= R.max);
+    if (!pool.length) pool = lastPool;
+    lastPool = pool;
+    const elites = s.slice(prev + 1, sg.to).filter((id) => ['rival', 'evil'].includes(kind(id)));
+    const names = [...new Set(pool.map((r) => r[2]))].slice(0, 3).map((i) => d.areas[i]);
+    out.push({ boss: sg.boss, league: !!sg.league, e4: sg.league ? e4 : [], pool, elites, places: names, top });
+    prev = sg.to;
+  }
+  return (FR_FLOOR_CACHE[R.k] = out.slice(0, FR_FLOORS));
+}
+const frFloor = (run) => frFloors(frRegion(run.r))[run.floor];
+const frBoss = (R, id) => FR_GD[R.g].boss.find((b) => b.id === id);
+
+// The map of a floor: rows of up to three rooms, each linked to the rooms beside it in the next row, then the boss.
+// The ninth floor has two rows on the way to the League, then the Elite Four and the Champion one after the other.
+function frMakeMap(run) {
+  const F = frFloor(run), rows = F.league ? 2 : FR_ROWS, nodes = [];
+  for (let r = 0; r < rows; r++) {
+    const cols = r === 0 ? frShuffle([0, 1, 2]).slice(0, frInt(2, 3)).sort() : frShuffle([0, 1, 2]).slice(0, frInt(2, 3)).sort();
+    for (const c of cols) nodes.push({ r, c, k: '', next: [] });
+  }
+  const row = (r) => nodes.filter((n) => n.r === r);
+  for (let r = 0; r < rows - 1; r++) {
+    const a = row(r), b = row(r + 1);
+    for (const n of a) n.next = b.filter((x) => Math.abs(x.c - n.c) <= 1).map((x) => nodes.indexOf(x));
+    for (const n of a) if (!n.next.length) n.next = [nodes.indexOf(b.reduce((p, x) => (Math.abs(x.c - n.c) < Math.abs(p.c - n.c) ? x : p)))];
+    for (const x of b) if (!a.some((n) => n.next.includes(nodes.indexOf(x)))) { const n = a.reduce((p, y) => (Math.abs(y.c - x.c) < Math.abs(p.c - x.c) ? y : p)); n.next.push(nodes.indexOf(x)); }
+  }
+  // what is in each room
+  const last = rows - 1, elites = F.elites.slice(), early = run.floor < 2;
+  for (const n of nodes) {
+    if (n.r === 0) n.k = frWeighted([['wild', 6], ['trainer', 4]]);
+    else if (n.r === last) n.k = frWeighted([['wild', 3], ['trainer', 3], ['event', 2]]);
+    else n.k = frWeighted([['wild', 4], ['trainer', 4], ['event', 3], ['mart', early ? 1 : 2]]);
+  }
+  const put = (r, k) => { const c = row(r).filter((n) => !['center', 'mart', 'elite'].includes(n.k)); if (c.length) frRand(c).k = k; };
+  put(last, 'center'); // always a chance to heal before the boss
+  if (!nodes.some((n) => n.k === 'mart')) put(Math.max(0, last - 1), 'mart');
+  if (elites.length) { const r = F.league ? 0 : frInt(1, last); const c = row(r).filter((n) => !['center', 'mart'].includes(n.k)); if (c.length) Object.assign(frRand(c), { k: 'elite', b: elites[elites.length - 1] }); }
+  run.map = { nodes, at: -1, path: [], boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0 };
+}
+// rooms you can go to now: the first row, then those linked from where you are; after the last row, the boss
+function frReach(run) {
+  const M = run.map;
+  if (M.at === -1) return M.nodes.map((n, i) => (n.r === 0 ? i : -1)).filter((i) => i >= 0);
+  if (M.at === -2) return [];
+  return M.nodes[M.at].next;
+}
+const frAtBoss = (run) => run.map.at >= 0 && !run.map.nodes[run.map.at].next.length || run.map.at === -2;
+
+/* ---------------- who you meet ---------------- */
+const frLvAdd = (run) => FR_RANK_LV[run.rank];
+function frWildMon(run, pool) {
+  const r = frWeighted((pool || frFloor(run).pool).map((x) => [x, x[6] || 10]));
+  return { pid: r[0], lv: Math.min(100, frInt(r[4], r[5]) + frLvAdd(run)) };
+}
+// a trainer: one to three Pokémon of these places, a little stronger than the wild ones
+function frTrainer(run) {
+  const F = frFloor(run), n = run.floor < 2 ? frInt(1, 2) : frInt(2, 3), maxWild = Math.max(...F.pool.map((r) => r[5]));
+  const lv = Math.min(F.top - 1, maxWild + frInt(1, 2)) + frLvAdd(run), team = [], sids = new Set();
+  for (let k = 0; k < 20 && team.length < n; k++) {
+    const x = frWildMon(run);
+    if (sids.has(MON.get(x.pid).sid)) continue;
+    sids.add(MON.get(x.pid).sid);
+    team.push({ pid: x.pid, lv: Math.max(2, lv - frInt(0, 2)) });
+  }
+  const R = frRegion(run.r);
+  return { cls: frRand(t('frTrainers')), team: team.map((x) => ({ ...x, m: frMovesAt(R, x.pid, x.lv), iv: 10 })) };
+}
+// the rival knows which starter you took, like in the games
+const frStarterKey = (run) => ['grass', 'fire', 'water'][run.starter] || 'grass';
+// a boss's real team at its real levels (plus the rank), with the moves the game gives it
+function frBossTeam(run, b) {
+  return bossTeam(b, frStarterKey(run)).map((p) => ({ pid: p[0], lv: Math.min(100, p[1] + frLvAdd(run)), raw: p }));
+}
+// what a room holds, made the first time you step in so it stays the same after a reload
+function frEnter(run, i) {
+  const n = run.map.nodes[i];
+  if (n.k === 'wild') n.foe = n.foe || { team: [frWildMon(run)] };
+  else if (n.k === 'trainer') n.foe = n.foe || frTrainer(run);
+  else if (n.k === 'elite') n.foe = n.foe || { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
+  else if (n.k === 'event') n.ev = n.ev || frEvent(run);
+  else if (n.k === 'mart') n.shop = n.shop || frShop(run);
+  if (n.foe && n.k === 'wild') n.foe.team.forEach((x) => { if (x.shiny == null) x.shiny = Math.random() < FR_SHINY * (run.charms.includes('honey') ? 4 : 1); });
+  run.map.at = i;
+  run.map.path.push(i);
+  run.node = i;
+  run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : 'foe';
+}
+function frEnterBoss(run) {
+  const R = frRegion(run.r), id = run.map.boss[run.map.bi], b = frBoss(R, id);
+  run.map.at = -2;
+  run.node = -2;
+  run.bossFoe = { b: id, team: frBossTeam(run, b) };
+  run.phase = 'foe';
+}
+// the foe of the room you are in
+const frFoeNow = (run) => (run.node === -2 ? run.bossFoe : run.map.nodes[run.node] && run.map.nodes[run.node].foe);
+const frKindNow = (run) => (run.node === -2 ? 'boss' : run.map.nodes[run.node] ? run.map.nodes[run.node].k : '');
+
+/* ---------------- events ---------------- */
+// mystery rooms: a find, a risk or a deal
+function frEvent(run) {
+  const F = frFloor(run), list = [['item', 4], ['spring', 2], ['gamble', 2], ['tutor', 2], ['trade', 2], ['egg', run.party.length < FR_PARTY ? 2 : 0], ['shrine', 2], ['legend', run.floor >= 2 ? 1 : 0]];
+  const k = frWeighted(list.filter((x) => x[1] > 0));
+  const ev = { k };
+  if (k === 'item') ev.item = frWeighted([['ball', 3], ['great', run.floor >= 2 ? 2 : 0], ['potion', 3], ['super', run.floor >= 2 ? 2 : 0], ['revive', 2], ['candy', 2]].filter((x) => x[1] > 0)), ev.n = { ball: 3, great: 2, potion: 2 }[ev.item] || 1;
+  if (k === 'gamble') ev.bet = 200 + 150 * run.floor;
+  if (k === 'tutor') { const tm = frTmFor(run); if (!tm) return frEvent(run); ev.mv = tm.mv; }
+  if (k === 'trade') ev.mon = frWildMon(run);
+  if (k === 'legend') {
+    const R = frRegion(run.r), d = FR_GD[R.g], stat = d.enc.filter((r) => r[3] === 20 && MON.has(r[0]) && MON.get(r[0]).sid <= R.max);
+    if (!stat.length) return frEvent(run);
+    const r = frRand(stat);
+    ev.mon = { pid: r[0], lv: Math.min(F.top + 3, Math.max(r[4] || F.top, F.top - 2)) + frLvAdd(run) };
+  }
+  return ev;
+}
+// a TM move from the region's game that someone in the party can learn and does not know
+function frTmFor(run) {
+  const R = frRegion(run.r), d = FR_GD[R.g], tms = Object.keys(d.tm || {}).map(Number).filter((id) => MOVE.has(id) && (MOVE.get(id).power || 0) >= 50);
+  const can = (m, id) => { const row = d.learn[m.pid] || d.learn[SP[MON.get(m.pid).sid].forms[0]]; return row && row[1] && row[1].includes(id) && !m.m.includes(id); };
+  const opts = frShuffle(tms.slice()).filter((id) => frAlive(run).some((m) => can(m, id)) || run.party.some((m) => !m.egg && can(m, id)));
+  return opts.length ? { mv: opts[0], can } : null;
+}
+const frCanTm = (run, m, id) => { const d = FR_GD[frRegion(run.r).g], row = d.learn[m.pid] || d.learn[SP[MON.get(m.pid).sid].forms[0]]; return !m.egg && !!(row && row[1] && row[1].includes(id)) && !m.m.includes(id); };
+
+/* ---------------- shops and rewards ---------------- */
+function frShop(run) {
+  const f = run.floor, out = [{ k: 'ball' }, { k: 'potion' }];
+  if (f >= 2) out.push({ k: 'great' }, { k: 'super' });
+  if (f >= 4) out.push({ k: 'ultra' }, { k: 'hyper' });
+  out.push({ k: 'revive' });
+  if (Math.random() < 0.5) { const tm = frTmFor(run); if (tm) out.push({ k: 'tm', mv: tm.mv, p: 2000 + 300 * f }); }
+  else out.push({ k: 'held', i: frRand(frHeldPool(run)), p: 2500 + 300 * f });
+  return out.map((x) => ({ ...x, p: x.p || FR_PRICE[x.k] }));
+}
+function frHeldPool(run) {
+  const gen = frRegion(run.r).gen, have = new Set(run.party.map((m) => m.i));
+  const all = FR_HELD.filter(([, g]) => g <= gen).map(([id]) => id), fresh = all.filter((id) => !have.has(id));
+  return fresh.length ? fresh : all;
+}
+// After a trainer: three small rewards (balls, potions, a candy, money). After a rival, villain or boss: three big
+// ones (held items, TMs, Rare Candies, charms that last the whole run).
+function frCards(run, big) {
+  const f = run.floor, down = run.party.some((m) => m.hp <= 0 && !m.egg), hurt = frAlive(run).some((m) => m.hp < 1);
+  const pool = big ? [
+    ['held', 4], ['tm', frTmFor(run) ? 3 : 0], ['candy3', 3], ['maxrev', down ? 3 : 1], ['charm', Object.keys(FR_CHARMS).some((k) => !run.charms.includes(k)) ? 2 : 0], ['money', 1],
+  ] : [
+    ['balls', 4], ['potions', hurt ? 4 : 2], ['revive', down ? 4 : 1], ['candy', 2], ['money', 2],
+  ];
+  const out = [], used = new Set();
+  while (out.length < 3 && pool.some((x) => x[1] > 0 && !used.has(x[0]))) {
+    const k = frWeighted(pool.filter((x) => x[1] > 0 && !used.has(x[0])));
+    used.add(k);
+    if (k === 'held') out.push({ k, i: frRand(frHeldPool(run)) });
+    else if (k === 'tm') out.push({ k, mv: frTmFor(run).mv });
+    else if (k === 'charm') out.push({ k, c: frRand(Object.keys(FR_CHARMS).filter((x) => !run.charms.includes(x))) });
+    else if (k === 'balls') out.push({ k, it: f >= 4 ? 'ultra' : f >= 2 ? 'great' : 'ball', n: f >= 4 ? 2 : 3 });
+    else if (k === 'potions') out.push({ k, it: f >= 5 ? 'hyper' : f >= 2 ? 'super' : 'potion', n: 2 });
+    else if (k === 'money') out.push({ k, n: (big ? 1000 : 400) + (big ? 300 : 150) * f });
+    else out.push({ k });
+  }
+  return out;
+}
+
+/* ---------------- the battle ---------------- */
+// a Pokémon as the engine wants it
+function frSetMsg(run, x, hp) {
+  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), nat = (INF.natures[x.nat] || INF.natures[8])[0];
+  const iv = Array.isArray(x.iv) ? x.iv : Array(6).fill(x.iv == null ? 15 : x.iv);
+  const ev = x.u ? Math.min(252, x.lv * 2) : 0; // your Pokémon have trained a little on the way
+  const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: x.lv, moves: (x.m || frMovesAt(R, x.pid, x.lv)).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 && x.ab ? (ABIL.get(x.ab) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: x.nat != null ? nat : 'Hardy', ivs: Object.fromEntries(BSTAT.map((k, i) => [k, iv[i]])), evs: six(ev), pid: x.pid };
+  if (hp != null && hp < 1) o.hp = hp;
+  return o;
+}
+function frMsg(st) {
+  const run = frRun(), foe = run && frFoeNow(run);
+  if (!foe) return null;
+  const R = frRegion(run.r), kind = frKindNow(run);
+  const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
+  const p2 = foe.team.map((x) => (x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x)));
+  const name = kind === 'wild' ? t('frWildName') : st.foeB ? foeName(st.foeB) : foe.cls || 'Trainer';
+  return { format: battleFormat(R.g), ai: frSmart(run, kind) ? 'smart' : '', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
+}
+// A finished battle, once: HP back into the party, then experience, money and what comes next, or the end of the run.
+function frRecord(st) {
+  if (st.replay || st.frDone === st.id || !['win', 'loss', 'tie'].includes(st.over)) return;
+  st.frDone = st.id;
+  const run = frRun();
+  if (!run || run.phase !== 'battle') return;
+  const foe = frFoeNow(run), kind = frKindNow(run), win = st.over === 'win', end = st.end || [];
+  const fought = frAlive(run);
+  fought.forEach((m, i) => { m.hp = typeof end[i] === 'number' ? end[i] : win ? m.hp : 0; m.f++; });
+  for (const [who, k] of Object.entries(st.ko || {})) { const pid = bPid(st, 'p1', who), m = fought.find((x) => x.pid === pid); if (m) m.ko += k; run.st.ko += k; }
+  run.st.turns += st.turn || 0;
+  const R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null;
+  if (!win) {
+    run.phase = 'over';
+    run.end = { b: foe.b || '', cls: foe.cls || '', wild: kind === 'wild' ? foe.team[0].pid : 0, floor: run.floor, best: frMetaEnd(run, false) };
+    frSave(run);
+    return;
+  }
+  run.st.w++;
+  if (run.charms.includes('bell')) frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.1); });
+  run.queue = run.queue || [];
+  run.learned = [];
+  const lv = frGrant(run, foe.team, kind !== 'wild');
+  const top = Math.max(...foe.team.map((x) => x.lv));
+  const money = kind === 'wild' ? 0 : Math.round(top * (kind === 'boss' ? 100 : kind === 'elite' ? 80 : 40) * (run.charms.includes('coin') ? 2 : 1));
+  run.money += money;
+  // eggs hatch after three battles
+  for (const m of run.party) if (m.egg && --m.egg <= 0) frHatch(run, m);
+  run.after = { kind, lv, money, learned: run.learned, badge: kind === 'boss' && !frFloor(run).league ? { b: foe.b, t: b && b.t } : null, hatched: run.hatched || [] };
+  run.hatched = [];
+  if (run.after.badge) run.badges.push(run.after.badge);
+  if (kind === 'wild') run.catch = { pid: foe.team[0].pid, lv: foe.team[0].lv, shiny: !!foe.team[0].shiny, tries: 0 };
+  else run.cards = frCards(run, kind !== 'trainer');
+  run.phase = 'after';
+  frSave(run);
+}
+// what follows the battle's results: catching, a reward, the next room, the next floor, or the Hall of Fame
+function frAfterNext(run) {
+  const kind = run.after ? run.after.kind : '';
+  if (kind === 'boss') {
+    if (run.map.bi < run.map.boss.length - 1) { run.map.bi++; run.phase = 'between'; return; }
+    if (run.floor >= FR_FLOORS - 1) { run.phase = 'won'; run.end = { floor: run.floor, best: frMetaEnd(run, true) }; return; }
+    run.floor++;
+    frMakeMap(run);
+    run.phase = 'floor';
+    return;
+  }
+  run.phase = 'map';
+}
+function frHatch(run, m) {
+  const R = frRegion(run.r), pool = [];
+  for (let sid = 1; sid <= R.max; sid++) { const p = SP[sid] && SP[sid].forms[0]; if (p && MON.has(p) && !EVO_TO.has(p) && !(SP[sid].flags & 3) && frLearn(R, p).length) pool.push(p); }
+  const pid = frRand(pool.length ? pool : [1]), baby = frMon(run, pid, FR_START_LV, 'egg');
+  baby.shiny = baby.shiny || Math.random() < 1 / 16;
+  Object.assign(m, baby, { u: m.u, egg: 0 });
+  (run.hatched = run.hatched || []).push(m.u);
+}
+function frStart(rk, rank, starter) {
+  const R = frRegion(rk), pid = (STARTERS[R.g] || STARTERS.frlg)[starter];
+  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], money: 3000, bag: { ball: 5, potion: 2 }, charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
+  run.party.push(frMon(run, pid, FR_START_LV, 'starter'));
+  frMakeMap(run);
+  frSave(run);
+  const meta = frMeta();
+  meta.runs++;
+  store.set('fr.meta', meta);
+  return run;
+}
+// records, ranks and the Hall of Fame; true when the run went further than any before in this region
+function frMetaEnd(run, won) {
+  const meta = frMeta(), reach = won ? FR_FLOORS + 1 : run.floor + 1, prev = meta.best[run.r] || 0, best = reach > prev;
+  if (best) meta.best[run.r] = reach;
+  if (won) {
+    meta.wins++;
+    const c = meta.clear[run.r] || [];
+    if (!c.includes(run.rank)) c.push(run.rank);
+    meta.clear[run.r] = c;
+    meta.rank = Math.max(meta.rank, Math.min(FR_RANK_LV.length - 1, run.rank + 1));
+    meta.hof.unshift({ r: run.r, rank: run.rank, d: Date.now(), team: run.party.filter((m) => !m.egg).map((m) => [m.pid, m.lv, m.shiny ? 1 : 0]) });
+    meta.hof = meta.hof.slice(0, 30);
+  }
+  store.set('fr.meta', meta);
+  return best;
+}
+const frFloorName = (run, f = run.floor) => (f >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', f + 1));
+const frBestName = (reach) => (reach > FR_FLOORS ? t('frChampion') : reach >= FR_FLOORS ? t('frLeague') : t('frFloorN', reach));
+// the chance that a ball catches a Pokémon: weakened after a battle, at full HP when thrown right away
+function frCatchP(run, c, ball, full) {
+  const rate = SP[MON.get(c.pid).sid].capture || 45, hpMax = 100, hp = full ? 100 : 15;
+  return Math.min(1, catchP(rate, hpMax, hp, FR_BALL[ball], 1) * (run.charms.includes('honey') ? 1.25 : 1));
+}
+/* ---------------- Battle Frontier: the page ----------------
+   One view for the whole run: the Frontier (regions, rank, Hall of Fame), the draft, the doors, choosing who fights,
+   the rewards, the Pokémon Center and the end. The battle itself is the normal fight view. */
+function viewFrontier() {
+  return View({ title: '', back: true, large: true, render: renderFrontier, route: ['page', 'frontier'], state: { phase: 'setup', fr: true }, guard: frGuard });
+}
+// leaving in the middle of a battle ends the run, so it asks first
+function frGuard(v) {
+  const st = v.state;
+  if (st.phase !== 'fight' || st.over) return false;
+  openSheet(t('frLeaveQ'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('frLeave'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]')) return;
+    closeSheet();
+    st.over = 'loss';
+    frRecord(st);
+    battleStop(v);
+    st.phase = 'setup';
+    v.render();
+    v.sc.scrollTop = 0;
+  });
+  return true;
+}
+const frRedraw = (v) => { if (v.el.isConnected && v.state.phase === 'setup') renderInPlace(v); };
+const frRankName = (r) => t('frRanks')[r];
+const frHpBar = (hp) => `<span class="frhp" role="img" aria-label="${esc(t('frHpL', pct(Math.round(hp * 100))))}"><i style="width:${Math.max(0, hp * 100).toFixed(1)}%;background:${hpCol(hp * 100)}"></i></span>`;
+const frTypes = (run, pid) => rcTypes(pid, frRegion(run.r).gen);
+const frPills = (run, pid) => pills(frTypes(run, pid), 'xs');
+// a badge: the leader's type colour in a gem; empty slots stay faint
+const frGem = (x, big) => `<i class="frgem${x ? ' on' : ''}${big ? ' big' : ''}"${x ? ` style="${tvars(x.t || 0)}"` : ''} aria-hidden="true"></i>`;
+const FR_CROWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill="currentColor"/></svg>';
+const FR_LOCK = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const FR_COIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="currentColor"/><path d="M7.5 6.5h3.2a2 2 0 010 4H7.5m0-4v7m0-3h3.6a2 2 0 010 4" fill="none" stroke="var(--frcoinink,#5a3b00)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+const FR_HOW_IC = [
+  '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h4.5M12.5 10H17" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15M10 4.5h5.5l2 2-2 2H10M10 10.5H4.5l-2 2 2 2H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5S3 12.3 3 7.6A3.6 3.6 0 0110 6a3.6 3.6 0 017 1.6c0 4.7-7 8.9-7 8.9z" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="8" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 5.5h15v2.5h-15zM10 5.5V17M10 5.5C8.5 2.5 5.5 3 6.5 5.5M10 5.5c1.5-3 4.5-2.5 3.5 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  FR_CROWN,
+];
+// the strip at the top of a run: region and rank, Battle Points, the badges, the Elite Four and the Champion
+function frBar(run) {
+  const R = frRegion(run.r), gems = Array.from({ length: 8 }, (_, i) => frGem(run.badges[i]));
+  const e4 = Array.from({ length: 4 }, (_, i) => `<i class="frpip${run.stage > 8 + i ? ' on' : run.stage === 8 + i ? ' now' : ''}" aria-hidden="true"></i>`);
+  const crown = `<span class="frcrown${run.stage > FR_CHAMP ? ' on' : run.stage === FR_CHAMP ? ' now' : ''}">${FR_CROWN}</span>`;
+  return `<div class="frbar"><div class="frtop"><b>${esc(R.n)}</b><span class="frrank r${run.rank}">${esc(frRankName(run.rank))}</span><span class="grow"></span><span class="frbp" aria-label="${esc(t('frBpL', run.bp))}">${FR_COIN}<b>${run.bp}</b></span></div>
+    <div class="frtrack" role="img" aria-label="${esc(t('frTrackL', run.badges.length, Math.max(0, Math.min(4, run.stage - 8))))}"><span class="frgems">${gems.join('')}</span><span class="frsep"></span><span class="frpips">${e4.join('')}</span>${crown}</div></div>`;
+}
+// the party as a row of small cards: level, HP and who is down
+function frParty(run, act = 'frmem') {
+  return `<div class="frparty">${run.party.map((m) => `<button class="frmon${m.hp <= 0 ? ' down' : ''}" data-act="${act}" data-u="${m.u}" aria-label="${esc(`${monName(m.pid)}, Lv. ${m.lv}, ${m.hp <= 0 ? t('frDown') : t('frHpL', pct(Math.round(m.hp * 100)))}`)}">${spr(m.pid, 52)}<span class="frlv">${m.lv}</span>${frHpBar(m.hp)}</button>`).join('')}${Array.from({ length: FR_PARTY - run.party.length }, () => '<span class="frmon empty" aria-hidden="true"></span>').join('')}</div>`;
+}
+// one line about a set: item, ability, then the moves
+function frSetLine(run, s) {
+  const gen = frRegion(run.r).gen;
+  const bits = [s.i && ITEMS ? `${itemIcon(s.i, 16)}${esc(itemName(s.i))}` : '', gen >= 3 && s.a ? esc(abilName(s.a)) : ''].filter(Boolean);
+  return `${bits.length ? `<small class="frset">${bits.join(', ')}</small>` : ''}<small class="frmv">${s.m.map((id) => esc(moveName(id))).join(', ')}</small>`;
+}
+
+function renderFrontier(v) {
+  const st = v.state;
+  if (st.phase !== 'setup') return renderFight(v);
+  v.el.classList.remove('bfight');
+  v.title(t('frTitle'));
+  needTrainerPics(v);
+  sndLoad();
+  if (!ITEMS && !st.itemLoad) st.itemLoad = ensureItems().catch(() => {}).finally(() => frRedraw(v));
+  const run = frRun();
+  if (run) {
+    const R = frRegion(run.r);
+    if (!frReady(R)) {
+      if (!st.loading) st.loading = frLoad(R).catch(() => toast(t('loadFail'))).finally(() => { st.loading = null; frRedraw(v); });
+      v.sc.innerHTML = `<div class="lt"><h2>${esc(t('frTitle'))}</h2></div>${skeleton(4)}`;
+      v.acts = {};
+      return;
+    }
+  }
+  const ph = run ? run.phase : 'home';
+  const view = { home: frHomeView, draft: frDraftView, map: frMapView, prep: frPrepView, battle: frPrepView, reward: frRewardView, center: frCenterView, over: frEndView, won: frEndView }[ph] || frHomeView;
+  v.acts = {};
+  view(v, run);
+  // the party is the same everywhere in a run
+  v.acts.frmem = (b) => frMemberSheet(v, +b.dataset.u);
+}
+
+/* ---------------- the Frontier: regions, rank, Hall of Fame ---------------- */
+function frHomeView(v) {
+  const meta = frMeta(), rk = store.get('fr.region', 'kanto'), rank = Math.min(store.get('fr.rank', 0), meta.rank);
+  let h = `<div class="lt"><h2>${esc(t('frTitle'))}</h2></div>
+    <div class="frhero"><div class="frhgems">${Array.from({ length: 8 }, (_, i) => `<i class="frgem on" style="${tvars([6, 11, 13, 12, 4, 14, 10, 5][i])}"></i>`).join('')}</div><b>${esc(t('frHeroT'))}</b><p>${esc(t('frHeroP'))}</p></div>`;
+  h += `<h3 class="sh">${esc(t('frRegion'))}</h3><div class="list frregs">${FR_REGIONS.map((R) => {
+    const best = meta.best[R.k] || 0, clear = meta.clear[R.k] || [];
+    const sub = clear.length ? t('frCleared', clear.map(frRankName).join(', ')) : best ? t('frBest', frStageName(best)) : gameName(gameById(R.g));
+    return `<button class="lrow" data-act="frreg" data-k="${R.k}" aria-pressed="${R.k === rk}"><span class="frace" style="${tvars(typesOf(MON.get(R.ace))[0])}">${spr(R.ace, 46)}</span><span class="grow">${esc(R.n)}${clear.length ? `<span class="frwon">${FR_CROWN}</span>` : ''}<small>${esc(sub)}</small></span>${R.k === rk ? `<span class="tick">${ICON.check}</span>` : ''}</button>`;
+  }).join('')}</div>`;
+  h += `<h3 class="sh">${esc(t('frRank'))}</h3><div class="pad"><div class="seg frseg" role="radiogroup" aria-label="${esc(t('frRank'))}">${FR_RANK_LV.map((_, r) => `<button role="radio" class="${r === rank ? 'on' : ''}" data-act="frrank" data-r="${r}" aria-checked="${r === rank}"${r > meta.rank ? ' disabled' : ''}>${r > meta.rank ? FR_LOCK : ''}${esc(frRankName(r))}</button>`).join('')}</div></div>
+    <p class="note">${esc(t('frRankSub')[rank])}${meta.rank < FR_RANK_LV.length - 1 ? ' ' + esc(t('frRankNext', frRankName(meta.rank + 1))) : ''}</p>`;
+  h += `<div class="pad frgo"><button class="btn" data-act="frstart">${esc(t('frStart', frRegion(rk).n))}</button></div>`;
+  h += `<h3 class="sh">${esc(t('frHow'))}</h3><div class="card frhow">${t('frHowL').map((x, i) => `<div class="frhw"><span class="frhi">${FR_HOW_IC[i] || ''}</span><span>${esc(x)}</span></div>`).join('')}</div>`;
+  if (meta.hof.length) {
+    h += `<h3 class="sh">${esc(t('frHof'))}<b>${meta.hof.length}</b></h3><div class="list frhof">${meta.hof.map((e) => `<div class="lrow"><span class="grow"><b>${esc(frRegion(e.r).n)}</b> <span class="frrank r${e.rank}">${esc(frRankName(e.rank))}</span><small>${esc(new Date(e.d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }))}</small><span class="frhofteam">${e.team.map(([pid, lv]) => `<span>${spr(pid, 40)}<em>${lv}</em></span>`).join('')}</span></span></div>`).join('')}</div>`;
+  }
+  if (meta.runs) h += `<p class="note">${esc(t('frRecord', meta.runs, meta.wins))}</p>`;
+  v.sc.innerHTML = h;
+  Object.assign(v.acts, {
+    frreg: (b) => { store.set('fr.region', b.dataset.k); renderInPlace(v); },
+    frrank: (b) => { store.set('fr.rank', +b.dataset.r); renderInPlace(v); },
+    frstart: (b) => {
+      const R = frRegion(store.get('fr.region', 'kanto'));
+      b.disabled = true;
+      frLoad(R).then(() => { frStart(R.k, Math.min(store.get('fr.rank', 0), frMeta().rank)); sfx('start'); v.render(); v.sc.scrollTop = 0; }).catch(() => { b.disabled = false; toast(t('loadFail')); });
+    },
+  });
+}
+
+/* ---------------- the draft: three of six rentals ---------------- */
+function frDraftView(v, run) {
+  const st = v.state, R = frRegion(run.r);
+  st.dpick = (st.dpick || []).filter((i) => i < run.draft.length);
+  let h = `<div class="lt"><h2>${esc(t('frDraftT'))}</h2></div><p class="note frlead">${esc(t('frDraftP', R.n, frRankName(run.rank)))}</p>`;
+  h += `<div class="list frdraft">${run.draft.map((x, i) => {
+    const k = st.dpick.indexOf(i);
+    return `<button class="lrow${k >= 0 ? ' on' : ''}" data-act="frdp" data-i="${i}" aria-pressed="${k >= 0}"><span class="frord">${k >= 0 ? k + 1 : ''}</span>${spr(x.pid, 52)}<span class="grow"><b>${esc(monName(x.pid))}</b>${frSetLine(run, x)}</span>${frPills(run, x.pid)}</button>`;
+  }).join('')}</div>`;
+  h += `<div class="pad frgo"><button class="btn" data-act="frdgo"${st.dpick.length === 3 ? '' : ' disabled'}>${esc(st.dpick.length === 3 ? t('frDraftGo') : t('frDraftLeft', 3 - st.dpick.length))}</button><button class="btn sec" data-act="frredraft"${run.redraft ? '' : ' disabled'}>${esc(run.redraft ? t('frRedraft') : t('frRedraftNo'))}</button></div>`;
+  h += `<div class="pad"><button class="linkbtn frquit" data-act="frquit">${esc(t('frAbandon'))}</button></div>`;
+  v.sc.innerHTML = h;
+  Object.assign(v.acts, {
+    frdp: (b) => {
+      const i = +b.dataset.i, k = st.dpick.indexOf(i);
+      if (k >= 0) st.dpick.splice(k, 1); else if (st.dpick.length < 3) st.dpick.push(i); else return;
+      sfx('tap');
+      renderInPlace(v);
+    },
+    frredraft: () => { if (!run.redraft) return; run.redraft = 0; run.draft = frDraft(R); st.dpick = []; frSave(run); sfx('open'); renderInPlace(v); },
+    frdgo: () => {
+      if (st.dpick.length !== 3) return;
+      st.dpick.forEach((i) => frJoin(run, run.draft[i], FR_START_LV, 'rental'));
+      run.draft = null;
+      run.phase = 'map';
+      st.dpick = [];
+      frSave(run);
+      sfx('start');
+      v.render();
+      v.sc.scrollTop = 0;
+    },
+    frquit: () => frQuit(v),
+  });
+}
+function frQuit(v) {
+  openSheet(t('frAbandonQ'), `<p class="note bnote">${esc(t('frAbandonSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('frAbandon'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]')) return;
+    closeSheet();
+    const run = frRun();
+    if (run && run.party.length) frMetaEnd(run, false);
+    store.set('fr.run', null);
+    v.render();
+    v.sc.scrollTop = 0;
+  });
+}
+
+/* ---------------- the doors ---------------- */
+const frBonusText = (k) => t('frBonus')[k] || '';
+const FR_BONUS_IC = {
+  bp: FR_COIN,
+  heal: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3h4v5h5v4h-5v5H8v-5H3V8h5z" fill="currentColor"/></svg>',
+  candy: () => itemIcon(50, 22),
+  more: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="7" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10.5" y="5" width="7" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 8.2v3.6M12.2 10h3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+const frBonusIc = (k) => (typeof FR_BONUS_IC[k] === 'function' ? FR_BONUS_IC[k]() : FR_BONUS_IC[k] || '');
+const frClass = (b) => (b.c === 'gym' ? t('frLeaderC') : b.c === 'e4' ? t('frE4C') : t('frChampC'));
+function frMapView(v, run) {
+  const R = frRegion(run.r);
+  if (!run.offers) { frOffers(run); frSave(run); }
+  const head = run.stage < 8 ? t('frPickGym', run.stage + 1) : run.stage < FR_CHAMP ? t('frNextE4', run.stage - 7) : t('frNextChamp');
+  let h = `<div class="lt"><h2>${esc(frStageName(run.stage))}</h2></div>${frBar(run)}`;
+  h += `<h3 class="sh">${esc(head)}</h3><div class="frdoors">${run.offers.map((o) => {
+    const b = frBoss(R, o.b), lv = Math.max(...o.team.map((x) => x.lv));
+    return `<button class="frdoor" data-act="frdoor" data-b="${esc(o.b)}" style="${tvars(b.t || 0)}">
+      <span class="frdh">${trainerAv(b, 60)}<span class="grow"><small>${esc(frClass(b))}</small><b>${esc(foeName(b))}</b><span class="frdm">${b.t ? pill(b.t, 'xs') : `<span class="frany">${esc(t('frAnyType'))}</span>`}<span>${esc(t('frTeamOf', o.team.length))}</span><span>Lv. ${lv}</span></span></span>${ICON.chev}</span>
+      ${o.bonus ? `<span class="frbonus"><span class="frbi">${frBonusIc(o.bonus)}</span>${esc(frBonusText(o.bonus))}</span>` : ''}
+    </button>`;
+  }).join('')}</div>`;
+  h += `<h3 class="sh">${esc(t('frYourTeam'))}<b>${run.party.length}/${FR_PARTY}</b></h3>${frParty(run)}`;
+  if (!frAlive(run).length) h += `<p class="note">${esc(t('frNoneLeft'))}</p>`;
+  h += `<div class="pad"><button class="linkbtn frquit" data-act="frquit">${esc(t('frAbandon'))}</button></div>`;
+  v.sc.innerHTML = h;
+  Object.assign(v.acts, {
+    frdoor: (b) => {
+      const o = run.offers.find((x) => x.b === b.dataset.b);
+      if (!o) return;
+      run.foe = { b: o.b, bonus: o.bonus, team: o.team };
+      // the strongest who can still fight, as many as the battle takes; you change it on the next page
+      run.pick = frAlive(run).slice().sort((x, y) => y.lv * y.hp - x.lv * x.hp).slice(0, frSize(run.stage)).map((m) => m.u);
+      run.phase = 'prep';
+      frSave(run);
+      sfx('tap');
+      v.render();
+      v.sc.scrollTop = 0;
+    },
+    frquit: () => frQuit(v),
+  });
+}
+
+/* ---------------- who fights ---------------- */
+// how a Pokémon fares against the trainer's team: foes it hits super effectively with its own types, foes that hit it so
+function frMatch(run, pid, foes) {
+  const gen = frRegion(run.r).gen, mine = frTypes(run, pid);
+  let good = 0, bad = 0;
+  for (const f of foes) {
+    const theirs = frTypes(run, f.pid);
+    if (mine.some((x) => bEff(x, theirs, gen) > 1)) good++;
+    if (theirs.some((x) => bEff(x, mine, gen) > 1)) bad++;
+  }
+  return [good, bad];
+}
+function frPrepView(v, run) {
+  const st = v.state, R = frRegion(run.r), b = frBoss(R, run.foe.b), n = frSize(run.stage), alive = frAlive(run);
+  const need = Math.min(n, alive.length);
+  run.pick = run.pick.filter((u) => { const m = frMem(run, u); return m && m.hp > 0; });
+  let h = `<div class="lt"><h2>${esc(frStageName(run.stage))}</h2></div>${frBar(run)}`;
+  if (run.phase === 'battle') h += `<p class="note frwarn">${esc(t('frInterrupted'))}</p>`;
+  h += `<div class="frfoe" style="${tvars(b.t || 0)}"><div class="frfh">${trainerAv(b, 64)}<span class="grow"><small>${esc(frClass(b))}</small><b>${esc(foeName(b))}</b><span class="frdm">${b.t ? pill(b.t, 'xs') : ''}<span>${esc(t('frTeamOf', run.foe.team.length))}</span>${run.foe.bonus ? `<span class="frbonus sm"><span class="frbi">${frBonusIc(run.foe.bonus)}</span>${esc(frBonusText(run.foe.bonus))}</span>` : ''}</span></span></div>
+    <div class="frft">${run.foe.team.map((x) => `<span class="frfm">${spr(x.pid, 56)}<em>Lv. ${x.lv}</em>${frPills(run, x.pid)}</span>`).join('')}</div></div>`;
+  h += `<h3 class="sh">${esc(t('frChoose', n))}<b>${run.pick.length}/${need}</b></h3><div class="list frpicks">${run.party.map((m) => {
+    const k = run.pick.indexOf(m.u), down = m.hp <= 0, [good, bad] = frMatch(run, m.pid, run.foe.team);
+    return `<button class="lrow${k >= 0 ? ' on' : ''}${down ? ' down' : ''}" data-act="frpk" data-u="${m.u}" aria-pressed="${k >= 0}"${down ? ' disabled' : ''}><span class="frord">${k >= 0 ? k + 1 : ''}</span>${spr(m.pid, 48)}<span class="grow"><b>${esc(monName(m.pid))} <span class="frl">Lv. ${m.lv}</span></b>${down ? `<small class="frdown">${esc(t('frDown'))}</small>` : `${frHpBar(m.hp)}<small class="frmt">${good ? `<span class="good">${esc(t('frGood', good))}</span>` : ''}${bad ? `<span class="bad">${esc(t('frBad', bad))}</span>` : ''}${!good && !bad ? esc(t('frEven')) : ''}</small>`}</span>${frPills(run, m.pid)}</button>`;
+  }).join('')}</div><p class="note">${esc(t('frLeadHint'))}</p>`;
+  const multi = run.stage < 8 && run.offers && run.offers.length > 1;
+  h += `<div class="pad frgo"><button class="btn" data-act="frfight"${run.pick.length === need && need ? '' : ' disabled'}>${esc(t('frFight', foeName(b)))}</button>${multi ? `<button class="btn sec" data-act="frback">${esc(t('frOther'))}</button>` : ''}</div>`;
+  v.sc.innerHTML = h;
+  Object.assign(v.acts, {
+    frpk: (x) => {
+      const u = +x.dataset.u, k = run.pick.indexOf(u);
+      if (k >= 0) run.pick.splice(k, 1); else if (run.pick.length < need) run.pick.push(u); else return;
+      frSave(run);
+      sfx('tap');
+      renderInPlace(v);
+    },
+    frback: () => { run.foe = null; run.pick = []; run.phase = 'map'; frSave(run); v.render(); v.sc.scrollTop = 0; },
+    frfight: () => {
+      if (run.pick.length !== need) return;
+      run.phase = 'battle';
+      frSave(run);
+      st.foeB = b;
+      st.foeD = FR_GD[R.g];
+      st.end = null;
+      startFight(v);
+    },
+  });
+}
+// after the battle: on to the reward or to the end of the run
+function frAfter(v) {
+  battleStop(v);
+  v.state.phase = 'setup';
+  v.render();
+  v.sc.scrollTop = 0;
+}
+function frResult(v, el) {
+  const st = v.state;
+  frRecord(st);
+  const run = frRun(), win = st.over === 'win';
+  if (st.over === 'error') {
+    // the engine failed: nothing happened, so the battle can start again
+    if (run && run.phase === 'battle') { run.phase = 'prep'; frSave(run); }
+    el.innerHTML = `<div class="brow"><button class="btn" data-act="frafter">${esc(t('frBackPrep'))}</button></div>`;
+  } else {
+    const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
+    el.innerHTML = `<div class="bres ${win ? 'win' : 'loss'}"><b>${esc(win ? t('battleWon') : t('frRunOver'))}</b>
+      <div class="bresl"><span><b>${st.turn || 0}</b>${esc(t('bTurnsL'))}</span><span><b>${left}/${st.pids.p1.length}</b>${esc(t('bLeftL'))}</span></div></div>
+      <div class="brow"><button class="btn" data-act="frafter">${esc(win ? (run && run.phase === 'won' ? t('frToHof') : t('frToReward')) : t('frSeeEnd'))}</button></div>
+      <button class="bmore" data-act="blog">${esc(t('bShowLog'))}</button>`;
+    bAnim(v, el.querySelector('.bres'), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
+  }
+  v.acts.frafter = () => frAfter(v);
+}
+
+/* ---------------- rewards ---------------- */
+function frCardHtml(run, c, i) {
+  const R = frRegion(run.r), C = t('frCard');
+  let ic = '', ti = '', sub = '';
+  if (c.k === 'recruit') {
+    ic = `<span class="frcteam">${(run.beaten || []).slice(-4).map((x) => spr(x.pid, 40)).join('')}</span>`;
+    ti = C.recruit[0];
+    sub = run.party.length >= FR_PARTY ? C.recruitFull : C.recruit[1];
+  } else if (c.k === 'item') {
+    ic = itemIcon(c.i, 40);
+    ti = itemName(c.i);
+    sub = C.item;
+  } else if (c.k === 'tm') {
+    const m = frMem(run, c.u), mv = MOVE.get(c.mv);
+    ic = `<span class="frtm" style="${tvars(mv ? mv.type : 0)}">TM</span>`;
+    ti = t('frTmT', moveName(c.mv));
+    sub = t('frTmS', m ? monName(m.pid) : '', mv ? tname(mv.type) : '');
+  } else if (c.k === 'bp') {
+    ic = `<span class="frcoin">${FR_COIN}</span>`;
+    ti = t('frBpT', c.n);
+    sub = C.bp;
+  } else {
+    const id = { candy: 50, potion: 24, hyper: 25, revive: 28, exp: 193 }[c.k];
+    ic = itemIcon(id, 40);
+    ti = C[c.k][0];
+    sub = C[c.k][1];
+  }
+  return `<button class="frcard k-${c.k}" data-act="frcard" data-i="${i}"><span class="frci">${ic}</span><span class="grow"><b>${esc(ti)}</b><small>${esc(sub)}</small></span></button>`;
+}
+function frRewardView(v, run) {
+  const w = run.win || { lv: [], bp: 0 }, R = frRegion(run.r);
+  let h = `<div class="lt"><h2>${esc(t('frVictory'))}</h2></div>${frBar(run)}`;
+  h += `<div class="card frwin">`;
+  if (w.badge) { const b = frBoss(R, w.badge.b); h += `<div class="frbadge">${frGem(w.badge, true)}<span class="grow"><b>${esc(t('frBadgeGot', foeName(b)))}</b><small>${esc(t('frBadgeN', run.badges.length))}</small></span></div>`; }
+  h += `<div class="frgain"><span class="frcoin">${FR_COIN}</span><span class="grow">${esc(t('frBpGot', w.bp))}${w.flawless ? ` <span class="tag">${esc(t('frFlawless'))}</span>` : ''}</span></div>`;
+  if (w.bonus) h += `<div class="frgain"><span class="frbi">${frBonusIc(w.bonus)}</span><span class="grow">${esc(t('frBonusGot')[w.bonus] || '')}${w.candy ? ` (${esc(monName(frMem(run, w.candy[0]).pid))})` : ''}</span></div>`;
+  if (w.lv.length) h += `<div class="frlvs">${w.lv.map(([u, a, z]) => { const m = frMem(run, u); return m ? `<span class="frlvup">${spr(m.pid, 40)}<span><b>${esc(monName(m.pid))}</b><small>Lv. ${a} → <em data-to="${z}" data-from="${a}">${z}</em></small></span></span>` : ''; }).join('')}</div>`;
+  h += `</div><h3 class="sh">${esc(t('frPickReward'))}</h3><div class="frcards">${(run.cards || []).map((c, i) => frCardHtml(run, c, i)).join('')}</div>`;
+  h += `<div class="pad frgo"><button class="btn sec" data-act="frreroll"${run.bp >= FR_REROLL ? '' : ' disabled'}>${FR_COIN}<span>${esc(t('frReroll', FR_REROLL))}</span></button></div>`;
+  h += `<h3 class="sh">${esc(t('frYourTeam'))}<b>${run.party.length}/${FR_PARTY}</b></h3>${frParty(run)}`;
+  v.sc.innerHTML = h;
+  frDeal(v);
+  Object.assign(v.acts, {
+    frcard: (b) => frTake(v, run, run.cards[+b.dataset.i], () => frNext(v, run)),
+    frreroll: () => {
+      if (run.bp < FR_REROLL) return;
+      run.bp -= FR_REROLL;
+      run.rerolls = (run.rerolls || 0) + 1;
+      run.cards = frCards(run, run.win && run.win.bonus === 'more' ? 4 : 3);
+      frSave(run);
+      sfx('open');
+      renderInPlace(v);
+    },
+  });
+}
+// cards come in one after the other, and the new levels count up
+function frDeal(v) {
+  if (!motionOK()) return;
+  v.sc.querySelectorAll('.frcard').forEach((el, i) => el.animate([{ transform: 'translateY(14px) scale(.97)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 90 + i * 80, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }));
+  v.sc.querySelectorAll('.frlvup em').forEach((el) => {
+    const a = +el.dataset.from, z = +el.dataset.to, t0 = performance.now() + 250;
+    const tick = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 500)); el.textContent = Math.round(a + (z - a) * k); if (k < 1 && el.isConnected) requestAnimationFrame(tick); };
+    el.textContent = a;
+    requestAnimationFrame(tick);
+  });
+  const gem = v.sc.querySelector('.frbadge .frgem');
+  if (gem) gem.animate([{ transform: 'scale(.2) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.18) rotate(6deg)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+}
+function frNext(v, run) {
+  run.cards = null;
+  run.phase = FR_CENTER.includes(run.stage) ? 'center' : 'map';
+  frSave(run);
+  v.render();
+  v.sc.scrollTop = 0;
+}
+// a sheet with the party to choose from; ok(m) says who can be chosen
+function frPickMon(run, title, ok, cb, note) {
+  openSheet(title, `${note ? `<p class="note bnote">${esc(note)}</p>` : ''}<div class="list">${run.party.map((m) => `<button class="lrow frsheetmon" data-u="${m.u}"${ok(m) ? '' : ' disabled'}>${spr(m.pid, 44)}<span class="grow"><b>${esc(monName(m.pid))} <span class="frl">Lv. ${m.lv}</span></b>${m.hp <= 0 ? `<small class="frdown">${esc(t('frDown'))}</small>` : frHpBar(m.hp)}</span>${frPills(run, m.pid)}</button>`).join('')}</div>`, (e) => {
+    const b = e.target.closest('[data-u]');
+    if (!b || b.disabled) return;
+    closeSheet();
+    cb(frMem(run, +b.dataset.u));
+  });
+}
+// using a card or a bought item; done() runs once it has happened (not when a sheet is closed without a choice)
+function frTake(v, run, c, done) {
+  if (!c) return;
+  const ok = () => { frSave(run); done(); };
+  const C = t('frCard');
+  if (c.k === 'recruit') return frRecruit(run, ok);
+  if (c.k === 'candy') return frPickMon(run, C.candy[0], () => true, (m) => { m.lv = Math.min(100, m.lv + FR_CANDY); sfx('up'); toast(t('frGrew', monName(m.pid), m.lv)); ok(); });
+  if (c.k === 'item') return frPickMon(run, itemName(c.i), () => true, (m) => { const old = m.s.i; m.s.i = c.i; sfx('up'); toast(old ? t('frSwapped', monName(m.pid), itemName(c.i), itemName(old)) : t('frGave', monName(m.pid), itemName(c.i))); ok(); });
+  if (c.k === 'potion') return frPickMon(run, C.potion[0], (m) => m.hp > 0 && m.hp < 1, (m) => { m.hp = 1; sfx('heal'); ok(); });
+  if (c.k === 'revive') return frPickMon(run, C.revive[0], (m) => m.hp <= 0, (m) => { m.hp = 0.5; sfx('heal'); ok(); });
+  if (c.k === 'hyper') { frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.5); }); sfx('heal'); return ok(); }
+  if (c.k === 'exp') { run.party.forEach((m) => { m.lv = Math.min(100, m.lv + 2); }); sfx('up'); return ok(); }
+  if (c.k === 'bp') { run.bp += c.n; sfx('up'); return ok(); }
+  if (c.k === 'tm') {
+    const m = frMem(run, c.u);
+    if (!m) return;
+    const row = (id, i) => { const o = MOVE.get(id) || {}; return `<button class="lrow" data-i="${i}">${pill(o.type || 0, 'xs')}<span class="grow">${esc(moveName(id))}<small>${esc([o.power ? t('frPow', o.power) : '', o.acc ? `${o.acc}%` : ''].filter(Boolean).join(', '))}</small></span></button>`; };
+    openSheet(t('frTmT', moveName(c.mv)), `<p class="note bnote">${esc(t('frTmQ', monName(m.pid), moveName(c.mv)))}</p><div class="list">${m.s.m.map(row).join('')}</div>`, (e) => {
+      const b = e.target.closest('[data-i]');
+      if (!b) return;
+      closeSheet();
+      const old = m.s.m[+b.dataset.i];
+      m.s.m[+b.dataset.i] = c.mv;
+      sfx('up');
+      toast(t('frLearned', monName(m.pid), moveName(c.mv), moveName(old)));
+      ok();
+    });
+  }
+}
+// a Pokémon of the trainer you beat joins at its level and full HP; with six already, one has to go
+function frRecruit(run, ok) {
+  const foes = run.beaten || [];
+  openSheet(t('frCard').recruit[0], `<div class="list">${foes.map((x, i) => `<button class="lrow frrec" data-i="${i}"${run.party.some((m) => MON.get(m.pid).sid === MON.get(x.pid).sid) ? ' disabled' : ''}>${spr(x.pid, 52)}<span class="grow"><b>${esc(monName(x.pid))} <span class="frl">Lv. ${x.lv}</span></b>${x.s ? frSetLine(run, x.s) : ''}</span>${frPills(run, x.pid)}</button>`).join('')}</div>`, (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b || b.disabled) return;
+    const x = foes[+b.dataset.i];
+    closeSheet();
+    const join = () => { frJoin(run, { pid: x.pid, ...(x.s || { m: [] }) }, x.lv, 'foe'); sfx('open'); toast(t('frJoined', monName(x.pid))); ok(); };
+    if (run.party.length < FR_PARTY) return join();
+    setTimeout(() => frPickMon(run, t('frWhoLeaves'), () => true, (m) => { run.party = run.party.filter((y) => y !== m); join(); }, t('frWhoLeavesSub', monName(x.pid))), 280);
+  });
+}
+
+/* ---------------- the Pokémon Center ---------------- */
+function frCenterView(v, run) {
+  if (run.center !== run.stage) {
+    const k = FR_HEAL[run.rank];
+    run.party.forEach((m) => { if (m.hp > 0) m.hp = Math.min(1, m.hp + k); });
+    run.center = run.stage;
+    run.shop = frShop(run);
+    frSave(run);
+  }
+  const k = FR_HEAL[run.rank], C = t('frCard');
+  let h = `<div class="lt"><h2>${esc(t('frCenterT'))}</h2></div>${frBar(run)}`;
+  h += `<div class="card frcenter"><span class="frcross">${FR_BONUS_IC.heal}</span><span class="grow"><b>${esc(k >= 1 ? t('frHealed') : k > 0 ? t('frHealedHalf') : t('frNoHeal'))}</b><small>${esc(t('frCenterSub'))}</small></span></div>`;
+  h += `<h3 class="sh">${esc(t('frShop'))}<b class="frbpinl">${FR_COIN}${run.bp}</b></h3><div class="list frshop">${run.shop.map((x, i) => {
+    let ic, ti, sub;
+    if (x.k === 'item') { ic = itemIcon(x.i, 36); ti = itemName(x.i); sub = C.item; }
+    else if (x.k === 'tm') { const m = frMem(run, x.u), mv = MOVE.get(x.mv); ic = `<span class="frtm sm" style="${tvars(mv ? mv.type : 0)}">TM</span>`; ti = t('frTmT', moveName(x.mv)); sub = t('frTmS', m ? monName(m.pid) : '', mv ? tname(mv.type) : ''); }
+    else { ic = itemIcon({ candy: 50, potion: 24, revive: 28 }[x.k], 36); ti = C[x.k][0]; sub = C[x.k][1]; }
+    const can = !x.sold && run.bp >= x.p && (x.k !== 'revive' || run.party.some((m) => m.hp <= 0)) && (x.k !== 'potion' || frAlive(run).some((m) => m.hp < 1)) && (x.k !== 'tm' || frMem(run, x.u));
+    return `<div class="lrow"><span class="frci sm">${ic}</span><span class="grow">${esc(ti)}<small>${esc(sub)}</small></span><button class="frbuy" data-act="frbuy" data-i="${i}"${can ? '' : ' disabled'}>${x.sold ? esc(t('frSold')) : `${FR_COIN}${x.p}`}</button></div>`;
+  }).join('')}</div>`;
+  h += `<h3 class="sh">${esc(t('frYourTeam'))}<b>${run.party.length}/${FR_PARTY}</b></h3>${frParty(run)}`;
+  h += `<div class="pad frgo"><button class="btn" data-act="frcont">${esc(run.stage >= 8 ? t('frToE4') : t('frContinue'))}</button></div>`;
+  v.sc.innerHTML = h;
+  Object.assign(v.acts, {
+    frbuy: (b) => {
+      const x = run.shop[+b.dataset.i];
+      if (!x || x.sold || run.bp < x.p) return;
+      frTake(v, run, x, () => { run.bp -= x.p; x.sold = true; frSave(run); renderInPlace(v); });
+    },
+    frcont: () => { run.phase = 'map'; frSave(run); v.render(); v.sc.scrollTop = 0; },
+  });
+}
+
+/* ---------------- the end of a run ---------------- */
+function frEndView(v, run) {
+  const R = frRegion(run.r), won = run.phase === 'won', e = run.end || {}, b = e.b ? frBoss(R, e.b) : null, meta = frMeta();
+  let h = `<div class="lt"><h2>${esc(won ? t('frHof') : t('frRunOver'))}</h2></div>`;
+  if (won) {
+    h += `<div class="frhofbig"><div class="frhofsh">${FR_CROWN}<b>${esc(t('frChampT', R.n))}</b><small>${esc(frRankName(run.rank))}</small></div><div class="frhofgrid">${run.party.map((m) => `<span class="frhofm">${art(m.pid)}<b>${esc(monName(m.pid))}</b><small>Lv. ${m.lv}</small></span>`).join('')}</div></div>`;
+    if (meta.rank > run.rank && run.rank < FR_RANK_LV.length - 1) h += `<p class="note frunlock">${esc(t('frUnlocked', frRankName(run.rank + 1)))}</p>`;
+  } else {
+    h += `<div class="card frover">${b ? trainerAv(b, 56) : ''}<span class="grow"><b>${esc(b ? t('frBeatenBy', foeName(b)) : t('frRunOver'))}</b><small>${esc(t('frReached', frStageName(e.stage || 0), R.n, frRankName(run.rank)))}</small>${e.best ? `<span class="tag">${esc(t('frNewBest'))}</span>` : ''}</span></div>`;
+  }
+  h += `<div class="frstats"><span><b>${run.badges.length}</b>${esc(t('frBadgesL'))}</span><span><b>${run.st.w}</b>${esc(t('frWinsL'))}</span><span><b>${run.st.ko}</b>${esc(t('frKoL'))}</span><span><b>${run.st.turns}</b>${esc(t('bTurnsL'))}</span></div>`;
+  if (!won) h += `<h3 class="sh">${esc(t('frYourTeam'))}</h3>${frParty(run)}`;
+  const top = run.party.slice().sort((x, y) => y.ko - x.ko)[0];
+  if (top && top.ko) h += `<p class="note">${esc(t('frMvp', monName(top.pid), top.ko))}</p>`;
+  h += `<div class="pad frgo"><button class="btn" data-act="fragain">${esc(t('frAgain'))}</button><button class="btn sec" data-act="frhome">${esc(t('frToFrontier'))}</button></div>`;
+  v.sc.innerHTML = h;
+  if (won && motionOK()) v.sc.querySelectorAll('.frhofm').forEach((el, i) => el.animate([{ transform: 'translateY(18px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 150 + i * 140, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }));
+  Object.assign(v.acts, {
+    fragain: (x) => { x.disabled = true; frLoad(R).then(() => { frStart(run.r, Math.min(run.rank, frMeta().rank)); v.render(); v.sc.scrollTop = 0; }).catch(() => { x.disabled = false; toast(t('loadFail')); }); },
+    frhome: () => { store.set('fr.region', run.r); store.set('fr.run', null); v.render(); v.sc.scrollTop = 0; },
+  });
+}
+
+/* ---------------- one Pokémon of the party ---------------- */
+function frMemberSheet(v, u) {
+  const run = frRun(), m = run && frMem(run, u);
+  if (!m) return;
+  const gen = frRegion(run.r).gen;
+  const moves = m.s.m.map((id) => { const o = MOVE.get(id) || {}; return `<div class="lrow">${pill(o.type || 0, 'xs')}<span class="grow">${esc(moveName(id))}<small>${esc([o.power ? t('frPow', o.power) : '', o.acc ? `${o.acc}%` : ''].filter(Boolean).join(', '))}</small></span></div>`; }).join('');
+  const busy = ['prep', 'battle'].includes(run.phase);
+  const html = `<div class="frms">${spr(m.pid, 96)}<span class="grow"><b>${esc(monName(m.pid))}</b><span class="frl">Lv. ${m.lv}</span>${frPills(run, m.pid)}${m.hp <= 0 ? `<small class="frdown">${esc(t('frDown'))}</small>` : frHpBar(m.hp)}<small>${esc(t('frMemStats', m.ko, m.f))}</small></span></div>
+    <div class="list">${m.s.i ? `<div class="lrow">${itemIcon(m.s.i, 28)}<span class="grow">${esc(itemName(m.s.i))}<small>${esc(t('frHeld'))}</small></span></div>` : ''}${gen >= 3 && m.s.a ? `<div class="lrow"><span class="grow">${esc(abilName(m.s.a))}<small>${esc(t('ability'))}</small></span></div>` : ''}</div>
+    <h3 class="sh">${esc(t('moves'))}</h3><div class="list">${moves}</div>
+    ${run.party.length > 1 && !busy ? `<div class="pad"><button class="btn danger frrel" style="width:100%" data-x="1">${esc(t('frRelease'))}</button></div>` : ''}`;
+  let sure = false;
+  openSheet(monName(m.pid), html, (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    if (!sure) { sure = true; b.textContent = t('frReleaseSure', monName(m.pid)); return; }
+    closeSheet();
+    run.party = run.party.filter((x) => x.u !== u);
+    frSave(run);
+    renderInPlace(v);
   });
 }
 /* ---------------- who's that Pokémon? ---------------- */
@@ -10977,7 +12224,7 @@ function viewAbout() {
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}${pics}</div>`;
   } });
 }
-const PAGES = { excl: viewExcl, ivcalc: viewIvCalc, champ: viewChamp, compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, daily: viewDaily, battle: viewBattle, redch: viewRedChallenge, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
+const PAGES = { excl: viewExcl, ivcalc: viewIvCalc, champ: viewChamp, compare: () => viewCompare(), run: viewRun, ev: viewEv, quiz: viewQuiz, daily: viewDaily, frontier: viewFrontier, battle: viewBattle, redch: viewRedChallenge, moves: viewMoves, trainers: viewBosses, settings: viewSettings, areas: viewAreas, items: viewItems, abilities: viewAbilities, chart: viewChart, natures: viewNatures, about: viewAbout };
 
 /* ---------------- Claude page storage (only there) ---------------- */
 // Ask the Claude page for this person's saved settings: resolves {ref, saved} or null.
