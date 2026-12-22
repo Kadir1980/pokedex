@@ -55,9 +55,6 @@ const frRoomFor = (run) => run.party.length < frCap(run);
 // somebody new: straight into the team while there is room, else you are asked who goes into the box
 const frJoin = (run, m) => { if (frRoomFor(run)) run.party.push(m); else run.queue.push({ k: 'full', mon: m }); };
 const frBoxed = (run) => run.box || (run.box = []);
-// Changing the team takes a Pokémon Center, or the first room of a floor before you set off. Out on the road you can only
-// call somebody for an empty place.
-const frCanSwap = (run) => (run.map.nodes[run.map.at] || {}).k === 'center' || (run.map.at === 0 && run.map.nodes.filter((n) => n.v).length <= 1);
 // off onto the floor; whoever is one too many has to stay in the box first
 const frSetOff = (run) => { run.phase = run.party.length > frCap(run) ? 'box' : 'map'; };
 function frFromBox(run, u) {

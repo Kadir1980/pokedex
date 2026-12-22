@@ -124,7 +124,7 @@ window.playRun = async (rk, rank, starter, o = {}) => {
     doQueue(run);
     if (run.phase === 'deal') { deal(run); frToMap(run); continue; }
     if (run.phase === 'floor') { log.push({ f: run.floor, at: 'start', lv: run.party.map((m) => m.lv).join('/') }); frSetOff(run); if (run.phase === 'box') { pickTeam(run, 1); run.phase = 'map'; } else pickTeam(run, 1); }
-    if (run.phase === 'map') { pickTeam(run);
+    if (run.phase === 'map') { pickTeam(run, 1);
       const M = run.map, N = M.nodes, hp = frAlive(run).reduce((a, m) => a + m.hp, 0) / run.party.length;
       if (M.beat) { frDown(run); left = new Set(); continue; }
       const open = frReach(run).filter((i) => !N[i].done && N[i].k !== 'boss' && !left.has(i)), center = open.find((i) => N[i].k === 'center'), boss = frReach(run).includes(frBossNode(run));
