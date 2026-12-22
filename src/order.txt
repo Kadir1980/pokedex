@@ -64,9 +64,11 @@ js/features/frontier/world.js
 js/features/frontier/pixels.js
 js/features/frontier/props.js
 js/features/frontier/pics.js
+js/features/frontier/ambience.js
 js/features/frontier/scene.js
 js/features/frontier/stage.js
 js/features/frontier/indoor.js
+js/features/frontier/doors.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js
 js/features/quiz.js
