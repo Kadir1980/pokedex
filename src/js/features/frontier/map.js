@@ -6,24 +6,28 @@
    is beaten, who only lets you in after the floor's rival or villain. Floors get bigger on the way up.
    A node: x, y (grid), px, py (place on the page), k (kind), to (neighbours), v (you have been in it), done (nothing left
    to do there). */
-const FR_COLS = 5, FR_LINES = 8, FR_W = 358, FR_EDGE = 36, FR_NEAR = [68, 82]; // how close two rooms may stand, with their names
+// three lanes of big rooms, far apart: the map is longer than the screen and scrolls
+const FR_COLS = 3, FR_LINES = 13, FR_W = 390, FR_EDGE = 56, FR_PITCH = 172, FR_NEAR = [118, 142]; // how close two rooms may stand
 // how many rooms with a battle a floor has, besides everything else
 const frFights = (run) => (frFloor(run).league ? 3 : 4 + Math.round(run.floor * 0.75));
 
+// The shape of a floor, a different one every time: a long trail, a tree of side ways, or ways that meet again.
+// go: how eager a room is to dig on, meet: how often two ways may join
+const FR_SHAPES = [{ go: 0.62, meet: 0 }, { go: 0.4, meet: 0.05 }, { go: 0.52, meet: 0.12 }, { go: 0.55, meet: 0.4 }];
 // digs n rooms: from the middle outwards, seldom next to two others at once, so there are ways and dead ends
-function frDig(n) {
+function frDig(n, { go, meet } = frRand(FR_SHAPES)) {
   const near = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c[0] + dx, c[1] + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < FR_COLS && y < FR_LINES);
   const key = (c) => c[0] + ',' + c[1];
   let best = null;
   for (let t = 0; t < 400; t++) {
-    const start = [2, frInt(3, 4)], cells = [start], has = new Map([[key(start), 0]]);
+    const start = [frInt(0, FR_COLS - 1), frInt(3, 9)], cells = [start], has = new Map([[key(start), 0]]);
     for (let q = [start], guard = 0; cells.length < n && guard < 400; guard++) {
       const c = q.length ? q.shift() : frRand(cells);
       for (const d of frShuffle(near(c))) {
         if (cells.length >= n || has.has(key(d))) continue;
         const touch = near(d).filter((x) => has.has(key(x))).length;
-        if (touch > 1 && Math.random() > 0.08) continue;
-        if (Math.random() < 0.5) continue;
+        if (touch > 1 && Math.random() > meet + t / 500) continue;
+        if (Math.random() < go) continue;
         has.set(key(d), cells.length);
         cells.push(d);
         q.push(d);
@@ -46,11 +50,12 @@ function frWays(to, from, ok = () => true) {
   return d;
 }
 
-// Where the rooms stand on the page (x in percent of the card, y in pixels): rows shifted like bricks, everything
-// nudged a little, then pushed apart until nobody covers anybody.
+// Where the rooms stand on the page (x in percent of its width, y in pixels): the middle lane half a step lower, so
+// every way is a long one; everything nudged a little, then pushed apart until nobody covers anybody. only: place just
+// this one, the others stay.
 function frLay(nodes, only) {
-  const xs = nodes.map((n) => n.x), x0 = Math.min(...xs), span = Math.max(1, Math.max(...xs) - x0 + 0.5), W = FR_W - 2 * FR_EDGE, step = Math.min(96, W / span), left = FR_EDGE + (W - step * span) / 2;
-  const P = nodes.map((n, i) => (only != null && i !== only ? [(n.px / 100) * FR_W, n.py] : [left + (n.x - x0 + (n.y % 2 ? 0.5 : 0) + (Math.random() - 0.5) * 0.5) * step, n.y * 84 + (Math.random() - 0.5) * 44]));
+  const xs = nodes.map((n) => n.x), x0 = Math.min(...xs), span = Math.max(...xs) - x0, step = Math.min(139, (FR_W - 2 * FR_EDGE) / Math.max(1, span)), left = (FR_W - step * span) / 2;
+  const P = nodes.map((n, i) => (only != null && i !== only ? [(n.px / 100) * FR_W, n.py] : [left + (n.x - x0) * step + (Math.random() - 0.5) * 44, (n.y + (n.x % 2 ? 0.5 : 0)) * FR_PITCH + (Math.random() - 0.5) * 50]));
   for (let t = 0; t < 160; t++) {
     let calm = true;
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
@@ -61,7 +66,7 @@ function frLay(nodes, only) {
       P[i][0] -= dx * k * FR_NEAR[0] * mi; P[i][1] -= (dy || 0.01) * k * FR_NEAR[1] * mi;
       P[j][0] += dx * k * FR_NEAR[0] * mj; P[j][1] += (dy || 0.01) * k * FR_NEAR[1] * mj;
     }
-    for (const p of P) p[0] = Math.max(FR_EDGE, Math.min(FR_W - FR_EDGE, p[0]));
+    P.forEach((p, i) => { const e = nodes[i].k === 'boss' ? 86 : FR_EDGE; p[0] = Math.max(e, Math.min(FR_W - e, p[0])); }); // the Gym Leader's room is bigger
     if (calm) break;
   }
   nodes.forEach((n, i) => { n.px = Math.round((P[i][0] / FR_W) * 1000) / 10; n.py = Math.round(P[i][1]); if (n.w == null) n.w = frInt(-14, 14); });
@@ -93,7 +98,8 @@ function frMakeMap(run) {
   const rest = frShuffle(free(all)), put = frShuffle([...inner.map((x) => x.k), ...kinds]);
   rest.forEach((i) => { nodes[i].k = put.pop() || 'wild'; });
   frLay(nodes);
-  run.map = { nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
+  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land);
+  run.map = { lay: 2, mood, nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
   run.node = 0;
 }
 const frBossNode = (run) => run.map.nodes.findIndex((n) => n.k === 'boss');

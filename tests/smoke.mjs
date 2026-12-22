@@ -863,6 +863,48 @@ const tests = [
     await v.locator('[data-act=frturn]').waitFor({ timeout: 5000 });
     return p;
   }],
+  ['Battle Frontier: the map is a long way to scroll, with big rooms and you in view', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("N.forEach((n) => { if (n.k !== 'boss') n.v = n.done = 1; }); r.map.secret = 1; r.map.at = r.map.prev = r.node = 3; r.phase = 'map'; r.sign = ''; r.queue = [];");
+    await p.waitForTimeout(500);
+    const m = await p.evaluate(() => {
+      const V = [...document.querySelectorAll('#tab-hub .view')].pop(), sc = V.querySelector('.scroller'), box = (el) => el.getBoundingClientRect(), all = [...V.querySelectorAll('.frnode')].map(box), here = box(V.querySelector('.frnode.here'));
+      const N = JSON.parse(localStorage.getItem('pdx.fr.run')).map.nodes, at = N.map((n) => [n.px * 3.9, n.py]);
+      let way = 1e9, any = 1e9;
+      at.forEach((a, i) => at.forEach((z, j) => { if (j <= i) return; const d = Math.hypot(a[0] - z[0], a[1] - z[1]); any = Math.min(any, d); if (N[i].to.includes(j)) way = Math.min(way, d); }));
+      return { screens: sc.scrollHeight / sc.clientHeight, room: Math.min(...all.map((r) => Math.min(r.width, r.height))), rooms: all.length, of: N.length, way, any, you: (here.bottom - 20 - box(sc).top) / sc.clientHeight, wide: sc.scrollWidth - sc.clientWidth, land: box(V.querySelector('.frmap canvas')).height / box(V.querySelector('.frmap')).height };
+    });
+    expect(m.rooms === m.of && m.screens > 1.3 && m.wide <= 0 && Math.abs(m.land - 1) < 0.01, 'the map does not go on below the screen: ' + JSON.stringify(m));
+    expect(m.room >= 80 && m.way >= 112 && m.any >= 112, 'rooms too small or too close: ' + JSON.stringify(m));
+    expect(m.you > 0.15 && m.you < 0.85, 'you are not in view: ' + JSON.stringify(m));
+    // the lead walks to another room and the page goes with it
+    const far = (await run()).map.nodes.findIndex((n, i) => i !== 3 && n.k !== 'boss' && n.k !== 'elite' && i > 4), y0 = await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop);
+    await v.locator(`.frnode[data-i="${far}"]`).dispatchEvent('click');
+    await v.locator(`.frnode.here[data-i="${far}"]`).waitFor({ timeout: 15000 });
+    expect((await run()).map.at === far && await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop) !== y0, 'the page did not follow the walk');
+    return p;
+  }],
+  ['Battle Frontier: every run has another map, and the land moves unless motion is reduced', async (b) => {
+    const one = await frontierRun(b), a = await one.run();
+    const shot = (p) => p.evaluate(() => { const c = document.querySelector('.frmap canvas'), g = c.getContext('2d'), y = Math.round(document.querySelector('.scroller:has(.frmap)').scrollTop / 2); return [...g.getImageData(0, y, c.width, 380).data].filter((_, i) => i % 4 < 3).join(); });
+    await one.again("r.phase = 'map'; r.queue = []; r.sign = '';");
+    await one.p.waitForTimeout(3500);
+    const s1 = await shot(one.p);
+    expect(new Set(s1.split(',')).size > 60, 'the land is not painted');
+    await one.p.waitForTimeout(700);
+    expect(s1 !== await shot(one.p), 'nothing moves');
+    await one.p.emulateMedia({ reducedMotion: 'reduce' });
+    await one.p.reload(); await one.p.waitForSelector('#splash', { state: 'detached' });
+    await one.v.locator('.frmap').waitFor();
+    await one.p.waitForTimeout(900);
+    const s2 = await shot(one.p);
+    await one.p.waitForTimeout(700);
+    expect(s2 === await shot(one.p), 'the land moves although motion is reduced');
+    const two = await frontierRun(b), z = await two.run(), map = (r) => JSON.stringify(r.map.nodes.map((n) => [n.x, n.y, n.k]));
+    expect(map(a) !== map(z) && a.map.mood.seed !== z.map.mood.seed, 'two runs have the same first floor');
+    await two.p.context().close();
+    return one.p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));

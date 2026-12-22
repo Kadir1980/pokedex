@@ -1,43 +1,17 @@
 /* ---------------- Battle Frontier: the places ----------------
    Every room of a run is a place that fills the page. The backdrops are drawn here (390 x 750, kept at the bottom edge);
-   what stands in them is placed in the same units with --u in frontier.css. The sky follows the climb: morning on the
-   first floor, night at the League, and an omen can be seen in it. */
+   what stands in them is placed in the same units with --u in frontier.css. Under the open sky you see the land of the
+   floor, at its hour and in its weather. */
 const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 750" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
-// top and bottom of the sky, far hills, hedge, near and far grass; one row for each floor
-const FR_DAY = [
-  ['#A8D8FA', '#FFF0CE', '#B7D9C6', '#6FAE7C', '#B5DC86', '#7FBF63'],
-  ['#8FCBF7', '#E4F4FF', '#A9D3C6', '#5FA573', '#A9D97C', '#72B85B'],
-  ['#74BDF4', '#DCF0FF', '#9CCBC4', '#549A6B', '#A0D474', '#69B055'],
-  ['#66B4F1', '#D6EDFF', '#93C1BF', '#4E9164', '#A6D06C', '#6FAA4E'],
-  ['#74B7E8', '#FBEFCB', '#A7BFAE', '#5B8F5B', '#B9CF6B', '#83A54A'],
-  ['#8CB4DA', '#FFDFA6', '#B9B59B', '#728B53', '#CDC768', '#98994A'],
-  ['#7F8FC4', '#FFBC8A', '#B0929A', '#6B6F5B', '#C9A25F', '#8C7845'],
-  ['#4C4F94', '#F0958A', '#7B6891', '#4B4C64', '#7C7F66', '#4F5B52'],
-  ['#0E1540', '#4A5594', '#38427A', '#222B54', '#41557A', '#283A5C'],
-];
-const frLate = (run) => run.floor >= 7 || run.sign === 'blood';
-// open country; duel: two places to stand, like in a battle
+// how the floor looks: its land, hour and sky; before a run it is a sunny meadow
+const frMoodNow = (run) => (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 };
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// open country, painted like the map (scene.js); duel: two places to stand, like in a battle
 function frField(run, o = {}) {
-  const f = Math.min(8, run ? run.floor : 1), s = run ? run.sign : '', blood = s === 'blood', D = blood ? ['#2B0A1E', '#B8383A', '#5A2338', '#37182C', '#6A4A45', '#3E2A33'] : FR_DAY[f], late = f >= 7 || blood, x = (f * 67) % 120;
-  const star = (n, a) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 53 + 17) % 250}" r="${i % 4 ? 1.1 : 1.8}" opacity="${a * (0.5 + ((i * 7) % 5) / 10)}"/>`).join('');
-  const cloud = (cx, cy, k, a) => `<g transform="translate(${cx} ${cy}) scale(${k})" fill="#fff" opacity="${a}"><circle cx="-30" cy="4" r="17"/><circle cx="-6" cy="-9" r="25"/><circle cx="22" cy="-1" r="20"/><rect x="-47" y="3" width="90" height="18" rx="9"/></g>`;
-  const blade = (px, py, k, c) => `<path transform="translate(${px} ${py}) scale(${k})" d="M-30 0C-34-22-38-34-46-46-34-40-26-28-22-14-22-34-20-48-12-64-6-46-4-30-4-14 0-32 6-46 18-58 14-40 12-26 12-12 18-26 26-36 40-42 32-30 28-16 27 0z" fill="${c}"/>`;
-  return frBg(`<defs>${frGrad('frsky', [[0, D[0]], [1, D[1]]])}${frGrad('frgnd', [[0, D[4]], [1, D[5]]])}${frRad('frsun', [[0, '#fff', 0.95], [0.35, '#fff', 0.5], [1, '#fff', 0]])}</defs>
-    <rect width="390" height="400" fill="url(#frsky)"/>
-    ${late ? `<g fill="#fff">${star(34, 0.9)}</g>` : ''}
-    ${blood ? '<circle cx="292" cy="132" r="46" fill="#F2684E"/><circle cx="278" cy="122" r="9" fill="#D64E3E"/><circle cx="306" cy="146" r="12" fill="#D64E3E"/>' : f >= 7 ? '<path d="M300 84a34 34 0 1034 47 30 30 0 01-34-47z" fill="#FFF6D8"/>' : `<circle cx="${312 - f * 4}" cy="${92 + f * 30}" r="86" fill="url(#frsun)"/>`}
-    ${s === 'stars' ? `<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M84 92l-34 20M208 62l-46 27M150 168l-30 18M340 200l-38 22"/></g>` : ''}
-    ${late ? '' : cloud(96 + x, 214, 0.86, 0.85) + cloud(352 - x / 3, 158, 0.56, 0.7)}
-    <path d="M0 ${322 - x / 4}C60 ${262 + x / 5} 118 292 176 276S296 ${238 + x / 4} 390 300V420H0z" fill="${D[2]}"/>
-    <path d="M0 352c14-22 38-24 52-8 12-24 44-26 58-4 14-20 40-18 50 4 16-26 52-24 64 0 12-18 36-18 48 0 14-24 46-24 60-2 14-18 40-16 58 4v62H0z" fill="${D[3]}"/>
-    <rect y="376" width="390" height="374" fill="url(#frgnd)"/>
-    <g fill="#fff" opacity=".1"><rect y="392" width="390" height="13"/><rect y="424" width="390" height="21"/><rect y="474" width="390" height="33"/><rect y="548" width="390" height="50"/><rect y="654" width="390" height="70"/></g>
-    ${s === 'drought' ? '<rect y="376" width="390" height="374" fill="#D9A441" opacity=".45"/>' : ''}
-    ${o.duel ? `<g fill="${D[4]}" stroke="${D[3]}" stroke-opacity=".35" stroke-width="3"><ellipse cx="274" cy="424" rx="108" ry="21"/><ellipse cx="98" cy="574" rx="128" ry="27"/></g>` : ''}
-    ${o.bare ? '' : blade(-2, 758, 1.5, D[3]) + blade(392, 762, 1.7, D[3]) + blade(330, 764, 1, D[3])}
-    ${s === 'fog' ? '<g fill="url(#frsun)"><ellipse cx="60" cy="320" rx="330" ry="120"/><ellipse cx="340" cy="400" rx="340" ry="130"/><ellipse cx="90" cy="520" rx="380" ry="150"/></g><rect width="390" height="750" fill="#fff" opacity=".22"/>' : ''}`);
+  const M = frMoodNow(run), sign = run ? run.sign : '';
+  return frBg(`<image href="${frScene(M, { duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign, night: frIsDark() })}" width="390" height="750" style="image-rendering:pixelated"/>`);
 }
 // a Gym: the court of the Leader's type under the lights
 function frArena(ty) {
@@ -100,8 +74,8 @@ const frHeaven = () => frBg(`<defs>${frRad('frsol', [[0, '#fff'], [0.45, '#FFF2C
 // a night sky for what is older than the floor
 const frDusk = (extra = '') => frBg(`<defs>${frGrad('frdusk', [[0, '#0C0F2E'], [0.7, '#4B3F8A'], [1, '#8A6BB0']])}${frRad('frhalo', [[0, '#B9A6FF', 0.8], [1, '#B9A6FF', 0]])}</defs><rect width="390" height="560" fill="url(#frdusk)"/><g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 61 + 23) % 330}" r="${i % 5 ? 1 : 1.8}" opacity=".7"/>`).join('')}</g>
     <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/>${extra}`);
-// a pool between the rocks, in front of open country
-const frPool = (run) => frField(run, { bare: 1 }).replace('</svg>', '<path d="M-10 700C-20 600 70 560 200 560s214 40 204 140-90 60-204 60-194-10-200-60z" fill="#6E7683"/><path d="M14 690c-6-70 70-106 184-106s186 34 180 104-90 60-182 60S20 740 14 690z" fill="#6CC3E6"/><path d="M50 668c10-40 70-60 146-60s138 20 146 56c-60-30-230-34-292 4z" fill="#A9E1F5"/><g fill="#8C95A3"><ellipse cx="30" cy="612" rx="40" ry="24"/><ellipse cx="352" cy="604" rx="46" ry="26"/><ellipse cx="96" cy="580" rx="30" ry="16"/></g><g class="frsteam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M116 590c-16-26 14-40 0-70"/><path d="M200 576c-16-26 14-40 0-70"/><path d="M284 588c-16-26 14-40 0-70"/></g></svg>');
+// a hot pool between the rocks, in front of open country
+const frPool = (run) => frField(run, { bare: 1, pool: 1 });
 // an old shrine on a hill at night
 const frShrineBg = () => frDusk('<g transform="translate(150 306)"><path d="M-60 150h180v16H-60zM-46 134h152v18H-46z" fill="#8A90A6"/><path d="M-26 134V62h17v72zM69 134V62h17v72z" fill="#C23B2B"/><path d="M4 134V84h52v50z" fill="#171A2E"/><path d="M-64 66C-30 60 6 34 30 0c24 34 60 60 94 66l-8 18H-56z" fill="#3B4468"/><path d="M-64 66C-30 60 6 34 30 0c6 9 13 17 20 25C20 52-30 72-56 84z" fill="#4F5A86"/><circle cx="30" cy="108" r="9" fill="#FFD66B"/><circle cx="30" cy="108" r="24" fill="#FFD66B" opacity=".25"/></g>');
 // the Hall of Fame: gold on black
