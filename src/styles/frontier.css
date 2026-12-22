@@ -51,6 +51,15 @@
 .fract .btn{min-width:47%;min-height:54px;padding:0 22px;font-size:18px}
 .fract .btn.wide{flex:1}
 .fract .btn:disabled{opacity:1;background:rgba(120,126,144,.55);color:rgba(255,255,255,.75)}
+/* an encounter begins with its story */
+.r-meet .frtop{padding-top:calc(var(--st) + 50px)}
+.r-meet .frtop p{max-width:19em;font:700 20.5px/1.34 var(--sans);text-wrap:pretty}
+.r-meet .fropp{z-index:1}
+.frballs.one{left:0;right:0;justify-content:center}
+.frballs.one button{animation:frfloat 2s ease-in-out infinite}
+.frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
+.frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}
+@media (prefers-reduced-motion:reduce){.frballs.one button{animation:none}}
 /* the way out is a wooden signpost in the lower left corner, in every room */
 .frexit{position:relative;flex:none;max-width:52%;min-height:48px;padding:0 18px 4px 32px;font:750 17px/1.1 var(--sans);color:#FFF6DF;text-align:left;filter:drop-shadow(2px 0 0 #1B1626) drop-shadow(-2px 0 0 #1B1626) drop-shadow(0 2px 0 #1B1626) drop-shadow(0 -2px 0 #1B1626);transition:translate .12s}
 .frexit::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(#B07A48 0 5px,#8F5E36 5px calc(50% - 1px),#7C4F2C calc(50% - 1px) calc(50% + 1px),#8F5E36 calc(50% + 1px) calc(100% - 6px),#6B4326 calc(100% - 6px));clip-path:polygon(0 50%,20px 0,100% 0,100% 100%,20px 100%)}
@@ -86,13 +95,16 @@
 /* who stands in front of you, and who stands for you */
 .fropp,.frhero,.frshape,.frnurse,.frprize,.frfloat,.frflask,.frdisc,.frdemon,.frangel,.frshade,.frevo,.frcast,.frmach,.frfoeo,.frmedal,.frthing.low,.frthing.coin{position:absolute;left:50%;transform:translateX(-50%)}
 .fropp{left:calc(50% + 79*var(--u));bottom:calc(318*var(--u));width:calc(172*var(--u));height:calc(172*var(--u));display:grid;place-items:end center}
-.fropp .art,.frhero .art,.frdemon .art,.frangel .art,.frshade .art,.frflask .art,.frevo .art,.frfoeo .art{display:block;width:100%;height:100%}
+.frdemon .art,.frangel .art,.frflask .art,.frfoeo .art{display:block;width:100%;height:100%}
+/* --z: how large it is in life (frSize) */
+.fropp .art,.frhero .art,.frshade .art,.frevo .art{display:block;width:calc(100%*var(--z,1));height:calc(100%*var(--z,1))}
+.frhero,.frshade,.frevo{display:grid;place-items:end center}
 .fropp.tr>*{transform:scale(1.35);transform-origin:50% 100%}
 .fropp.tr .tav,.frshape .tav{background:none}
 .frper{display:block;width:128px;height:128px;background-size:auto 128px;image-rendering:pixelated;transform-origin:50% 100%}
-.frhero{left:calc(50% - 97*var(--u));bottom:calc(166*var(--u));width:calc(186*var(--u));height:calc(186*var(--u));transform:translateX(-50%) scaleX(-1);pointer-events:none}
+.frhero{left:calc(50% - 97*var(--u));bottom:calc(166*var(--u));width:calc(178*var(--u));height:calc(178*var(--u));transform:translateX(-50%) scaleX(-1);pointer-events:none}
 .cheer{bottom:calc(330*var(--u))}
-.r-alpha .fropp{bottom:calc(312*var(--u));width:calc(214*var(--u));height:calc(214*var(--u))}
+.r-alpha .fropp{bottom:calc(312*var(--u));width:calc(236*var(--u));height:calc(236*var(--u))}
 .r-alpha .fropp .art{filter:drop-shadow(0 0 6px rgba(255,120,50,.95)) drop-shadow(0 0 22px rgba(255,70,30,.7))}
 .frteamb{display:inline-flex;margin-right:10px;vertical-align:-7px}
 .frof{margin-left:12px;opacity:.75}
@@ -110,8 +122,8 @@
 .frstarts b{position:absolute;left:0;right:0;bottom:calc(238*var(--u));font:800 21px/1 var(--round);text-align:center}
 .frst{position:absolute;left:50%;transform:translateX(-50%)}
 .frst .art{display:block;width:100%;height:100%}
-.frst.p2{bottom:calc(262*var(--u));width:calc(206*var(--u));height:calc(206*var(--u))}
-.frst.p0,.frst.p1{bottom:calc(330*var(--u));width:calc(116*var(--u));height:calc(116*var(--u));opacity:.92}
+.frst.p2{bottom:calc(262*var(--u));width:calc(164*var(--u));height:calc(164*var(--u))}
+.frst.p0,.frst.p1{bottom:calc(330*var(--u));width:calc(98*var(--u));height:calc(98*var(--u));opacity:.92}
 .frst.p0{left:calc(50% - 128*var(--u))}
 .frst.p1{left:calc(50% + 128*var(--u))}
 .frregs{display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -282,7 +294,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 
 /* evolution, the end of a run, the Hall of Fame */
 .frevo{bottom:calc(230*var(--u));width:calc(250*var(--u));height:calc(250*var(--u))}
-.frevo2{position:absolute;inset:0;opacity:0}
+.frevo2{position:absolute;inset:0;display:grid;place-items:end center;opacity:0}
 .frevo2:not([style]) .art{visibility:hidden}
 .frpicks2{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 .frpicks2 button{display:flex;flex-direction:column;align-items:center;width:104px;padding-bottom:8px;color:#fff}
@@ -297,8 +309,8 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frfoeo>.art{transform:none}
 .frline.lost{row-gap:0;opacity:.9}
 .frteamw{position:absolute;left:6px;right:6px;bottom:calc(158*var(--u));display:flex;flex-wrap:wrap-reverse;justify-content:center}
-.frhofm{width:32%;display:grid;place-items:center;margin-bottom:-10px}
-.frhofm .art{width:min(calc(128*var(--u)),31cqw);height:min(calc(128*var(--u)),31cqw)}
+.frhofm{width:32%;display:grid;place-items:end center;margin-bottom:-10px}
+.frhofm .art{width:calc(min(150*var(--u),36cqw)*var(--z,1));height:calc(min(150*var(--u),36cqw)*var(--z,1))}
 
 /* a new move, and the sheets */
 .frmvh{align-items:center}
@@ -405,8 +417,8 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frfight .bfield.bw::before{top:auto;height:calc(var(--ctl) + 60%)}
 .frfight .bfield.bw.room{box-shadow:none}
 .frfight .bfoe,.frfight .bme{display:contents}
-.frfight .bspot,.frfight .bme .bspot{position:absolute;z-index:1;width:calc(150*var(--u));height:calc(150*var(--u));max-width:none;aspect-ratio:auto;left:calc(50% + 4*var(--u));bottom:calc(var(--foe) - 9*var(--u))}
-.frfight .bme .bspot{z-index:2;width:calc(172*var(--u));height:calc(172*var(--u));left:calc(50% - 184*var(--u));bottom:calc(var(--me) - 13*var(--u))}
+.frfight .bspot,.frfight .bme .bspot{position:absolute;z-index:1;width:calc(130*var(--u));height:calc(130*var(--u));max-width:none;aspect-ratio:auto;left:calc(50% + 14*var(--u));bottom:calc(var(--foe) - 9*var(--u))}
+.frfight .bme .bspot{z-index:2;width:calc(146*var(--u));height:calc(146*var(--u));left:calc(50% - 171*var(--u));bottom:calc(var(--me) - 13*var(--u))}
 .frfight .bfield.bw .bspot::before{display:none}
 .frfight .btrainer{top:auto;right:auto;left:calc(50% + 79*var(--u));bottom:calc(var(--foe) - 8*var(--u));width:auto;max-width:none;height:auto;transform-origin:50% 100%;margin-left:calc(-90*var(--u));min-width:calc(180*var(--u))}
 .frfight .btrainer>*{scale:1.35;transform-origin:50% 100%}

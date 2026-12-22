@@ -11,7 +11,7 @@ async function bFinish(v) {
   }
   bSync(v);
   const name = st.last.p2.name;
-  const say = bSay(v, [st.over === 'win' ? t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
+  const say = bSay(v, [st.over === 'win' ? st.sayWon || t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
   if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose');
   await bTrainerIn(v);
   await say;

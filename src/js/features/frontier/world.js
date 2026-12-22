@@ -217,6 +217,10 @@ function frPlaceArt(kind, o, L) {
     const T = tones('#6B7180'); for (let y = 0; y < 26; y++) { const a = y < 12 ? Math.sqrt(1 - ((12 - y) / 13) ** 2) * 18 : 18; px(m - a, h - 27 + y, a * 2, 1, y % 6 === 5 ? T[1] : T[2]); px(m - a, h - 27 + y, 3, 1, T[3]); px(m + a - 4, h - 27 + y, 4, 1, T[1]); } for (let y = 0; y < 20; y++) { const a = y < 9 ? Math.sqrt(1 - ((9 - y) / 10) ** 2) * 11 : 11; px(m - a, h - 21 + y, a * 2, 1, '#0D0A16'); } for (let k = 0; k < 4; k++) px(m - 9 + k, h - 5 + k, 18 - 2 * k, 1, '#2A2540'); fx.push(['glint', 0, -12, 9]); lights.push([0, -10, 20, '#9FB4FF']);
   } else if (kind === 'trainer') {
     const c = FR_CLOTHES[o.seed % FR_CLOTHES.length], skin = o.seed % 3 ? '#F6C9A0' : '#B97A50'; map(FR_FOLK, m - 6, h - 20, { K: '#1B1626', H: c[0], h: c[1], S: skin, s: mix(skin, '#8A4A30', 0.3), E: '#1B1626', C: c[0], c: c[1], P: c[2], p: mix(c[2], '#120C1E', 0.3), B: '#F2F2F2' }); return { cv, w, h, lights, fx, bob: 1 };
+  } else if (kind === 'meet') {
+    // bushes somebody hides behind; frLive puts the shape between them
+    for (const [x, y, r] of [[-17, 6, 8], [17, 5, 8], [-8, 4, 6], [8, 4, 6]]) { for (let j = -r; j <= r * 0.7; j++) { const s = Math.round(r * Math.sqrt(1 - (j / (r + 0.5)) ** 2)); for (let k = -s; k <= s; k++) { const v = -j / r * 0.7 - k / r * 0.4 + (FR_BAYER[((k + 40) & 3) + (((j + 40) & 3) << 2)] - 0.5) * 0.4; px(m + x + k, h - y + j, 1, 1, v > 0.55 ? L.tree[3] : v > -0.1 ? L.tree[2] : L.tree[1]); } } }
+    if (!o.done) fx.push(['question', 0, -44]);
   } else if (kind === 'fog') {
     // omen of the mist: nobody knows what is there
     const B = tones('#9C6B3F'); px(m - 2, h - 14, 4, 13, B[2]); px(m + 1, h - 14, 1, 13, B[1]); px(m - 13, h - 30, 26, 17, B[2]); px(m - 13, h - 30, 26, 2, B[3]); px(m - 13, h - 15, 26, 2, B[1]); for (const [x, y, a, b] of [[-3, -27, 6, 2], [-4, -26, 2, 2], [2, -26, 2, 3], [0, -23, 3, 2], [-1, -21, 2, 2], [-1, -18, 2, 2]]) px(m + x, h + y, a, b, '#FFF3D6');
@@ -235,7 +239,7 @@ function frTuft(L, rnd) {
 
 /* ---- the ground ---- */
 // what stands where people walk: how far the forest keeps away from it, and what the floor around it is made of
-const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''] };
+const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''] };
 const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
 let FRW = null; // the world of the floor you are on
 
@@ -515,6 +519,18 @@ function frLive(v, run, el, W, o) {
   };
   const oval = (x, y, a, b, c) => { g.fillStyle = c; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
   const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  // a Pokémon you do not know yet, only as a dark shape with a light rim
+  const shapes = new Map(), shape = (pid, x, y) => {
+    const im = frIcons();
+    if (!im) return;
+    if (!shapes.has(pid)) {
+      const m = MON.get(pid) || MON.get(1), cut = (c) => { const cv = frCanvas(42, 32), q = cv.getContext('2d'); q.drawImage(im, (m.idx % 32) * 40, Math.floor(m.idx / 32) * 30, 40, 30, 1, 1, 40, 30); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, 42, 32); return cv; };
+      shapes.set(pid, [cut('#F4ECC8'), cut('#1B1430')]);
+    }
+    const [rim, dark] = shapes.get(pid), X = Math.round(x - 21), Y = Math.round(y - 30);
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(rim, X + a, Y + b);
+    g.drawImage(dark, X, Y);
+  };
   // the first thing that can be seen from y on
   const from = (y) => { let a = 0, z = W.things.length; while (a < z) { const m = (a + z) >> 1; if (W.things[m].y < y) a = m + 1; else z = m; } return a; };
 
@@ -623,6 +639,7 @@ function frLive(v, run, el, W, o) {
     if (n.k === 'wild' || n.k === 'elite') return;
     const A = place(i), x = Math.round(r.x + (n.k === 'trainer' && n.done ? 13 : 0)), y = Math.round(r.y - (n.k === 'trainer' ? 0 : 2)), bob = A.bob && !n.done && Math.floor(T / 520 + i) % 2 ? 1 : 0;
     if (n.k === 'trainer') oval(x, y, 7, 2, 'rgba(16,20,44,.3)');
+    if (n.k === 'meet' && !n.done) { oval(x, y - 2, 10, 2, 'rgba(16,20,44,.3)'); const hop = Math.floor(T / 460) % 7 === 0 ? 3 : Math.floor(T / 520) % 2; if (n.been) icon(n.pid, x, y - 3 - hop, -1); else shape(n.pid, x, y - 3 - hop); }
     if (n.done && n.k !== 'start') g.globalAlpha = 1;
     // breathing: the upper half goes down by one
     if (bob) { g.drawImage(A.cv, 0, 0, A.w, A.h - 9, x - A.w / 2, y - A.h + 2, A.w, A.h - 9); g.drawImage(A.cv, 0, A.h - 9, A.w, 9, x - A.w / 2, y - 8, A.w, 9); } else g.drawImage(A.cv, x - A.w / 2, y - A.h + 1);
