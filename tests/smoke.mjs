@@ -1060,6 +1060,19 @@ const tests = [
     expect(small < 90 && large > 1.8 * small, `Diglett is ${small} px wide and Onix ${large} px`);
     return p;
   }],
+  ['Battle Frontier: every boon has a picture of its own', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    const look = async (id) => {
+      await again(`const n = door('treasure'); n.sp = { k: 'treasure', id: '${id}' }; r.map.at = r.node = N.indexOf(n); n.v = 1; r.cards = null; r.orbs = []; r.phase = 'special';`);
+      const o = v.locator('[data-act=frtake] .frorb');
+      await o.waitFor({ timeout: 10000 });
+      return [await o.locator('i').first().evaluate((e) => getComputedStyle(e).backgroundImage), await o.locator('.who').count()];
+    };
+    const [glass, a] = await look('glass'), [giant, c] = await look('giant'), [guard, d] = await look('a25');
+    expect([glass, giant, guard].every((x) => x.startsWith('url("data:image/png')) && new Set([glass, giant, guard]).size === 3, 'two boons look the same, or have no picture');
+    expect(!a && !c && d === 1, 'an ability does not show the Pokémon known for it');
+    return p;
+  }],
   ['Battle Frontier: an ordinary wild Pokémon stays wild, and the walk goes on by itself', async (b) => {
     const { p, v, run, again } = await frontierRun(b);
     await again("door('wild'); r.cards = null; r.party[0] = { ...r.party[0], pid: 9, lv: 70, m: [57], b: [] };");

@@ -17,7 +17,6 @@
 /* badges: a gem in the leader's type colour; empty slots stay faint */
 .frgem{display:inline-block;flex:none;width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}
 .frgem.on{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#fff) 0 30%,var(--tc) 31% 70%,color-mix(in srgb,var(--tc) 75%,#000) 71%)}
-.frgem.big{width:44px;height:50px}
 .frgems{display:flex;align-items:center;gap:4px}
 
 /* ---- a room fills the page. One --u is one unit of the backdrop's drawing (390 x 750, kept at the bottom edge), so what
@@ -62,7 +61,7 @@
 .frballs.one button:disabled{opacity:0;animation:none}
 .frballs.one button{animation:frfloat 2s ease-in-out infinite}
 .frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
-.frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}
+.frdrop b{font:750 17px/1.15 var(--round)}
 @media (prefers-reduced-motion:reduce){.frballs.one button{animation:none}}
 /* the way out is a wooden signpost in the lower left corner, in every room */
 .frexit{position:relative;flex:none;max-width:52%;min-height:48px;padding:0 18px 4px 32px;font:750 17px/1.1 var(--sans);color:#FFF6DF;text-align:left;filter:drop-shadow(2px 0 0 #1B1626) drop-shadow(-2px 0 0 #1B1626) drop-shadow(0 2px 0 #1B1626) drop-shadow(0 -2px 0 #1B1626);transition:translate .12s}
@@ -183,7 +182,6 @@
 .frorbs{display:flex;align-items:center;gap:10px;min-height:52px;margin-left:var(--gx);font:750 17px/1.2 var(--round);color:var(--fg)}
 .frorbs .grow{flex:none}
 .frorbs svg{width:12px;height:18px}
-.frorbs .frorb svg{width:20px;height:20px}
 
 /* things that lie around, to take one of */
 .frthings{position:absolute;left:4px;right:4px;bottom:calc(204*var(--u));display:flex;justify-content:space-evenly;align-items:flex-start}
@@ -195,24 +193,16 @@
 .frdk .frthing b,.frdk .frthing small{text-shadow:0 1px 4px rgba(0,0,0,.55)}
 .frthing small{font:650 14px/1.25 var(--sans);text-wrap:balance;text-align:center;opacity:.85}
 .frthing:active{transform:translateY(-6px)}
-.frthing .frorb{width:74px;height:74px}
-.frthing .frorb svg{width:38px;height:38px}
-.frthing .frorb .ty{width:48px;height:48px}
-.frthing .frorb .ty svg{width:31px;height:31px}
 .frthing.low{left:calc(50% + 52*var(--u));bottom:calc(206*var(--u))}
 .frthing.low:active{transform:translateX(-50%) translateY(-6px)}
 .frthing.low .iti{filter:none}
 .frthing.egg>span{width:120px;height:132px}
 .frthing.egg svg{width:132px;height:132px}
-.fryen{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:#F2C14A;font:850 38px/1 var(--round)!important;color:#7A5200}
-.fralt{color:#D8436B}
-.fralt svg{display:block;width:70px;height:70px}
 .frreroll{display:flex;align-items:center;gap:8px;margin-right:auto}
 .frreroll svg{width:21px;height:21px}
 .frreroll:disabled{opacity:.45}
 .frcash{font:850 23px/1.3 var(--round)}
 .frmedal{left:calc(50% + 100*var(--u));bottom:calc(410*var(--u))}
-.frmedal .frgem.big{width:112px;height:126px}
 .r-gift .frthings{bottom:calc(74*var(--u))}
 .r-gift .frhero{left:calc(50% + 70*var(--u));bottom:calc(286*var(--u));transform:translateX(-50%)}
 .frtm{display:block;width:44px;height:44px;background:center/36px no-repeat;image-rendering:pixelated}
@@ -289,7 +279,6 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frmach button:active{transform:translateY(7px);box-shadow:0 2px 0 #6B0C12}
 .frmach button:disabled{filter:grayscale(.9) brightness(.7)}
 .frflask{bottom:calc(272*var(--u));display:grid;place-items:center;width:calc(176*var(--u));height:calc(176*var(--u));--cell:#12525A}
-.frflask>svg{width:100%;height:100%}
 .frdemon,.frangel{left:calc(50% + 34*var(--u));bottom:calc(366*var(--u));width:calc(250*var(--u));height:calc(250*var(--u))}
 .frdemon .art{filter:brightness(.1) drop-shadow(0 0 8px rgba(255,60,80,.95)) drop-shadow(0 0 30px rgba(220,20,60,.75))}
 .r-deal .frthings{bottom:calc(126*var(--u))}
@@ -362,22 +351,26 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frrel.danger{color:var(--bad)}
 
 /* boons: an orb in the colour of its tier, white for common, violet for rare, gold for mythic, dark for a curse */
-.frorb{--o1:#DDE6F2;--o2:#7E93B5;--oi:#23344F;flex:none;position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,var(--o1) 32%,var(--o2));color:var(--oi);--bk:var(--o1);box-shadow:inset 0 -3px 6px rgba(0,0,0,.18)}
-.frorb svg{display:block;width:29px;height:29px}
-.frorb.t2{--o1:#D9B8FF;--o2:#7A3FD0;--oi:#2C0B5C}
-.frorb.t3{--o1:#FFE08A;--o2:#E08A00;--oi:#5A2C00}
-.frorb.t0{--o1:#8C4B6E;--o2:#2A0B22;--oi:#FFD9E6;background:radial-gradient(circle at 34% 28%,#B97A99,var(--o1) 30%,var(--o2))}
-.frorb .ty{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tb);color:var(--tx);--bk:var(--tb)}
-.frorb .ty svg{width:23px;height:23px}
-.frorb.sm{width:38px;height:38px}
-.frorb.sm svg{width:20px;height:20px}
-.frorb.sm .ty{width:25px;height:25px}
-.frorb.sm .ty svg{width:16px;height:16px}
-.frorb.xl{width:96px;height:96px;}
+/* boons and curses: a picture of 40 by 40 pixels (pics.js), shown at one, two or three times the size */
+.frorb{--gl:rgba(255,255,255,.75);position:relative;flex:none;display:block;width:80px;height:80px}
+.frorb i{position:absolute;inset:0;background:center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 5px var(--gl))}
+.frorb .who{inset:7.5% 0 17.5%;filter:none}
+.frorb .who.up{inset:0 0 25%}
+.frorb.sm{width:40px;height:40px}
+.frorb.sm i{filter:none}
+.frorb.xl{width:120px;height:120px}
+/* rare ones shine, mythic ones even more; around a curse the air is dark */
+.frorb:not(.sm)::before{content:'';position:absolute;inset:-26%;border-radius:50%}
+.frorb.t2{--gl:rgba(170,110,255,.9)}
+.frorb.t2::before{background:radial-gradient(closest-side,rgba(176,120,255,.55),rgba(176,120,255,0))}
+.frorb.t3{--gl:rgba(255,205,70,1)}
+.frorb.t3::before{background:repeating-conic-gradient(rgba(255,214,90,.75) 0 14deg,rgba(255,214,90,0) 14deg 36deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent);animation:frrays 14s linear infinite}
+.frorb.t0{--gl:rgba(120,20,90,.95)}
+.frorb.t0::before{background:radial-gradient(closest-side,rgba(38,6,40,.62),rgba(38,6,40,0))}
+.frpic{display:block;background:center/100% 100% no-repeat;image-rendering:pixelated}
+@keyframes frrays{to{rotate:360deg}}
 .frprize .frorb.xl,.frfloat .frorb.xl{animation:frfloat 3s ease-in-out infinite}
-.frorb.xl svg{width:50px;height:50px}
-.frorb.xl .ty{width:62px;height:62px}
-.frorb.xl .ty svg{width:40px;height:40px}
+@media (prefers-reduced-motion:reduce){.frorb.t3::before,.frprize .frorb.xl,.frfloat .frorb.xl{animation:none}}
 @keyframes frfloat{50%{transform:translateY(-7px)}}
 
 .frdie{display:grid;grid-template-columns:repeat(3,1fr);place-items:center;width:98px;height:98px;padding:13px;border-radius:22px;background:linear-gradient(150deg,#fff,#DFE4EC);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.3)}
@@ -385,9 +378,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frdie i.on{background:#C2341F}
 .frslot{position:absolute;left:50%;top:50%;display:flex;gap:8px;padding:14px;border-radius:20px;background:linear-gradient(#FFD15A,#C77E0B);transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.2)}
 .frslot>span{display:grid;place-items:center;width:68px;height:82px;border-radius:11px;background:#fff;box-shadow:inset 0 5px 10px rgba(0,0,0,.22)}
-.frslot .fryen{width:44px;height:44px;font-size:24px!important;background:#F6DFA4;color:#7A5200}
 .frsy{display:grid;place-items:center;width:46px;height:46px;color:#8B4FE0;font-style:normal}
-.frsy svg{width:42px;height:42px}
 .frsy.s7{font:900 46px/1 var(--round);color:#E3350D}
 .frglow{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(75% 55% at 50% 45%,rgba(200,220,255,.65),transparent)}
 .frglow.t2{background:radial-gradient(80% 60% at 50% 45%,rgba(160,90,255,.7),transparent)}

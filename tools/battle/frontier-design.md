@@ -64,6 +64,9 @@ overpower you. Code: `src/js/features/frontier/`.
 - Foe on the right in the distance, your lead on the left in front, the party in a row at the bottom, the way out bottom
   left, the main action bottom right. Orbs, dice, coins, cards and items are touched where they lie.
 - Pokémon are as large as they are in life (`frSize`), so a scene has to work with a tiny one and with an Onix.
+- Boons and curses are things you recognise (`pics.js`): a glass cannon, a ball and chain. An ability is a figurine of
+  the Pokémon known for it, a move an open book with its Pokémon, a type a heart, a vial, a soul or a stone. Rare ones
+  shine violet, mythic ones have golden rays, around a curse the air is dark.
 - Nothing is explained. Names, a picture and at most a catchphrase; numbers only where the games show them too.
 
 ## Experience

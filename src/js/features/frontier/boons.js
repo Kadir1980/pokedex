@@ -7,23 +7,23 @@
    Tiers: 1 common, 2 rare, 3 mythic. A mythic one on the first floor can carry a run, and that is the point. */
 // mul: factors on the stats; now: happens once; everything else is looked up where it matters
 const FR_POWERS = {
-  giant: { t: 1, ic: 'heart', mul: { hp: 1.4 } }, brute: { t: 1, ic: 'sword', mul: { atk: 1.35 } }, sage: { t: 1, ic: 'sword', mul: { spa: 1.35 } },
-  stone: { t: 1, ic: 'shield', mul: { def: 1.4 } }, veil: { t: 1, ic: 'shield', mul: { spd: 1.4 } }, wind: { t: 1, ic: 'wing', mul: { spe: 1.5 } },
-  duelist: { t: 1, ic: 'sword', mul: { atk: 1.2, spe: 1.2 } }, mystic: { t: 1, ic: 'sword', mul: { spa: 1.2, spd: 1.2 } }, bulwark: { t: 1, ic: 'shield', mul: { hp: 1.15, def: 1.2 } },
-  glass: { t: 2, ic: 'sword', mul: { atk: 1.6, spa: 1.6, def: 0.7, spd: 0.7 } }, turtle: { t: 2, ic: 'shield', mul: { hp: 1.4, def: 1.4, spd: 1.4, spe: 0.5 } },
-  berserk: { t: 2, ic: 'flame', mul: { atk: 1.45, spa: 1.45, spe: 1.3 } }, whole: { t: 2, ic: 'star', mul: { hp: 1.2, atk: 1.2, def: 1.2, spa: 1.2, spd: 1.2, spe: 1.2 } },
-  colossus: { t: 3, ic: 'star', mul: { hp: 1.5, atk: 1.45, def: 1.45, spa: 1.45, spd: 1.45, spe: 1.2 } },
-  leech: { t: 1, ic: 'heart' }, medic: { t: 1, ic: 'heart' }, midas: { t: 1, ic: 'coin' }, scavenger: { t: 1, ic: 'bag' }, sprout: { t: 1, ic: 'up' }, teacher: { t: 1, ic: 'up' },
-  magnet: { t: 1, ic: 'ball' }, merchant: { t: 1, ic: 'coin' }, spurt: { t: 1, ic: 'up', now: 1 }, star: { t: 1, ic: 'star', now: 1 },
-  phoenix: { t: 2, ic: 'flame' }, scholar: { t: 2, ic: 'up' }, limitless: { t: 2, ic: 'up' }, lucky: { t: 2, ic: 'star' }, bloom: { t: 2, ic: 'up', now: 1 }, morph: { t: 2, ic: 'swirl', now: 1 }, twin: { t: 2, ic: 'swirl', now: 1 },
-  miracle: { t: 3, ic: 'swirl', now: 1 }, apex: { t: 3, ic: 'up', now: 1 }, immortal: { t: 3, ic: 'flame' },
+  giant: { t: 1, mul: { hp: 1.4 } }, brute: { t: 1, mul: { atk: 1.35 } }, sage: { t: 1, mul: { spa: 1.35 } },
+  stone: { t: 1, mul: { def: 1.4 } }, veil: { t: 1, mul: { spd: 1.4 } }, wind: { t: 1, mul: { spe: 1.5 } },
+  duelist: { t: 1, mul: { atk: 1.2, spe: 1.2 } }, mystic: { t: 1, mul: { spa: 1.2, spd: 1.2 } }, bulwark: { t: 1, mul: { hp: 1.15, def: 1.2 } },
+  glass: { t: 2, mul: { atk: 1.6, spa: 1.6, def: 0.7, spd: 0.7 } }, turtle: { t: 2, mul: { hp: 1.4, def: 1.4, spd: 1.4, spe: 0.5 } },
+  berserk: { t: 2, mul: { atk: 1.45, spa: 1.45, spe: 1.3 } }, whole: { t: 2, mul: { hp: 1.2, atk: 1.2, def: 1.2, spa: 1.2, spd: 1.2, spe: 1.2 } },
+  colossus: { t: 3, mul: { hp: 1.5, atk: 1.45, def: 1.45, spa: 1.45, spd: 1.45, spe: 1.2 } },
+  leech: { t: 1 }, medic: { t: 1 }, midas: { t: 1 }, scavenger: { t: 1 }, sprout: { t: 1 }, teacher: { t: 1 },
+  magnet: { t: 1 }, merchant: { t: 1 }, spurt: { t: 1, now: 1 }, star: { t: 1, now: 1 },
+  phoenix: { t: 2 }, scholar: { t: 2 }, limitless: { t: 2 }, lucky: { t: 2 }, bloom: { t: 2, now: 1 }, morph: { t: 2, now: 1 }, twin: { t: 2, now: 1 },
+  miracle: { t: 3, now: 1 }, apex: { t: 3, now: 1 }, immortal: { t: 3 },
 };
 const FR_CURSES = {
-  xheart: { ic: 'heart', mul: { hp: 0.7 } }, xfrail: { ic: 'shield', mul: { def: 0.65 } }, xthin: { ic: 'shield', mul: { spd: 0.65 } }, xlead: { ic: 'wing', mul: { spe: 0.5 } },
-  xdull: { ic: 'sword', mul: { atk: 0.7 } }, xdim: { ic: 'sword', mul: { spa: 0.7 } }, xill: { ic: 'skull', mul: { hp: 0.9, atk: 0.9, def: 0.9, spa: 0.9, spd: 0.9, spe: 0.9 } },
-  xlazy: { ic: 'eye', ab: 'Truant' }, xstart: { ic: 'eye', ab: 'Slow Start' }, xdefeat: { ic: 'eye', ab: 'Defeatist' }, xklutz: { ic: 'eye', ab: 'Klutz' },
-  xwound: { ic: 'drop' }, xsleepy: { ic: 'up' }, xgreed: { ic: 'coin' }, xshun: { ic: 'heart' }, xstomach: { ic: 'bag' },
-  xback: { ic: 'up', now: 1 }, xforget: { ic: 'swirl', now: 1 }, xhex: { ic: 'swirl', now: 1 }, xdrop: { ic: 'bag', now: 1 },
+  xheart: { mul: { hp: 0.7 } }, xfrail: { mul: { def: 0.65 } }, xthin: { mul: { spd: 0.65 } }, xlead: { mul: { spe: 0.5 } },
+  xdull: { mul: { atk: 0.7 } }, xdim: { mul: { spa: 0.7 } }, xill: { mul: { hp: 0.9, atk: 0.9, def: 0.9, spa: 0.9, spd: 0.9, spe: 0.9 } },
+  xlazy: { ab: 'Truant' }, xstart: { ab: 'Slow Start' }, xdefeat: { ab: 'Defeatist' }, xklutz: { ab: 'Klutz' },
+  xwound: {}, xsleepy: {}, xgreed: {}, xshun: {}, xstomach: {},
+  xback: { now: 1 }, xforget: { now: 1 }, xhex: { now: 1 }, xdrop: { now: 1 },
 };
 // abilities and moves by their English names, so the lists stay readable; a region only offers what its games know
 const FR_AB_T = {
