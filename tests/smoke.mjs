@@ -993,6 +993,27 @@ const tests = [
     await p.locator('.frban').waitFor({ timeout: 5000 });
     return p;
   }],
+  ['Battle Frontier: whoever trains first meets a stronger rival, and balls are rare', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    // the same rival, first for a beginner, then for a team that has been everywhere else
+    const meet = async (lv) => {
+      await again(`const i = N.findIndex((n) => n.k === 'elite'), at = N[i].to[0]; N[i].foe = null; N[i].v = N[i].done = 0; if (at) { N[at].v = N[at].done = 1; } r.map.at = r.map.prev = r.node = at; r.phase = 'map'; r.sign = ''; r.queue = []; r.party.forEach((m) => { m.lv = ${lv}; m.exp = ${lv} ** 3; m.hp = 1; });`);
+      await v.locator('.frnode.k-elite').click();
+      await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+      const r = await run();
+      return Math.max(...r.map.nodes[r.map.at].foe.team.map((x) => x.lv));
+    };
+    const soft = await meet(5), hard = await meet(12);
+    expect(soft < hard && hard >= 11, `the rival is Lv. ${soft} for a beginner and Lv. ${hard} for a team at Lv. 12`);
+    const r = await run();
+    expect(r.bag.ball === 2, 'a run starts with ' + r.bag.ball + ' balls');
+    await again("door('mart');");
+    await v.locator('.frnode.k-mart').click();
+    await v.locator('.frgood').first().waitFor();
+    const shop = (await run()).map.nodes.find((n) => n.k === 'mart').shop.filter((x) => ['ball', 'great', 'ultra'].includes(x.k)).reduce((a, x) => a + x.n, 0);
+    expect(shop <= 1, `the first Mart has ${shop} balls`);
+    return p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));

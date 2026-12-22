@@ -45,4 +45,6 @@ for (const k of ['elite', 'boss']) {
   console.log(`\n${k === 'elite' ? 'Rivals and villains' : 'Gym Leaders'}, floor by floor`);
   for (let f = 0; f < 9; f++) { const l = runs.flatMap((r) => r.fights).filter((x) => x.k === k && x.f === f); if (l.length) console.log(`  ${f + 1}  levels ahead ${avg(l, (x) => x.me - x.foe).toFixed(1).padStart(5)}   ${avg(l, (x) => x.n).toFixed(1)} against ${avg(l, (x) => x.foes).toFixed(1)}   costs ${String(Math.round(avg(l, (x) => x.cost) * 100)).padStart(3)}% HP   won ${pc(l.filter((x) => x.won).length, l.length)}  (${l.length})`); }
 }
-console.log(`\ncaught per run ${avg(runs, (x) => x.caught).toFixed(1)}`);
+const lost = {}; for (const r of runs) { const l = r.log.find((x) => x.lost); if (l) { const k = `${l.f + 1} ${l.lost}`; lost[k] = (lost[k] || 0) + 1; } }
+console.log('\nlost on floor, to:', Object.entries(lost).sort().map(([k, n]) => `${k} ${n}`).join(', '));
+console.log(`caught per run ${avg(runs, (x) => x.caught).toFixed(1)}`);

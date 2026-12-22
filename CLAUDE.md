@@ -117,7 +117,12 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   `node tools/battle/frontier_sim.mjs`: a simple bot should win about 15-25% of its runs on Normal, a few percent on
   Hard, and get past floor 1 in more than 9 of 10. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame
   in `fr.meta`.
-- Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. Things are touched
+  `careful` as the last argument plays like a cautious person (whole floor first, rival last) and shows how hard the big
+  fights are: a rival should cost 15-25% of the team's HP and nobody should be more than about 5 levels ahead.
+- Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. A battle happens in the
+  same picture as the encounter (`frFight`, `.frcam`): the camera only looks further down.
+- Battle Frontier, getting out: `exit` in `frStage` is the wooden signpost; the button at the top does the same in a room
+  and leaves the mode only on the map (`data-back`). Messages go through `frPickup`, never over buttons. Things are touched
   where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
   chance or a price; items and boons have a catchphrase, like in The Binding of Isaac. Players find out by trying.
 - Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
