@@ -6550,13 +6550,13 @@ function frEnter(run, i) {
   else if (n.k === 'elite') n.foe = n.foe || { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
   else if (n.k === 'event') n.ev = n.ev || frEvent(run);
   else if (n.k === 'mart') n.shop = n.shop || frShop(run);
-  else if (n.k === 'secret') { n.done = 1; run.big = true; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
   if (i !== run.map.at) run.map.prev = run.map.at;
   run.map.at = i;
   run.node = i;
   // a room where nothing is left to do
   if (n.done || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
   n.v = 1;
+  if (n.k === 'secret') { n.done = 1; run.big = true; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
   run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.sp ? 'special' : 'foe';
 }
 function frEnterBoss(run) {

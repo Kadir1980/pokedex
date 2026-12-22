@@ -936,6 +936,25 @@ const tests = [
     const one = await shot();
     await p.waitForTimeout(700);
     expect(one !== await shot(), 'nothing moves behind the battle');
+  ['Battle Frontier: the secret cave gives its reward once', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("door('secret'); r.map.secret = 1; r.orbs = []; r.held = []; r.tms = []; r.charms = [];");
+    await v.locator('.frnode.k-secret').click();
+    await v.locator('[data-act=frcard]').first().waitFor({ timeout: 10000 });
+    expect(await v.locator('[data-act=frcard]').count() === 3, 'the cave does not offer three things');
+    await v.locator('[data-act=frcard]').first().click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    await p.waitForTimeout(500);
+    if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
+    const r = await run(), i = r.map.nodes.findIndex((n) => n.k === 'secret');
+    expect(r.map.at === i && r.map.nodes[i].v === 1 && r.map.nodes[i].done === 1, 'you do not stand in the cave afterwards: ' + JSON.stringify([r.map.at, r.map.nodes[i]]));
+    // away and back again: nothing there any more
+    await v.locator('.frnode.k-start').click();
+    await v.locator('.frnode.here.k-start').waitFor({ timeout: 10000 });
+    await v.locator('.frnode.k-secret').click();
+    await v.locator('.frnode.here.k-secret').waitFor({ timeout: 10000 });
+    await p.waitForTimeout(400);
+    expect((await run()).phase === 'map' && await v.locator('[data-act=frcard]').count() === 0, 'the cave gives its reward again');
     return p;
   }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
