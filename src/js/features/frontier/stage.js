@@ -7,10 +7,16 @@ const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 900" aria-hidden="true">
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
 // how the floor looks: its land, hour and sky; before a run it is a sunny meadow
-const frMoodNow = (run) => (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 };
-const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// what an encounter needs for its story: a lamp and a telescope need the night
+const FR_MEET_AIR = { lamp: { hour: 'night', sky: '' }, hill: { hour: 'night', sky: '' }, leaf: { sky: 'rain' } };
+const frMoodNow = (run) => {
+  const M = (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 }, n = run && run.map && run.phase !== 'map' && run.map.nodes && run.map.nodes[run.map.at];
+  return n && n.k === 'meet' && n.meet && FR_MEET_AIR[n.meet.id] ? { ...M, ...FR_MEET_AIR[n.meet.id] } : M;
+};
+// where the sky is dark enough for light text: late, and always under a volcano
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || frMoodNow(run).land === 'volcano' || ['dusk', 'night'].includes(frMoodNow(run).hour);
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
-const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign: run ? run.sign : '', night: frIsDark() });
+const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, prop: o.prop || (o.duel && run && run.map && frRoom(run).k === 'meet' ? frRoom(run).meet.id + (frRoom(run).meet.id === 'poster' ? `:${frRoom(run).meet.pid}` : '') : ''), sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
   const S = frScene(frMoodNow(run), frFieldO(run, o));
   return `<canvas class="frbg" width="${FR_SW}" height="${FR_SH}" data-k="${S.key}" aria-hidden="true"></canvas>`;

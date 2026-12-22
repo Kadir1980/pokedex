@@ -1492,6 +1492,19 @@ button.ckrk{min-height:30px}
 .fract .btn{min-width:47%;min-height:54px;padding:0 22px;font-size:18px}
 .fract .btn.wide{flex:1}
 .fract .btn:disabled{opacity:1;background:rgba(120,126,144,.55);color:rgba(255,255,255,.75)}
+/* an encounter begins with its story */
+.r-meet .frtop{padding-top:calc(var(--st) + 50px)}
+.r-meet .frtop p{max-width:19em;font:700 20.5px/1.34 var(--sans);text-wrap:pretty}
+.r-meet .fropp{z-index:1}
+.frballs.one{left:0;right:0;justify-content:center}
+/* what happens takes the place of what was said */
+.r-meet .frsay{top:calc(var(--st) + 50px);font:700 20.5px/1.34 var(--sans)}
+.r-meet:has(.frsay.on) .frtop p{visibility:hidden}
+.frballs.one button:disabled{opacity:0;animation:none}
+.frballs.one button{animation:frfloat 2s ease-in-out infinite}
+.frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
+.frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}
+@media (prefers-reduced-motion:reduce){.frballs.one button{animation:none}}
 /* the way out is a wooden signpost in the lower left corner, in every room */
 .frexit{position:relative;flex:none;max-width:52%;min-height:48px;padding:0 18px 4px 32px;font:750 17px/1.1 var(--sans);color:#FFF6DF;text-align:left;filter:drop-shadow(2px 0 0 #1B1626) drop-shadow(-2px 0 0 #1B1626) drop-shadow(0 2px 0 #1B1626) drop-shadow(0 -2px 0 #1B1626);transition:translate .12s}
 .frexit::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(#B07A48 0 5px,#8F5E36 5px calc(50% - 1px),#7C4F2C calc(50% - 1px) calc(50% + 1px),#8F5E36 calc(50% + 1px) calc(100% - 6px),#6B4326 calc(100% - 6px));clip-path:polygon(0 50%,20px 0,100% 0,100% 100%,20px 100%)}
@@ -5202,7 +5215,7 @@ async function bStep(v, it) {
       return;
     case 'start': {
       bSfx(v, 'start');
-      const say = bSay(v, [t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
+      const say = bSay(v, [st.sayStart || t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
       await bTrainerIn(v);
       return say;
     }
@@ -5342,7 +5355,7 @@ async function bFinish(v) {
   }
   bSync(v);
   const name = st.last.p2.name;
-  const say = bSay(v, [st.over === 'win' ? t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
+  const say = bSay(v, [st.over === 'win' ? st.sayWon || t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
   if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose');
   await bTrainerIn(v);
   await say;
@@ -5808,7 +5821,7 @@ Object.assign(T.en, {
   frStarter: 'Your starter', frStart: (r) => `Start in ${r}`, frHof: 'Hall of Fame',
   frMoney: (n) => `₽${n}`, frBag: 'Bag', frFloorN: (n) => `Floor ${n}`, frLeague: 'The League', frTrackL: (n) => `${n} of 8 badges`,
   frGiftT: 'Take one with you', frFloorGo: 'Set off', frDownGo: (s) => `On to ${s}`, frTurn: 'Not yet', frToMap: 'Map', frLocked: 'locked', frShutS: 'Somebody is still waiting for you', frLeaveEv: 'Walk on', frNext: 'Continue',
-  frKinds: { wild: 'Wild Pokémon', trainer: 'Trainer', elite: 'Rival', event: 'Mystery', mart: 'Poké Mart', center: 'Pokémon Center', start: 'Entrance', boss: 'Boss' },
+  frKinds: { wild: 'Wild Pokémon', trainer: 'Trainer', elite: 'Rival', event: 'Mystery', meet: 'Somebody', mart: 'Poké Mart', center: 'Pokémon Center', start: 'Entrance', boss: 'Boss' },
   frWildApp: (n) => `A wild ${n} appeared!`, frWildBeat: (n) => `You beat the wild ${n}!`, frWildLost: (n) => `The wild ${n} won!`, frWildT: (n) => `A wild ${n}!`,
   frBattle: 'Battle', frThrowNow: 'Throw a ball', frRun: 'Run', frGotAway: 'Got away safely!',
   frDown: 'Fainted', frHpL: (p) => `${p} HP`, frEgg: 'Egg', frEggS: 'It moves a little.',
@@ -5842,7 +5855,7 @@ Object.assign(T.de, {
   frStarter: 'Dein Starter', frStart: (r) => `In ${r} starten`, frHof: 'Ruhmeshalle',
   frMoney: (n) => `${n} ₽`, frBag: 'Beutel', frFloorN: (n) => `Etage ${n}`, frLeague: 'Die Liga', frTrackL: (n) => `${n} von 8 Orden`,
   frGiftT: 'Nimm eins mit', frFloorGo: 'Losgehen', frDownGo: (s) => `Weiter: ${s}`, frTurn: 'Noch nicht', frToMap: 'Karte', frLocked: 'verschlossen', frShutS: 'Jemand wartet noch auf dich', frLeaveEv: 'Weitergehen', frNext: 'Weiter',
-  frKinds: { wild: 'Wildes Pokémon', trainer: 'Trainer', elite: 'Rivale', event: 'Ereignis', mart: 'Pokémon-Markt', center: 'Pokémon-Center', start: 'Eingang', boss: 'Boss' },
+  frKinds: { wild: 'Wildes Pokémon', trainer: 'Trainer', elite: 'Rivale', event: 'Ereignis', meet: 'Jemand', mart: 'Pokémon-Markt', center: 'Pokémon-Center', start: 'Eingang', boss: 'Boss' },
   frWildApp: (n) => `Ein wildes ${n} erscheint!`, frWildBeat: (n) => `Du hast das wilde ${n} besiegt!`, frWildLost: (n) => `Das wilde ${n} hat gewonnen!`, frWildT: (n) => `Ein wildes ${n}!`,
   frBattle: 'Kämpfen', frThrowNow: 'Ball werfen', frRun: 'Fliehen', frGotAway: 'Du bist entkommen!',
   frDown: 'Besiegt', frHpL: (p) => `${p} KP`, frEgg: 'Ei', frEggS: 'Es bewegt sich ein bisschen.',
@@ -6293,7 +6306,6 @@ const FR_BALL = { ball: 1, great: 1.5, ultra: 2, master: 255 };
 const FR_PRICE = { ball: 200, great: 600, ultra: 1000, potion: 300, super: 700, hyper: 1200, max: 2500, revive: 1500 };
 // how many of each a Poké Mart has, floor by floor: few at the start, full shelves before the League
 const FR_STOCK = {
-  ball: [1, 1, 1, 0, 0, 0, 0, 0, 0], great: [0, 0, 0, 1, 1, 1, 1, 0, 0], ultra: [0, 0, 0, 0, 0, 1, 1, 2, 3],
   potion: [4, 3, 0, 0, 0, 0, 0, 0, 0], super: [0, 3, 5, 6, 5, 4, 3, 0, 0], hyper: [0, 0, 0, 0, 2, 4, 5, 7, 8], max: [0, 0, 0, 0, 0, 0, 1, 2, 4],
   revive: [1, 1, 1, 2, 2, 2, 3, 3, 5], candy: [1, 1, 1, 1, 1, 1, 2, 2, 3], tm: [1, 1, 1, 2, 2, 2, 2, 3, 3], held: [1, 1, 1, 2, 2, 2, 3, 3, 3],
 };
@@ -6537,14 +6549,17 @@ function frTrainer(run, i) {
 const frStarterKey = (run) => ['grass', 'fire', 'water'][run.starter] || 'grass';
 // a boss's real team at its real levels (plus the rank), with the moves the game gives it
 // Rivals and villains have been out there as long as you: whoever meets them late finds them stronger, up to just below
-// the Gym Leader. Weaker than in their story they never are.
+// the Gym Leader. Weaker than in their story they never are, except on the first floor: there you may be new to this.
 function frLift(run, team, b) {
   if (b.c === 'gym' || b.c === 'e4' || b.c === 'champ') return 0;
   const best = frAlive(run).map((m) => m.lv).sort((a, z) => z - a).slice(0, 3), mine = best.length ? best.reduce((a, x) => a + x, 0) / best.length : 0, top = Math.max(...team.map((p) => p[1]));
-  return Math.max(0, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
+  return Math.max(run.floor ? 0 : -5, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
 }
 function frBossTeam(run, b) {
-  const story = bossTeam(b, frStarterKey(run)), up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
+  // where yours is still two or three strong, a rival or villain does not send out everything they have
+  const all = bossTeam(b, frStarterKey(run)), most = ['gym', 'e4', 'champ'].includes(b.c) ? 6 : [2, 3][run.floor] || 6, cut = all.map((p) => p[1]).sort((x, y) => y - x)[most - 1] || 0;
+  let left = most;
+  const story = all.length > most ? all.filter((p) => p[1] >= cut && left-- > 0) : all, up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
   for (const [i, id] of frAura(run, b, team)) if (team[i]) (team[i].b = team[i].b || []).push(id);
   return team;
 }
@@ -6575,6 +6590,7 @@ function frEnter(run, i) {
   else if (n.k === 'trainer') n.foe = n.foe || frTrainer(run, i);
   else if (n.k === 'elite') n.foe = n.done ? n.foe : { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
   else if (n.k === 'event') n.ev = n.ev || frEvent(run);
+  else if (n.k === 'meet') frMeetSet(run, n, i);
   else if (n.k === 'mart') n.shop = n.shop || frShop(run);
   if (i !== run.map.at) run.map.prev = run.map.at;
   run.map.at = i;
@@ -6583,7 +6599,7 @@ function frEnter(run, i) {
   if (n.done || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
   n.v = 1;
   if (n.k === 'secret') { n.done = 1; run.big = true; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
-  run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.sp ? 'special' : 'foe';
+  run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.k === 'meet' ? 'meet' : n.sp ? 'special' : 'foe';
 }
 function frEnterBoss(run) {
   const R = frRegion(run.r), id = run.map.boss[run.map.bi], b = frBoss(R, id);
@@ -6726,7 +6742,7 @@ function frShop(run) {
   const f = run.floor, out = [], tms = [], held = [], S = (k) => FR_STOCK[k][f];
   // where nobody can be revived there is more medicine instead
   const more = frPerma(run) ? S('revive') : 0, med = S('hyper') ? 'hyper' : S('super') ? 'super' : 'potion';
-  for (const k of ['ball', 'great', 'ultra', 'potion', 'super', 'hyper', 'max', 'revive']) { const n = k === 'revive' && more ? 0 : S(k) + (k === med ? more : 0); if (n) out.push({ k, n }); }
+  for (const k of ['potion', 'super', 'hyper', 'max', 'revive']) { const n = k === 'revive' && more ? 0 : S(k) + (k === med ? more : 0); if (n) out.push({ k, n }); }
   for (let i = 0; i < S('tm'); i++) { const mv = frTmFor(run, tms); if (!mv) break; tms.push(mv); out.push({ k: 'tm', mv, n: 1, p: 1500 + 300 * f }); }
   for (let i = 0; i < S('held'); i++) { const l = frHeldPool(run).filter((x) => !held.includes(x)); if (!l.length) break; const id = frRand(l); held.push(id); out.push({ k: 'held', i: id, n: 1, p: 2500 + 300 * f }); }
   out.push({ k: 'candy', n: S('candy'), p: 1500 + 500 * f });
@@ -6760,7 +6776,7 @@ function frCards(run, big) {
   const pool = big ? [
     ['held', 4], ['tm', frTmFor(run) ? 3 : 0], ['candy3', 3], ['maxrev', frPerma(run) ? 0 : down ? 2 : 0.7], ['charm', charms.length ? 2.5 : 0], ['boon', 2.5], ['money', 1], ['master', f >= 3 ? 0.35 : 0],
   ] : [
-    ['balls', run.party.length < FR_PARTY ? 2 : 1], ['potions', hurt ? 4 : 2], ['revive', frPerma(run) ? 0 : down ? 4 : 1], ['candy', 2], ['money', 2], ['type', ti ? 1.5 : 0],
+    ['balls', 1.2], ['potions', hurt ? 4 : 2], ['revive', frPerma(run) ? 0 : down ? 4 : 1], ['candy', 2], ['money', 2], ['type', ti ? 1.5 : 0],
   ];
   const out = [], used = new Set();
   const n = 3 + (frAny(run, 'lucky') ? 1 : 0) + (['plenty', 'blind', 'blood'].includes(run.sign) ? 1 : 0);
@@ -6785,10 +6801,10 @@ function frGifts(run) {
   const R = frRegion(run.r), d = FR_GD[R.g], sids = new Set((STARTERS[R.g] || []).map((p) => MON.get(p).sid));
   // a second Pokémon: something small from anywhere in the region that is not a starter
   const pals = [...new Set((d.enc || []).filter((x) => FR_WILD.has(x[3])).map((x) => x[0]))].filter((p) => { const m = MON.get(p); return m && m.sid <= R.max && !EVO_TO.has(p) && EVO_FROM.has(p) && !sids.has(m.sid) && !(SP[m.sid].flags & 3) && frMovesAt(R, p, FR_START_LV).some((id) => (MOVE.get(id) || {}).power); });
-  const pool = [['pal', pals.length ? 3 : 0], ['boon', 3], ['candy', 2.5], ['held', 2], ['charm', 2], ['balls', 2], ['money', 1.5]].filter((x) => x[1] > 0), out = [];
+  const pool = [['pal', pals.length ? 3 : 0], ['boon', 3], ['candy', 2.5], ['held', 2], ['charm', 2], ['balls', 1], ['money', 1.5]].filter((x) => x[1] > 0), out = [];
   while (out.length < 3) {
     const k = frWeighted(pool.filter((x) => !out.some((c) => c.id === x[0])));
-    out.push({ id: k, ...{ pal: () => ({ k: 'pal', pid: frRand(pals) }), boon: () => ({ k: 'boon', id: frRollBoon(run) }), candy: () => ({ k: 'bag', it: 'candy', n: 4 }), held: () => ({ k: 'held', i: frRand(frHeldPool(run)) }), charm: () => ({ k: 'charm', c: frRand(Object.keys(FR_CHARMS)) }), balls: () => ({ k: 'bag', it: 'great', n: 8 }), money: () => ({ k: 'money', n: 4000 }) }[k]() });
+    out.push({ id: k, ...{ pal: () => ({ k: 'pal', pid: frRand(pals) }), boon: () => ({ k: 'boon', id: frRollBoon(run) }), candy: () => ({ k: 'bag', it: 'candy', n: 4 }), held: () => ({ k: 'held', i: frRand(frHeldPool(run)) }), charm: () => ({ k: 'charm', c: frRand(Object.keys(FR_CHARMS)) }), balls: () => ({ k: 'bag', it: 'ultra', n: 3 }), money: () => ({ k: 'money', n: 4000 }) }[k]() });
   }
   return out;
 }
@@ -6816,25 +6832,36 @@ function frTakeCard(run, c) {
 
 /* ---------------- catching ---------------- */
 // the chance of a ball: weakened after a battle, at full HP when thrown right away
+// what a wild Pokémon leaves behind, now and then
+function frDrop(run) {
+  if (Math.random() > 0.34) return null;
+  const f = run.floor, k = frWeighted([['med', 5], ['money', 4], ['ball', 2], ['candy', 0.8]]);
+  if (k === 'money') { const n = Math.round((150 + 120 * f) / 10) * 10; run.money += n; return { k: 'money', n }; }
+  const it = k === 'med' ? (f >= 5 ? 'hyper' : f >= 1 ? 'super' : 'potion') : k === 'ball' ? (f >= 5 ? 'ultra' : f >= 2 ? 'great' : 'ball') : k;
+  frGain(run, it, 1);
+  return { k: 'bag', it, n: 1 };
+}
 function frCatchP(run, c, ball) {
+  if (c.friend) return FR_FRIEND_P;
   const rate = SP[MON.get(c.pid).sid].capture || 45, max = 100;
   if (ball === 'master') return 1;
-  return Math.min(1, catchP(rate, max, c.full ? max : FR_WEAK, FR_BALL[ball], 1, frRegion(run.r).gen) * (run.charms.includes('honey') ? 1.25 : 1) * (run.sign === 'stars' ? 1.3 : 1) * (frAny(run, 'magnet') ? 1.35 : 1));
+  return Math.min(1, catchP(rate, max, c.full ? max : FR_WEAK, FR_BALL[ball], 1, frRegion(run.r).gen) * (run.charms.includes('honey') ? 1.25 : 1) * (run.sign === 'stars' ? 1.3 : 1) * (frAny(run, 'magnet') ? 1.35 : 1) + (c.legend ? 0.1 : 0.25)); // a rare one is worth its ball
 }
 // one throw: how often the ball shakes, whether it holds, and whether a missed Pokémon runs (legendaries stay)
 function frThrow(run, c, ball) {
-  if (!frSpend(run, ball)) return null;
+  if (!c.friend && !frSpend(run, ball)) return null;
   c.tries = (c.tries || 0) + 1;
   const q = Math.pow(frCatchP(run, c, ball), 1 / 4);
   let shakes = 0;
   while (shakes < 4 && Math.random() < q) shakes++;
-  const ok = shakes === 4, fled = !ok && !c.legend && Math.random() < FR_FLEE;
+  const ok = shakes === 4, fled = !ok && !c.legend && !c.friend && Math.random() < FR_FLEE;
   if (ok) {
     run.st.caught++;
-    const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.full ? 1 : 0.5 });
+    const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.hp || (c.full || c.friend ? 1 : 0.5) }), join = (x) => { if (run.party.length < FR_PARTY) run.party.push(x); else run.queue.push({ k: 'full', mon: x }); };
     if (c.b) m.b = c.b.slice();
-    if (run.party.length < FR_PARTY) run.party.push(m);
-    else run.queue.push({ k: 'full', mon: m });
+    if (c.i) m.i = c.i;
+    join(m);
+    if (c.twin) join(frMon(run, c.twin.pid, c.twin.lv, 'wild', { iv: c.twin.iv, nat: c.twin.nat, ab: c.twin.ab, m: c.twin.m.slice(), shiny: c.twin.shiny }));
   }
   return { ok, shakes: Math.min(3, shakes), fled };
 }
@@ -6858,7 +6885,7 @@ function frMsg(st) {
   const R = frRegion(run.r), kind = frKindNow(run);
   const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
   const p2 = foe.team.map((x) => {
-    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x), mul = frMul(x);
+    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = frMul(x);
     if (kind !== 'wild') o.evs = six(frFoeEv(run, kind));
     if (Object.keys(mul).length) o.mul = mul;
     return o;
@@ -6910,14 +6937,16 @@ function frRecord(st) {
   run.after = { kind, lv, money, fell, learned: run.learned, badge: kind === 'boss' && !frFloor(run).league ? { b: foe.b, t: b && b.t } : null, hatched: run.hatched || [] };
   run.hatched = [];
   if (run.after.badge) run.badges.push(run.after.badge);
-  if (kind === 'wild') run.catch = frCatchable(foe);
-  else { run.big = kind !== 'trainer'; run.cards = frCards(run, run.big); }
+  // wild Pokémon stay wild, except those you would never forgive yourself for leaving; the one that tested you comes along
+  if (foe.meet) run.catch = frMeetCatch(run, frRoom(run));
+  else if (kind === 'wild') { run.catch = frIsRare(foe) ? frCatchable(foe) : null; if (!run.catch) run.after.drop = frDrop(run); } else { run.big = kind !== 'trainer'; run.cards = frCards(run, run.big); }
   run.phase = 'after';
   frSave(run);
 }
 // what follows the battle's results: catching, a reward, the next room, the next floor, or the Hall of Fame
 function frAfterNext(run) {
   const kind = run.after ? run.after.kind : '';
+  if (frRoom(run).k === 'meet' && run.phase === 'after') frRoom(run).done = 1;
   run.after = null;
   run.catch = null;
   run.cards = null;
@@ -7001,6 +7030,211 @@ function frFlee(st) {
   frSave(run);
   return gone;
 }
+/* ---------------- Battle Frontier: encounters, the words ----------------
+   One sentence or two for every scene of meet.js; n is the Pokémon's name. What is behind it (the twist) is told
+   afterwards, in one line. */
+// "a Pichu", "an Oddish"
+const frAn = (n, big) => `${big ? 'A' : 'a'}${/^[AEIOU]/i.test(n) ? 'n' : ''} ${n}`;
+T.en.frMeets = {
+  bins: (n) => `${frAn(n, 1)} is asleep between the trash bins. Somebody left it here.`,
+  box: (n) => `A cardboard box by the road. “Please take care of it.” ${frAn(n, 1)} looks out.`,
+  ice: (n) => `Something moves in the ice. ${frAn(n, 1)} is stuck in it, up to its neck.`,
+  house: (n) => `Nobody has lived here for years. ${frAn(n, 1)} still waits at the window.`,
+  cage: (n) => `A cage in the bushes. The lock is broken. The ${n} inside has not noticed.`,
+  fire: (n) => `Somebody’s campfire is still warm. ${frAn(n, 1)} is finishing the leftovers.`,
+  net: (n) => `A torn net on the beach. The ${n} in it looks at you as if you had made it.`,
+  grave: (n) => `An old grave with fresh flowers. ${frAn(n, 1)} keeps watch.`,
+  log: (n) => `The storm took the tree. The ${n} has no idea where to sleep now.`,
+  pylon: (n) => `The pylon hums. ${frAn(n, 1)} hums along.`,
+  well: (n) => `Somebody is calling from the dry well. It is ${frAn(n)}. It has been calling for a while.`,
+  statue: (n) => `The statue by the road blinks. It is ${frAn(n)}.`,
+  flowers: (n) => `One of the flowers sneezes. ${frAn(n, 1)} has been standing here all day.`,
+  ring: (n) => `A ring of mushrooms. The ${n} in the middle will not let you through.`,
+  suitcase: (n) => `A suitcase, far from any station. It snores. ${frAn(n, 1)} is inside.`,
+  snowman: (n) => `Children built a snowman. One of its arms belongs to ${frAn(n)}.`,
+  cake: (n) => `The cake is gone. The ${n} with cream on its face knows nothing about it.`,
+  puddle: (n) => `${frAn(n, 1)} is fighting its reflection in a puddle. It is losing.`,
+  hill: (n) => `${frAn(n, 1)} sits by an old telescope and looks at the sky. It moves over for you.`,
+  lava: (n) => `The stone in the lava is no stone. ${frAn(n, 1)} is having a bath.`,
+  bones: (n) => `The bones in the sand get up. Behind them stands ${frAn(n)}, very proud of itself.`,
+  bucket: (n) => `A fisherman has gone home and forgotten his bucket. ${frAn(n, 1)} is in it.`,
+  post: (n) => `${frAn(n, 1)} has been punching the same tree since this morning. It nods at you.`,
+  lamp: (n) => `The only lamp for miles. ${frAn(n, 1)} flies in circles around it.`,
+  poster: (n) => `“Wanted”, says the poster. The ${n} below it looks remarkably similar.`,
+  books: (n) => `${frAn(n, 1)} is reading. The book is upside down.`,
+  boat: (n) => `A boat, keel up. Something breathes below it. ${frAn(n, 1)}.`,
+  nest: (n) => `A nest, much too big. The ${n} in it is much too small.`,
+  scarecrow: (n) => `The scarecrow has eyes. Under the hat sits ${frAn(n)}.`,
+  leaf: (n) => `It has rained for days. ${frAn(n, 1)} sits under a leaf that is far too small.`,
+};
+T.de.frMeets = {
+  bins: (n) => `Zwischen den Mülltonnen schläft ein ${n}. Jemand hat es hiergelassen.`,
+  box: (n) => `Ein Karton am Weg. „Bitte kümmert euch gut.“ Ein ${n} schaut heraus.`,
+  ice: (n) => `Im Eis bewegt sich etwas. Ein ${n} steckt fest, bis zum Hals.`,
+  house: (n) => `Hier wohnt seit Jahren niemand mehr. Ein ${n} wartet noch am Fenster.`,
+  cage: (n) => `Ein Käfig im Gebüsch. Das Schloss ist kaputt. Das ${n} darin hat es noch nicht gemerkt.`,
+  fire: (n) => `Das Lagerfeuer ist noch warm. Ein ${n} isst gerade die Reste auf.`,
+  net: (n) => `Ein zerrissenes Netz am Strand. Das ${n} darin schaut dich an, als wäre es deins.`,
+  grave: (n) => `Ein altes Grab mit frischen Blumen. Ein ${n} hält Wache.`,
+  log: (n) => `Der Sturm hat den Baum mitgenommen. Das ${n} weiß nicht, wo es jetzt schlafen soll.`,
+  pylon: (n) => `Der Strommast summt. Ein ${n} summt mit.`,
+  well: (n) => `Aus dem trockenen Brunnen ruft jemand. Es ist ein ${n}. Es ruft schon länger.`,
+  statue: (n) => `Die Statue am Weg blinzelt. Es ist ein ${n}.`,
+  flowers: (n) => `Eine der Blumen niest. Ein ${n} steht hier schon den ganzen Tag.`,
+  ring: (n) => `Ein Kreis aus Pilzen. Das ${n} in der Mitte lässt dich nicht vorbei.`,
+  suitcase: (n) => `Ein Koffer, weit weg von jedem Bahnhof. Er schnarcht. Darin liegt ein ${n}.`,
+  snowman: (n) => `Kinder haben einen Schneemann gebaut. Einer der Arme gehört zu einem ${n}.`,
+  cake: (n) => `Der Kuchen ist weg. Das ${n} mit der Sahne im Gesicht weiß von nichts.`,
+  puddle: (n) => `Ein ${n} kämpft in einer Pfütze gegen sein Spiegelbild. Es verliert.`,
+  hill: (n) => `Ein ${n} sitzt an einem alten Fernrohr und schaut in den Himmel. Es rückt ein Stück.`,
+  lava: (n) => `Der Stein in der Lava ist kein Stein. Ein ${n} badet.`,
+  bones: (n) => `Die Knochen im Sand stehen auf. Dahinter steht ein ${n} und ist sehr stolz auf sich.`,
+  bucket: (n) => `Ein Angler ist nach Hause gegangen und hat seinen Eimer vergessen. Darin ist ein ${n}.`,
+  post: (n) => `Ein ${n} schlägt seit heute Morgen auf denselben Baum ein. Es nickt dir zu.`,
+  lamp: (n) => `Die einzige Lampe weit und breit. Ein ${n} fliegt im Kreis darum herum.`,
+  poster: (n) => `„Gesucht“, steht auf dem Plakat. Das ${n} darunter sieht ihm erstaunlich ähnlich.`,
+  books: (n) => `Ein ${n} liest. Das Buch steht auf dem Kopf.`,
+  boat: (n) => `Ein Boot, kieloben. Darunter atmet etwas. Ein ${n}.`,
+  nest: (n) => `Ein Nest, viel zu groß. Das ${n} darin ist viel zu klein.`,
+  scarecrow: (n) => `Die Vogelscheuche hat Augen. Unter dem Hut sitzt ein ${n}.`,
+  leaf: (n) => `Es regnet seit Tagen. Ein ${n} sitzt unter einem Blatt, das viel zu klein ist.`,
+};
+Object.assign(T.en, {
+  frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.', frMeetIn: (n) => `${n} comes along!`,
+  frTwist: {
+    hurt: (n) => `${n} was hurt the whole time.`, parent: (n) => `Its big one steps aside. ${n} may go.`, owner: () => 'Nobody else wants it back now.', gift: (n, x) => `${n} brought something: ${x}.`,
+    gifted: (n) => `There is something about this ${n}.`, cursed: (n) => `Something came along with ${n}.`, hungry: (n, x) => `It ate your ${x}. Now it follows you.`, twins: (n) => `Another ${n} comes out from behind it. They only go together.`,
+    thief: (n, x) => `${n} has your purse, and is gone. ${x} is missing.`, fake: (n) => `That was no ${n}.`, old: (n) => `This ${n} has seen a lot.`,
+  },
+  frMeetPar: (n) => `Something big stands up behind ${n}.`, frMeetOwn: (n) => `“That ${n} is mine!”`, frDropped: (x) => `It dropped ${x}.`,
+});
+Object.assign(T.de, {
+  frMeetGo: 'Hingehen', frMeetApp: (n) => `${n} will sehen, was du kannst!`, frMeetWon: (n) => `${n} hat genug gesehen.`, frMeetT: (n) => `${n} hat sich entschieden.`, frMeetMiss: 'Es ist herausgeschlüpft. Es ist noch da.', frMeetIn: (n) => `${n} kommt mit!`,
+  frTwist: {
+    hurt: (n) => `${n} war die ganze Zeit verletzt.`, parent: (n) => `Das Große tritt zur Seite. ${n} darf gehen.`, owner: () => 'Zurückhaben will es jetzt niemand mehr.', gift: (n, x) => `${n} hat etwas mitgebracht: ${x}.`,
+    gifted: (n) => `Irgendetwas ist an diesem ${n}.`, cursed: (n) => `Mit ${n} ist noch etwas mitgekommen.`, hungry: (n, x) => `Es hat dein Item gefressen: ${x}. Jetzt läuft es dir nach.`, twins: (n) => `Dahinter kommt noch ein ${n} hervor. Es gibt sie nur zu zweit.`,
+    thief: (n, x) => `${n} hat deinen Geldbeutel und ist weg. Es fehlen ${x}.`, fake: (n) => `Das war gar kein ${n}.`, old: (n) => `Dieses ${n} hat schon viel gesehen.`,
+  },
+  frMeetPar: (n) => `Hinter ${n} richtet sich etwas Großes auf.`, frMeetOwn: (n) => `„Das ${n} gehört mir!“`, frDropped: (x) => `Es hat etwas verloren: ${x}.`,
+});
+/* ---------------- Battle Frontier: encounters ----------------
+   One room on every floor where a Pokémon can join. A scene is a place with one thing in it (props.js), a sentence
+   (meet-text.js) and the Pokémon it can happen to. Whoever walks up to it is tested: it fights to see what you can do,
+   then comes along with a Friend Ball. Sometimes there is more to it, and nobody says so before. */
+// id: [the lands it needs (none: anywhere), the Pokémon, first floor]. The id is also the thing in the picture.
+const FR_MEETS = {
+  bins: [[], [172, 52, 568, 88, 263, 509, 300, 431, 209]],
+  box: [[], [133, 58, 37, 216, 506, 835, 926, 667, 403, 744, 175]],
+  ice: [['snow'], [131, 220, 361, 363, 712, 613, 215, 582, 872, 974, 86]],
+  house: [[], [92, 200, 353, 607, 355, 708, 854, 778]],
+  cage: [[], [359, 228, 123, 246, 447, 624, 570, 83, 127]],
+  fire: [[], [446, 674, 322, 324, 316, 935, 631, 206, 819]],
+  net: [['coast'], [120, 116, 341, 692, 747, 72, 98, 278, 963, 690, 223]],
+  grave: [[], [104, 562, 971, 425, 622, 442, 679, 353]],
+  log: [['meadow', 'autumn', 'blossom', 'murk'], [16, 163, 276, 396, 519, 661, 821, 177, 333, 714, 190]],
+  pylon: [[], [81, 239, 100, 179, 595, 694, 602, 417, 587, 921, 309]],
+  well: [[], [50, 343, 194, 60, 339, 270, 54, 79, 848]],
+  statue: [[], [185, 74, 95, 438, 299, 874, 932, 524, 703, 410]],
+  flowers: [['meadow', 'blossom', 'coast'], [187, 43, 742, 315, 548, 669, 420, 415, 191, 761, 764]],
+  ring: [['meadow', 'murk', 'autumn', 'blossom'], [46, 285, 590, 755, 859, 280, 856, 35]],
+  suitcase: [[], [707, 360, 174, 173, 440, 439, 677, 702, 25]],
+  snowman: [['snow'], [459, 238, 225, 10103, 613, 361, 215]],
+  cake: [[], [684, 868, 420, 316, 446, 682, 840, 819, 173]],
+  puddle: [[], [418, 60, 453, 296, 66, 236, 183, 532, 307]],
+  hill: [[], [35, 774, 577, 605, 337, 338, 39, 120, 280]],
+  lava: [['volcano'], [218, 240, 837, 322, 324, 850, 636, 228, 757, 776]],
+  bones: [['canyon'], [27, 328, 551, 104, 331, 449, 443, 557, 843, 451, 968]],
+  bucket: [['coast', 'meadow', 'autumn'], [129, 349, 223, 118, 170, 456, 746, 846, 318, 602]],
+  post: [[], [66, 447, 296, 532, 538, 539, 559, 56, 739, 870, 214, 236]],
+  lamp: [[], [48, 313, 314, 265, 193, 412, 872, 824, 919, 595, 636, 41]],
+  poster: [[], [198, 302, 509, 215, 827, 52, 559, 859, 551]],
+  books: [[], [63, 325, 677, 79, 54, 686, 96, 517, 574, 577, 177]],
+  boat: [['coast'], [781, 90, 131, 320, 592, 138, 140, 769, 222, 564]],
+  nest: [[], [147, 371, 610, 704, 714, 782, 633, 443, 885, 996, 566, 142], 2],
+  scarecrow: [['autumn', 'meadow'], [198, 331, 353, 710, 708, 946, 163, 273]],
+  leaf: [['meadow', 'murk', 'blossom'], [704, 270, 540, 194, 580, 753, 672, 357, 588, 616]],
+};
+// what can be behind it: how often, compared with the others. FR_TWIST: how often there is anything at all.
+const FR_TWISTS = { hurt: 3, gift: 3, parent: 2.5, owner: 2.5, gifted: 2, hungry: 2, old: 2, fake: 1.2, cursed: 1.2, thief: 1.2, twins: 0.8 }, FR_TWIST = 0.42, FR_FRIEND = 454, FR_FRIEND_P = 0.92;
+const FR_FOODS = ['potion', 'super', 'hyper', 'candy'];
+// the family a Pokémon belongs to, by its first form
+function frFamily(pid) { for (let k = 0; k < 3 && EVO_TO.has(pid); k++) { const e = EVO_TO.get(pid), from = Array.isArray(e) ? (Array.isArray(e[0]) ? e[0][0] : e[0]) : e; if (!from || !MON.has(from) || from === pid) break; pid = from; } return MON.get(pid).sid; }
+// Rolls the encounter of a floor when the map is made: a scene that fits the land, best one you have not seen for a
+// while, and a Pokémon of the region that is not in your team yet.
+function frMeetRoll(run, land) {
+  const R = frRegion(run.r), have = new Set(run.party.filter((m) => !m.egg).map((m) => frFamily(m.pid))), seen = run.met || (run.met = []), ever = frMeta().met || {}, first = !run.floor;
+  // a lone starter is tested by somebody its size, whom it can touch
+  const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
+  const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
+  const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
+  if (!list.length) return null;
+  const s = frWeighted(list.map((x) => [x, (x.own ? 2.2 : 1) / (1 + (ever[x.id] || 0))]));
+  let tw = Math.random() < FR_TWIST ? frWeighted(Object.entries(FR_TWISTS).filter(([k]) => !(first && ['thief', 'parent', 'owner', 'old'].includes(k)))) : '';
+  let pid = frRand(s.pids);
+  const big = (EVO_FROM.get(pid) || []).map(([to]) => to).filter((to) => MON.has(to) && to < 10000 && MON.get(to).sid <= R.max && frMovesAt(R, to, 20).length);
+  if (tw === 'parent' && !big.length) tw = '';
+  seen.push(s.id);
+  return { id: s.id, pid, tw, big: tw === 'parent' ? frRand(big) : 0 };
+}
+// its level: like yours at this point of the floor, so it can fight along at once
+function frMeetLv(run, i) {
+  const best = Math.max(...frAlive(run).map((m) => m.lv), 2);
+  return Math.max(3, Math.min(best - (run.floor ? 0 : 1), Math.max(Math.round(frRoomLv(run, i)), best - 3)));
+}
+// what the encounter is made of, once you stand in front of it
+function frMeetSet(run, n, i) {
+  const q = n.meet, R = frRegion(run.r), meta = frMeta();
+  if (q.lv) return;
+  q.lv = frMeetLv(run, i) + (q.tw === 'old' ? 3 : 0);
+  // late in a run the small ones have grown up, unless they are the point of it
+  const grown = q.tw !== 'parent' && q.lv > 30 ? frGrown(R, q.pid, q.lv - 6) : q.pid;
+  q.pid = grown;
+  q.real = q.tw === 'fake' ? (R.max >= 571 && Math.random() < 0.6 && q.pid !== 570 ? 570 : 132) : q.pid;
+  if (q.tw === 'fake' && !frMovesAt(R, q.real, q.lv).length) { q.real = q.pid; q.tw = ''; }
+  const m = frMon(run, q.real, q.lv, 'wild');
+  if (q.tw === 'parent' || q.tw === 'old') m.iv = m.iv.map((x) => Math.max(x, 22));
+  q.mon = { pid: m.pid, lv: m.lv, iv: m.iv, nat: m.nat, ab: m.ab, m: m.m, shiny: m.shiny };
+  meta.met = meta.met || {};
+  meta.met[q.id] = (meta.met[q.id] || 0) + 1;
+  store.set('fr.meta', meta);
+}
+// You walk up to it. Gives what happens: 'fight' (it tests you), 'come' (it follows without a fight), 'gone'.
+function frMeetGo(run) {
+  const n = frRoom(run), q = n.meet;
+  if (q.tw === 'thief') {
+    q.lost = Math.min(run.money, Math.max(200, Math.round((run.money * 0.18) / 10) * 10));
+    run.money -= q.lost;
+    if (Math.random() < 0.5) { q.item = frRand(frHeldPool(run)); run.held.push(q.item); }
+    n.done = 1;
+    return 'gone';
+  }
+  if (q.tw === 'hungry') {
+    const food = FR_FOODS.find((k) => frHas(run, k));
+    if (food) { frSpend(run, food); q.ate = food; run.after = null; run.catch = frMeetCatch(run, n); run.phase = 'after'; return 'come'; }
+    q.tw = '';
+  }
+  if (q.tw === 'owner') n.foe = Object.assign(frTrainer(run, run.map.at), { meet: 1 });
+  else if (q.tw === 'parent') { const b = frMon(run, q.big, q.lv + 1, 'wild'); n.foe = { wild: 1, meet: 1, team: [{ pid: b.pid, lv: b.lv, m: b.m, iv: b.iv, nat: b.nat, ab: b.ab }] }; } else n.foe = { wild: 1, meet: 1, team: [Object.assign({}, q.mon, { lv: q.lv - (run.floor ? 0 : 1) }, q.tw === 'hurt' ? { hp: 0.5 } : {})] };
+  return 'fight';
+}
+// the Pokémon that wants to come along, for the page where you throw the ball
+function frMeetCatch(run, n) {
+  const q = n.meet, c = Object.assign({}, q.mon, { friend: 1, tries: 0, tw: q.tw });
+  if (q.tw === 'hurt') c.hp = 0.35;
+  if (q.tw === 'gift') c.i = q.item = q.item || frRand(frHeldPool(run));
+  if (q.tw === 'gifted') c.b = [q.boon = q.boon || frRollBoon(run, [55, 40, 5])];
+  if (q.tw === 'cursed') c.b = [q.boon = q.boon || frRollBoon(run, [0, 80, 20]), q.curse = q.curse || frRollCurse(run, c)];
+  if (q.tw === 'twins') { const m = frMon(run, q.real, q.lv, 'wild'); c.twin = { pid: m.pid, lv: m.lv, iv: m.iv, nat: m.nat, ab: m.ab, m: m.m, shiny: m.shiny }; }
+  return c;
+}
+// the line that tells what was behind it
+function frMeetTold(run, q) {
+  const x = t('frTwist')[q.tw], n = monName(q.tw === 'fake' ? q.pid : q.real || q.pid);
+  if (!x) return '';
+  return x(n, q.tw === 'gift' ? itemName(q.item) : q.tw === 'hungry' ? itemName(FR_IT[q.ate]) : q.tw === 'thief' ? frCash(q.lost) : '');
+}
+// Pokémon worth a ball of your own when you meet them in the wild
+const frIsRare = (foe) => !!(foe && foe.wild && !foe.meet && (foe.alpha || foe.legend || foe.team[0].shiny));
 /* ---------------- Battle Frontier: the map of a floor ----------------
    Like in The Binding of Isaac: rooms with doors between neighbours, a Gym Leader at the end of the longest way,
    treasure and other special rooms in dead ends. They are dug on a grid, but drawn as a trail through open country:
@@ -7087,7 +7321,9 @@ function frMakeMap(run) {
   for (let k = 0; k < (f > 2 && !F.league ? 2 : 1); k++) inner.push({ k: 'event' });
   // where the story has no rival or villain, somebody else stands in the way
   const fights = frFights(run) + (f > 4 && !F.league ? 2 : 1) - foes.length, kinds = Array.from({ length: fights }, (_, i) => (i % 2 ? 'trainer' : 'wild'));
-  const n = 2 + ends.length + inner.length + foes.length + fights, G2 = frDig(n);
+  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land), meet = F.league ? null : frMeetRoll(run, mood.land);
+  if (meet) { inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); kinds.splice(j >= 0 ? j : 0, 1); }
+  const n = 2 + ends.length + inner.length + foes.length + kinds.length, G2 = frDig(n);
   const nodes = G2.cells.map(([x, y], i) => ({ x, y, to: G2.to[i], k: '', d: G2.dist[i] }));
   Object.assign(nodes[0], { k: 'start', v: 1, done: 1 });
   const boss = G2.ends.length ? G2.ends[0] : G2.dist.indexOf(Math.max(...G2.dist));
@@ -7096,12 +7332,13 @@ function frMakeMap(run) {
   for (const k of ends) { const e = free(G2.ends), c = e.length ? e : free(all).filter((i) => nodes[i].d > 1); nodes[frRand(c.length ? c : free(all))].k = k; }
   // a rival or villain stands further in, on the way to somewhere; the Gym Leader waits until they are beaten
   for (const b of foes) { const c = free(all).filter((i) => nodes[i].d > 1); Object.assign(nodes[frRand(c.length ? c : free(all))], { k: 'elite', b }); }
-  // the first doors of a run lead into the tall grass, a lone starter needs a friend
+  // the first doors of a run lead into the tall grass, and one of them to somebody: a lone starter needs a friend
+  if (!f && meet) { const c = free(nodes[0].to); nodes[c.length ? frRand(c) : frRand(free(all))].k = 'meet'; inner.splice(inner.findIndex((x) => x.k === 'meet'), 1); }
   if (!f) for (const i of free(nodes[0].to)) { nodes[i].k = 'wild'; const j = kinds.indexOf('wild'); if (j >= 0) kinds.splice(j, 1); else kinds.pop(); }
   const rest = frShuffle(free(all)), put = frShuffle([...inner.map((x) => x.k), ...kinds]);
   rest.forEach((i) => { nodes[i].k = put.pop() || 'wild'; });
   frLay(nodes);
-  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land);
+  if (meet) { const at = nodes.find((x) => x.k === 'meet') || nodes[frRand(all.filter((i) => ['wild', 'trainer', 'event'].includes(nodes[i].k)))]; at.k = 'meet'; at.meet = meet; }
   run.map = { lay: 2, mood, nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
   run.node = 0;
 }
@@ -7122,7 +7359,7 @@ function frPath(run, to) {
 function frToMap(run) {
   const N = run.map.nodes, n = N[run.map.at];
   if (n) {
-    if (n.foe) n.done = 1;
+    if (n.foe && n.k !== 'meet') n.done = 1; // whoever tested you still waits when you ran
     if (n.ev && n.ev.done) n.done = 1;
     if (n.sp && n.sp.done) n.done = 1;
   }
@@ -7371,6 +7608,10 @@ function frPlaceArt(kind, o, L) {
     const T = tones('#6B7180'); for (let y = 0; y < 26; y++) { const a = y < 12 ? Math.sqrt(1 - ((12 - y) / 13) ** 2) * 18 : 18; px(m - a, h - 27 + y, a * 2, 1, y % 6 === 5 ? T[1] : T[2]); px(m - a, h - 27 + y, 3, 1, T[3]); px(m + a - 4, h - 27 + y, 4, 1, T[1]); } for (let y = 0; y < 20; y++) { const a = y < 9 ? Math.sqrt(1 - ((9 - y) / 10) ** 2) * 11 : 11; px(m - a, h - 21 + y, a * 2, 1, '#0D0A16'); } for (let k = 0; k < 4; k++) px(m - 9 + k, h - 5 + k, 18 - 2 * k, 1, '#2A2540'); fx.push(['glint', 0, -12, 9]); lights.push([0, -10, 20, '#9FB4FF']);
   } else if (kind === 'trainer') {
     const c = FR_CLOTHES[o.seed % FR_CLOTHES.length], skin = o.seed % 3 ? '#F6C9A0' : '#B97A50'; map(FR_FOLK, m - 6, h - 20, { K: '#1B1626', H: c[0], h: c[1], S: skin, s: mix(skin, '#8A4A30', 0.3), E: '#1B1626', C: c[0], c: c[1], P: c[2], p: mix(c[2], '#120C1E', 0.3), B: '#F2F2F2' }); return { cv, w, h, lights, fx, bob: 1 };
+  } else if (kind === 'meet') {
+    // bushes somebody hides behind; frLive puts the shape between them
+    for (const [x, y, r] of [[-17, 6, 8], [17, 5, 8], [-8, 4, 6], [8, 4, 6]]) { for (let j = -r; j <= r * 0.7; j++) { const s = Math.round(r * Math.sqrt(1 - (j / (r + 0.5)) ** 2)); for (let k = -s; k <= s; k++) { const v = -j / r * 0.7 - k / r * 0.4 + (FR_BAYER[((k + 40) & 3) + (((j + 40) & 3) << 2)] - 0.5) * 0.4; px(m + x + k, h - y + j, 1, 1, v > 0.55 ? L.tree[3] : v > -0.1 ? L.tree[2] : L.tree[1]); } } }
+    if (!o.done) fx.push(['question', 0, -44]);
   } else if (kind === 'fog') {
     // omen of the mist: nobody knows what is there
     const B = tones('#9C6B3F'); px(m - 2, h - 14, 4, 13, B[2]); px(m + 1, h - 14, 1, 13, B[1]); px(m - 13, h - 30, 26, 17, B[2]); px(m - 13, h - 30, 26, 2, B[3]); px(m - 13, h - 15, 26, 2, B[1]); for (const [x, y, a, b] of [[-3, -27, 6, 2], [-4, -26, 2, 2], [2, -26, 2, 3], [0, -23, 3, 2], [-1, -21, 2, 2], [-1, -18, 2, 2]]) px(m + x, h + y, a, b, '#FFF3D6');
@@ -7389,7 +7630,7 @@ function frTuft(L, rnd) {
 
 /* ---- the ground ---- */
 // what stands where people walk: how far the forest keeps away from it, and what the floor around it is made of
-const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''] };
+const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''] };
 const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
 let FRW = null; // the world of the floor you are on
 
@@ -7669,6 +7910,18 @@ function frLive(v, run, el, W, o) {
   };
   const oval = (x, y, a, b, c) => { g.fillStyle = c; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
   const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  // a Pokémon you do not know yet, only as a dark shape with a light rim
+  const shapes = new Map(), shape = (pid, x, y) => {
+    const im = frIcons();
+    if (!im) return;
+    if (!shapes.has(pid)) {
+      const m = MON.get(pid) || MON.get(1), cut = (c) => { const cv = frCanvas(42, 32), q = cv.getContext('2d'); q.drawImage(im, (m.idx % 32) * 40, Math.floor(m.idx / 32) * 30, 40, 30, 1, 1, 40, 30); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, 42, 32); return cv; };
+      shapes.set(pid, [cut('#F4ECC8'), cut('#1B1430')]);
+    }
+    const [rim, dark] = shapes.get(pid), X = Math.round(x - 21), Y = Math.round(y - 30);
+    for (const [a, b] of [[-1, 0], [1, 0], [0, -1]]) g.drawImage(rim, X + a, Y + b);
+    g.drawImage(dark, X, Y);
+  };
   // the first thing that can be seen from y on
   const from = (y) => { let a = 0, z = W.things.length; while (a < z) { const m = (a + z) >> 1; if (W.things[m].y < y) a = m + 1; else z = m; } return a; };
 
@@ -7777,6 +8030,7 @@ function frLive(v, run, el, W, o) {
     if (n.k === 'wild' || n.k === 'elite') return;
     const A = place(i), x = Math.round(r.x + (n.k === 'trainer' && n.done ? 13 : 0)), y = Math.round(r.y - (n.k === 'trainer' ? 0 : 2)), bob = A.bob && !n.done && Math.floor(T / 520 + i) % 2 ? 1 : 0;
     if (n.k === 'trainer') oval(x, y, 7, 2, 'rgba(16,20,44,.3)');
+    if (n.k === 'meet' && !n.done) { oval(x, y - 2, 10, 2, 'rgba(16,20,44,.3)'); const hop = Math.floor(T / 460) % 7 === 0 ? 3 : Math.floor(T / 520) % 2; if (n.been) icon(n.pid, x, y - 3 - hop, -1); else shape(n.pid, x, y - 3 - hop); }
     if (n.done && n.k !== 'start') g.globalAlpha = 1;
     // breathing: the upper half goes down by one
     if (bob) { g.drawImage(A.cv, 0, 0, A.w, A.h - 9, x - A.w / 2, y - A.h + 2, A.w, A.h - 9); g.drawImage(A.cv, 0, A.h - 9, A.w, 9, x - A.w / 2, y - 8, A.w, 9); } else g.drawImage(A.cv, x - A.w / 2, y - A.h + 1);
@@ -7818,6 +8072,73 @@ function frLive(v, run, el, W, o) {
   S.poke = (x, y) => { const c = W.wild.map((q) => [Math.hypot(q.x - x, (q.y - 12 - y) * 1.1), q]).filter((q) => q[0] < 19).sort((a, z) => a[0] - z[0])[0]; if (!c || W.puffs.some((p) => p.a > 0.5 && Math.hypot(p.x - c[1].x, p.y - c[1].y + 8) < 11)) return null; c[1].jump = performance.now(); c[1].go = null; return c[1]; };
   return S;
 }
+/* ---------------- Battle Frontier: things that stand in the land ----------------
+   One picture for every encounter (meet.js): trash bins, a broken cage, an old telescope. Painted like the buildings of
+   the map, 100 x 78 pixels with the foot in the middle of the lower edge; scene.js puts it beside the Pokémon. */
+// f: one of two moments, for a fire that flickers or a leaf that drips
+function frProp(kind, L, seed, f = 0) {
+  const w = 100, h = 78, m = 50, cv = frCanvas(w, h), g = cv.getContext('2d'), rnd = frMul32(seed);
+  const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  const px = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  const T = (c) => [mix(c, '#120C1E', 0.55), mix(c, '#1A1230', 0.28), frHex6(c), mix(c, '#FFFFFF', 0.34)];
+  // a ball, lit from the upper left, in the tones of c
+  const ball = (x, y, a, b, c) => { const t = T(c); for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); for (let i = -s; i <= s; i++) { const l = -j / b * 0.7 - i / a * 0.45 + (FR_BAYER[((Math.round(x + i)) & 3) + (((Math.round(y + j)) & 3) << 2)] - 0.5) * 0.4; px(x + i, y + j, 1, 1, l > 0.6 ? t[3] : l > -0.35 ? t[2] : t[1]); } } };
+  const poly = (pts, c) => { const ys = pts.map((p) => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)); } xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) px(xs[i], y, Math.max(1, Math.round(xs[i + 1] - xs[i])), 1, c); } };
+  const line = (x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, t, t, c); };
+  const post = (x, y, a, b, c) => { const t = T(c); px(x, y, a, b, t[2]); px(x, y, Math.max(1, a >> 2), b, t[3]); px(x + a - Math.max(1, a >> 2), y, Math.max(1, a >> 2), b, t[1]); };
+  const rim = (c = '#1B1626') => { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) o.push([x, y]); o.forEach(([x, y]) => px(x, y, 1, 1, c)); };
+  const wood = L.wood[1], leaf = L.tree[2], b = h - 1;
+  const trunk = (x, tall, c = wood) => { post(x - 5, b - tall, 10, tall, c); px(x - 7, b - 3, 14, 3, T(c)[1]); for (let k = 0; k < tall / 7; k++) px(x - 3 + (k % 3) * 2, b - tall + 3 + k * 7, 2, 1, T(c)[0]); };
+  const crown = (x, y, r) => { ball(x - r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x + r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x, y - 2, r, r * 0.75, leaf); };
+  const P = {
+    bins: () => { for (const [x, c, tilt] of [[16, '#7D8794', 0], [40, '#5E7A6A', 1]]) { post(x, b - 27, 20, 27, c); for (let k = 0; k < 3; k++) px(x, b - 22 + k * 8, 20, 1, T(c)[1]); if (tilt) { line(x - 3, b - 27, x + 19, b - 34, T(c)[3], 3); } else { px(x - 2, b - 31, 24, 4, T(c)[2]); px(x - 2, b - 31, 24, 1, T(c)[3]); px(x + 7, b - 34, 6, 3, T(c)[1]); } } ball(68, b - 6, 9, 7, '#3E4658'); px(66, b - 14, 4, 3, '#2B3140'); px(31, b - 4, 12, 3, '#E8E2D0'); px(77, b - 3, 6, 2, '#D7A04B'); line(44, b - 33, 48, b - 38, '#F2D86B', 2); },
+    box: () => { const c = '#C08A50', t = T(c); poly([[20, b - 20], [34, b - 26], [72, b - 26], [62, b - 20]], '#4A3020'); post(20, b - 20, 42, 20, c); poly([[62, b - 20], [72, b - 26], [72, b - 5], [62, b]], t[1]); poly([[20, b - 20], [8, b - 27], [12, b - 30], [26, b - 23]], t[3]); poly([[62, b - 20], [74, b - 14], [79, b - 19], [70, b - 25]], t[2]); px(28, b - 14, 24, 9, '#F7F0DC'); px(30, b - 12, 18, 1, '#8A7A66'); px(30, b - 9, 14, 1, '#8A7A66'); px(47, b - 9, 3, 3, '#E5484D'); },
+    ice: () => { poly([[14, b], [20, b - 34], [34, b - 50], [52, b - 40], [70, b - 46], [84, b - 18], [88, b]], '#8CC6EA'); poly([[20, b - 34], [34, b - 50], [38, b - 26], [26, b - 6]], '#D9F1FC'); poly([[52, b - 40], [70, b - 46], [66, b - 20], [54, b - 12]], '#BFE4F7'); poly([[70, b - 46], [84, b - 18], [74, b - 6], [66, b - 20]], '#6BA8D4'); line(38, b - 26, 54, b - 12, '#EFFAFF'); line(26, b - 6, 38, b - 26, '#FFFFFF'); for (let k = 0; k < 9; k++) px(20 + rnd() * 60, b - 4 - rnd() * 30, 2, 1, '#FFFFFF'); px(10, b - 3, 84, 3, '#F4FBFF'); },
+    house: () => { const c = '#6B5B66', t = T(c); post(14, b - 38, 62, 38, c); for (let y = b - 34; y < b; y += 6) px(16, y, 58, 1, t[1]); poly([[6, b - 37], [24, b - 66], [58, b - 70], [84, b - 37]], '#3E3548'); for (let k = 0; k < 5; k++) line(12 + k * 3, b - 41 - k * 6, 80 - k * 4, b - 42 - k * 6, '#2C2536'); poly([[40, b - 60], [52, b - 62], [50, b - 50], [42, b - 48]], '#171222'); px(52, b - 30, 14, 14, '#2A2136'); px(54, b - 28, 10, 10, '#F2C96B'); px(58, b - 28, 1, 10, '#2A2136'); px(54, b - 24, 10, 1, '#2A2136'); px(24, b - 24, 14, 24, '#241B2C'); line(24, b - 24, 37, b - 2, '#7A5A46', 2); line(24, b - 6, 37, b - 20, '#7A5A46', 2); px(68, b - 78, 7, 14, '#544658'); },
+    cage: () => { const c = '#8E95A6', t = T(c); px(18, b - 5, 60, 5, t[1]); px(18, b - 5, 60, 1, t[3]); px(18, b - 44, 60, 4, t[2]); px(18, b - 44, 60, 1, t[3]); for (let x = 20; x < 58; x += 7) post(x, b - 40, 3, 36, c); poly([[58, b - 40], [86, b - 34], [86, b - 2], [58, b - 5]], 'rgba(0,0,0,0)'); line(60, b - 40, 86, b - 35, t[2], 2); line(60, b - 6, 86, b - 1, t[2], 2); for (let k = 0; k < 4; k++) line(62 + k * 7, b - 39 + k, 62 + k * 7, b - 6 + k, t[3], 2); px(84, b - 22, 5, 6, '#D9A441'); ball(8, b - 5, 10, 7, leaf); ball(92, b - 4, 8, 6, leaf); },
+    fire: () => { ball(26, b - 3, 5, 4, '#8B8792'); ball(36, b - 2, 5, 4, '#77737E'); ball(58, b - 2, 5, 4, '#77737E'); ball(68, b - 3, 5, 4, '#8B8792'); line(30, b - 3, 62, b - 10, '#6B4326', 4); line(32, b - 10, 64, b - 3, '#8F5E36', 4); const F = (x) => (f ? 96 - x : x); poly([[36, b - 8], [F(40), b - 24 + f * 3], [F(45), b - 16], [F(49), b - 34 + f * 4], [F(54), b - 17], [F(58), b - 23], [60, b - 8]].sort((p, q) => p[0] - q[0]), '#E4491A'); poly([[40, b - 8], [F(44), b - 17], [F(49), b - 25 + f * 3], [F(53), b - 13], [56, b - 8]].sort((p, q) => p[0] - q[0]), '#FF9A2B'); poly([[44, b - 8], [48, b - 16 - f * 2], [52, b - 8]], '#FFE680'); px(F(52), b - 38 - f * 5, 2, 2, '#FF9A2B'); px(F(43), b - 33 - f * 4, 1, 2, '#FFE680'); line(18, b, 24, b - 38, '#7A5230', 2); line(80, b, 74, b - 38, '#7A5230', 2); line(22, b - 37, 76, b - 37, '#7A5230', 2); px(46, b - 36, 6, 3, '#555'); },
+    net: () => { line(12, b, 16, b - 44, wood, 4); line(82, b, 76, b - 38, wood, 4); const c = '#D9CBA0'; for (let k = 0; k < 9; k++) { const x = 17 + k * 7.4; line(x, b - 42 + Math.sin(k / 8 * 3.1) * 14, x + (k - 4) * 1.2, b - 4, c); } for (let k = 0; k < 5; k++) for (let i = 0; i < 60; i++) if (!(i > 32 && i < 46 && k > 1)) px(17 + i, b - 40 + k * 8 + Math.sin(i / 60 * 3.1) * (13 - k * 2), 1, 1, c); for (let k = 0; k < 5; k++) ball(20 + k * 13, b - 39 + Math.sin(k / 4 * 3.1) * 14, 3, 3, k % 2 ? '#E5484D' : '#F2C14A'); },
+    grave: () => { const c = '#8A8F9C', t = T(c); ball(48, b - 1, 34, 6, L.ground[1]); for (let y = 0; y < 40; y++) { const a = y < 12 ? Math.sqrt(1 - ((12 - y) / 13) ** 2) * 15 : 15; px(48 - a, b - 42 + y, a * 2, 1, t[2]); px(48 - a, b - 42 + y, 3, 1, t[3]); px(45 + a, b - 42 + y, 3, 1, t[1]); } px(46, b - 34, 4, 14, t[1]); px(41, b - 30, 14, 4, t[1]); line(56, b - 42, 52, b - 30, t[0]); for (const [x, c1] of [[30, '#F2574E'], [35, '#FFFFFF'], [39, '#FFD24A'], [62, '#FFFFFF'], [67, '#F2574E']]) { line(x, b - 2, x, b - 9, L.tree[1]); ball(x, b - 10, 3, 3, c1); } },
+    log: () => { const c = L.wood[1], t = T(c); poly([[8, b - 4], [70, b - 22], [76, b - 9], [14, b + 6]], t[2]); poly([[8, b - 4], [70, b - 22], [71, b - 19], [9, b - 1]], t[3]); ball(74, b - 15, 7, 8, '#D9B27A'); ball(74, b - 15, 4, 5, '#B98A52'); line(40, b - 14, 34, b - 34, t[1], 3); line(34, b - 34, 26, b - 40, t[1], 2); ball(18, b - 12, 12, 9, leaf); ball(8, b - 5, 9, 7, leaf); ball(27, b - 38, 8, 6, leaf); post(84, b - 12, 12, 12, c); px(84, b - 12, 12, 3, '#D9B27A'); },
+    pylon: () => { const c = '#8B93A3', t = T(c); line(30, b, 44, b - 72, t[2], 3); line(68, b, 54, b - 72, t[1], 3); for (let k = 0; k < 6; k++) { const y = b - 4 - k * 12, a = 19 - k * 2.4; line(49 - a, y, 49 + a - 3, y - 11, t[1]); line(49 + a, y, 49 - a + 3, y - 11, t[1]); line(49 - a, y, 49 + a, y, t[2]); } line(18, b - 60, 80, b - 60, t[3], 2); line(24, b - 48, 74, b - 48, t[3], 2); for (const [x, y] of [[20, -58], [78, -58], [26, -46], [72, -46]]) px(x - 1, b + y, 3, 6, '#5FB8E6'); line(0, b - 48, 20, b - 53, '#3A3F4C'); line(79, b - 53, 99, b - 48, '#3A3F4C'); },
+    well: () => { const c = '#8D8798', t = T(c); for (let y = 0; y < 20; y++) for (let x = 20; x < 76; x++) px(x, b - 20 + y, 1, 1, y % 6 === 5 || (x + ((y / 6) | 0) * 6) % 13 === 0 ? t[1] : x < 26 ? t[3] : x > 68 ? t[1] : t[2]); ball(48, b - 20, 29, 6, t[3]); g.fillStyle = '#120C1A'; for (let j = -4; j <= 4; j++) { const s = Math.round(23 * Math.sqrt(1 - (j / 4.5) ** 2)); g.fillRect(48 - s, b - 20 + j, s * 2, 1); } post(22, b - 54, 4, 34, wood); post(70, b - 54, 4, 34, wood); poly([[12, b - 52], [48, b - 70], [84, b - 52]], '#A5472F'); poly([[12, b - 52], [48, b - 70], [48, b - 66], [18, b - 50]], '#C9654A'); line(48, b - 52, 48, b - 34, '#D9CBA0'); post(43, b - 34, 10, 9, '#8F5E36'); },
+    statue: () => { const c = '#9AA0AE', t = T(c); px(22, b - 12, 52, 12, t[2]); px(22, b - 12, 52, 2, t[3]); px(22, b - 3, 52, 3, t[1]); px(28, b - 18, 40, 6, t[2]); px(28, b - 18, 40, 1, t[3]); px(36, b - 9, 24, 5, '#C9A24A'); px(38, b - 7, 16, 1, '#7A5B1E'); ball(30, b - 20, 5, 4, leaf); ball(70, b - 16, 6, 4, leaf); line(66, b - 18, 72, b - 4, leaf); },
+    flowers: () => { for (let k = 0; k < 26; k++) { const x = 8 + rnd() * 84, y = b - rnd() * 14, tall = 12 + rnd() * 20, c = L.bloom[k % 3]; line(x, y, x, y - tall, L.tree[1]); px(x - 3, y - tall * 0.5, 3, 2, L.tree[2]); for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) ball(x + dx, y - tall + dy, 2, 2, frHex6(c)); px(x - 1, y - tall - 1, 3, 3, '#FFF3B0'); } },
+    ring: () => { for (let k = 0; k < 11; k++) { const q = (k / 11) * 6.283 + 0.3, x = 50 + Math.cos(q) * 40, y = b - 12 + Math.sin(q) * 10, s = 0.8 + (k % 3) * 0.3, c = k % 2 ? '#E5484D' : '#B66BE0'; post(x - 2, y - 7 * s, 4, Math.round(8 * s), '#EFE3D0'); ball(x, y - 8 * s, 6 * s, 4 * s, c); px(x - 3, y - 10 * s, 2, 2, '#FFF'); px(x + 2, y - 9 * s, 2, 1, '#FFF'); } },
+    suitcase: () => { const c = '#8A4A32', t = T(c); post(20, b - 28, 56, 28, c); px(20, b - 28, 56, 2, t[3]); px(20, b - 15, 56, 2, t[0]); px(28, b - 28, 4, 28, '#D9A441'); px(64, b - 28, 4, 28, '#D9A441'); for (const x of [40, 55]) px(x, b - 34, 3, 6, t[1]); px(40, b - 36, 18, 3, t[2]); px(46, b - 17, 6, 6, '#F2D27A'); px(35, b - 25, 10, 7, '#5FB8E6'); px(37, b - 23, 5, 3, '#FFF'); poly([[50, b - 10], [60, b - 12], [61, b - 5], [51, b - 3]], '#F7F0DC'); for (const [x, y] of [[80, -34], [86, -42], [91, -52]]) { px(x, b + y, 5, 1, '#FFF'); px(x + 2, b + y + 1, 2, 2, '#FFF'); px(x, b + y + 3, 5, 1, '#FFF'); } },
+    snowman: () => { ball(44, b - 13, 18, 14, '#EDF5FC'); ball(44, b - 35, 13, 11, '#F6FAFE'); ball(44, b - 52, 9, 9, '#FFFFFF'); px(40, b - 55, 2, 3, '#1B1626'); px(47, b - 55, 2, 3, '#1B1626'); line(44, b - 51, 54, b - 49, '#F28A2B', 2); px(41, b - 46, 7, 1, '#1B1626'); px(34, b - 62, 20, 3, '#2C3448'); post(37, b - 72, 14, 10, '#2C3448'); px(37, b - 65, 14, 2, '#E5484D'); line(31, b - 36, 16, b - 48, '#6B4326', 2); line(18, b - 46, 14, b - 40, '#6B4326'); for (let k = 0; k < 3; k++) px(43, b - 38 + k * 7, 2, 2, '#1B1626'); poly([[34, b - 44], [54, b - 44], [56, b - 40], [32, b - 40]], '#E5484D'); post(48, b - 41, 5, 12, '#C93A3F'); },
+    cake: () => { post(24, b - 22, 4, 22, wood); post(70, b - 22, 4, 22, wood); poly([[12, b - 26], [84, b - 26], [88, b - 12], [8, b - 12]], '#F4F0E6'); for (let k = 0; k < 9; k++) px(10 + k * 9, b - 24, 4, 12, '#E5707A'); px(12, b - 28, 72, 3, '#FFFFFF'); ball(46, b - 29, 20, 3, '#D8DEEA'); poly([[36, b - 30], [36, b - 40], [48, b - 42], [56, b - 30]], '#F6DDB0'); px(36, b - 41, 13, 3, '#FFF'); ball(40, b - 44, 3, 3, '#E5484D'); px(60, b - 31, 3, 2, '#F6DDB0'); px(66, b - 31, 2, 2, '#FFF'); px(28, b - 31, 2, 1, '#F6DDB0'); line(74, b - 28, 78, b - 40, '#B9C0CC', 1); },
+    puddle: () => { for (let j = -11; j <= 11; j++) { const s = Math.round(42 * Math.sqrt(1 - (j / 11.5) ** 2) + Math.sin(j) * 2); px(50 - s, b - 12 + j, s * 2, 1, j < -8 ? '#6B5A48' : j < -2 ? '#7DBFE6' : '#4F9BD0'); } for (const [x, y, l] of [[24, -16, 14], [52, -19, 20], [36, -8, 26], [70, -11, 12]]) px(x, b + y, l, 1, '#D5F0FC'); for (let k = 0; k < 7; k++) { const x = 40 + rnd() * 34, y = b - 24 - rnd() * 16; px(x, y, 2, 3, '#A9DBF4'); } },
+    hill: () => { ball(46, b + 6, 44, 20, L.ground[1]); line(40, b - 14, 52, b - 38, '#6B4326', 3); line(64, b - 14, 53, b - 38, '#8F5E36', 3); line(52, b - 12, 53, b - 38, '#6B4326', 2); poly([[30, b - 32], [66, b - 58], [72, b - 50], [36, b - 26]], '#C99A3E'); poly([[30, b - 32], [66, b - 58], [68, b - 55], [32, b - 30]], '#F0CB72'); poly([[64, b - 60], [70, b - 64], [79, b - 51], [73, b - 47]], '#8A6420'); poly([[24, b - 27], [30, b - 32], [35, b - 26], [29, b - 22]], '#8A6420'); },
+    lava: () => { for (let j = -13; j <= 13; j++) { const s = Math.round(44 * Math.sqrt(1 - (j / 13.5) ** 2) + Math.sin(j * 1.3) * 2); px(50 - s, b - 13 + j, s * 2, 1, j < -10 ? '#241A1F' : j < -5 ? '#A81D0C' : '#DB3F15'); } for (const [x, y, l] of [[22, -14, 18], [50, -18, 24], [34, -8, 30], [72, -11, 10]]) px(x, b + y, l, 2, '#FF8226'); for (const [x, y] of [[30, -12], [60, -15], [48, -6]]) ball(x, b + y, 3, 2, '#FFD27A'); ball(14, b - 4, 9, 7, '#54424A'); ball(88, b - 5, 10, 8, '#54424A'); ball(80, b - 1, 6, 4, '#42303A'); },
+    bones: () => { const c = '#EFE6D2', t = T(c); for (let k = 0; k < 5; k++) { const x = 30 + k * 10, r = 18 + Math.sin((k / 4) * 3.1) * 14; for (let q = 0; q < 26; q++) { const a = 3.1 * (q / 25); px(x + Math.cos(a) * 5, b - Math.sin(a) * r, 3, 2, q < 5 ? t[1] : c); } } line(20, b - 28, 78, b - 24, c, 3); ball(14, b - 24, 11, 9, c); px(8, b - 27, 4, 5, '#2B2230'); px(16, b - 27, 4, 5, '#2B2230'); px(12, b - 19, 2, 3, '#2B2230'); for (let k = 0; k < 4; k++) px(6 + k * 4, b - 16, 2, 4, c); },
+    bucket: () => { const c = '#5E86B8', t = T(c); poly([[28, b - 28], [66, b - 28], [61, b], [33, b]], t[2]); poly([[28, b - 28], [34, b - 28], [37, b], [33, b]], t[3]); poly([[60, b - 28], [66, b - 28], [61, b], [57, b]], t[1]); ball(47, b - 28, 20, 4, '#B9C0CC'); for (let j = -2; j <= 2; j++) { const s = Math.round(16 * Math.sqrt(1 - (j / 2.5) ** 2)); px(47 - s, b - 28 + j, s * 2, 1, '#3A8BD6'); } px(30, b - 20, 35, 2, t[1]); line(28, b - 28, 40, b - 46, '#8A93A3'); line(66, b - 28, 54, b - 46, '#8A93A3'); px(40, b - 48, 15, 3, '#8F5E36'); line(80, b, 92, b - 60, '#8F5E36', 2); line(92, b - 60, 96, b - 30, '#E8EDF5'); ball(96, b - 28, 2, 3, '#E5484D'); },
+    post: () => { trunk(44, 58); crown(44, b - 57, 18); for (const [x, y] of [[40, -30], [45, -38], [42, -22]]) { ball(x + 2, b + y, 5, 4, '#D9B27A'); px(x, b + y, 5, 2, '#8A5A30'); } line(34, b - 42, 54, b - 40, '#EFE3D0', 3); for (let k = 0; k < 6; k++) px(56 + rnd() * 20, b - 2 - rnd() * 3, 4, 2, '#B98A52'); },
+    lamp: () => { const c = '#4A5266'; ball(48, b - 2, 10, 3, c); post(46, b - 62, 4, 60, c); line(48, b - 62, 66, b - 68, T(c)[2], 3); poly([[58, b - 66], [76, b - 66], [80, b - 56], [54, b - 56]], T(c)[1]); px(57, b - 56, 20, 4, '#FFF1B0'); },
+    poster: () => { trunk(44, 58); crown(44, b - 57, 18); poly([[30, b - 46], [58, b - 48], [60, b - 14], [31, b - 12]], '#F3E3B8'); poly([[54, b - 14], [60, b - 14], [60, b - 20]], '#C9B27A'); px(35, b - 44, 19, 4, '#5A3B28'); px(34, b - 38, 21, 18, '#DCC08C'); const who = MON.get(+kind.split(':')[1]), im = frIcons(); if (who && im) { const c = frCanvas(40, 30), q = c.getContext('2d'); q.drawImage(im, (who.idx % 32) * 40, Math.floor(who.idx / 32) * 30, 40, 30, 0, 0, 40, 30); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = 0.55; q.fillStyle = '#5A3B28'; q.fillRect(0, 0, 40, 30); g.imageSmoothingEnabled = false; g.drawImage(c, 8, 2, 24, 26, 34, b - 40, 22, 22); } else ball(45, b - 29, 6, 6, '#3A2E48'); px(42, b - 31, 2, 2, '#FFF'); px(47, b - 31, 2, 2, '#FFF'); px(36, b - 18, 18, 1, '#5A3B28'); px(38, b - 16, 14, 1, '#5A3B28'); px(44, b - 48, 3, 3, '#E5484D'); },
+    books: () => { let y = b; for (const [x, a, k, c] of [[24, 40, 8, '#7C3A2E'], [28, 38, 7, '#2F5D57'], [22, 42, 8, '#A9772C'], [30, 34, 6, '#3C4A78']]) { y -= k; post(x, y, a, k, c); px(x + a - 4, y + 1, 3, k - 2, '#F3E7CC'); px(x + 4, y + 1, 2, k - 2, T(c)[3]); } poly([[66, b - 2], [72, b - 24], [84, b - 20], [80, b]], '#6E2F4F'); px(30, y - 5, 28, 5, '#F7F0DC'); line(44, y - 6, 44, y, '#C9B27A'); for (let k = 0; k < 3; k++) { px(32, y - 4 + k * 1.5, 10, 1, '#B0A48C'); px(47, y - 4 + k * 1.5, 9, 1, '#B0A48C'); } },
+    boat: () => { const c = '#B5583A', t = T(c); for (let y = 0; y < 34; y++) { const a = 42 * Math.sqrt(1 - ((34 - y) / 35) ** 2.2); px(50 - a, b - 34 + y, a * 2, 1, y % 8 === 7 ? t[1] : y < 6 ? t[3] : t[2]); } line(50 - 4, b - 37, 54, b - 37, t[1], 4); poly([[10, b], [18, b - 12], [40, b - 14], [50, b]], '#140D18'); px(24, b - 8, 3, 3, '#FFE680'); px(34, b - 8, 3, 3, '#FFE680'); px(70, b - 20, 14, 8, '#8F3F28'); px(72, b - 18, 10, 1, t[3]); ball(92, b - 2, 6, 4, L.ground[2]); },
+    nest: () => { for (let k = 0; k < 90; k++) { const a = rnd() * 3.14, r = 26 + rnd() * 14, x = 50 + Math.cos(a) * r, y = b - 6 - Math.sin(a * 1) * (6 + rnd() * 8); line(x - 8, y + rnd() * 6, x + 8, y - rnd() * 5, ['#6B4326', '#8F5E36', '#B98A52', '#5A3820'][k % 4], 2); } for (let j = -4; j <= 4; j++) { const s = Math.round(26 * Math.sqrt(1 - (j / 4.5) ** 2)); px(50 - s, b - 17 + j, s * 2, 1, '#2E1D14'); } ball(36, b - 19, 6, 7, '#F4EBD3'); px(34, b - 22, 3, 3, '#7FA65A'); ball(48, b - 20, 6, 7, '#EFE0C8'); px(49, b - 23, 3, 3, '#7FA65A'); poly([[64, b - 14], [70, b - 26], [74, b - 24], [72, b - 14]], '#E4D6BA'); },
+    scarecrow: () => { post(46, b - 60, 5, 60, wood); line(18, b - 40, 80, b - 40, T(wood)[2], 4); poly([[30, b - 42], [68, b - 42], [64, b - 16], [34, b - 16]], '#A8552E'); for (let k = 0; k < 4; k++) px(34 + k * 8, b - 42, 2, 26, '#C97A45'); px(44, b - 32, 9, 8, '#4F7A5A'); for (const [x, y] of [[16, -42], [80, -42], [36, -16], [46, -15], [58, -16]]) for (let k = 0; k < 4; k++) line(x + k * 2, b + y, x + k * 2 + (rnd() - 0.5) * 6, b + y + 8, '#F0CB72'); ball(48, b - 54, 10, 10, '#E8CF96'); px(43, b - 57, 3, 3, '#1B1626'); px(51, b - 57, 3, 3, '#1B1626'); line(43, b - 49, 54, b - 49, '#8A5A30'); poly([[30, b - 60], [66, b - 60], [60, b - 65], [36, b - 65]], '#7A5230'); poly([[38, b - 65], [58, b - 65], [54, b - 77], [44, b - 75]], '#8F6A3E'); px(38, b - 67, 20, 3, '#E5484D'); },
+    leaf: () => { line(40, b, 46, b - 40, L.tree[1], 3); const c = L.tree[2] === '#EB86AF' ? '#4FAE66' : leaf; ball(56, b - 44, 38, 11, c); line(20, b - 42, 92, b - 46, T(c)[1], 2); for (let k = 0; k < 6; k++) { line(30 + k * 10, b - 44, 24 + k * 11, b - 52, T(c)[1]); line(30 + k * 10, b - 43, 26 + k * 10, b - 36, T(c)[1]); } for (let k = 0; k < 7; k++) px(20 + k * 12, b - 34 + ((k + f * 2) % 3) * 6, 1, 4, '#CFE4FF'); },
+  };
+  (P[kind.split(':')[0]] || P.box)();
+  rim();
+  // the light under the lamp, without an outline
+  if (kind === 'lamp') for (let y = 0; y < 52; y++) { const a = 10 + y * 0.4; for (let x = -a; x < a; x++) if (FR_BAYER[(Math.round(67 + x) & 3) + ((y & 3) << 2)] < 0.3 - y * 0.0045) px(67 + x, b - 52 + y, 1, 1, '#FFF1B0'); }
+  return cv;
+}
+// only the parts of such a picture that shine by themselves: windows, lamps, embers, eyes in the dark
+const FR_LIT = ['#F2C96B', '#FFF1B0', '#FFE680', '#FF9A2B', '#E4491A', '#FF8226', '#FFD27A', '#DB3F15'];
+function frPropLit(cv) {
+  const g = cv.getContext('2d'), im = g.getImageData(0, 0, cv.width, cv.height), d = im.data, on = new Set(FR_LIT.map((c) => frRgb(c).join()));
+  let any = false;
+  for (let k = 0; k < d.length; k += 4) { if (d[k + 3] === 255 && on.has(`${d[k]},${d[k + 1]},${d[k + 2]}`)) any = true; else d[k + 3] = 0; }
+  if (!any) return null;
+  const o = frCanvas(cv.width, cv.height);
+  o.getContext('2d').putImageData(im, 0, 0);
+  return o;
+}
 /* ---------------- Battle Frontier: the land seen from the ground ----------------
    Where everything outdoors happens: encounters, battles, events. Painted with the colours, plants and clouds of the map
    (world.js), 195 pixels wide and twice as large on the page. frSceneGen() paints it once in layers, frSceneDraw() puts
@@ -7827,7 +8148,7 @@ function frLive(v, run, el, W, o) {
 const FR_AIR = { day: ['#4FA6EA', '#CDEBFB'], dawn: ['#7C9FDC', '#FFD3BC'], gold: ['#6C9FDB', '#FFDC98'], dusk: ['#3B397F', '#F0918A'], night: ['#0A0F34', '#3C4D94'], blood: ['#24081A', '#B8383A'] };
 const FR_SCENES = new Map(), FR_SW = 195, FR_SH = 450, FR_SY = 188; // the painted scenes; their width, height and horizon
 const frSceneHour = (M, o) => (o.sign === 'blood' ? 'blood' : o.night && !['dusk', 'night'].includes(M.hour) ? 'night' : M.hour);
-const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign].map((x) => (x === true ? 1 : x || 0)).join('-');
+const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign, o.prop].map((x) => (x === true ? 1 : x || 0)).join('-');
 const frScene = (M, o) => { const key = frSceneKey(M, o); return FR_SCENES.get(key) || frPaint('scene', key, () => frSceneGen(M, o)); };
 const frSceneAhead = (M, o, ok, wait) => { const key = frSceneKey(M, o); if (!FR_SCENES.has(key)) frAhead('scene', key, () => frSceneGen(M, o), ok, wait); };
 function* frSceneGen(M, o) {
@@ -7893,7 +8214,7 @@ function* frSceneGen(M, o) {
   // plants: a wall of them in the distance, single ones to the sides. They bend in the wind, so they are not painted here.
   const plants = [], tree = (x, y) => { plants.push({ x, y, p: frPlant(L.trees[(rnd() * L.trees.length) | 0], L, rnd).map((c) => glass(c, 160)), s: rnd() }); };
   if (M.land !== 'coast') for (let x = -4; x < w + 8; x += M.land === 'canyon' || M.land === 'volcano' ? 17 + rnd() * 12 : 12 + rnd() * 6) { yield; g.globalAlpha = 0.2; oval(x + 2, H + 12, 9, 2, '#0E1630'); g.globalAlpha = 1; tree(x, H + 9 + rnd() * 5); }
-  for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(x, y); }
+  for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { if (o.prop && x < 40) continue; g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(x, y); }
   yield;
   // little things in the grass, larger the nearer they are
   const tufts = frTuft(L, rnd).map((c) => glass(c, 200));
@@ -7904,6 +8225,12 @@ function* frSceneGen(M, o) {
     oval(x, y, a, b, L.road[0]); oval(x, y - 1, a - 1, b - 1, L.road[1]); oval(x, y - 1, a - 4, b - 2, L.road[2]); oval(x - a * 0.12, y - 2, a * 0.66, b * 0.55, L.road[3]);
     for (let k = 0; k < 22; k++) { const q = rnd() * 6.3; px(x + Math.cos(q) * a * rnd() * 0.85, y - 1 + Math.sin(q) * b * rnd() * 0.75, L.road[1], 2, 1); }
     for (const q of [2.6, 2.95, 3.4, 5.9, 6.2, 0.35, 0.8]) plants.push({ x: x + Math.cos(q) * a, y: y + Math.sin(q) * b + 3, p: tufts, s: rnd(), t: 1 });
+  }
+  // the one thing this place is about, beside whoever is there. What gives light keeps its colour at night.
+  if (o.prop) {
+    g.globalAlpha = 0.26; oval(60, 210, 45, 6, '#0E1630'); g.globalAlpha = 1;
+    const im = [0, 1].map((f) => { const cv = frProp(o.prop, L, M.seed + 5, f), lit = frPropLit(cv); glass(cv, 211 - cv.height); if (lit) cv.getContext('2d').drawImage(lit, 0, 0); return cv; });
+    plants.push({ x: 58, y: 213, p: im, s: 0, still: 1 });
   }
   const steam = [];
   if (o.pool) {
@@ -7958,7 +8285,7 @@ function frSceneDraw(g, S, T, calm, front = true) {
     g.globalAlpha = 1;
   }
   for (const [x, y, l, p] of S.glints) { const u = Math.sin(s * 1.6 + p); if (calm || u > 0) px(x + Math.sin(s * 0.5 + p) * 3, y, S.water, l * (calm ? 0.7 : u)); }
-  for (const c of S.plants) { const im = c.p[!calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
+  for (const c of S.plants) { const im = c.p[c.still ? (calm ? 0 : Math.floor(s * 4) % 2) : !calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
   for (const [x, y, p] of S.steam) for (let k = 0; k < 2; k++) { const u = calm ? 0.3 : (s * 0.16 + p + k * 0.5) % 1, r = 3 + u * 6; g.globalAlpha = 0.36 * Math.sin(u * Math.PI); for (let q = 0; q < 3; q++) px(x + Math.sin(u * 4 + p * 9 + q) * 5 - r / 2 + q * 4, y - u * 50 - q * 3, '#FFFFFF', r, r - 1); g.globalAlpha = 1; }
   if (!calm) { if (!S.airs || S.g !== g) { S.g = g; S.airs = frAirs(g, w, S.L, S.weather, S.lamps, S.smoke); } S.airs(T, 0, 375); }
   if (front) for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
@@ -7986,10 +8313,16 @@ const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 900" aria-hidden="true">
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
 // how the floor looks: its land, hour and sky; before a run it is a sunny meadow
-const frMoodNow = (run) => (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 };
-const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// what an encounter needs for its story: a lamp and a telescope need the night
+const FR_MEET_AIR = { lamp: { hour: 'night', sky: '' }, hill: { hour: 'night', sky: '' }, leaf: { sky: 'rain' } };
+const frMoodNow = (run) => {
+  const M = (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 }, n = run && run.map && run.phase !== 'map' && run.map.nodes && run.map.nodes[run.map.at];
+  return n && n.k === 'meet' && n.meet && FR_MEET_AIR[n.meet.id] ? { ...M, ...FR_MEET_AIR[n.meet.id] } : M;
+};
+// where the sky is dark enough for light text: late, and always under a volcano
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || frMoodNow(run).land === 'volcano' || ['dusk', 'night'].includes(frMoodNow(run).hour);
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
-const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign: run ? run.sign : '', night: frIsDark() });
+const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, prop: o.prop || (o.duel && run && run.map && frRoom(run).k === 'meet' ? frRoom(run).meet.id + (frRoom(run).meet.id === 'poster' ? `:${frRoom(run).meet.pid}` : '') : ''), sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
   const S = frScene(frMoodNow(run), frFieldO(run, o));
   return `<canvas class="frbg" width="${FR_SW}" height="${FR_SH}" data-k="${S.key}" aria-hidden="true"></canvas>`;
@@ -8205,10 +8538,12 @@ function renderFrontier(v) {
   if (!run) return frHomeView(v);
   // a floor from before the painted map gets new places and a land of its own
   const M = run.map;
+  // a floor from before the encounters gets one, where nobody has been yet
+  if (M && M.mood && !run.met && !frFloor(run).league && !M.beat) { const c = M.nodes.filter((n) => !n.v && !n.foe && !n.ev && ['wild', 'event', 'trainer'].includes(n.k)), q = c.length ? frMeetRoll(run, M.mood.land) : null; if (q) { Object.assign(frRand(c), { k: 'meet', meet: q }); frSave(run); } }
   if (M && (M.lay !== 2 || !M.mood)) { if (M.lay !== 2) frLay(M.nodes); M.lay = 2; M.mood = M.mood || frMood(run, frBoss(R, M.boss[0]).t); frSave(run); }
   const over = run.phase === 'over' || run.phase === 'won';
   if (!over && run.queue.length && frQueueView(v, run)) return;
-  const view = { gift: frGiftView, floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
+  const view = { gift: frGiftView, floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, meet: frMeetView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
   view(v, run);
   // the party and the bag work the same everywhere in a run
   Object.assign(v.acts, { frmem: (b) => frMemberSheet(v, +b.dataset.u), frbag: () => frBagSheet(v), frquit: () => frQuit(v), frorbs: () => { const r = frRun(); if (r && r.orbs.length) frOrbSheet(v, r.orbs[0], () => frShow(v)); } });
@@ -8276,9 +8611,9 @@ function frFloorView(v, run) {
 /* ---------------- the map ---------------- */
 // The picture is painted by frWorld() and frLive() (world.js); over it lie buttons nobody sees, one for each room you know.
 // half the width of a room's button, and how far it reaches above and below its middle, in CSS pixels
-const FR_HIT = { boss: [82, 132, 20], center: [54, 98, 20], mart: [54, 94, 20], lab: [54, 98, 20], library: [50, 112, 20], arcade: [58, 100, 20], wild: [50, 44, 44], trainer: [42, 58, 30], elite: [44, 74, 22], fog: [42, 62, 26], treasure: [44, 62, 28], sacrifice: [52, 64, 26], curse: [46, 120, 18], event: [50, 88, 18], dice: [44, 78, 20], secret: [44, 66, 24], alpha: [54, 68, 22] };
+const FR_HIT = { boss: [82, 132, 20], center: [54, 98, 20], mart: [54, 94, 20], lab: [54, 98, 20], library: [50, 112, 20], arcade: [58, 100, 20], wild: [50, 44, 44], trainer: [42, 58, 30], elite: [44, 74, 22], fog: [42, 62, 26], treasure: [44, 62, 28], sacrifice: [52, 64, 26], curse: [46, 120, 18], event: [50, 88, 18], dice: [44, 78, 20], secret: [44, 66, 24], alpha: [54, 68, 22], meet: [50, 76, 24] };
 // how high above its foot the arrow over a room floats, in pixels of the picture
-const FR_TALL = { boss: 66, center: 58, mart: 53, lab: 60, library: 64, arcade: 60, wild: 24, elite: 42, fog: 35, treasure: 34, sacrifice: 36, curse: 70, event: 54, dice: 44, secret: 34, alpha: 38 };
+const FR_TALL = { boss: 66, center: 58, mart: 53, lab: 60, library: 64, arcade: 60, wild: 24, elite: 42, fog: 35, treasure: 34, sacrifice: 36, curse: 70, event: 54, dice: 44, secret: 34, alpha: 38, meet: 46 };
 function frMapView(v, run) {
   const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, b = frBoss(R, M.boss[M.bi]);
   const known = frKnown(run), shown = new Set(known), reach = new Set(frReach(run)), shut = frShut(run) && !M.beat, here = M.at;
@@ -8289,7 +8624,7 @@ function frMapView(v, run) {
   if (h < least) { top -= (least - h) >> 1; h = least; }
   const look = (i) => {
     const n = N[i], fresh = !n.v, hid = run.sign === 'fog' && fresh && n.k !== 'boss', k = hid ? 'fog' : n.k;
-    return { k, shown: shown.has(i), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50 };
+    return { k, shown: shown.has(i), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50, pid: n.meet ? n.meet.pid : 0 };
   };
   const info = N.map((n, i) => look(i));
   const figure = (x) => trainerFull(x, frStarterKey(run), 1) || frAv(run, x, 72);
@@ -8400,10 +8735,49 @@ function frFoePlace(run) {
 }
 // the picture of whoever stands there
 const frFoePic = (run, foe, b) => (foe.cls != null && !b ? `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>` : frFull(run, b));
+function frStartFight(v, run, b, say = {}) {
+  const foe = frFoeNow(run), wild = frKindNow(run) === 'wild';
+  Object.assign(v.state, { foeB: b, foePic: wild ? '' : frFoePic(run, foe, b), foeD: FR_GD[frRegion(run.r).g], end: null, wild, opening: 1, sayStart: say.start || '', sayWon: say.won || '' });
+  startFight(v);
+}
+// Somebody who could come along: a place with a story. Walk up to it, and it wants to see what you can do.
+function frMeetView(v, run) {
+  const st = v.state, n = frRoom(run), q = n.meet, name = monName(q.pid), gone = q.tw === 'thief' && n.done;
+  frStage(v, run, { bg: frField(run, { duel: 1 }), dark: frLate(run), cls: 'foe meet', s: gone ? frMeetTold(run, q) : t('frMeets')[q.id](name),
+    in: gone ? '' : `<span class="fropp">${frArt(q.pid, q.mon.shiny)}</span>`, line: {}, exit: gone ? null : t('frLeaveEv'), main: gone ? ['frleave', t('frNext')] : ['frmeet', t('frMeetGo')] });
+  if (!gone && st.cried !== `${run.floor}.${run.node}`) {
+    st.cried = `${run.floor}.${run.node}`;
+    bCry(v, q.pid);
+    if (motionOK()) v.sc.querySelector('.frtop p').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 150, easing: 'ease-out', fill: 'backwards' });
+  }
+  Object.assign(v.acts, {
+    frleave: () => { if (!st.going) frLeaveRoom(v, run); },
+    frmeet: async () => {
+      if (st.going) return;
+      st.going = true;
+      sndInit();
+      const how = frMeetGo(run), el = v.sc.querySelector('.fropp'), move = motionOK() && el;
+      if (how === 'fight') run.phase = 'battle';
+      frSave(run);
+      if (how === 'gone') {
+        sfx('throw', { pan: 0 });
+        if (move) await el.animate([{ translate: '0 0' }, { translate: '-16px 0', offset: 0.25 }, { translate: '240px -20px' }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+      } else if (move) {
+        // it looks at you and hops
+        bCry(v, q.pid);
+        await el.animate([{ translate: '0 0' }, { translate: '0 -22px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 300, iterations: 2, easing: 'ease-out' }).finished.catch(() => {});
+      }
+      st.going = false;
+      if (!v.el.isConnected || st.phase !== 'setup') return;
+      if (how !== 'fight') { renderInPlace(v); if (how === 'gone' && q.item) frPickup(v, itemName(q.item), t('frDropped', itemName(q.item))); return; }
+      frStartFight(v, run, null, { start: q.tw === 'parent' ? t('frMeetPar', name) : q.tw === 'owner' ? t('frMeetOwn', name) : t('frMeetApp', name), won: q.tw === 'owner' || q.tw === 'parent' ? '' : t('frMeetWon', name) });
+    },
+  });
+}
 function frFoeView(v, run) {
   const st = v.state, R = frRegion(run.r), foe = frFoeNow(run), kind = frKindNow(run), b = foe.b ? frBoss(R, foe.b) : null, x = foe.team[0];
   const lead = frAlive(run)[0], top = Math.max(...foe.team.map((y) => y.lv)), wild = kind === 'wild', gym = b && kind === 'boss', n = run.map.boss.length;
-  const balls = Object.keys(FR_BALL).some((k) => frHas(run, k)), shiny = wild && x.shiny ? `<i class="frshy">${ICON.shiny}</i>` : '';
+  const balls = Object.keys(FR_BALL).some((k) => frHas(run, k)), rare = frIsRare(foe), shiny = wild && x.shiny ? `<i class="frshy">${ICON.shiny}</i>` : '';
   const [bg, dark] = frFoePlace(run);
   // like in a battle: the foe on the right in the distance, your Pokémon near you on the left. Trainers only show their
   // Poké Balls; what is in them shows in the battle.
@@ -8411,10 +8785,10 @@ function frFoeView(v, run) {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
-    mid: wild ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
+    mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
     main: ['frfight', t('frBattle')],
   });
   Object.assign(v.acts, {
@@ -8431,8 +8805,7 @@ function frFoeView(v, run) {
     frfight: () => {
       run.phase = 'battle';
       frSave(run);
-      Object.assign(st, { foeB: b, foePic: wild ? '' : frFoePic(run, foe, b), foeD: FR_GD[R.g], end: null, wild, opening: 1 });
-      startFight(v);
+      frStartFight(v, run, b);
     },
     frturn: () => { frTurnBack(run); sfx('tap'); frGo(v, run); },
     frflee: () => { frFled(run); sfx('recall'); frGo(v, run); frPickup(v, '', t('frGotAway')); },
@@ -8456,7 +8829,7 @@ function frFight(v) {
     const [bg, dark] = frFoePlace(run), bt = v.sc.querySelector('.bt');
     v.el.classList.toggle('frdk', dark);
     v.el.classList.toggle('frwild', !!st.wild);
-    bt.insertAdjacentHTML('afterbegin', `<div class="frcam" aria-hidden="true">${bg}${st.opening && st.wild ? `<span class="fropp">${frArt(foe.team[0].pid, foe.team[0].shiny)}</span>` : ''}</div>`);
+    bt.insertAdjacentHTML('afterbegin', `<div class="frcam" aria-hidden="true">${bg}${st.opening && (st.wild || foe.meet) ? `<span class="fropp">${foe.meet ? frArt(frRoom(run).meet.pid, frRoom(run).meet.mon.shiny) : frArt(foe.team[0].pid, foe.team[0].shiny)}</span>` : ''}</div>`);
     frSceneRun(v);
     if (st.opening) frOpening(v);
   }
@@ -8618,7 +8991,12 @@ function frAfterView(v, run) {
   // of all that happened only what changes the team is told; the new levels count up on it
   const news = w ? [...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
   const base = { bg: foeB ? frArena(foeB.t || 0) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: !!foeB || (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
-  if (c) {
+  if (c && c.friend) {
+    // it wants to come: one Friend Ball, as often as it takes
+    const q = frRoom(run).meet, told = ['gift', 'gifted', 'cursed'].includes(q.tw) ? '' : frMeetTold(run, q);
+    frStage(v, run, { ...base, cls: 'foe catch meet', sh: `${esc(c.tries ? t('frMeetMiss') : t('frMeetT', monName(c.pid)))}${told && !c.tries ? ` ${esc(told)}` : ''}${c.shiny ? `<i class="frshy">${ICON.shiny}</i>` : ''}${news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : ''}`,
+      in: `<span class="fropp" id="frtarget">${frArt(c.pid, c.shiny)}</span><span class="frsay" aria-live="polite"></span><div class="frballs one"><button data-act="frball" data-k="friend" data-haptic aria-label="${esc(itemName(FR_FRIEND))}">${itemIcon(FR_FRIEND, 84)}</button></div>`, line: base.line || {}, exit: ['frleave', t('frLeaveIt')] });
+  } else if (c) {
     const balls = Object.keys(FR_BALL).filter((k) => frHas(run, k));
     frStage(v, run, { ...base, cls: 'foe catch', t: monName(c.pid), sh: `Lv. ${c.lv}${c.shiny ? `<i class="frshy">${ICON.shiny}</i>` : ''}${told}`,
       in: `<span class="fropp" id="frtarget">${frArt(c.pid, c.shiny)}</span><span class="frsay" aria-live="polite"></span><div class="frballs">${balls.map((k) => `<button data-act="frball" data-k="${k}" data-haptic aria-label="${esc(`${itemName(FR_IT[k])}, ${run.bag[k]}`)}">${itemIcon(FR_IT[k], 64)}<b>${run.bag[k]}</b></button>`).join('') || `<p>${esc(t('frNoBalls'))}</p>`}</div>`,
@@ -8626,10 +9004,16 @@ function frAfterView(v, run) {
   } else {
     const cost = frRerollCost(run), blind = run.sign === 'blind';
     frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
-      in: `${b ? `<span class="frmedal">${frGem(w.badge, true)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
+      in: `${b ? `<span class="frmedal">${frGem(w.badge, true)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? '<b class="fryen">₽</b>' : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
       mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
   }
   if (fresh) frDeal(v);
+  // nothing to choose and nothing to read: back to the map after a moment, or with a tap
+  if (w && !c && !run.cards && !news.length && w.kind === 'wild') {
+    const at = run.after, on = () => { const r = frRun(); if (!v.el.isConnected || st.phase !== 'setup' || run.after !== at || !r || r.phase !== 'after' || !v.sc.querySelector('[data-act=frnext]')) return; v.acts.frnext(); };
+    v.sc.querySelector('.frstage').addEventListener('click', (e) => { if (!e.target.closest('button')) on(); });
+    if (fresh) setTimeout(on, w.lv.length || w.drop ? 2300 : 1300);
+  }
   Object.assign(v.acts, {
     frcard: (b) => { const x = run.cards && run.cards[+b.dataset.i]; if (!x) return; frTakeCard(run, x); sfx('up'); frAfterNext(run); frAfterCard(v, run, x); },
     frreroll: () => { if (!frReroll(run)) return; frSave(run); sfx('open'); renderInPlace(v); frDeal(v); },
@@ -8655,7 +9039,7 @@ async function frThrowFx(v, run, k) {
   if (motionOK() && sc) {
     const W = sc.offsetWidth, H = sc.offsetHeight, ball = document.createElement('span');
     ball.className = 'frthrown';
-    ball.innerHTML = itemIcon(FR_IT[k], 40);
+    ball.innerHTML = itemIcon(k === 'friend' ? FR_FRIEND : FR_IT[k], 40);
     sc.appendChild(ball);
     const box = sc.getBoundingClientRect(), at = mon.getBoundingClientRect(), x = at.left - box.left + at.width / 2 - 20, top = at.top - box.top + at.height * 0.3, floor = at.bottom - box.top - 36, an = (el, fr, ms, o) => el.animate(fr, { duration: ms, fill: 'forwards', easing: 'ease-in-out', ...o }).finished.catch(() => {});
     sfx('throw', { pan: 0 });
@@ -8680,11 +9064,16 @@ async function frThrowFx(v, run, k) {
       if (res.fled) await an(mon, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(150px)', opacity: 0 }], 420, { easing: 'ease-in' });
     }
   }
-  if (say) { say.textContent = res.ok ? t('frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
+  if (say) { say.textContent = res.ok ? t(c.friend ? 'frMeetIn' : 'frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
   await sleep(res.ok ? 1500 : res.fled ? 1200 : 900);
   st.throwing = false;
   if (!v.el.isConnected || st.phase !== 'setup') return;
-  if (res.ok || res.fled) { frAfterNext(run); frGo(v, run); } else renderInPlace(v);
+  if (!res.ok && !res.fled) return renderInPlace(v);
+  // what came along with it shows only now
+  const q = c.friend && res.ok ? frRoom(run).meet : null, more = q && ['gift', 'gifted', 'cursed'].includes(q.tw) ? frMeetTold(run, q) : '';
+  frAfterNext(run);
+  frGo(v, run);
+  if (more) frPickup(v, '', more);
 }
 
 /* ---------------- questions: a move to learn, an evolution, a full team ---------------- */
@@ -8847,7 +9236,7 @@ function frEventView(v, run) {
   if (k === 'egg') Object.assign(o, { main: null, in: frThing('data-act="frdo"', 'low egg', FR_EGG) });
   if (k === 'gamble') Object.assign(o, { main: ev.done ? o.main : null, in: frThing(`data-act="frdo"${ev.done || run.money < ev.bet ? ' disabled' : ''}`, 'coin', '<i class="frcoin">₽</i>', ev.done ? '' : frCash(ev.bet)) });
   if (k === 'spring') Object.assign(o, { bg: frPool(run), cls: 'pool', line: {} });
-  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? art(got.pid, got.shiny) : art(ev.mon.pid)}</span>` });
+  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? frArt(got.pid, got.shiny) : frArt(ev.mon.pid)}</span>` });
   if (k === 'tutor') Object.assign(o, { in: `<span class="frdisc">${frTm(run, ev.mv, 'big')}</span>`, low: ev.done ? '' : `<p class="frmvn">${esc(moveName(ev.mv))}</p>` });
   if (k === 'shrine') Object.assign(o, { bg: frShrineBg(), dark: true, line: {}, main: ev.done && ev.good && run.cards ? ['frshrine', t('frTakeReward')] : o.main });
   if (k === 'legend') Object.assign(o, { bg: frDusk(), dark: true, cls: 'legend', in: `<span class="frshade">${frArt(ev.foe.team[0].pid)}</span>` });

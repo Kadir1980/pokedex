@@ -100,6 +100,8 @@ function deal(run) {
   doQueue(run);
   orbs(run);
 }
+// whoever wants to come along gets the Friend Ball until it holds
+function friend(run) { while (!frThrow(run, run.catch, 'friend').ok); run.catch = null; doQueue(run); }
 function cards(run) { const w = { boon: 8.5, pal: 8, charm: 7, held: 6, tm: 5, money: 2, bag: 7 }; const c = run.cards.slice().sort((a, b) => w[b.k] - w[a.k])[0]; frTakeCard(run, c); orbs(run); }
 window.playRun = async (rk, rank, starter, o = {}) => {
   await frLoad(frRegion(rk));
@@ -116,8 +118,8 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       if (M.beat) { frDown(run); left = new Set(); continue; }
       const open = frReach(run).filter((i) => !N[i].done && N[i].k !== 'boss' && !left.has(i)), center = open.find((i) => N[i].k === 'center'), boss = frReach(run).includes(frBossNode(run));
       // explores the whole floor while it is healthy, keeps the Center for when it hurts, then takes the boss
-      const sc = (i) => { const k = N[i].k; return Math.random() + ({ wild: run.party.length < 5 ? 5 : 3, trainer: 4, elite: hp > 0.75 ? 4.5 : 0.5, event: 4, treasure: 8, secret: 9, library: 5, alpha: hp > 0.6 ? 4.5 : 1, curse: hp > 0.75 ? 4 : 1, sacrifice: hp > 0.75 ? 4 : 1, dice: 3.5, arcade: 3.5, lab: 4, mart: run.money > 1500 ? 4 : 2, center: hp < 0.6 ? 9 : -5 }[k] || 0); };
-      const fightK = ['wild', 'trainer', 'elite', 'alpha'], last = (i) => (o.careful && N[i].k === 'elite' ? -50 : 0), go = open.filter((i) => i !== center && !(fightK.includes(N[i].k) && hp < 0.45 && boss)).sort((a, b) => sc(b) + last(b) - sc(a) - last(a))[0];
+      const sc = (i) => { const k = N[i].k; return Math.random() + ({ meet: hp > 0.5 ? 7 : 1, wild: 3, trainer: 4, elite: hp > 0.75 ? 4.5 : 0.5, event: 4, treasure: 8, secret: 9, library: 5, alpha: hp > 0.6 ? 4.5 : 1, curse: hp > 0.75 ? 4 : 1, sacrifice: hp > 0.75 ? 4 : 1, dice: 3.5, arcade: 3.5, lab: 4, mart: run.money > 1500 ? 4 : 2, center: hp < 0.6 ? 9 : -5 }[k] || 0); };
+      const fightK = ['meet', 'wild', 'trainer', 'elite', 'alpha'], last = (i) => (o.careful && N[i].k === 'elite' ? -50 : 0), go = open.filter((i) => i !== center && !(fightK.includes(N[i].k) && hp < 0.45 && boss)).sort((a, b) => sc(b) + last(b) - sc(a) - last(a))[0];
       if (center != null && (hp < 0.55 || (go == null && hp < 0.9) || (o.careful && go != null && N[go].k === 'elite' && hp < 0.85))) { rooms++; frEnter(run, center); }
       else if (go != null) { if (N[go].v) left.add(go); rooms++; frEnter(run, go); if (N[go].k === 'mart' || N[go].k === 'event' || N[go].sp) left.add(go); }
       else { frEnterBoss(run); const b = frFoeNow(run); log.push({ f: run.floor, boss: b.b, lvs: b.team.map((x) => x.lv).join('/'), you: run.party.map((m) => m.lv + (m.hp < 1 ? '(' + Math.round(m.hp * 100) + ')' : '')).join(' '), money: run.money, bag: JSON.stringify(run.bag), rooms }); }
@@ -127,6 +129,7 @@ window.playRun = async (rk, rank, starter, o = {}) => {
     if (run.phase === 'mart') { const sh = run.map.nodes[run.node].shop; for (const k of ['revive', 'hyper', 'super', 'potion', 'candy', 'tm', 'held', 'ultra', 'great', 'ball', 'revive', 'super','hyper']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + 200) frBuy(run, x); } for (let g=0; g<12; g++) for (const k of ['revive','hyper','max','super']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + (run.floor > 7 ? 0 : 1500)) frBuy(run, x); } useStuff(run); frToMap(run); continue; }
     if (run.phase === 'special') { special(run, run.map.nodes[run.node].sp, frAlive(run).reduce((a, m) => a + m.hp, 0) / run.party.length); frToMap(run); continue; }
     if (run.phase === 'event') { const ev = run.map.nodes[run.node].ev; if (ev.k === 'legend' || ev.k === 'gamble' || (ev.k === 'trade')) { frToMap(run); continue; } if (ev.k === 'tutor') { const c = run.party.filter((m) => frCanTm(run, m, ev.mv))[0]; if (c) learn(run, c, ev.mv); } else frEventGo(run, ev); if (run.cards) cards(run); frToMap(run); continue; }
+    if (run.phase === 'meet') { const n = frRoom(run), how = n.done ? 'gone' : frMeetGo(run); if (how === 'gone') { frToMap(run); continue; } if (how === 'come') { friend(run); frAfterNext(run); continue; } run.phase = 'foe'; }
     if (run.phase === 'foe') {
       const kind = frKindNow(run); useStuff(run, kind === 'boss' || kind === 'elite');
       frSave(run);
@@ -137,8 +140,9 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0 });
       wl[kind] = (wl[kind] || 0) + 1;
       if (run.phase === 'foe') continue;
-      if (run.phase === 'over') { log.push({ lost: kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: st.turn, you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
+      if (run.phase === 'over') { log.push({ lost: frRoom(run).k === 'meet' ? 'meet' : kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: st.turn, you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
       doQueue(run);
+      if (run.catch && run.catch.friend) friend(run);
       if (run.catch) { const c = run.catch; while (['ball', 'great', 'ultra'].some((k) => run.bag[k]) && (run.party.length < 6 || MON.get(c.pid).stats.reduce((a, b) => a + b) > 430) && !run.party.some((m) => m.pid === c.pid)) { const r = frThrow(run, c, ['ball', 'great', 'ultra'].find((k) => run.bag[k])); if (r.ok || r.fled) break; } doQueue(run); }
       if (run.cards) cards(run);
       frAfterNext(run);

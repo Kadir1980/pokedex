@@ -6,7 +6,7 @@ overpower you. Code: `src/js/features/frontier/`.
 
 ## A run
 - Region (8), starter (`STARTERS[g]`, Lv. 5, IVs of at least 20) and rank. Then one of three gifts: a second Pokémon,
-  a boon, Rare Candies, a held item, a charm, Great Balls or money.
+  a boon, Rare Candies, a held item, a charm, Ultra Balls or money.
 - Bag: 2 Poké Balls, 3 Potions, ₽3000. Items are used outside battle only.
 - All Pokémon that can fight battle in party order; damage stays. All fainted = the run is over.
 - Floors 1-8: the story between two Gym Leaders (`GD.prog.s[0]` gives the order, `prog.a[i]` the step of each area).
@@ -30,8 +30,15 @@ overpower you. Code: `src/js/features/frontier/`.
   been in, but never far above your best Pokémon.
 
 ## Rooms
-- Wild: battle, throw a ball right away (full HP) or run. After a win throw balls with `catchP` (35% HP); a miss
-  scares it away 1 time in 3. Running during a wild battle always works and keeps the damage.
+- Encounter (`meet.js`, one per floor, on floor 1 next to the start): the only regular way to a new teammate. 30 places
+  with a story (`FR_MEETS`: land, Pokémon, first floor), the words in `meet-text.js`, the picture in `props.js`. You can
+  walk on. Whoever goes to it is tested in a battle, then it comes along with a free Friend Ball: 92% a throw, as often
+  as it takes, it never runs away. In 42% of them there is more to it (`FR_TWISTS`: hurt, a gift, a boon, a curse, its
+  parent, its owner, twins, a thief, a disguise...), and nobody says so before. On the map it is a dark shape behind a
+  bush. On floors 1-3 only small ones test you, and no Ghosts while all you have may be Tackle.
+- Wild: battle or run. An ordinary one stays wild; a win gives experience and sometimes drops something (34%), then the
+  walk goes on by itself. Only a shiny one, an alpha or a legendary one can be caught, right away or after a win
+  (`catchP`, 35% HP); a miss scares it away 1 time in 3. Running always works and keeps the damage.
 - Trainer: 2-3 Pokémon by trainer class; small reward (1 of 3). Rival or villain: the real team; big reward.
   Before a battle you see the trainer, their top level and their Poké Balls, never the team, and you can turn back; they
   wait, and the way past them stays closed.
@@ -56,6 +63,7 @@ overpower you. Code: `src/js/features/frontier/`.
   CSS is one unit). The sky follows the climb: morning on floor 1, night at the League.
 - Foe on the right in the distance, your lead on the left in front, the party in a row at the bottom, the way out bottom
   left, the main action bottom right. Orbs, dice, coins, cards and items are touched where they lie.
+- Pokémon are as large as they are in life (`frSize`), so a scene has to work with a tiny one and with an Onix.
 - Nothing is explained. Names, a picture and at most a catchphrase; numbers only where the games show them too.
 
 ## Experience
@@ -64,8 +72,8 @@ overpower you. Code: `src/js/features/frontier/`.
   (`frPace`). Whoever clears a whole floor is ready for its Gym Leader, not stronger than them.
 - Rivals and villains have trained too (`frLift`): met late they are as strong as your best three, up to just below the
   Gym Leader, never weaker than in their story.
-- Balls are rare: two at the start, one in the early Marts, one as a small reward. A beaten Pokémon counts as having 35%
-  HP and a missed one runs away 1 time in 3, so a ball is a decision.
+  On floor 1 they are as strong as you, even when their story says more, and send out two Pokémon at most (floor 2: three).
+- The team grows by about one a floor. Balls are only ever found, never sold, and only good for the rare ones.
 - Evolutions without a level (stones, trades, friendship) happen at Lv. 32; branched ones ask.
 
 ## Ranks

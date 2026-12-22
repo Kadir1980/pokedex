@@ -4,7 +4,7 @@
 //   python3 tools/build_app.py && python3 -m http.server 8765 &        (in the repo root)
 //   node tools/battle/frontier_sim.mjs [regions] [rank 0-3] [runs per starter]
 //   node tools/battle/frontier_sim.mjs kanto,sinnoh 1 12
-//   node tools/battle/frontier_sim.mjs kanto,sinnoh 0 12 careful      (clears every floor before the rival, catches all)
+//   node tools/battle/frontier_sim.mjs kanto,sinnoh 0 12 careful      (clears every floor before the rival, takes everybody along)
 //
 // Needs playwright, like tests/smoke.mjs. The bot reads no Gym Leader's type before it picks a room and knows little
 // about held items, so a person who plans ahead does clearly better than it.
@@ -47,4 +47,5 @@ for (const k of ['elite', 'boss']) {
 }
 const lost = {}; for (const r of runs) { const l = r.log.find((x) => x.lost); if (l) { const k = `${l.f + 1} ${l.lost}`; lost[k] = (lost[k] || 0) + 1; } }
 console.log('\nlost on floor, to:', Object.entries(lost).sort().map(([k, n]) => `${k} ${n}`).join(', '));
+if (process.env.SHOW) for (const r of runs) { const l = r.log.find((x) => x.lost); if (l && l.f < +process.env.SHOW) console.log(r.rk, l.f + 1, l.lost, l.to, '|', l.you); }
 console.log(`caught per run ${avg(runs, (x) => x.caught).toFixed(1)}`);

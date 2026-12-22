@@ -130,7 +130,7 @@ async function bStep(v, it) {
       return;
     case 'start': {
       bSfx(v, 'start');
-      const say = bSay(v, [t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
+      const say = bSay(v, [st.sayStart || t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
       await bTrainerIn(v);
       return say;
     }

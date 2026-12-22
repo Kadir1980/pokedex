@@ -7,7 +7,7 @@
 const FR_AIR = { day: ['#4FA6EA', '#CDEBFB'], dawn: ['#7C9FDC', '#FFD3BC'], gold: ['#6C9FDB', '#FFDC98'], dusk: ['#3B397F', '#F0918A'], night: ['#0A0F34', '#3C4D94'], blood: ['#24081A', '#B8383A'] };
 const FR_SCENES = new Map(), FR_SW = 195, FR_SH = 450, FR_SY = 188; // the painted scenes; their width, height and horizon
 const frSceneHour = (M, o) => (o.sign === 'blood' ? 'blood' : o.night && !['dusk', 'night'].includes(M.hour) ? 'night' : M.hour);
-const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign].map((x) => (x === true ? 1 : x || 0)).join('-');
+const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign, o.prop].map((x) => (x === true ? 1 : x || 0)).join('-');
 const frScene = (M, o) => { const key = frSceneKey(M, o); return FR_SCENES.get(key) || frPaint('scene', key, () => frSceneGen(M, o)); };
 const frSceneAhead = (M, o, ok, wait) => { const key = frSceneKey(M, o); if (!FR_SCENES.has(key)) frAhead('scene', key, () => frSceneGen(M, o), ok, wait); };
 function* frSceneGen(M, o) {
@@ -73,7 +73,7 @@ function* frSceneGen(M, o) {
   // plants: a wall of them in the distance, single ones to the sides. They bend in the wind, so they are not painted here.
   const plants = [], tree = (x, y) => { plants.push({ x, y, p: frPlant(L.trees[(rnd() * L.trees.length) | 0], L, rnd).map((c) => glass(c, 160)), s: rnd() }); };
   if (M.land !== 'coast') for (let x = -4; x < w + 8; x += M.land === 'canyon' || M.land === 'volcano' ? 17 + rnd() * 12 : 12 + rnd() * 6) { yield; g.globalAlpha = 0.2; oval(x + 2, H + 12, 9, 2, '#0E1630'); g.globalAlpha = 1; tree(x, H + 9 + rnd() * 5); }
-  for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(x, y); }
+  for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { if (o.prop && x < 40) continue; g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(x, y); }
   yield;
   // little things in the grass, larger the nearer they are
   const tufts = frTuft(L, rnd).map((c) => glass(c, 200));
@@ -84,6 +84,12 @@ function* frSceneGen(M, o) {
     oval(x, y, a, b, L.road[0]); oval(x, y - 1, a - 1, b - 1, L.road[1]); oval(x, y - 1, a - 4, b - 2, L.road[2]); oval(x - a * 0.12, y - 2, a * 0.66, b * 0.55, L.road[3]);
     for (let k = 0; k < 22; k++) { const q = rnd() * 6.3; px(x + Math.cos(q) * a * rnd() * 0.85, y - 1 + Math.sin(q) * b * rnd() * 0.75, L.road[1], 2, 1); }
     for (const q of [2.6, 2.95, 3.4, 5.9, 6.2, 0.35, 0.8]) plants.push({ x: x + Math.cos(q) * a, y: y + Math.sin(q) * b + 3, p: tufts, s: rnd(), t: 1 });
+  }
+  // the one thing this place is about, beside whoever is there. What gives light keeps its colour at night.
+  if (o.prop) {
+    g.globalAlpha = 0.26; oval(60, 210, 45, 6, '#0E1630'); g.globalAlpha = 1;
+    const im = [0, 1].map((f) => { const cv = frProp(o.prop, L, M.seed + 5, f), lit = frPropLit(cv); glass(cv, 211 - cv.height); if (lit) cv.getContext('2d').drawImage(lit, 0, 0); return cv; });
+    plants.push({ x: 58, y: 213, p: im, s: 0, still: 1 });
   }
   const steam = [];
   if (o.pool) {
@@ -138,7 +144,7 @@ function frSceneDraw(g, S, T, calm, front = true) {
     g.globalAlpha = 1;
   }
   for (const [x, y, l, p] of S.glints) { const u = Math.sin(s * 1.6 + p); if (calm || u > 0) px(x + Math.sin(s * 0.5 + p) * 3, y, S.water, l * (calm ? 0.7 : u)); }
-  for (const c of S.plants) { const im = c.p[!calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
+  for (const c of S.plants) { const im = c.p[c.still ? (calm ? 0 : Math.floor(s * 4) % 2) : !calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
   for (const [x, y, p] of S.steam) for (let k = 0; k < 2; k++) { const u = calm ? 0.3 : (s * 0.16 + p + k * 0.5) % 1, r = 3 + u * 6; g.globalAlpha = 0.36 * Math.sin(u * Math.PI); for (let q = 0; q < 3; q++) px(x + Math.sin(u * 4 + p * 9 + q) * 5 - r / 2 + q * 4, y - u * 50 - q * 3, '#FFFFFF', r, r - 1); g.globalAlpha = 1; }
   if (!calm) { if (!S.airs || S.g !== g) { S.g = g; S.airs = frAirs(g, w, S.L, S.weather, S.lamps, S.smoke); } S.airs(T, 0, 375); }
   if (front) for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
