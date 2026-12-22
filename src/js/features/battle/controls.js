@@ -201,7 +201,7 @@ function bInfoSheet(v, side) {
   const mv = [...new Set(own ? own.moves : mon.moves)];
   rows.push([mine ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
   const ty = mon.tera ? typeIdOf(mon.tera) : 0;
-  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
+  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (st.fr && mine && frBattleTypes(pid, mon.level)) || (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
 }
 function renderFight(v) {

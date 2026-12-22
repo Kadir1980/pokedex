@@ -349,26 +349,49 @@ class GameAI extends BattleStreams.BattlePlayer {
 
 /* ---------------- damage that carries over ---------------- */
 
-// The Battle Frontier keeps each Pokémon's HP from one battle to the next: team members may say `hp` (a share of
-// their max HP). It is set once p1's team exists and before p2 joins, so the battle starts (and is shown) that way.
-class HurtStream extends BattleStreams.BattleStream {
-  constructor(hp) {
+// The Battle Frontier keeps each Pokémon's HP from one battle to the next, and its boons and curses change stats:
+// team members may say `hp` (a share of their max HP) and `mul` ({hp, atk, def, spa, spd, spe}: factors on the final
+// stats); p1's may have their own `types`. All apply before the battle starts, so it is shown that way from the first turn.
+class FrontierStream extends BattleStreams.BattleStream {
+  constructor(msg) {
     super();
-    this.hp = hp;
+    this.extra = {p1: msg.p1.team, p2: msg.p2.team};
+    this.slot = '';
+    this.seen = {p1: 0, p2: 0};
+    this.mul = new Map(); // set -> factors
   }
   _writeLine(type, message) {
+    if (type === 'player') this.slot = message.slice(0, 2);
     super._writeLine(type, message);
-    if (type !== 'player' || !message.startsWith('p1 ') || !this.battle) return;
-    this.battle.p1.pokemon.forEach((p) => {
-      const f = this.hp[this.battle.p1.team.indexOf(p.set)];
-      if (typeof f === 'number' && f > 0 && f < 1) p.hp = Math.max(1, Math.round(p.maxhp * f));
-    });
+    const b = this.battle;
+    if (type === 'start' && b) {
+      // every stat of a Pokémon goes through here, when it is made and again after a forme change; the sets of a
+      // team are seen for the first time in team order
+      const plain = b.spreadModify.bind(b);
+      b.spreadModify = (base, set) => {
+        if (!this.mul.has(set)) this.mul.set(set, (this.extra[this.slot][this.seen[this.slot]++] || {}).mul || null);
+        const stats = plain(base, set), f = this.mul.get(set);
+        if (f) for (const k in f) if (stats[k]) stats[k] = Math.max(1, Math.floor(stats[k] * f[k]));
+        return stats;
+      };
+    }
+    // p1 joins first, so the battle has not started yet
+    if (type === 'player' && this.slot === 'p1' && b) {
+      b.p1.pokemon.forEach((p) => {
+        const x = this.extra.p1[b.p1.team.indexOf(p.set)] || {}, f = x.hp;
+        if (Array.isArray(x.types) && x.types.length) {
+          // the types belong to the species, which is looked up again on every switch: give this one its own copy
+          const own = Object.assign(Object.create(Object.getPrototypeOf(p.baseSpecies)), p.baseSpecies, {types: x.types});
+          p.baseSpecies = p.species = own;
+          p.types = p.baseTypes = x.types;
+          p.apparentType = x.types.join('/');
+        }
+        if (typeof f === 'number' && f > 0 && f < 1) p.hp = Math.max(1, Math.round(p.maxhp * f));
+      });
+    }
   }
 }
-const newStream = (msg) => {
-  const hp = msg.p1.team.map((m) => m.hp);
-  return hp.some((f) => typeof f === 'number' && f < 1) ? new HurtStream(hp) : new BattleStreams.BattleStream();
-};
+const newStream = (msg) => (msg.p1.team.some((m) => m.mul || m.types || (typeof m.hp === 'number' && m.hp < 1)) || msg.p2.team.some((m) => m.mul) ? new FrontierStream(msg) : new BattleStreams.BattleStream());
 // each of p1's Pokémon at the end, in team order: the share of HP left (0 when fainted)
 const hpLeft = (b) => b.p1.team.map((set) => {
   const p = b.p1.pokemon.find((x) => x.set === set);

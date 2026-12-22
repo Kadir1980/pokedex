@@ -35,6 +35,6 @@ await Promise.all([0, 1].map(async () => {
 }));
 await browser.close();
 const pc = (a, b) => (b ? `${Math.round((a / b) * 100)}%`.padStart(4) : '   -');
-const row = (name, X) => console.log(name.padEnd(8), 'won', pc(X.filter((x) => x.won).length, X.length), ' got past floor 1-8:', Array.from({ length: 8 }, (_, k) => pc(X.filter((x) => x.floor > k || x.won).length, X.filter((x) => x.floor >= k).length)).join(' '));
+const row = (name, X) => console.log(name.padEnd(8), 'won', pc(X.filter((x) => x.won).length, X.length), ' got past floor 1-8:', Array.from({ length: 8 }, (_, k) => pc(X.filter((x) => x.floor > k || x.won).length, X.filter((x) => x.floor >= k).length)).join(' '), ' battles', Math.round(X.reduce((a, x) => a + x.battles, 0) / Math.max(1, X.length)), ' rooms', Math.round(X.reduce((a, x) => a + x.rooms, 0) / Math.max(1, X.length)));
 for (const r of regions.split(',')) row(r, runs.filter((x) => x.rk === r));
 row('all', runs);

@@ -54,8 +54,13 @@ js/features/battle/fight.js
 js/features/battle/controls.js
 js/features/battle/random-challenge.js
 js/features/frontier/strings.js
+js/features/frontier/boons-text.js
+js/features/frontier/boons.js
 js/features/frontier/run.js
+js/features/frontier/map.js
+js/features/frontier/stage.js
 js/features/frontier/page.js
+js/features/frontier/rooms.js
 js/features/quiz.js
 js/features/daily.js
 js/features/pokedex/list.js

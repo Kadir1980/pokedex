@@ -62,6 +62,29 @@ const TEAM = [{ id: 'tA', name: 'Test', game: 'sv', mons: [
   { pid: 248, lv: 60, nat: 'Adamant', ab: 45, item: 234, mv: [446, 444, 157, 89], iv: Array(6).fill(31), ev: [0, 252, 0, 0, 4, 252] },
   { pid: 94, lv: 60, nat: 'Timid', ab: 130, item: 270, mv: [247, 95, 261, 92], iv: Array(6).fill(31), ev: [0, 0, 0, 252, 4, 252] }] }];
 
+// Battle Frontier: a started run in Kanto; again(code) changes the saved run `r` and opens the app on it.
+// `door(kind)` in that code turns a room next door into one of that kind.
+async function frontierRun(b, rank = 0) {
+  const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
+  await p.evaluate((k) => { localStorage.setItem('pdx.fr.meta', '{"rank":3}'); localStorage.setItem('pdx.fr.rank', k); }, String(rank));
+  await p.reload();
+  await p.waitForSelector('#splash', { state: 'detached' });
+  const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
+  const again = async (f) => {
+    await p.evaluate((src) => {
+      const r = JSON.parse(localStorage.getItem('pdx.fr.run')), N = r.map.nodes;
+      const door = (k) => { N.forEach((x) => { if (x.k === k) x.k = 'event'; }); const n = N[N[0].to[0]], { x, y, px, py, w, to, d } = n; for (const q of Object.keys(n)) delete n[q]; Object.assign(n, { x, y, px, py, w, to, d, k }); r.map.at = r.map.prev = r.node = 0; r.phase = 'map'; r.sign = ''; r.queue = []; return n; };
+      new Function('r', 'door', src)(r, door);
+      localStorage.setItem('pdx.fr.run', JSON.stringify(r));
+    }, f);
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+  };
+  await v.locator('[data-act=frstart]').click();
+  await v.locator('[data-act=frcard]').nth(2).waitFor({ timeout: 20000 });
+  return { p, v, run, again };
+}
+
 const tests = [
   ['start page in German and English, light and dark', async (b) => {
     for (const [lang, dark, word] of [['de', false, 'Start'], ['en', true, 'Home']]) {
@@ -736,7 +759,96 @@ const tests = [
     expect(/Daily Pokémon/.test(await textOf(p, 'hub')), 'no Daily row on Home');
     return p;
   }],
-  ['Battle Frontier: gift, floor, map, catching, running, coming back, a Gym Leader and the next floor', async (b) => {
+  ['Battle Frontier: a Pokémon Center asks first and heals once per floor', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("door('center'); r.party[0].hp = 0.4;");
+    await v.locator('.frnode.k-center').click();
+    await v.locator('[data-act=frheal]').waitFor();
+    expect((await run()).party[0].hp === 0.4, 'the Center healed without asking');
+    await v.locator('[data-act=frleave]').click();
+    await v.locator('.frmap').waitFor();
+    expect((await run()).party[0].hp === 0.4, 'leaving the Center healed the team');
+    await v.locator('.frnode.k-center').click();
+    await v.locator('[data-act=frheal]').click();
+    expect((await run()).party[0].hp === 1, 'the Center did not heal');
+    await v.locator('[data-act=frleave]').click();
+    await v.locator('.frmap').waitFor();
+    await again('r.party[0].hp = 0.4;');
+    await v.locator('.frnode.k-start').click();
+    await p.waitForTimeout(900);
+    await v.locator('.frnode.k-center').click();
+    await p.waitForTimeout(900);
+    expect(await v.locator('[data-act=frheal]').count() === 0 && (await run()).party[0].hp === 0.4, 'the Center can be used twice on one floor');
+    return p;
+  }],
+  ['Battle Frontier: a Poké Mart has a limited stock, and more of it on higher floors', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    const shop = async (floor) => {
+      await again(`r.floor = ${floor}; r.money = 99999; door('mart');`);
+      await v.locator('.frnode.k-mart').click();
+      await v.locator('.frboard').first().waitFor();
+      const r = await run();
+      return r.map.nodes[r.map.at].shop;
+    };
+    const pieces = (l) => l.reduce((a, x) => a + x.n, 0), heal = (l) => l.filter((x) => ['potion', 'super', 'hyper', 'max'].includes(x.k)).reduce((a, x) => a + x.n, 0);
+    const low = await shop(0), good = v.locator('.frboard [data-act=frgood]').first(), n = low[0].n;
+    expect(n > 0 && low.every((x) => x.n > 0 && x.n < 10), 'the stock is not limited: ' + JSON.stringify(low));
+    await good.click();
+    expect((await run()).money === 99999, 'looking at something already buys it');
+    for (let i = 0; i < n; i++) await v.locator('[data-act=frbuy]').click();
+    expect(await v.locator('[data-act=frbuy]').isDisabled(), 'the shelf never gets empty');
+    expect((await run()).bag[low[0].k] === 5 + n, 'not everything arrived in the bag');
+    const mid = await shop(4), high = await shop(8);
+    expect(pieces(low) < pieces(mid) && pieces(mid) < pieces(high), `the stock does not grow: ${[low, mid, high].map(pieces)}`);
+    expect(heal(high) >= 8, `only ${heal(high)} healing items before the Elite Four`);
+    return p;
+  }],
+  ...[[0, 'on Normal a fainted Pokémon stays in the team'], [1, 'from Hard on a fainted Pokémon is gone']].map(([rank, name]) => [`Battle Frontier: ${name}`, async (b) => {
+    const { p, v, run, again } = await frontierRun(b, rank);
+    // the first one knocks itself out with Memento, the second one wins
+    await again("door('wild'); const m = r.party[0]; r.party = [{ ...m, u: 91, pid: 92, lv: 20, m: [262], i: 211, b: [] }, { ...m, u: 92, pid: 9, lv: 70, m: [57], b: [] }]; r.n = 92;");
+    await v.locator('.frnode.k-wild').first().click();
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.bmoves button').first().click({ timeout: 30000 });
+    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { const m = v.locator('.bmoves button:not([disabled])', { hasText: 'Surfer' }); if (await m.count()) await m.first().click().catch(() => {}); await p.waitForTimeout(500); }
+    const r = await run();
+    expect(r.phase === 'after', 'the battle was not won: ' + r.phase);
+    if (rank) {
+      expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
+      expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
+      await v.locator('[data-act=frafter]').click({ timeout: 20000 });
+      await v.locator('.r-catch').waitFor();
+      expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
+      await again("door('mart');");
+      await v.locator('.frnode.k-mart').first().click();
+      await v.locator('.frboard').first().waitFor();
+      const m = await run();
+      expect(!m.map.nodes[m.map.at].shop.some((x) => x.k === 'revive'), 'the Mart sells Revives that help nobody');
+    } else expect(r.party.length === 2 && r.party[0].hp === 0, 'the fainted Pokémon left the team');
+    return p;
+  }]),
+  ['Battle Frontier: the sacrifice room can end a run', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("door('sacrifice'); r.party[0].hp = 0.1;");
+    await v.locator('.frnode.k-sacrifice').click();
+    await v.locator('[data-act=frgive]').waitFor();
+    expect(!/%/.test(await v.innerText()), 'the room gives its price away');
+    await v.locator('[data-act=frgive]').click();
+    await v.locator('[data-act=fragain]').waitFor({ timeout: 5000 });
+    expect((await run()).phase === 'over' && /Stacheln/.test(await v.innerText()), 'the last Pokémon gave its life, but the run goes on');
+    return p;
+  }],
+  ['Battle Frontier: a trainer shows Poké Balls, not the team', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("door('trainer');");
+    await v.locator('.frnode.k-trainer').first().click();
+    await v.locator('[data-act=frfight]').waitFor();
+    const r = await run(), n = r.map.nodes[r.map.at].foe.team.length;
+    expect(await v.locator('.frteamb .iti').count() === n, 'not one ball for each Pokémon');
+    expect(await v.locator('.fropp .spr, .fropp .art').count() === 0, 'the team is given away before the battle');
+    return p;
+  }],
+  ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
     // change the saved run and open the app again on it
@@ -749,17 +861,18 @@ const tests = [
     expect(/Einall/.test(await v.innerText()), 'Unova is not Einall in German');
     await v.locator('[data-act=frst][data-i="1"]').click();
     await v.locator('[data-act=frstart]').click();
-    await v.locator('.frcard').nth(2).waitFor({ timeout: 20000 });
+    await v.locator('[data-act=frcard]').nth(2).waitFor({ timeout: 20000 });
     const r0 = await run();
     expect(r0.party.length === 1 && r0.party[0].pid === 4 && r0.party[0].lv === 5 && r0.floor === 0, 'does not start with Charmander at Lv. 5');
-    await v.locator('.frcard').first().click();
+    await v.locator('[data-act=frcard]').first().click();
     await p.waitForTimeout(600);
     if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
     await v.locator('[data-act=frgo]').waitFor();
-    expect(/Rocko/.test(await v.innerText()) && /Route 1/.test(await v.innerText()), 'the first floor is not the way to Brock');
+    expect(/Route 1/.test(await v.innerText()) && !/Rocko/.test(await v.innerText()), 'the first floor is not Route 1, or it tells who waits at its end');
     await v.locator('[data-act=frgo]').click();
-    expect(await v.locator('.frnode.can').count() >= 2, 'fewer than two rooms to choose from');
-    await v.locator('.frnode.can').first().click();
+    const seen = await v.locator('.frnode').count();
+    expect(seen > 1 && seen < r0.map.nodes.length, `the map shows ${seen} of ${r0.map.nodes.length} rooms, not just those next door`);
+    await v.locator('.frnode.can.k-wild').first().click();
     await v.locator('[data-act=frfight]').waitFor({ timeout: 5000 });
     expect(/Ein wildes /.test(await v.innerText()), 'the first room has no wild Pokémon');
     // a Master Ball always holds
@@ -771,7 +884,7 @@ const tests = [
     const r1 = await run();
     expect(r1.party.length === n0 + 1 && !r1.bag.master && r1.st.caught === 1, 'not caught with a Master Ball: ' + JSON.stringify([r1.party.length, r1.bag, r1.st]));
     // a wild battle: its own text, and running keeps the run alive
-    await again("const n = r.map.nodes.find((x) => x.foe); r.phase = 'foe'; n.foe.wild = 1;");
+    await again("const n = r.map.nodes[r.map.at]; r.phase = 'foe'; n.done = 0;");
     await v.locator('[data-act=frfight]').click();
     await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
     await v.locator('[data-act=blog]').click();
@@ -781,9 +894,27 @@ const tests = [
     await v.locator('[data-act=bquit]').click();
     await p.locator('#sheetBody [data-x]').click();
     await v.locator('.frmap').waitFor({ timeout: 5000 });
-    // a strong team at the end of the floor: beat Brock, take a reward, reach floor 2
-    await again('r.queue = []; r.map.at = r.map.nodes.findIndex((n) => !n.next.length); r.party = [r.party.find((m) => m.pid === 4)]; Object.assign(r.party[0], { lv: 60, hp: 1, m: [57, 55, 61, 127], i: 0 });');
-    await v.locator('.frboss.can').click();
+    // a treasure room: Wonder Guard goes to the lead, which then has it in battle
+    await again("const n = r.map.nodes[r.map.at]; n.k = 'treasure'; n.sp = { k: 'treasure', id: 'a25' }; n.foe = null; n.done = 0; r.orbs = []; r.phase = 'special'; r.queue = [];");
+    expect(await v.locator('[data-act=frtake]').getAttribute('aria-label') === 'Wunderwache', 'the treasure does not show its boon');
+    await v.locator('[data-act=frtake]').click();
+    await p.locator('#sheetBody [data-u]').first().click();
+    await p.waitForTimeout(500);
+    const r3 = await run();
+    expect(r3.party[0].b.includes('a25') && !r3.orbs.length && r3.phase === 'map', 'the boon did not arrive: ' + JSON.stringify([r3.party[0].b, r3.orbs, r3.phase]));
+    // a dark deal: the boon and its price
+    await again("r.phase = 'deal'; r.deal = { k: 'dark', offers: [{ id: 'colossus', pay: 'heart' }, { id: 'phoenix', pay: 'purse' }, { id: 'glass', pay: 'curse' }] };");
+    await v.locator('[data-act=frdeal]').first().click();
+    await p.locator('#sheetBody [data-u]').first().click();
+    await p.waitForTimeout(400);
+    const r4 = await run();
+    expect(r4.party[0].b.includes('colossus') && r4.party[0].b.includes('xheart') && r4.pact === 1, 'the deal did not go through: ' + JSON.stringify(r4.party[0].b));
+    // a strong team in front of the Gym Leader's door: beat Brock, take a reward, go on to floor 2
+    await again("r.phase = 'map'; r.deal = null; r.queue = []; r.orbs = []; const N = r.map.nodes, b = N.findIndex((n) => n.k === 'boss'); r.map.at = r.map.prev = r.node = N[b].to[0]; N[r.map.at].v = N[r.map.at].done = 1; r.party = [r.party.find((m) => m.pid === 4)]; Object.assign(r.party[0], { lv: 60, hp: 1, m: [57, 55, 61, 127], i: 0 });");
+    expect(await v.locator('.frnode.k-boss').getAttribute('aria-label') === 'Rocko', 'the Gym Leader is not on the map next door');
+    await v.locator('.frnode.k-boss').click();
+    await v.locator('[data-act=frturn]').click();
+    await v.locator('.frnode.k-boss').click();
     await v.locator('[data-act=frfight]').click();
     for (let i = 0; i < 90 && !(await v.locator('[data-act=frafter]').count()); i++) {
       const mv = v.locator('.bmoves button:not([disabled])');
@@ -792,16 +923,19 @@ const tests = [
       await p.waitForTimeout(250);
     }
     await v.locator('[data-act=frafter]').click();
-    for (let i = 0; i < 6 && !(await v.locator('.frcard').count()); i++) { // evolutions and moves come first
+    for (let i = 0; i < 6 && !(await v.locator('[data-act=frcard]').count()); i++) { // evolutions and moves come first
       await v.locator('[data-act=frevono], [data-act=frnomove]').first().click({ timeout: 1000 }).catch(() => {});
       await p.waitForTimeout(400);
     }
     expect(/Orden von Rocko/.test(await v.innerText()), 'no badge from Brock');
-    await v.locator('.frcard').first().click();
-    await p.waitForTimeout(600);
+    await v.locator('[data-act=frcard]').first().click();
+    await p.waitForTimeout(700);
     if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
+    if (await v.locator('[data-act=frleave]').count()) await v.locator('[data-act=frleave]').click(); // a deal: walk away
+    await v.locator('[data-act=frdown]').click();
+    await v.locator('[data-act=frgo]').waitFor();
     const r2 = await run();
-    expect(r2.floor === 1 && r2.badges.length === 1 && r2.phase === 'floor', 'not on floor 2 after Brock: ' + [r2.floor, r2.phase]);
+    expect(r2.floor === 1 && r2.badges.length === 1 && r2.phase === 'floor' && r2.map.nodes.length > r0.map.nodes.length, 'not on a bigger floor 2 after Brock: ' + [r2.floor, r2.phase]);
     await v.locator('.nav button').first().click();
     await p.waitForTimeout(500);
     expect(/Etage 2 in Kanto/.test(await textOf(p, 'hub')), 'the start page does not show the run');

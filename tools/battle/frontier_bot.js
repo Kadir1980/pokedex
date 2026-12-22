@@ -3,8 +3,8 @@
 
 const eng = battleEngine();
 const gen = (run) => frRegion(run.r).gen;
-const mvVal = (run, ty, id, foeTypes) => { const o = MOVE.get(id); if (!o || !o.power || o.cat === 1) return o && o.id===73 ? 5 : 0; let v = o.power * (o.hits||1) * ((o.acc || 100) / 100) * (ty.includes(o.type) ? 1.5 : 1); if (foeTypes) v *= bEff(o.type, foeTypes, gen(run)); if ([63,120,153].includes(id)) v*=0.45; return v; };
-const setVal = (run, m, foes) => m.egg ? 0 : foes.reduce((a, f) => { const mine = frTypes0(run, m.pid), th = frTypes0(run, f.pid); const off = Math.max(1,...m.m.map((id) => mvVal(run, mine, id, th))); const def = Math.max(...th.map((x) => bEff(x, mine, gen(run)))); return a + off / 60 / Math.max(.4, def); }, 0) * (m.lv/50) * m.hp;
+const mvVal = (run, ty, id, foeTypes) => { const o = MOVE.get(id); if (!o || !o.power || o.cat === 1) return o && o.id===73 ? 5 : 0; let v = o.power * (o.hits||1) * ((o.acc || 100) / 100) * (ty.includes(o.type) ? 1.5 : 1); if (foeTypes) v *= bEff(o.type, foeTypes, gen(run)); if (id === 63) v *= 0.45; if (id === 120 || id === 153) v = 1; return v; };
+const setVal = (run, m, foes) => m.egg ? 0 : foes.reduce((a, f) => { const mine = frTypesOf(run, m), th = frTypes0(run, f.pid); const off = Math.max(1,...m.m.map((id) => mvVal(run, mine, id, th))); const def = Math.max(...th.map((x) => bEff(x, mine, gen(run)))); return a + off / 60 / Math.max(.4, def); }, 0) * (m.lv/50) * m.hp;
 const frTypes0 = (run, pid) => rcTypes(pid, gen(run));
 function battle(run, skill) {
   return new Promise((res, rej) => {
@@ -29,6 +29,7 @@ function battle(run, skill) {
       const req = st.req = m.request, mons = req.side.pokemon;
       const foeA = st.snap && st.snap.p2.active, ft = foeA ? foeA.types.map(typeIdOf).filter(Boolean) : [];
       const val = (p) => { const pid = bPid(st, 'p1', p.details.split(',')[0]), ty = frTypes0(run, pid); const off = Math.max(1, ...p.moves.map((x) => { const o = moveOf(x); return o ? mvVal(run, ty, o.id, ft) : 0; })), def = Math.max(1/4,...ft.map((x) => bEff(x, ty, gen(run)))); const [h, mx] = p.condition.split(' ')[0].split('/').map(Number); const lv = +((p.details.match(/, L(\d+)/)||[])[1]||100); return off / def * (0.3 + h / (mx || 1)) * lv; };
+      const hpOf = (p) => { const [h, mx] = p.condition.split(' ')[0].split('/').map(Number); return h / (mx || 1); };
       const bench = mons.map((p, i) => [p, i]).filter(([p]) => !p.active && !p.condition.endsWith(' fnt'));
       let c = 'default';
       if (tries < 3) {
@@ -37,7 +38,10 @@ function battle(run, skill) {
         const a = req.active[0], cur = mons.find((p) => p.active), pid = bPid(st, 'p1', cur.details.split(',')[0]), ty = frTypes0(run, pid);
         const opts = a.moves.map((x, i) => [i, x.disabled || x.pp === 0 ? -1 : (moveOf(x.id) ? mvVal(run, ty, moveOf(x.id).id, ft) : 1) + Math.random()]).sort((x, y) => y[1] - x[1]);
         c = 'move ' + (opts[0][0] + 1);
-        if (!a.trapped && bench.length && st.turn - lastSw > 2 && skill) { const b = bench.sort((p, q) => val(q[0]) - val(p[0]))[0]; if (val(b[0]) > 2.6 * val(cur)) { c = 'switch ' + (b[1] + 1); lastSw = st.turn; } }
+        const top = !a.trapped && bench.length && st.turn - lastSw > 2 && skill ? bench.sort((p, q) => val(q[0]) - val(p[0]))[0] : null;
+        if (top && val(top[0]) > 2.6 * val(cur)) { c = 'switch ' + (top[1] + 1); lastSw = st.turn; }
+        // where fainting is for good, a badly hurt one goes back to the bench
+        else if (!a.trapped && run.rank && hpOf(cur) < 0.4 && st.turn - lastSw > 1 && bench.some(([q]) => hpOf(q) > 0.6)) { c = 'switch ' + (bench.filter(([q]) => hpOf(q) > 0.6).sort((p, q) => val(q[0]) - val(p[0]))[0][1] + 1); lastSw = st.turn; }
         else if (kind==='boss' && a.canDynamax && bench.length < 2) c += ' dynamax'; else if (kind==='boss' && a.canTerastallize) c += ' terastallize';
       } }
       tries = 0;
@@ -52,36 +56,75 @@ function doQueue(run) {
     const q = run.queue.shift();
     if (q.k === 'full') { const all = [...run.party.filter((m) => !m.egg), q.mon]; const w = all.sort((a, b) => MON.get(a.pid).stats.reduce((x,y)=>x+y) * a.lv - MON.get(b.pid).stats.reduce((x,y)=>x+y) * b.lv)[0]; if (w !== q.mon) { run.party = run.party.filter((m) => m !== w); run.party.push(q.mon); } continue; }
     const m = frMem(run, q.u); if (!m) continue;
-    if (q.k === 'evo') { frEvolve(run, m, frRand(q.to)); continue; }
+    if (q.k === 'evo') { if (q.morph) frMorph(run, m, q.to[0]); else frEvolve(run, m, frRand(q.to)); continue; }
     learn(run, m, q.mv);
   }
 }
 function learn(run, m, id) { const ty = frTypes0(run, m.pid); const val = (x) => mvVal(run, ty, x) * (m.m.some((y) => y !== x && MOVE.get(y).type === MOVE.get(x).type && mvVal(run, ty, y) > mvVal(run, ty, x)) ? .5 : 1); if (m.m.includes(id)) return; if (m.m.length < 4) { m.m.push(id); return; } const w = m.m.map((x, i) => [i, val(x)]).sort((a, b) => a[1] - b[1])[0]; if (mvVal(run, ty, id) > w[1]) m.m[w[0]] = id; }
 function useStuff(run, big) {
-  for (const m of run.party) { if (m.egg) continue; for (const k of ['revive', 'maxrev']) if (m.hp <= 0 && (big || frAlive(run).length < 3)) frUse(run, m, k); for (const k of ['potion', 'super', 'hyper']) while (m.hp > 0 && m.hp < (big ? .7 : .45) && frUse(run, m, k)); }
+  for (const m of run.party) { if (m.egg) continue; for (const k of ['revive', 'maxrev']) if (m.hp <= 0 && (big || frAlive(run).length < 3)) frUse(run, m, k); for (const k of ['potion', 'super', 'hyper', 'max']) while (m.hp > 0 && m.hp < (big ? .7 : run.rank ? .55 : .45) && frUse(run, m, k)); }
   const best = frAlive(run).sort((a, b) => a.lv - b.lv); for (const m of best) while (run.bag.candy && frUse(run, m, 'candy')) doQueue(run);
   for (const mv of run.tms.splice(0)) { const c = run.party.filter((m) => frCanTm(run, m, mv)).sort((a, b) => mvVal(run, frTypes0(run, b.pid), mv) - mvVal(run, frTypes0(run, a.pid), mv))[0]; if (c) learn(run, c, mv); }
   for (const i of run.held.slice()) { const m = frAlive(run).filter((x) => !x.i).sort((a, b) => b.lv - a.lv)[0]; if (m && ![264,274,197].includes(i)) frHold(run, m, i); }
 }
-function cards(run) { const w = { pal: 8, charm: 7, held: 6, tm: 5, money: 2, bag: 7 }; const c = run.cards.slice().sort((a, b) => w[b.k] - w[a.k])[0]; frTakeCard(run, c); }
+const worth = (m) => MON.get(m.pid).stats.reduce((a, b) => a + b) * m.lv;
+// boons: a new shape for the weakest, everything else for the best one that has the fewest
+function orbs(run) {
+  for (const id of run.orbs.splice(0)) {
+    const l = run.party.filter((m) => !m.egg).sort((a, b) => worth(b) * (1 - 0.12 * (b.b || []).length) - worth(a) * (1 - 0.12 * (a.b || []).length));
+    frGiveBoon(run, ['morph', 'miracle', 'bloom'].includes(id) ? l[l.length - 1] : l[0], id);
+    doQueue(run);
+  }
+}
+function special(run, sp, hp) {
+  if (sp.k === 'treasure') run.orbs.push(sp.id);
+  if (sp.k === 'library') run.orbs.push(sp.ids.sort((a, b) => frBoonTier(frRegion(run.r), b) - frBoonTier(frRegion(run.r), a))[0]);
+  if (sp.k === 'curse' && hp > 0.6) { frAlive(run).forEach((m) => { m.hp = Math.max(0.05, m.hp - 0.2); }); const c = sp.cards[0]; if (c.k === 'x') { const m = frRand(frAlive(run)); frGiveBoon(run, m, frRollCurse(run, m)); } else frTakeCard(run, c); }
+  if (sp.k === 'sacrifice') while (!sp.done && sp.n < 5) { const m = frAlive(run).filter((x) => x.hp > FR_SAC[sp.n] + 0.25).sort((a, b) => b.hp - a.hp)[0]; if (!m) break; frSacrifice(run, sp, m); }
+  if (sp.k === 'dice') frRollDie(run, sp);
+  if (sp.k === 'arcade') while (!sp.done && run.money > sp.price * 6) frSpin(run, sp);
+  if (sp.k === 'lab') frInject(run, sp, run.party.filter((m) => !m.egg).sort((a, b) => worth(a) - worth(b))[0]);
+  doQueue(run);
+  orbs(run);
+}
+function deal(run) {
+  const d = run.deal, T3 = (id) => frBoonTier(frRegion(run.r), id);
+  if (d.k === 'light') run.orbs.push(d.ids.sort((a, b) => T3(b) - T3(a))[0]);
+  else {
+    const o = d.offers.filter((x) => ['heart', 'curse', 'blood', 'purse', 'bag'].includes(x.pay)).sort((a, b) => T3(b.id) - T3(a.id))[0], m = run.party.filter((x) => !x.egg).sort((a, b) => worth(b) - worth(a))[0];
+    if (o && Math.random() < 0.6) { m.b = m.b || []; frPay(run, o, m); frGiveBoon(run, m, o.id); } else run.spurned = 1;
+  }
+  run.deal = null;
+  doQueue(run);
+  orbs(run);
+}
+function cards(run) { const w = { boon: 8.5, pal: 8, charm: 7, held: 6, tm: 5, money: 2, bag: 7 }; const c = run.cards.slice().sort((a, b) => w[b.k] - w[a.k])[0]; frTakeCard(run, c); orbs(run); }
 window.playRun = async (rk, rank, starter, o = {}) => {
   await frLoad(frRegion(rk));
   store.set('fr.meta', { rank: 3 });
-  let run = frStart(rk, rank, starter), log = [], guard = 0, battles = 0, wl = {};
-  while (guard++ < 400) {
+  let run = frStart(rk, rank, starter), log = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
+  while (guard++ < 1500) {
     if (o.hook) o.hook(run);
     doQueue(run);
     if (run.phase === 'gift') { cards(run); run.phase='floor'; }
+    if (run.phase === 'deal') { deal(run); frToMap(run); continue; }
     if (run.phase === 'floor') { log.push({ f: run.floor, at: 'start', lv: run.party.map((m) => m.lv).join('/') }); run.phase = 'map'; }
-    if (run.phase === 'map' || run.phase === 'between') {
-      if (run.phase === 'between' || frAtBoss(run)) { frEnterBoss(run); const b = frFoeNow(run); log.push({ f: run.floor, boss: b.b, lvs: b.team.map((x) => x.lv).join('/'), you: run.party.map((m) => m.lv + (m.hp < 1 ? '(' + Math.round(m.hp * 100) + ')' : '')).join(' '), money: run.money, bag: JSON.stringify(run.bag) }); }
-      else { const al = frAlive(run), hp = al.reduce((a, m) => a + m.hp, 0) / run.party.length;
-        const sc = (i) => { const n = run.map.nodes[i]; return Math.random() * 1.5 + ({ wild: run.party.length < 5 ? 5 : 3, trainer: hp > .6 ? 4 : 1.5, elite: hp > .75 ? 4.5 : 0, event: 3.5, mart: run.money > 1500 ? 4 : 1, center: hp < .75 ? 7 : 2 }[n.k]); };
-        const r = frReach(run).sort((a, b) => sc(b) - sc(a))[0]; frEnter(run, r); }
+    if (run.phase === 'map') {
+      const M = run.map, N = M.nodes, hp = frAlive(run).reduce((a, m) => a + m.hp, 0) / run.party.length;
+      if (M.beat) { frDown(run); left = new Set(); continue; }
+      const open = frReach(run).filter((i) => !N[i].done && N[i].k !== 'boss' && !left.has(i)), center = open.find((i) => N[i].k === 'center'), boss = frReach(run).includes(frBossNode(run));
+      // explores the whole floor while it is healthy, keeps the Center for when it hurts, then takes the boss
+      const sc = (i) => { const k = N[i].k; return Math.random() + ({ wild: run.party.length < 5 ? 5 : 3, trainer: 4, elite: hp > 0.75 ? 4.5 : 0.5, event: 4, treasure: 8, secret: 9, library: 5, alpha: hp > 0.6 ? 4.5 : 1, curse: hp > 0.75 ? 4 : 1, sacrifice: hp > 0.75 ? 4 : 1, dice: 3.5, arcade: 3.5, lab: 4, mart: run.money > 1500 ? 4 : 2, center: hp < 0.6 ? 9 : -5 }[k] || 0); };
+      const fights = ['wild', 'trainer', 'elite', 'alpha'], go = open.filter((i) => i !== center && !(fights.includes(N[i].k) && hp < 0.45 && boss)).sort((a, b) => sc(b) - sc(a))[0];
+      if (center != null && (hp < 0.55 || (go == null && hp < 0.9))) { rooms++; frEnter(run, center); }
+      else if (go != null) { if (N[go].v) left.add(go); rooms++; frEnter(run, go); if (N[go].k === 'mart' || N[go].k === 'event' || N[go].sp) left.add(go); }
+      else { frEnterBoss(run); const b = frFoeNow(run); log.push({ f: run.floor, boss: b.b, lvs: b.team.map((x) => x.lv).join('/'), you: run.party.map((m) => m.lv + (m.hp < 1 ? '(' + Math.round(m.hp * 100) + ')' : '')).join(' '), money: run.money, bag: JSON.stringify(run.bag), rooms }); }
     }
-    if (run.phase === 'center') { frHeal(run); run.phase = 'map'; continue; }
-    if (run.phase === 'mart') { const sh = run.map.nodes[run.node].shop; for (const k of ['revive', 'hyper', 'super', 'potion', 'candy', 'tm', 'held', 'ultra', 'great', 'ball', 'revive', 'super','hyper']) { const x = sh.find((y) => y.k === k); if (x && run.money > x.p + 200) frBuy(run, x); } for (let g=0; g<12; g++) for (const k of ['revive','hyper','super']) { const x = sh.find((y) => y.k === k); if (x && run.money > x.p + 1500 && (run.bag[k]||0) < 8) frBuy(run, x); } useStuff(run); run.phase = 'map'; continue; }
-    if (run.phase === 'event') { const ev = run.map.nodes[run.node].ev; if (ev.k === 'legend' || ev.k === 'gamble' || (ev.k === 'trade')) { run.phase = 'map'; continue; } if (ev.k === 'tutor') { const c = run.party.filter((m) => frCanTm(run, m, ev.mv))[0]; if (c) learn(run, c, ev.mv); } else frEventGo(run, ev); if (run.cards) cards(run); run.phase = 'map'; continue; }
+    if (run.phase === 'reward') { cards(run); frToMap(run); continue; }
+    if (run.phase === 'center') { frHeal(run); run.map.nodes[run.node].done = 1; frToMap(run); continue; }
+    if (run.phase === 'mart') { const sh = run.map.nodes[run.node].shop; for (const k of ['revive', 'hyper', 'super', 'potion', 'candy', 'tm', 'held', 'ultra', 'great', 'ball', 'revive', 'super','hyper']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + 200) frBuy(run, x); } for (let g=0; g<12; g++) for (const k of ['revive','hyper','max','super']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + (run.floor > 7 ? 0 : 1500)) frBuy(run, x); } useStuff(run); frToMap(run); continue; }
+    if (run.phase === 'special') { special(run, run.map.nodes[run.node].sp, frAlive(run).reduce((a, m) => a + m.hp, 0) / run.party.length); frToMap(run); continue; }
+    if (run.phase === 'event') { const ev = run.map.nodes[run.node].ev; if (ev.k === 'legend' || ev.k === 'gamble' || (ev.k === 'trade')) { frToMap(run); continue; } if (ev.k === 'tutor') { const c = run.party.filter((m) => frCanTm(run, m, ev.mv))[0]; if (c) learn(run, c, ev.mv); } else frEventGo(run, ev); if (run.cards) cards(run); frToMap(run); continue; }
     if (run.phase === 'foe') {
       const kind = frKindNow(run); useStuff(run, kind === 'boss' || kind === 'elite');
       frSave(run);
@@ -100,6 +143,6 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       frSave(run);
     }
   }
-  return { rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', battles, wl, caught: run.st.caught, money: run.money, log };
+  return { rooms, rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', battles, wl, caught: run.st.caught, money: run.money, log };
 };
 })();
