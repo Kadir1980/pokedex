@@ -112,6 +112,9 @@ function renderFrontier(v) {
     return;
   }
   if (!run) return frHomeView(v);
+  // a floor from before the painted map gets new places and a land of its own
+  const M = run.map;
+  if (M && (M.lay !== 2 || !M.mood)) { if (M.lay !== 2) frLay(M.nodes); M.lay = 2; M.mood = M.mood || frMood(run, frBoss(R, M.boss[0]).t); frSave(run); }
   const over = run.phase === 'over' || run.phase === 'won';
   if (!over && run.queue.length && frQueueView(v, run)) return;
   const view = { gift: frGiftView, floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
@@ -187,8 +190,6 @@ const FR_HIT = { boss: [82, 132, 20], center: [54, 98, 20], mart: [54, 94, 20], 
 const FR_TALL = { boss: 66, center: 58, mart: 53, lab: 60, library: 64, arcade: 60, wild: 24, elite: 42, fog: 35, treasure: 34, sacrifice: 36, curse: 70, event: 54, dice: 44, secret: 34, alpha: 38 };
 function frMapView(v, run) {
   const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, b = frBoss(R, M.boss[M.bi]);
-  // a floor from before the big map gets new places and a land of its own
-  if (M.lay !== 2 || !M.mood) { if (M.lay !== 2) frLay(N); M.lay = 2; M.mood = M.mood || frMood(run, b.t); frSave(run); }
   const known = frKnown(run), shown = new Set(known), reach = new Set(frReach(run)), shut = frShut(run) && !M.beat, here = M.at;
   const host = $('#tab-hub'), width = v.el.clientWidth || host.clientWidth || innerWidth, W = frWorld(run, width), rooms = W.rooms;
   // the part of the floor you know, with land around it, and never less than the screen

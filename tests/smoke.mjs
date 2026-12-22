@@ -905,6 +905,18 @@ const tests = [
     await two.p.context().close();
     return one.p;
   }],
+  ['Battle Frontier: a run from before the painted map goes on, wherever it was saved', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), errs = [];
+    p.on('pageerror', (e) => errs.push(String(e)));
+    for (const phase of ['floor', 'foe', 'map']) {
+      await again(`${phase === 'foe' ? "door('wild'); r.map.at = r.node = N[0].to[0]; N[r.node].foe = { team: [{ pid: 16, lv: 4, m: [33], iv: 10, ab: 0 }] };" : ''} delete r.map.lay; delete r.map.mood; r.queue = []; r.phase = '${phase}';`);
+      await v.locator({ floor: '[data-act=frgo]', foe: '[data-act=frfight]', map: '.frmap' }[phase]).waitFor({ timeout: 10000 });
+      await p.waitForTimeout(900);
+      const m = (await run()).map;
+      expect(!errs.length && m.lay === 2 && m.mood && m.mood.land, `an old run saved at "${phase}" was not brought up to date: ` + errs[0]);
+    }
+    return p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
