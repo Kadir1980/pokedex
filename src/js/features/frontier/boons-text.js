@@ -25,7 +25,7 @@ Object.assign(T.en, {
   frInfT: (t) => `A part of it turns ${t}`,
   frAbT: 'A new ability', frMvT: (ty) => `A ${ty} move`,
   // what an item says about itself
-  frC: { ball: 'Go!', great: 'A little better, a little bluer', ultra: 'Now it’s serious', master: 'Make it count', potion: 'Rub it in', super: 'Stings more, helps more', hyper: 'Smells like victory', max: 'Good as new', revive: 'Get up', maxrev: 'Get up and stay up', candy: 'Don’t ask what’s in it' },
+  frC: { ball: 'Go!', great: 'A little better, a little bluer', ultra: 'Now it’s serious', master: 'Make it count', potion: 'Rub it in', super: 'Stings more, helps more', hyper: 'Smells like victory', max: 'Good as new', candy: 'Don’t ask what’s in it' },
   frCharm: { egg: 'Everybody learns', coin: 'Heads, you win', bell: 'Breathe in, breathe out', honey: 'They can smell it' },
   frIt: {
     211: 'Still good', 197: 'One idea, but loud', 274: 'Tunnel vision', 264: 'No time to change', 247: 'It drinks too', 252: 'Not today', 135: 'Half-time snack', 134: 'Down in one', 245: 'Knows where it hurts', 683: 'Enough talking', 583: 'Go on, hit me', 230: 'Rings when it hurts', 209: 'There. Right there.', 194: 'Sometimes first', 244: 'Looks clever', 243: 'Flex', 682: 'Read the small print', 1178: 'Watch your step? No.', 584: 'Don’t pop it',
@@ -73,7 +73,7 @@ Object.assign(T.de, {
   frInf: ['', 'Schlichtes Herz', 'Kampfgeist', 'Gefiederte Seele', 'Giftblut', 'Erdbund', 'Felskern', 'Schwarmseele', 'Schattenseele', 'Eisenblut', 'Glutherz', 'Gezeitenseele', 'Grünes Blut', 'Sturmherz', 'Drittes Auge', 'Frostherz', 'Drachenblut', 'Nachtseele', 'Feenstaub'],
   frInfT: (t) => `Ein Teil von ihm wird ${t}`,
   frAbT: 'Eine neue Fähigkeit', frMvT: (ty) => `Eine Attacke, ${ty}`,
-  frC: { ball: 'Los!', great: 'Etwas besser, etwas blauer', ultra: 'Jetzt wird’s ernst', master: 'Mach was draus', potion: 'Gut einreiben', super: 'Brennt mehr, hilft mehr', hyper: 'Riecht nach Sieg', max: 'Wie neu', revive: 'Steh auf', maxrev: 'Steh auf und bleib stehen', candy: 'Frag nicht, was drin ist' },
+  frC: { ball: 'Los!', great: 'Etwas besser, etwas blauer', ultra: 'Jetzt wird’s ernst', master: 'Mach was draus', potion: 'Gut einreiben', super: 'Brennt mehr, hilft mehr', hyper: 'Riecht nach Sieg', max: 'Wie neu', candy: 'Frag nicht, was drin ist' },
   frCharm: { egg: 'Alle lernen mit', coin: 'Kopf, du gewinnst', bell: 'Einatmen, ausatmen', honey: 'Das riechen sie' },
   frIt: {
     211: 'Noch gut', 197: 'Eine Idee, aber laut', 274: 'Tunnelblick', 264: 'Keine Zeit zum Umziehen', 247: 'Er trinkt mit', 252: 'Heute nicht', 135: 'Pausensnack', 134: 'In einem Zug', 245: 'Weiß, wo es wehtut', 683: 'Genug geredet', 583: 'Hau doch', 230: 'Klingelt, wenn’s kracht', 209: 'Da. Genau da.', 194: 'Manchmal Erster', 244: 'Sieht klug aus', 243: 'Zeig mal her', 682: 'Lies das Kleingedruckte', 1178: 'Wohin treten? Egal.', 584: 'Nicht pieksen',

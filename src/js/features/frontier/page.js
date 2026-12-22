@@ -1,6 +1,6 @@
 /* ---------------- Battle Frontier: the page ----------------
-   One view for the whole run. What it shows follows from the saved run: its phase (gift, floor, map, foe, after,
-   event, mart, center, between, over, won), and before that anything a Pokémon is waiting to have answered (a move to
+   One view for the whole run. What it shows follows from the saved run: its phase (floor, box, map, foe, after,
+   event, mart, center, deal, over, won), and before that anything a Pokémon is waiting to have answered (a move to
    learn, an evolution, a full team). The battle itself is the normal fight view. */
 function viewFrontier() {
   return View({ title: '', back: true, large: true, render: renderFrontier, route: ['page', 'frontier'], state: { phase: 'setup', fr: true }, guard: frGuard });
@@ -96,15 +96,18 @@ const FR_AGAIN = frSvg('<path d="M19 12a7 7 0 11-2.2-5.1M19 3.5v4.2h-4.2" fill="
 const frHud = (run) => `<button class="frhud" data-act="frbag" aria-label="${esc(`${t('frBag')}, ${frCash(run.money)}`)}"><b>${esc(frCash(run.money))}</b>${FR_BAG}</button>`;
 // badges and the crown of the League
 const frGems = (run) => `<span class="frgems" role="img" aria-label="${esc(t('frTrackL', run.badges.length))}">${Array.from({ length: 8 }, (_, i) => frGem(run.badges[i])).join('')}<i class="frcrown${run.floor >= FR_FLOORS - 1 ? ' now' : ''}">${FR_CROWN}</i></span>`;
-// the party standing in a row; act: what a tap does, lead: mark who goes first, ups: new levels after a battle, ok: who can be tapped
+// the party standing in a row; act: what a tap does, lead: mark who goes first, ups: new levels, ok: who can be tapped,
+// free: show the empty places, on: who is picked, call: everybody could be the one
 function frLine(run, o = {}) {
-  const act = o.act || 'frmem', lead = frAlive(run)[0];
-  return `<div class="frline">${run.party.map((m) => {
-    if (m.egg) return `<button class="frmate egg" data-act="frmem" data-u="${m.u}" aria-label="${esc(t('frEgg'))}">${FR_EGG}</button>`;
+  const act = o.act || 'frmem', lead = frAlive(run)[0], open = o.free ? Math.max(0, frCap(run) - run.party.length) : 0;
+  return `<div class="frline${o.call ? ' call' : ''}">${run.party.map((m) => {
+    if (m.egg) return `<button class="frmate egg${m.u === o.on ? ' on' : ''}" data-act="${act === 'frboxt' ? act : 'frmem'}" data-u="${m.u}" aria-label="${esc(t('frEgg'))}">${FR_EGG}</button>`;
     const up = o.ups && o.ups.get(m.u);
-    return `<button class="frmate${m.hp <= 0 ? ' down' : ''}${o.lead && m === lead ? ' lead' : ''}" data-act="${act}" data-u="${m.u}"${o.ok && !o.ok(m) ? ' disabled' : ''} aria-label="${esc(`${frName(m)}, Lv. ${m.lv}, ${m.hp <= 0 ? t('frDown') : t('frHpL', pct(Math.round(m.hp * 100)))}`)}">${spr(m.pid, 56, m.shiny)}${frHpBar(m.hp)}<small${up ? ` class="up" data-from="${up[0]}" data-to="${up[1]}"` : ''}>${m.lv}</small></button>`;
-  }).join('')}</div>`;
+    return `<button class="frmate${m.hp <= 0 ? ' down' : ''}${o.lead && m === lead ? ' lead' : ''}${m.u === o.on ? ' on' : ''}" data-act="${act}" data-u="${m.u}"${o.ok && !o.ok(m) ? ' disabled' : ''} aria-label="${esc(`${frName(m)}, Lv. ${m.lv}, ${m.hp <= 0 ? t('frDown') : t('frHpL', pct(Math.round(m.hp * 100)))}`)}">${up ? frRise() : ''}${spr(m.pid, 56, m.shiny)}${frHpBar(m.hp)}<small${up ? ` class="up" data-from="${up[0]}" data-to="${up[1]}"` : ''}>${m.lv}</small></button>`;
+  }).join('')}${`<${o.act === 'frboxt' ? 'button tabindex="-1" data-act="frboxgo"' : 'i'} class="frfree" aria-hidden="true"></${o.act === 'frboxt' ? 'button' : 'i'}>`.repeat(open)}</div>`;
 }
+// a new level: arrows that keep rising past whoever got it, until you go on
+const frRise = () => `<i class="frlvup" aria-hidden="true">${`<i style="background-image:url(${frPic('lvup')})"></i>`.repeat(3)}</i>`;
 /* A room of the run: a place that fills the page. bg: the backdrop, dark: light text on it, t: title, s: a line under it,
    sh: the same as HTML, in: what stands in the room, line: the party (see frLine), and at the bottom, always in the same
    corners, exit: how to leave (text, or [act, text]), mid: something between, main: [act, text, off], back: where the
@@ -117,7 +120,7 @@ function frStage(v, run, o) {
   const on = o.main && ['frleave', 'frnext', 'frafter'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
   v.el.classList.toggle('frstay', back === 'none');
   const bl = v.el.querySelector('.nav-back span');
-  if (bl) bl.textContent = t(back && back !== 'none' ? 'frToMap' : 'back');
+  if (bl) bl.textContent = t(back && back !== 'none' && !(back === 'frboxout' && run.phase === 'center') ? 'frToMap' : 'back');
   v.sc.innerHTML = `<div class="frstage${(o.cls || '').split(' ').filter(Boolean).map((x) => ` r-${x}`).join('')}"${o.ty == null ? '' : ` style="${tvars(o.ty)}"`}${back ? ` data-back="${back}"` : ''}>${o.bg || ''}${run ? frHud(run) : ''}
     <header class="frtop">${o.t ? `<h2>${esc(o.t)}</h2>` : ''}${o.s || o.sh ? `<p aria-live="polite">${o.sh || esc(o.s)}</p>` : ''}</header>
     <div class="frin">${o.in || ''}</div>
@@ -150,6 +153,17 @@ function renderFrontier(v) {
     return;
   }
   if (!run) return frHomeView(v);
+  // a run from before the box: no gift, no Revives, and whoever is one too many has to choose before the next step
+  if (!run.box) {
+    const old = (k) => k === 'revive' || k === 'maxrev', keep = (l) => l && l.filter((x) => !old(x.it || x.k));
+    run.box = [];
+    delete run.bag.revive; delete run.bag.maxrev;
+    if (run.phase === 'gift') { run.phase = 'floor'; run.cards = null; }
+    run.cards = keep(run.cards);
+    for (const n of run.map.nodes) { if (n.shop) n.shop = keep(n.shop); if (n.ev && old(n.ev.it)) n.ev.it = 'super'; if (n.sp && n.sp.cards) n.sp.cards = keep(n.sp.cards); }
+    if (run.phase === 'map') frSetOff(run);
+    frSave(run);
+  }
   // a floor from before the painted map gets new places and a land of its own
   const M = run.map;
   // a floor from before the encounters gets one, where nobody has been yet
@@ -157,7 +171,9 @@ function renderFrontier(v) {
   if (M && (M.lay !== 2 || !M.mood)) { if (M.lay !== 2) frLay(M.nodes); M.lay = 2; M.mood = M.mood || frMood(run, frBoss(R, M.boss[0]).t); frSave(run); }
   const over = run.phase === 'over' || run.phase === 'won';
   if (!over && run.queue.length && frQueueView(v, run)) return;
-  const view = { gift: frGiftView, floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, meet: frMeetView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
+  if (!over && (run.phase === 'box' || (st.box && ['map', 'center'].includes(run.phase)))) { frBoxView(v, run); return void Object.assign(v.acts, { frbag: () => frBagSheet(v) }); }
+  st.box = 0;
+  const view = { floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, meet: frMeetView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
   view(v, run);
   // the party and the bag work the same everywhere in a run
   Object.assign(v.acts, { frmem: (b) => frMemberSheet(v, +b.dataset.u), frbag: () => frBagSheet(v), frquit: () => frQuit(v), frorbs: () => { const r = frRun(); if (r && r.orbs.length) frOrbSheet(v, r.orbs[0], () => frShow(v)); } });
@@ -191,7 +207,7 @@ function frHomeView(v) {
 function frBegin(v, b, R, rank, starter) {
   b.disabled = true;
   sndInit();
-  frLoad(R).then(() => { if (!v.el.isConnected) return; frStart(R.k, Math.min(rank, frMeta().rank), starter); sfx('start'); frShow(v); }).catch(() => { b.disabled = false; toast(t('loadFail')); });
+  frLoad(R).then(() => { if (!v.el.isConnected) return; frStart(R.k, Math.min(rank, frMeta().rank), starter); sfx('setoff'); frShow(v); }).catch(() => { b.disabled = false; toast(t('loadFail')); });
 }
 function frQuit(v) {
   openSheet(t('frAbandonQ'), `<p class="note bnote">${esc(t('frAbandonSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('frAbandon'))}</button></div>`, (e) => {
@@ -205,19 +221,13 @@ function frQuit(v) {
   });
 }
 
-/* ---------------- the gift, and the start of a floor ---------------- */
-function frGiftView(v, run) {
-  const m = run.party[0];
-  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'gift', back: '', t: t('frGiftT'), in: `<span class="frhero">${frArt(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
-  frDeal(v);
-  v.acts.frcard = (b) => { const c = run.cards[+b.dataset.i]; if (!c) return; frTakeCard(run, c); sfx('up'); run.phase = 'floor'; frAfterCard(v, run, c); };
-}
-// Who waits at the end is only a shape.
+/* ---------------- the start of a floor ---------------- */
+// Who waits at the end is only a shape, and as many Poké Balls as they carry: that many can come along with you, too.
 function frFloorView(v, run) {
   const R = frRegion(run.r), F = frFloor(run), b = frBoss(R, F.boss), o = run.sign && t('frSign')[run.sign];
-  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'intro', back: '', in: `<span class="frshape">${frFull(run, b)}</span>`,
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'intro', back: '', in: `<span class="frshape">${frFull(run, b)}</span><span class="frteamb own" role="img" aria-label="${frCap(run)} Pokémon">${itemIcon(FR_IT.ball, 30).repeat(frCap(run))}</span>`,
     low: `<h2>${esc(frFloorName(run))}</h2><p>${esc(frPlaces(R, F))}</p>${o ? `<p class="fromen"><b>${esc(o[0])}</b> ${esc(o[1])}</p>` : ''}`, main: ['frgo', t('frFloorGo')] });
-  v.acts.frgo = () => { run.phase = 'map'; sfx('tap'); frGo(v, run); };
+  v.acts.frgo = () => { frSetOff(run); sfx('tap'); frGo(v, run); };
   // the land behind is painted while you look at this
   requestAnimationFrame(() => frWorldAhead(run, v.el.clientWidth || innerWidth, () => v.el.isConnected && run.phase === 'floor', 500));
 }
@@ -257,7 +267,7 @@ function frMapView(v, run) {
   if (st.live) st.live.stop();
   frStage(v, run, { cls: `map${night ? ' night' : ''}`, dark: true, back: '', ty: b.t || 0, sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
     in: `<div class="frmap" style="height:${h * FR_PX}px"><canvas width="${W.w}" height="${h}" style="width:${W.w * FR_PX}px;height:${h * FR_PX}px" aria-hidden="true"></canvas>${known.map(node).join('')}</div>`,
-    low: frOrbRow(run), line: {}, main: next });
+    low: `${frOrbRow(run)}${frBoxBtn(run)}`, line: { free: 1, ups: st.ups }, main: next });
   st.walking = false;
   v.title(frFloorName(run));
   const el = v.sc.querySelector('.frmap canvas'), key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
@@ -298,11 +308,12 @@ function frMapView(v, run) {
   ro.observe(v.sc);
   // and the place of the next battle while you look at the map
   frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);
-  if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
+  if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('secret'); }
   // the lead Pokémon hops along the bends of the road until it is there, and the page follows
   const walk = async (to, then) => {
     if (st.walking) return;
     st.walking = true;
+    st.ups = null;
     sndInit();
     sfx('tap');
     const steps = frPath(run, to);
@@ -319,7 +330,7 @@ function frMapView(v, run) {
   };
   el.addEventListener('click', (e) => {
     const r = el.getBoundingClientRect(), c = L.poke((e.clientX - r.left) / FR_PX, (e.clientY - r.top) / FR_PX + top);
-    if (c) { sndInit(); playCry(c.pid); }
+    if (c) { sndInit(); playCry(c.pid, true); }
   });
   Object.assign(v.acts, {
     frnode: (x) => {
@@ -338,8 +349,9 @@ function frMapView(v, run) {
         if (!v.el.isConnected || st.phase !== 'setup' || run.phase !== 'map') { st.walking = false; return; }
         if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; if (st.door) frShow(v); else renderInPlace(v); } else frGo(v, run); });
     },
-    frdown: () => { frDown(run); sfx('start'); frGo(v, run); },
+    frdown: () => { frDown(run); sfx('setoff'); frGo(v, run); },
     fromen: () => frPickup(v, ...t('frSign')[run.sign]),
+    frbox: () => { if (st.walking) return; st.box = 1; st.pick = 0; sfx('open', { pan: 0 }); frShow(v); },
   });
 }
 
@@ -511,7 +523,6 @@ function frCardParts(run, c) {
   if (c.k === 'charm') return [itemIcon(FR_CHARMS[c.c], 78), itemName(FR_CHARMS[c.c]), t('frCharm')[c.c]];
   if (c.k === 'held') return [itemIcon(c.i, 78), itemName(c.i), frItemText(c.i)];
   if (c.k === 'boon') { const x = frBoonInfo(run, c.id); return [frOrb(x), x.ti, x.sub]; }
-  if (c.k === 'pal') return [spr(c.pid, 96), monName(c.pid), ''];
   return [frTm(run, c.mv), moveName(c.mv), ''];
 }
 // a TM is a disc in the colour of its move's type, as in the games: a hole, a clear middle, fine grooves, and light that
@@ -597,7 +608,6 @@ function frAfterCard(v, run, c) {
   if (c.k === 'boon') frFirstOrb(v);
   else if (c.k === 'held') setTimeout(() => frGiveSheet(v, c.i, again), 260);
   else if (c.k === 'tm') setTimeout(() => frTeachSheet(v, c.mv, again), 260);
-  else if (c.k === 'pal') frPickup(v, '', t('frJoined', monName(c.pid)));
   else if (c.k !== 'money') { const p = frCardParts(run, c); frPickup(v, p[1], p[2]); }
 }
 function frAfterView(v, run) {
@@ -624,16 +634,18 @@ function frAfterView(v, run) {
       mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
   }
   if (fresh) frDeal(v);
+  // a badge is a moment of its own; else you hear who has learned something
+  if (fresh && b) sfx('badge'); else if (fresh && w && w.lv.length) sfx('level', { delay: 0.25 });
   // nothing to choose and nothing to read: back to the map after a moment, or with a tap
-  if (w && !c && !run.cards && !news.length && w.kind === 'wild') {
+  if (w && !c && !run.cards && !news.length) {
     const at = run.after, on = () => { const r = frRun(); if (!v.el.isConnected || st.phase !== 'setup' || run.after !== at || !r || r.phase !== 'after' || !v.sc.querySelector('[data-act=frnext]')) return; v.acts.frnext(); };
     v.sc.querySelector('.frstage').addEventListener('click', (e) => { if (!e.target.closest('button')) on(); });
-    if (fresh) setTimeout(on, w.lv.length || w.drop ? 2300 : 1300);
+    if (fresh && !w.lv.length) setTimeout(on, w.drop || w.money ? 2300 : 1300);
   }
   Object.assign(v.acts, {
-    frcard: (b) => { const x = run.cards && run.cards[+b.dataset.i]; if (!x) return; frTakeCard(run, x); sfx('up'); frAfterNext(run); frAfterCard(v, run, x); },
+    frcard: (b) => { const x = run.cards && run.cards[+b.dataset.i]; if (!x) return; frTakeCard(run, x); sfx('found'); frAfterNext(run); frAfterCard(v, run, x); },
     frreroll: () => { if (!frReroll(run)) return; frSave(run); sfx('open'); renderInPlace(v); frDeal(v); },
-    frnext: () => { frAfterNext(run); sfx('tap'); frGo(v, run); },
+    frnext: () => { st.ups = w && w.lv.length ? new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) : null; frAfterNext(run); sfx('tap'); frGo(v, run); },
     frball: (b) => frThrowFx(v, run, b.dataset.k),
     frleave: () => { if (st.throwing) return; frAfterNext(run); sfx('tap'); frGo(v, run); },
     frtofight: () => { if (st.throwing) return; run.catch = null; run.phase = 'foe'; frGo(v, run); },
@@ -670,7 +682,7 @@ async function frThrowFx(v, run, k) {
     }
     await sleep(260);
     if (res.ok) {
-      sfx('up', { pan: 0 });
+      sfx('found');
       ball.classList.add('held');
       an(ball, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.7)' }, { filter: 'brightness(.8)' }], 420);
     } else {
@@ -712,7 +724,7 @@ function frMoveView(v, run, q, m) {
     <h3 class="sh">${esc(t('frMoveOld'))}</h3><div class="list">${m.m.map((id, i) => frMoveRow(run, id, `data-act="frforget" data-i="${i}"`, 'button')).join('')}</div>
     <div class="pad frgo"><button class="btn sec" data-act="frnomove">${esc(t('frMoveNo', moveName(q.mv)))}</button></div>`;
   Object.assign(v.acts, {
-    frforget: (b) => { const old = m.m[+b.dataset.i]; m.m[+b.dataset.i] = q.mv; run.queue.shift(); sfx('up'); frPickup(v, '', t('frLearned', monName(m.pid), moveName(q.mv), moveName(old))); frGo(v, run); },
+    frforget: (b) => { const old = m.m[+b.dataset.i]; m.m[+b.dataset.i] = q.mv; run.queue.shift(); sfx('found'); frPickup(v, '', t('frLearned', monName(m.pid), moveName(q.mv), moveName(old))); frGo(v, run); },
     frnomove: () => { run.queue.shift(); sfx('tap'); frGo(v, run); },
     frbag: () => frBagSheet(v),
   });
@@ -748,7 +760,7 @@ function frEvoView(v, run, q, m) {
         await on.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: ms }).finished.catch(() => {});
       }
       a.style.opacity = 0; z.style.opacity = 1; z.style.filter = '';
-      sfx('up', { pan: 0 });
+      sfx('level');
       await z.animate([{ filter: white }, { filter: 'brightness(2.5)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: 700 }).finished.catch(() => {});
     } else box.innerHTML = art(to, m.shiny);
     bCry(v, to);
@@ -765,21 +777,20 @@ function frEvoView(v, run, q, m) {
     frevono: () => { if (st.evolving) return; run.queue.shift(); m.no = [...new Set([...(m.no || []), ...q.to])]; sfx('tap'); frGo(v, run); },
   });
 }
+// The team is full: whoever you touch makes room and goes into the box, or the new one does.
 function frFullView(v, run, q) {
-  const n = q.mon;
-  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'full', back: 'none', t: t('frFullT'), in: `<span class="fropp">${frArt(n.pid, n.shiny)}</span>`, line: { act: 'frout' }, exit: ['frnofull', t('frLetGo', monName(n.pid))] });
+  const n = q.mon, end = (snd) => { run.queue.shift(); sfx(snd, { pan: 0 }); frGo(v, run); };
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'full', back: 'none', t: n.egg ? t('frEgg') : monName(n.pid), sh: `${n.egg ? '' : `Lv. ${n.lv} ${frPillsOf(run, n)}`}${esc(t('frFullT'))}`, in: `<span class="fropp">${n.egg ? `<span class="frbigegg">${FR_EGG}</span>` : frArt(n.pid, n.shiny)}</span>`, line: { act: 'frout', call: 1 }, exit: ['frnofull', t('frBoxIn')] });
   Object.assign(v.acts, {
     frout: (b) => {
       const at = run.party.findIndex((m) => m.u === +b.dataset.u);
       if (at < 0) return;
-      if (run.party[at].i) run.held.push(run.party[at].i);
+      frBoxed(run).push(run.party[at]);
       run.party[at] = n;
-      run.queue.shift();
-      sfx('open');
-      frPickup(v, '', t('frJoined', monName(n.pid)));
-      frGo(v, run);
+      frPickup(v, '', t('frJoined', frName(n)));
+      end('open');
     },
-    frnofull: () => { run.queue.shift(); sfx('tap'); frGo(v, run); },
+    frnofull: () => { frBoxed(run).push(n); frPickup(v, '', t('frBoxed', frName(n))); end('recall'); },
   });
 }
 
@@ -793,12 +804,13 @@ function frCenterView(v, run) {
   const n = frRoom(run), was = new Map(run.party.map((m) => [m.u, m.hp]));
   const draw = (healed) => frStage(v, run, {
     bg: frHall(), cls: 'hall', t: t('frCenterT'),
-    in: `<span class="frnurse">${art(113)}</span>${frBubble(esc(healed ? t('frHealed') : t('frCenterQ')), 'nurse')}<span class="frtray">${run.party.filter((m) => !m.egg).map(() => itemIcon(FR_IT.ball, 28)).join('')}</span>`,
-    line: {}, exit: t('frLeaveEv'), main: healed ? null : ['frheal', t('frUseCenter')],
+    in: `<span class="frnurse">${art(113)}</span>${frBubble(esc(healed ? t('frHealed') : t('frCenterQ')), 'nurse')}<span class="frtray">${run.party.filter((m) => !m.egg).map(() => itemIcon(FR_IT.ball, 28)).join('')}</span><button class="frpc" data-act="frpc" aria-label="${esc(t('frBox'))}" data-haptic>${frPicI('pc', 2)}</button>`,
+    line: { free: 1 }, exit: t('frLeaveEv'), main: healed ? null : ['frheal', t('frUseCenter')],
   });
   draw(!!n.done);
   Object.assign(v.acts, {
     frleave: () => frLeaveRoom(v, run),
+    frpc: () => { v.state.box = 1; v.state.pick = 0; sfx('open', { pan: 0 }); frShow(v); },
     frheal: () => {
       if (n.done) return;
       frHeal(run);
@@ -834,7 +846,7 @@ function frMartView(v, run) {
       const y = shop[st.good];
       if (!y || !frBuy(run, y)) return;
       frSave(run);
-      sfx('up');
+      sfx('found');
       renderInPlace(v);
       const back = () => renderInPlace(v);
       if (y.k === 'held') frGiveSheet(v, y.i, back); else if (y.k === 'tm') frTeachSheet(v, y.mv, back);
@@ -864,7 +876,7 @@ function frEventView(v, run) {
     frdo: async () => {
       sndInit();
       if (ev.k === 'legend') { frRoom(run).foe = ev.foe; run.phase = 'foe'; sfx('start'); return frGo(v, run); }
-      if (ev.k === 'tutor') return frTeachSheet(v, ev.mv, (ok, text) => { if (ok) { ev.done = 1; ev.res = text; done('up'); } }, true);
+      if (ev.k === 'tutor') return frTeachSheet(v, ev.mv, (ok, text) => { if (ok) { ev.done = 1; ev.res = text; done('found'); } }, true);
       if (ev.k === 'trade') return frPickMon(run, t('frGive'), (m) => !m.egg, (m) => { frEventGo(run, ev, m.u); done('open'); });
       if (ev.k === 'gamble') {
         if (v.state.flip || run.money < ev.bet) return;
@@ -875,12 +887,12 @@ function frEventView(v, run) {
         sfx('throw', { pan: 0 });
         if (motionOK() && coin) await coin.animate([{ transform: 'translateY(0) rotateX(0)' }, { transform: 'translateY(-52px) rotateX(900deg)', offset: 0.5, easing: 'ease-in' }, { transform: 'translateY(0) rotateX(1800deg)' }], { duration: 900, easing: 'ease-out' }).finished.catch(() => {});
         v.state.flip = false;
-        if (v.el.isConnected && v.state.phase === 'setup') done(ev.won ? 'up' : 'down');
+        if (v.el.isConnected && v.state.phase === 'setup') done(ev.won ? 'found' : 'curse');
         return;
       }
       frEventGo(run, ev);
-      if (ev.k === 'item' || ev.k === 'egg') { sfx('up'); frLeaveRoom(v, run); return ev.k === 'egg' ? frPickup(v, t('frEgg'), X.egg) : frPickup(v, ev.n > 1 ? t('frTimes', ev.n, itemName(FR_IT[ev.it])) : itemName(FR_IT[ev.it]), t('frC')[ev.it]); }
-      done(ev.k === 'spring' ? 'heal' : ev.k === 'shrine' && !ev.good ? 'down' : 'up');
+      if (ev.k === 'item' || ev.k === 'egg') { sfx('found'); frLeaveRoom(v, run); return ev.k === 'egg' ? frPickup(v, t('frEgg'), X.egg) : frPickup(v, ev.n > 1 ? t('frTimes', ev.n, itemName(FR_IT[ev.it])) : itemName(FR_IT[ev.it]), t('frC')[ev.it]); }
+      done(ev.k === 'spring' ? 'heal' : ev.k === 'shrine' && !ev.good ? 'curse' : 'found');
     },
   });
 }
@@ -916,13 +928,13 @@ const frMonRow = (run, m, attr, sub = '') => `<button class="lrow frsheetmon" ${
 function frGiveSheet(v, i, back) {
   const run = frRun();
   if (!run || !run.held.includes(i)) return;
-  frPickMon(run, itemName(i), (m) => !m.egg, (m) => { frHold(run, m, i); frSave(run); sfx('up'); toast(t('frGave', monName(m.pid), itemName(i))); back(); }, { top: `<p class="note bnote">${esc(frItemText(i))}</p>`, sub: (m) => (m.i ? itemIcon(m.i, 30) : '') });
+  frPickMon(run, itemName(i), (m) => !m.egg, (m) => { frHold(run, m, i); frSave(run); sfx('found'); toast(t('frGave', monName(m.pid), itemName(i))); back(); }, { top: `<p class="note bnote">${esc(frItemText(i))}</p>`, sub: (m) => (m.i ? itemIcon(m.i, 30) : '') });
 }
 // teach a TM from the bag, or a tutor's move (free); back(true, text) when it was learned
 function frTeachSheet(v, mv, back, tutor) {
   const run = frRun();
   if (!run || (!tutor && !run.tms.includes(mv))) return;
-  const done = (m, text) => { if (!tutor) run.tms.splice(run.tms.indexOf(mv), 1); frSave(run); sfx('up'); toast(text, 2200); back(true, text); };
+  const done = (m, text) => { if (!tutor) run.tms.splice(run.tms.indexOf(mv), 1); frSave(run); sfx('found'); toast(text, 2200); back(true, text); };
   frPickMon(run, t('frWho'), (m) => frCanTm(run, m, mv), (m) => {
     if (m.m.length < 4) { m.m.push(mv); return done(m, t('frLearnedMv', monName(m.pid), moveName(mv))); }
     setTimeout(() => openSheet(moveName(mv), `<div class="list frnew">${frMoveRow(run, mv)}</div><h3 class="sh">${esc(t('frMoveOld'))}</h3><div class="list">${m.m.map((id, i) => frMoveRow(run, id, `data-i="${i}"`, 'button')).join('')}</div>`, (e) => {
@@ -935,11 +947,11 @@ function frTeachSheet(v, mv, back, tutor) {
     }), 270);
   }, { top: `<div class="list frnew">${frMoveRow(run, mv)}</div><p class="frgap"></p>` });
 }
-const FR_MED = ['potion', 'super', 'hyper', 'max', 'revive', 'maxrev', 'candy'];
+const FR_MED = ['potion', 'super', 'hyper', 'max', 'candy'];
 // after an item: the page behind shows it; a new move or an evolution takes over the page
 function frUsed(v, run, m, k) {
   frSave(run);
-  sfx(k === 'candy' ? 'up' : 'heal', { pan: 0 });
+  sfx(k === 'candy' ? 'level' : 'heal', { pan: 0 });
   toast(k === 'candy' ? t('frGrew', monName(m.pid), m.lv) : t('frHealedMon', monName(m.pid)));
   if (run.queue.length) { closeSheet(); frShow(v); return true; }
   renderInPlace(v);
@@ -1004,17 +1016,14 @@ function frMemberSheet(v, u) {
     <div class="frmvs">${m.m.map((id) => `<span style="${tvars(frMove(R, id).type || 0)}">${esc(moveName(id))}</span>`).join('')}</div>
     <div class="frstat6">${st.map((x, i) => `<span><small>${esc(t('statsShort')[i])}</small><b>${x}</b></span>`).join('')}</div>
     <div class="list frtopgap">${(m.b || []).map((id) => { const x = frBoonInfo(run, id); return `<div class="lrow">${frOrb(x, 'sm')}<span class="grow">${esc(x.ti)}<small>${esc(x.sub)}</small></span></div>`; }).join('')}${frAbOf(m) && !(m.b || []).includes(`a${frAbOf(m)}`) ? `<div class="lrow"><span class="grow">${esc(abilName(frAbOf(m)))}</span></div>` : ''}${m.i ? `<div class="lrow">${itemIcon(m.i, 32)}<span class="grow">${esc(itemName(m.i))}</span>${over || busy ? '' : `<button class="fruse" data-off="1">${esc(t('frTakeOff'))}</button>`}</div>` : ''}</div>
-    ${over || busy ? '' : `<div class="pad frgo">${m.hp > 0 && alive[0] !== m ? `<button class="btn sec" data-front="1">${esc(t('frFirst'))}</button>` : ''}${(m.hp <= 0 || alive.length > 1) && run.party.length > 1 ? `<button class="linkbtn frquit frrel" data-rel="1">${esc(t('frRelease'))}</button>` : ''}</div>`}`;
-  let sure = false;
+    ${over || busy ? '' : `<div class="pad frgo">${m.hp > 0 && alive[0] !== m ? `<button class="btn sec" data-front="1">${esc(t('frFirst'))}</button>` : ''}</div>`}`;
   openSheet(monName(m.pid), html, (e) => {
-    const b = e.target.closest('[data-use],[data-front],[data-rel],[data-off]');
+    const b = e.target.closest('[data-use],[data-front],[data-off]');
     if (!b) return;
     if (b.dataset.use) { const k = b.dataset.use; if (frUse(run, m, k) && !frUsed(v, run, m, k)) { const y = $('#sheetBody').scrollTop; frMemberSheet(v, u); $('#sheetBody').scrollTop = y; } return; }
     if (b.dataset.off) { run.held.push(m.i); m.i = 0; frSave(run); sfx('tap'); renderInPlace(v); frMemberSheet(v, u); return; }
-    if (b.dataset.rel && !sure) { sure = true; b.classList.add('danger'); b.textContent = t('frReleaseSure', monName(m.pid)); return; }
     closeSheet();
-    if (b.dataset.rel) { if (m.i) run.held.push(m.i); run.party = run.party.filter((x) => x.u !== u); }
-    else run.party = [m, ...run.party.filter((x) => x !== m)];
+    run.party = [m, ...run.party.filter((x) => x !== m)];
     frSave(run);
     sfx('tap');
     renderInPlace(v);

@@ -3,8 +3,9 @@
    (Route 1, Viridian Forest...) with a small map of rooms to choose from: wild Pokémon of those places at their
    levels, trainers, the rival and villain battles of that stretch, mystery events, Poké Marts and Pokémon Centers.
    The floor ends with its Gym Leader and their real team; the last floor is the Elite Four and the Champion.
-   Experience, evolutions and new moves work like in the games, damage stays from one battle to the next, and one
-   lost battle ends the run. After trainer battles you pick one of three rewards; wild Pokémon can be caught.
+   Evolutions and new moves work like in the games, damage stays from one battle to the next, whoever faints is gone for
+   good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
+   else is in the box.
    Ideas from PokéRogue (no healing between battles, catching, stacking rewards), Slay the Spire (a map of rooms,
    ascension ranks) and the Battle Factory. */
 // g: the game (story, places, teams, rules), max: highest species number in that generation, ace: region tile
@@ -19,22 +20,21 @@ const FR_REGIONS = [
   { k: 'paldea', n: 'Paldea', g: 'sv', gen: 9, max: 1025, ace: 970 },
 ];
 const frRegion = (k) => FR_REGIONS.find((r) => r.k === k) || FR_REGIONS[0];
-// ranks: stronger trainers, smarter trainers, less healing; above Normal whoever faints is gone for good
-const frPerma = (run) => run.rank > 0;
+// ranks: stronger trainers, smarter trainers, less healing
 const FR_RANK_LV = [0, 1, 2, 4], FR_HEAL = [1, 1, 0.5, 0.25];
 const frSmart = (run, kind) => (kind === 'boss' ? run.rank > 0 || run.floor >= 4 : kind === 'elite' ? run.rank > 0 : kind === 'trainer' && run.rank > 1);
-const FR_FLOORS = 9, FR_PARTY = 6, FR_EXP = 3, FR_BEHIND = 8, FR_START_LV = 5, FR_FLEE = 0.35, FR_WEAK = 35, FR_SHINY = 1 / 64;
+const FR_FLOORS = 9, FR_START_LV = 5, FR_FLEE = 0.35, FR_WEAK = 35, FR_SHINY = 1 / 64;
 // the ways of meeting wild Pokémon that are open from the start (no Surf, no Good Rod, no gifts or legends)
 const FR_WILD = new Set([1, 2, 8, 9, 10, 14, 15, 16, 17, 38, 44, 56, 57, 63, 64, 65, 66, 900]);
 // items: ids in the items list
-const FR_IT = { ball: 4, great: 3, ultra: 2, master: 1, potion: 17, super: 26, hyper: 25, max: 24, revive: 28, maxrev: 29, candy: 50 };
+const FR_IT = { ball: 4, great: 3, ultra: 2, master: 1, potion: 17, super: 26, hyper: 25, max: 24, candy: 50 };
 const FR_HEALS = { potion: 20, super: 50, hyper: 200, max: 9999 }; // HP a potion gives back
 const FR_BALL = { ball: 1, great: 1.5, ultra: 2, master: 255 };
-const FR_PRICE = { ball: 200, great: 600, ultra: 1000, potion: 300, super: 700, hyper: 1200, max: 2500, revive: 1500 };
+const FR_PRICE = { ball: 200, great: 600, ultra: 1000, potion: 300, super: 700, hyper: 1200, max: 2500 };
 // how many of each a Poké Mart has, floor by floor: few at the start, full shelves before the League
 const FR_STOCK = {
-  potion: [4, 3, 0, 0, 0, 0, 0, 0, 0], super: [0, 3, 5, 6, 5, 4, 3, 0, 0], hyper: [0, 0, 0, 0, 2, 4, 5, 7, 8], max: [0, 0, 0, 0, 0, 0, 1, 2, 4],
-  revive: [1, 1, 1, 2, 2, 2, 3, 3, 5], candy: [1, 1, 1, 1, 1, 1, 2, 2, 3], tm: [1, 1, 1, 2, 2, 2, 2, 3, 3], held: [1, 1, 1, 2, 2, 2, 3, 3, 3],
+  potion: [3, 2, 0, 0, 0, 0, 0, 0, 0], super: [0, 3, 4, 4, 3, 2, 2, 0, 0], hyper: [0, 0, 0, 1, 2, 3, 3, 4, 5], max: [0, 0, 0, 0, 0, 0, 0, 1, 2],
+  tm: [1, 1, 1, 1, 1, 1, 2, 2, 2], held: [0, 0, 1, 1, 1, 1, 1, 2, 2],
 };
 // run-long charms: the relics of this roguelike, each at most once
 const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94 };
@@ -47,8 +47,31 @@ const FR_TYPE_IT = { 1: 228, 2: 218, 3: 221, 4: 222, 5: 214, 6: 215, 7: 199, 8: 
 const frRun = () => { const r = store.get('fr.run', null); return r && r.v === 2 ? r : null; };
 const frSave = (run) => store.set('fr.run', run);
 const frMeta = () => Object.assign({ rank: 0, best: {}, clear: {}, hof: [], runs: 0, wins: 0 }, store.get('fr.meta', {}));
-const frMem = (run, u) => run.party.find((m) => m.u === u);
+const frMem = (run, u) => run.party.find((m) => m.u === u) || frBoxed(run).find((m) => m.u === u);
 const frAlive = (run) => run.party.filter((m) => m.hp > 0 && !m.egg);
+// The team is as large as the one that waits at the end of the floor. Everybody else is in the box.
+const frCap = (run) => Math.max(1, Math.min(6, bossTeam(frBoss(frRegion(run.r), frFloor(run).boss), frStarterKey(run)).length));
+const frRoomFor = (run) => run.party.length < frCap(run);
+// somebody new: straight into the team while there is room, else you are asked who goes into the box
+const frJoin = (run, m) => { if (frRoomFor(run)) run.party.push(m); else run.queue.push({ k: 'full', mon: m }); };
+const frBoxed = (run) => run.box || (run.box = []);
+// Changing the team takes a Pokémon Center, or the first room of a floor before you set off. Out on the road you can only
+// call somebody for an empty place.
+const frCanSwap = (run) => (run.map.nodes[run.map.at] || {}).k === 'center' || (run.map.at === 0 && run.map.nodes.filter((n) => n.v).length <= 1);
+// off onto the floor; whoever is one too many has to stay in the box first
+const frSetOff = (run) => { run.phase = run.party.length > frCap(run) ? 'box' : 'map'; };
+function frFromBox(run, u) {
+  const i = frBoxed(run).findIndex((m) => m.u === u);
+  if (i < 0 || !frRoomFor(run)) return false;
+  run.party.push(...run.box.splice(i, 1));
+  return true;
+}
+function frToBox(run, u) {
+  const i = run.party.findIndex((m) => m.u === u), m = run.party[i];
+  if (!m || (!m.egg && frAlive(run).length < 2 && m.hp > 0)) return false; // somebody has to walk
+  run.box.push(...run.party.splice(i, 1));
+  return true;
+}
 const frRand = (a) => a[Math.floor(Math.random() * a.length)];
 const frInt = (a, z) => a + Math.floor(Math.random() * (z - a + 1));
 const frShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -139,8 +162,6 @@ function frMaxHp(run, m) {
   if (m.pid === 292) return 1;
   return Math.max(1, Math.floor((frMul(m).hp || 1) * (Math.floor(((2 * b + (m.iv ? m.iv[0] : 15) + (gen >= 3 ? FR_EV / 4 : 0)) * m.lv) / 100) + m.lv + 10)));
 }
-// experience from beating a Pokémon (Generation 5 formula), times FR_EXP since a run has fewer battles than a journey
-const frExpFor = (b, L, Lp, trainer) => Math.floor(((b * L) / 5) * Math.pow((2 * L + 10) / (L + Lp + 10), 2.5) + 1) * (trainer ? 1.5 : 1);
 // evolutions a Pokémon can make at its level: level ones at their level, everything else (stones, trade, friendship) at 32
 function frEvos(R, pid, lv) {
   return (EVO_FROM.get(pid) || []).filter(([to]) => MON.has(to) && MON.get(to).sid <= R.max && (to < 10000 || pid > 10000)).map(([to, ms]) => {
@@ -153,31 +174,33 @@ function frGrown(R, pid, lv) {
   for (let k = 0; k < 2; k++) { const e = frEvos(R, pid, lv); if (!e.length) break; pid = frRand(e)[0]; }
   return pid;
 }
-// Give experience to everyone who can still fight; level-ups queue their new moves and evolutions.
-// Returns [[u, from, to]] for the levels gained.
-// How far the floor has made you by now: from the last Gym Leader's level to this one's, room by room. Everyone is
-// pulled to that level: behind it you learn much faster, so a floor of shops, events and Centers does not leave you too
-// weak; past it hardly at all. Whoever clears a whole floor is ready for its Gym Leader, not stronger than them.
-function frGoal(run) {
-  const top = frFloor(run).top, from = run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top : FR_START_LV, N = run.map ? run.map.nodes : [];
-  const k = Math.min(1, N.filter((n) => n.v).length / Math.max(1, N.length - 2));
-  return from + (top - from) * k + (run.floor ? 0.7 : 2) + frLvAdd(run) / 2; // a lone starter gets a little room
-}
-function frPace(run, lv, m) {
-  const top = frFloor(run).top, from = run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top : FR_START_LV, d = frGoal(run) - lv;
-  if (m && frB(m, 'limitless') && d < 0) return 1;
-  return d >= 0 ? 1 + FR_BEHIND * (d / top) * Math.max(1, (top - from) / 9) : Math.max(0.01, 0.2 ** -d);
-}
-function frGrant(run, foes, trainer) {
-  const boost = run.charms && run.charms.includes('egg') ? 1.5 : 1, lv = [];
+// Experience. The level of whoever waits at the end of the floor is a soft wall: a battle closes a part of the way there, so
+// the nearer you are, the less you learn from it. Somebody who fought every battle of the floor ends up just below it.
+// Whoever only watched gets FR_WATCH of that. FR_LEFT: the part of the way that is left then.
+const FR_LEFT = 0.03, FR_WATCH = 0.5, FR_WORTH = { wild: 1, meet: 1, alpha: 2, trainer: 1.6, elite: 2.2, boss: 1.5 };
+const frTopLv = (run) => Math.min(100, frFloor(run).top + frLvAdd(run));
+// a level with its fraction, and the experience that belongs to it
+const frFine = (m) => { const g = frGrowth(m.pid), a = frExpAt(g, m.lv), z = frExpAt(g, m.lv + 1); return m.lv + Math.max(0, Math.min(0.999, (m.exp - a) / Math.max(1, z - a))); };
+const frFineExp = (pid, x) => { const g = frGrowth(pid), n = Math.floor(x), a = frExpAt(g, n); return Math.ceil(a + (frExpAt(g, n + 1) - a) * (x - n)); };
+// used: who was on the field. Level-ups queue their new moves and evolutions. Returns [[u, from, to]] for the levels gained.
+function frGrant(run, kind, used) {
+  const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), 0), step = (Math.log(1 / FR_LEFT) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
+  const top = frTopLv(run), boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
   for (const m of frAlive(run)) {
-    const from = m.lv, rate = frLearnRate(run, m);
-    for (const f of foes) { const lv = frLevelOf(m.pid, m.exp); m.exp += Math.floor(FR_EXP * boost * rate * frPace(run, lv, m) * (f.b ? 1.5 : 1) * frExpFor(MON.get(f.pid).exp || 60, f.lv, lv, trainer)); }
-    m.exp = Math.min(m.exp, frExpAt(frGrowth(m.pid), 100));
-    m.lv = frLevelOf(m.pid, m.exp);
+    const from = m.lv, x = frFine(m), rate = boost * frLearnRate(run, m) * (used.has(m.u) ? 1 : FR_WATCH), gap = Math.max(frB(m, 'limitless') ? 1.2 : 0, top + 1 - x);
+    const y = Math.min(100, x + gap * (1 - Math.exp(-step * rate)) + 0.04 * rate);
+    m.exp = Math.max(m.exp, frFineExp(m.pid, y));
+    m.lv = Math.max(from, frLevelOf(m.pid, m.exp));
     if (m.lv > from) { lv.push([m.u, from, m.lv]); m.no = []; frLevelUp(run, m, from); }
   }
   return lv;
+}
+// who was on the field in this battle, as [Pokémon, level] of the log
+function frSaw(st, items) { for (const x of items) if (['switch', 'drag', 'replace'].includes(x.k) && String(x.a[0]).startsWith('p1')) (st.saw = st.saw || {})[`${bid(String(x.a[1]).split(',')[0])}.${(String(x.a[1]).match(/, L(\d+)/) || [])[1] || 100}`] = 1; }
+function frFought(st, fought) {
+  const ids = (st.names && st.names.p1) || [], saw = Object.keys(st.saw || {}), used = new Set();
+  fought.forEach((m, i) => { if (saw.some((k) => { const [id, lv] = k.split('.'); return +lv === m.lv && (id === ids[i] || (ids[i] || '').startsWith(id) || id.startsWith(ids[i] || '-')); })) used.add(m.u); });
+  return used;
 }
 function frLevelUp(run, m, from) {
   const R = frRegion(run.r);
@@ -259,7 +282,7 @@ const FR_CLASSES = [
 ];
 // a trainer: one to three Pokémon of these places, a little stronger than the wild ones and grown for their level
 function frTrainer(run, i) {
-  const R = frRegion(run.r), F = frFloor(run), pool = frRowPool(run, i), n = run.floor < 2 ? 2 : run.floor < 5 ? frInt(2, 3) : 3;
+  const R = frRegion(run.r), F = frFloor(run), pool = frRowPool(run, i), n = Math.min(frCap(run), run.floor < 1 ? 1 : run.floor < 5 ? 2 : frInt(2, 3));
   const lv = Math.min(F.top - 1, Math.max(Math.round(frRoomLv(run, i)) + frInt(0, 1), pool[0][4] + 1)) + frLvAdd(run);
   const likes = (c) => (c[0].length ? pool.filter((r) => rcTypes(r[0], R.gen).some((x) => c[0].includes(x))) : pool);
   const fits = FR_CLASSES.map((c, k) => [k, c]).filter(([, c]) => run.floor >= c[1] && run.floor <= c[2] && new Set(likes(c).map((r) => r[0])).size >= (c[0].length ? 2 : 1));
@@ -283,26 +306,29 @@ function frLift(run, team, b) {
   return Math.max(run.floor ? 0 : -5, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
 }
 function frBossTeam(run, b) {
-  // where yours is still two or three strong, a rival or villain does not send out everything they have
-  const all = bossTeam(b, frStarterKey(run)), most = ['gym', 'e4', 'champ'].includes(b.c) ? 6 : [2, 3][run.floor] || 6, cut = all.map((p) => p[1]).sort((x, y) => y - x)[most - 1] || 0;
+  // a rival or villain sends out no more than you may have at your side
+  const all = bossTeam(b, frStarterKey(run)), most = ['gym', 'e4', 'champ'].includes(b.c) ? 6 : frCap(run), cut = all.map((p) => p[1]).sort((x, y) => y - x)[most - 1] || 0;
   let left = most;
   const story = all.length > most ? all.filter((p) => p[1] >= cut && left-- > 0) : all, up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
   for (const [i, id] of frAura(run, b, team)) if (team[i]) (team[i].b = team[i].b || []).push(id);
   return team;
 }
-// Yours are not the only ones with boons: from the second floor on the strongest Pokémon of the big trainers carry some
+// Yours are not the only ones with boons: from the fourth floor on the strongest Pokémon of the big trainers carry some
 // too, more of them further up. They are set once per floor, so you can see them coming.
 function frAura(run, b, team) {
   const A = run.aura || (run.aura = {}), key = `${run.floor}.${b.id}`;
   if (A[key]) return A[key];
-  const f = run.floor, big = b.c === 'champ' ? 2 : b.c === 'e4' ? 1 : b.c === 'gym' ? (f < 1 ? 0 : f < 3 ? 1 : f < 6 ? 2 : 3) : f < 2 ? 0 : f < 5 ? 1 : 2, n = Math.max(0, big + (run.rank > 1 && f > 0 ? 1 : 0));
-  const pool = [...Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].mul && FR_POWERS[k].t === 1), 'whole', 'berserk', ...(f > 5 ? ['whole', 'turtle', 'colossus'] : [])];
+  const f = run.floor, big = b.c === 'champ' ? 1 : b.c === 'e4' ? 0.5 : b.c === 'gym' ? (f < 3 ? 0 : f < 6 ? 0.5 : 1) : f < 5 ? 0 : 0.5, n = Math.floor(big + [0.5, 1, 1.5, 2][run.rank] * (f > 0 && big ? 1 : 0));
+  const pool = [...Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].mul && FR_POWERS[k].t === 1), 'whole', 'berserk', ...(f > 5 ? ['whole', 'turtle'] : [])];
   const order = team.map((x, i) => i).sort((x, y) => team[y].lv - team[x].lv || y - x), out = [];
   for (let k = 0; k < n; k++) out.push([order[k % order.length], frRand(pool.filter((id) => !out.some((o) => o[1] === id)))]);
   return (A[key] = out);
 }
 // how well the foes are trained: a little at first, as well as yours near the top
-const frFoeEv = (run, kind) => Math.round(Math.min(1, run.floor / 5) * FR_EV * (kind === 'boss' ? 1 : kind === 'elite' ? 0.8 : 0.6));
+const frFoeEv = (run, kind) => Math.round(Math.min(1, run.floor / (run.rank ? 5 : 8)) * FR_EV * (kind === 'boss' ? 1 : kind === 'elite' ? 0.8 : 0.6));
+// how hard they hit: a little less on Normal, so that one bad turn does not cost you somebody
+const FR_HIT_K = [0.85, 0.95, 1, 1.05];
+const frFoeIv = (run) => Math.min(31, [4, 10, 16, 20][run.rank] + 2 * run.floor);
 // a wild Pokémon, with everything that stays its own when you catch it
 function frWildFoe(run, x, extra) {
   const m = frMon(run, x.pid, x.lv, 'wild');
@@ -323,9 +349,9 @@ function frEnter(run, i) {
   run.map.at = i;
   run.node = i;
   // a room where nothing is left to do
-  if (n.done || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
+  if ((n.done && !(n.k === 'center' && frBoxed(run).length)) || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
   n.v = 1;
-  if (n.k === 'secret') { n.done = 1; run.big = true; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
+  if (n.k === 'secret') { n.done = 1; run.big = 2; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
   run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.k === 'meet' ? 'meet' : n.sp ? 'special' : 'foe';
 }
 function frEnterBoss(run) {
@@ -359,11 +385,11 @@ function frEvent(run) {
   const f = run.floor, R = frRegion(run.r), d = FR_GD[R.g], seen = run.evs || (run.evs = []);
   // an event you had lately comes up less often
   const w = (k, x) => [k, x * (seen.slice(-3).includes(k) ? 0.2 : 1)];
-  const k = frWeighted([w('item', 4), w('spring', 2), w('gamble', 2), w('tutor', 2), w('trade', 2), w('egg', run.party.length < FR_PARTY && f < 7 ? 2 : 0), w('shrine', 2), w('legend', f >= 2 ? 0.8 : 0)].filter((x) => x[1] > 0));
+  const k = frWeighted([w('item', 4), w('spring', 2), w('gamble', 2), w('tutor', 2), w('trade', 2), w('egg', frRoomFor(run) && f < 7 ? 1.5 : 0), w('shrine', 2), w('legend', f >= 2 ? 0.8 : 0)].filter((x) => x[1] > 0));
   const ev = { k };
   if (k === 'item') {
-    ev.it = frWeighted([['ball', f < 4 ? 3 : 0], ['great', f >= 2 ? 3 : 0], ['ultra', f >= 4 ? 3 : 0], ['potion', f < 3 ? 3 : 0], ['super', f >= 2 ? 3 : 0], ['hyper', f >= 5 ? 2 : 0], ['revive', frPerma(run) ? 0 : 2], ['candy', 2]].filter((x) => x[1] > 0));
-    ev.n = { ball: 1, great: 1, ultra: 1, potion: 2, super: 2, hyper: 2 }[ev.it] || 1;
+    ev.it = frWeighted([['ball', f < 4 ? 3 : 0], ['great', f >= 2 ? 3 : 0], ['ultra', f >= 4 ? 3 : 0], ['potion', f < 3 ? 3 : 0], ['super', f >= 2 ? 3 : 0], ['hyper', f >= 5 ? 2 : 0], ['candy', 0.25]].filter((x) => x[1] > 0));
+    ev.n = { potion: 2 }[ev.it] || 1;
   }
   if (k === 'gamble') Object.assign(ev, { bet: 200 + 150 * f, n: 3 });
   if (k === 'tutor') { const tm = frTmFor(run); if (!tm) return frEvent(run); ev.mv = tm; }
@@ -409,12 +435,25 @@ function frEventGo(run, ev, arg) {
   }
   if (ev.k === 'shrine') {
     ev.good = Math.random() < 0.6;
-    if (ev.good) { run.big = true; run.cards = frCards(run, true); run.after = null; }
+    if (ev.good) { run.big = 1; run.cards = frCards(run, 1); run.after = null; }
     else frAlive(run).forEach((m) => { m.hp = Math.max(0.05, m.hp - 0.3); });
     ev.done = 1;
   }
 }
 const frCanTm = (run, m, id) => { const d = FR_GD[frRegion(run.r).g], row = d.learn[m.pid] || (m.pid && d.learn[SP[MON.get(m.pid).sid].forms[0]]); return !m.egg && !!(row && row[1] && row[1].includes(id)) && !m.m.includes(id); };
+// Can this Pokémon learn a move at all in the region's game: by level, TM, egg or tutor, itself or as what it evolved from?
+function frCanLearn(run, m, id) {
+  if (m.egg || m.m.includes(id)) return false;
+  const d = FR_GD[frRegion(run.r).g];
+  for (let pid = m.pid, k = 0; pid && k < 4; k++) {
+    const row = d.learn[pid] || d.learn[SP[MON.get(pid).sid].forms[0]];
+    if (row && ((row[0] || []).some((x) => x[1] === id) || [1, 2, 3, 4].some((i) => (row[i] || []).includes(id)))) return true;
+    const e = EVO_TO.get(pid);
+    pid = e ? (Array.isArray(e) ? (Array.isArray(e[0]) ? e[0][0] : e[0]) : e) : 0;
+    if (pid && !MON.has(pid)) break;
+  }
+  return false;
+}
 // a TM from the region's game that someone in the party can learn; stronger moves come on later floors
 function frTmFor(run, not = []) {
   const f = run.floor, R = frRegion(run.r), tms = Object.keys(FR_GD[R.g].tm || {}).map(Number).filter((id) => MOVE.has(id) && !not.includes(id) && !run.tms.includes(id));
@@ -433,12 +472,10 @@ const frGain = (run, k, n = 1) => { run.bag[k] = (run.bag[k] || 0) + n; };
 const frHas = (run, k) => (run.bag[k] || 0) > 0;
 function frSpend(run, k) { if (!frHas(run, k)) return false; if (!--run.bag[k]) delete run.bag[k]; return true; }
 // can this item do something for this Pokémon?
-const frUsable = (m, k) => !m.egg && (FR_HEALS[k] ? m.hp > 0 && m.hp < 1 : k === 'revive' || k === 'maxrev' ? m.hp <= 0 : k === 'candy' ? m.lv < 100 : false);
+const frUsable = (m, k) => !m.egg && (FR_HEALS[k] ? m.hp > 0 && m.hp < 1 : k === 'candy' ? m.lv < 100 : false);
 function frUse(run, m, k) {
   if (!frUsable(m, k) || !frSpend(run, k)) return false;
   if (FR_HEALS[k]) m.hp = Math.min(1, m.hp + (FR_HEALS[k] / frMaxHp(run, m)) * (run.sign === 'drought' ? 0.5 : 1) * (frB(m, 'xstomach') ? 0.5 : 1));
-  if (k === 'revive') m.hp = 0.5;
-  if (k === 'maxrev') m.hp = 1;
   if (k === 'candy') { const from = m.lv; m.lv++; m.exp = Math.max(m.exp, frExpAt(frGrowth(m.pid), m.lv)); m.no = []; run.learned = []; frLevelUp(run, m, from); }
   return true;
 }
@@ -449,13 +486,12 @@ function frHold(run, m, i) {
   if (m.i) run.held.push(m.i);
   m.i = i;
 }
-// the Center, and the night before a new floor: everyone gets HP back, fainted ones too; higher ranks heal less
+// the Center, and the night before a new floor: everyone gets HP back; higher ranks heal less
 function frHeal(run, k = FR_HEAL[run.rank]) { run.party.forEach((m) => { if (!m.egg) m.hp = Math.min(1, m.hp + k * (run.sign === 'hush' ? 0.5 : 1) * (frB(m, 'xshun') ? 0.5 : 1)); }); }
 
-// whoever fainted in a battle that is over: on Normal they wait for a Revive or a Center, on higher ranks they leave
-// the team for good and only their item stays
+// whoever fainted in a battle that is over leaves the team for good; only their item stays
 function frBury(run) {
-  const gone = frPerma(run) ? run.party.filter((m) => !m.egg && m.hp <= 0) : [];
+  const gone = run.party.filter((m) => !m.egg && m.hp <= 0);
   if (!gone.length) return gone;
   gone.forEach((m) => { if (m.i) run.held.push(m.i); });
   run.party = run.party.filter((m) => !gone.includes(m));
@@ -467,12 +503,10 @@ function frBury(run) {
 // what is on the shelves, once per Mart: nothing is filled up again
 function frShop(run) {
   const f = run.floor, out = [], tms = [], held = [], S = (k) => FR_STOCK[k][f];
-  // where nobody can be revived there is more medicine instead
-  const more = frPerma(run) ? S('revive') : 0, med = S('hyper') ? 'hyper' : S('super') ? 'super' : 'potion';
-  for (const k of ['potion', 'super', 'hyper', 'max', 'revive']) { const n = k === 'revive' && more ? 0 : S(k) + (k === med ? more : 0); if (n) out.push({ k, n }); }
+  for (const k of ['potion', 'super', 'hyper', 'max']) if (S(k)) out.push({ k, n: S(k) });
   for (let i = 0; i < S('tm'); i++) { const mv = frTmFor(run, tms); if (!mv) break; tms.push(mv); out.push({ k: 'tm', mv, n: 1, p: 1500 + 300 * f }); }
   for (let i = 0; i < S('held'); i++) { const l = frHeldPool(run).filter((x) => !held.includes(x)); if (!l.length) break; const id = frRand(l); held.push(id); out.push({ k: 'held', i: id, n: 1, p: 2500 + 300 * f }); }
-  out.push({ k: 'candy', n: S('candy'), p: 1500 + 500 * f });
+  if (Math.random() < 0.08) out.push({ k: 'candy', n: 1, p: 2500 + 800 * f }); // hardly ever
   const k = (run.sign === 'greed' ? 2 : run.sign === 'sale' ? 0.5 : 1) * (frAny(run, 'merchant') ? 0.75 : 1);
   return out.map((x) => ({ ...x, p: Math.round(((x.p || FR_PRICE[x.k]) * k) / 10) * 10 }));
 }
@@ -495,15 +529,14 @@ function frTypeItem(run) {
   const l = [...ty].map((x) => FR_TYPE_IT[x]).filter((id) => id && !have.has(id));
   return l.length ? frRand(l) : 0;
 }
-// After a trainer: three small rewards (balls, potions, a candy, money). After a rival, villain or boss: three big
-// ones (held items, TMs, Rare Candies, charms that last the whole run).
+// One of three: small things after a rival or villain (1), something that lasts after a Gym Leader (2). Trainers only pay.
 function frCards(run, big) {
-  const f = run.floor, down = run.party.some((m) => m.hp <= 0 && !m.egg), hurt = frAlive(run).some((m) => m.hp < 0.7);
-  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k)), ti = frTypeItem(run);
-  const pool = big ? [
-    ['held', 4], ['tm', frTmFor(run) ? 3 : 0], ['candy3', 3], ['maxrev', frPerma(run) ? 0 : down ? 2 : 0.7], ['charm', charms.length ? 2.5 : 0], ['boon', 2.5], ['money', 1], ['master', f >= 3 ? 0.35 : 0],
+  const f = run.floor, hurt = frAlive(run).some((m) => m.hp < 0.7);
+  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k)), ti = frTypeItem(run), tm = frTmFor(run);
+  const pool = big > 1 ? [
+    ['held', 3], ['tm', tm ? 3 : 0], ['charm', charms.length ? 1.5 : 0], ['boon', 2], ['money', 1.5], ['potions', 1.5], ['candy', 0.12], ['master', f >= 3 ? 0.2 : 0],
   ] : [
-    ['balls', 1.2], ['potions', hurt ? 4 : 2], ['revive', frPerma(run) ? 0 : down ? 4 : 1], ['candy', 2], ['money', 2], ['type', ti ? 1.5 : 0],
+    ['type', ti ? 0.7 : 0], ['tm', tm ? 0.8 : 0], ['potions', hurt ? 5 : 3.5], ['balls', 1.5], ['money', 4], ['held', f > 1 ? 0.25 : 0], ['boon', 0.12], ['candy', 0.04],
   ];
   const out = [], used = new Set();
   const n = 3 + (frAny(run, 'lucky') ? 1 : 0) + (['plenty', 'blind', 'blood'].includes(run.sign) ? 1 : 0);
@@ -513,25 +546,12 @@ function frCards(run, big) {
     if (k === 'held') out.push({ k, i: frRand(frHeldPool(run)) });
     else if (k === 'boon') out.push({ k, id: frRollBoon(run) });
     else if (k === 'type') out.push({ k: 'held', i: ti });
-    else if (k === 'tm') out.push({ k, mv: frTmFor(run) });
+    else if (k === 'tm') out.push({ k, mv: tm });
     else if (k === 'charm') out.push({ k, c: frRand(charms) });
     else if (k === 'balls') out.push({ k: 'bag', it: f >= 4 ? 'ultra' : f >= 2 ? 'great' : 'ball', n: 1 });
-    else if (k === 'potions') out.push({ k: 'bag', it: f >= 5 ? 'hyper' : f >= 1 ? 'super' : 'potion', n: 2 });
-    else if (k === 'money') out.push({ k, n: Math.round(((big ? 1500 : 500) + (big ? 400 : 200) * f) / 50) * 50 });
-    else if (k === 'candy3') out.push({ k: 'bag', it: 'candy', n: 2 });
+    else if (k === 'potions') out.push({ k: 'bag', it: f >= 5 ? 'hyper' : f >= 1 ? 'super' : 'potion', n: big > 1 ? 2 : 1 });
+    else if (k === 'money') out.push({ k, n: Math.round(((big > 1 ? 1200 : 500) + (big > 1 ? 300 : 150) * f) / 50) * 50 });
     else out.push({ k: 'bag', it: k, n: 1 });
-  }
-  return out;
-}
-// The Professor's gift at the start of a run: one of three, so every run begins differently.
-function frGifts(run) {
-  const R = frRegion(run.r), d = FR_GD[R.g], sids = new Set((STARTERS[R.g] || []).map((p) => MON.get(p).sid));
-  // a second Pokémon: something small from anywhere in the region that is not a starter
-  const pals = [...new Set((d.enc || []).filter((x) => FR_WILD.has(x[3])).map((x) => x[0]))].filter((p) => { const m = MON.get(p); return m && m.sid <= R.max && !EVO_TO.has(p) && EVO_FROM.has(p) && !sids.has(m.sid) && !(SP[m.sid].flags & 3) && frMovesAt(R, p, FR_START_LV).some((id) => (MOVE.get(id) || {}).power); });
-  const pool = [['pal', pals.length ? 3 : 0], ['boon', 3], ['candy', 2.5], ['held', 2], ['charm', 2], ['balls', 1], ['money', 1.5]].filter((x) => x[1] > 0), out = [];
-  while (out.length < 3) {
-    const k = frWeighted(pool.filter((x) => !out.some((c) => c.id === x[0])));
-    out.push({ id: k, ...{ pal: () => ({ k: 'pal', pid: frRand(pals) }), boon: () => ({ k: 'boon', id: frRollBoon(run) }), candy: () => ({ k: 'bag', it: 'candy', n: 4 }), held: () => ({ k: 'held', i: frRand(frHeldPool(run)) }), charm: () => ({ k: 'charm', c: frRand(Object.keys(FR_CHARMS)) }), balls: () => ({ k: 'bag', it: 'ultra', n: 3 }), money: () => ({ k: 'money', n: 4000 }) }[k]() });
   }
   return out;
 }
@@ -552,22 +572,21 @@ function frTakeCard(run, c) {
   if (c.k === 'held') run.held.push(c.i);
   if (c.k === 'tm') run.tms.push(c.mv);
   if (c.k === 'boon') run.orbs.push(c.id);
-  if (c.k === 'pal') run.party.push(frMon(run, c.pid, FR_START_LV, 'gift'));
   run.cards = null;
   run.rerolls = 0;
 }
 
 /* ---------------- catching ---------------- */
-// the chance of a ball: weakened after a battle, at full HP when thrown right away
-// what a wild Pokémon leaves behind, now and then
+// what a wild Pokémon or a trainer leaves behind, now and then
 function frDrop(run) {
-  if (Math.random() > 0.34) return null;
-  const f = run.floor, k = frWeighted([['med', 5], ['money', 4], ['ball', 2], ['candy', 0.8]]);
+  if (Math.random() > 0.16) return null;
+  const f = run.floor, k = frWeighted([['med', 5], ['money', 4], ['ball', 2], ['candy', 0.06]]);
   if (k === 'money') { const n = Math.round((150 + 120 * f) / 10) * 10; run.money += n; return { k: 'money', n }; }
   const it = k === 'med' ? (f >= 5 ? 'hyper' : f >= 1 ? 'super' : 'potion') : k === 'ball' ? (f >= 5 ? 'ultra' : f >= 2 ? 'great' : 'ball') : k;
   frGain(run, it, 1);
   return { k: 'bag', it, n: 1 };
 }
+// the chance of a ball: weakened after a battle, at full HP when thrown right away
 function frCatchP(run, c, ball) {
   if (c.friend) return FR_FRIEND_P;
   const rate = SP[MON.get(c.pid).sid].capture || 45, max = 100;
@@ -584,7 +603,7 @@ function frThrow(run, c, ball) {
   const ok = shakes === 4, fled = !ok && !c.legend && !c.friend && Math.random() < FR_FLEE;
   if (ok) {
     run.st.caught++;
-    const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.hp || (c.full || c.friend ? 1 : 0.5) }), join = (x) => { if (run.party.length < FR_PARTY) run.party.push(x); else run.queue.push({ k: 'full', mon: x }); };
+    const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.hp || (c.full || c.friend ? 1 : 0.5) }), join = (x) => frJoin(run, x);
     if (c.b) m.b = c.b.slice();
     if (c.i) m.i = c.i;
     join(m);
@@ -612,8 +631,9 @@ function frMsg(st) {
   const R = frRegion(run.r), kind = frKindNow(run);
   const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
   const p2 = foe.team.map((x) => {
-    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = frMul(x);
-    if (kind !== 'wild') o.evs = six(frFoeEv(run, kind));
+    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)]) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
+    if (k !== 1) for (const s of ['atk', 'spa']) mul[s] = (mul[s] || 1) * k;
+    if (kind !== 'wild') { o.evs = six(frFoeEv(run, kind)); o.ivs = six(frFoeIv(run)); }
     if (Object.keys(mul).length) o.mul = mul;
     return o;
   });
@@ -637,7 +657,7 @@ function frRecord(st) {
     frSave(run);
     return;
   }
-  const fought = frAlive(run);
+  const fought = frAlive(run), used = frFought(st, fought);
   fought.forEach((m, i) => { m.hp = typeof end[i] === 'number' ? end[i] : win ? m.hp : 0; m.f++; });
   for (const [who, k] of Object.entries(st.ko || {})) { const pid = bPid(st, 'p1', who), m = fought.find((x) => x.pid === pid); if (m) m.ko += k; run.st.ko += k; }
   run.st.turns += st.turn || 0;
@@ -653,11 +673,13 @@ function frRecord(st) {
   if (run.charms.includes('bell')) frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.1); });
   run.queue = run.queue || [];
   run.learned = [];
-  const lv = frGrant(run, foe.team, kind !== 'wild');
+  const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used);
   const top = Math.max(...foe.team.map((x) => x.lv));
   const money = kind === 'wild' ? 0 : Math.round(top * (kind === 'boss' ? 70 : kind === 'elite' ? 60 : 30) * (run.charms.includes('coin') ? 2 : 1) * (run.sign === 'greed' || run.sign === 'fog' ? 2 : 1));
   run.money += money;
   frBoonsAfter(run);
+  // both sides down at once and still a win: whoever struck last stays on their feet
+  if (!frAlive(run).length) { const l = fought.filter((m) => used.has(m.u)), m = l[l.length - 1] || fought[0]; m.hp = 0.05; }
   const fell = frBury(run).map((m) => [m.pid, m.shiny, m.i]);
   // eggs hatch after three battles
   for (const m of run.party) if (m.egg && --m.egg <= 0) frHatch(run, m);
@@ -666,7 +688,8 @@ function frRecord(st) {
   if (run.after.badge) run.badges.push(run.after.badge);
   // wild Pokémon stay wild, except those you would never forgive yourself for leaving; the one that tested you comes along
   if (foe.meet) run.catch = frMeetCatch(run, frRoom(run));
-  else if (kind === 'wild') { run.catch = frIsRare(foe) ? frCatchable(foe) : null; if (!run.catch) run.after.drop = frDrop(run); } else { run.big = kind !== 'trainer'; run.cards = frCards(run, run.big); }
+  else if (kind === 'wild') { run.catch = frIsRare(foe) ? frCatchable(foe) : null; if (!run.catch) run.after.drop = frDrop(run); } else if (kind === 'trainer') run.after.drop = frDrop(run);
+  else { run.big = kind === 'boss' ? 2 : 1; run.cards = frCards(run, run.big); }
   run.phase = 'after';
   frSave(run);
 }
@@ -678,7 +701,7 @@ function frAfterNext(run) {
   run.catch = null;
   run.cards = null;
   if (kind === 'boss') {
-    if (run.map.bi < run.map.boss.length - 1) { run.map.bi++; frEnterBoss(run); return; }
+    if (run.map.bi < run.map.boss.length - 1) { run.map.bi++; frHeal(run, FR_HEAL[run.rank] * 0.2); frEnterBoss(run); return; } // a breath between two of the Elite Four
     if (run.floor >= FR_FLOORS - 1) { run.phase = 'won'; run.end = { floor: run.floor, best: frMetaEnd(run, true) }; return; }
     // the way on is open; a door may open too, and the rest of the floor is still there
     const n = run.map.nodes[run.map.at];
@@ -704,11 +727,10 @@ function frHatch(run, m) {
 }
 function frStart(rk, rank, starter) {
   const R = frRegion(rk), pid = (STARTERS[R.g] || STARTERS.frlg)[starter];
-  const run = { v: 2, r: rk, rank, floor: 0, phase: 'gift', party: [], money: 3000, bag: { ball: 2, potion: 3 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
+  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], box: [], money: 3000, bag: { ball: 1, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
   const first = frMon(run, pid, FR_START_LV, 'starter');
   first.iv = first.iv.map((x) => Math.max(x, 20));
   run.party.push(first);
-  run.cards = frGifts(run);
   frMakeMap(run);
   frSave(run);
   const meta = frMeta();

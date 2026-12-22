@@ -44,10 +44,10 @@ function art(pid, shiny = false) {
   return `<i class="art a${s}${shiny ? ' shy' : ''}" style="background-position:${x}% ${y}%" role="img" aria-label="${esc(monName(pid) + (shiny ? ' · ' + t('shinyWord') : ''))}"></i>`;
 }
 const shinyArt = () => !!store.get('shinyArt', false);
-// cries from the PokéAPI cries collection: the old 8-bit cry in Generation 1-5 games, today's cry elsewhere
+// cries from the PokéAPI cries collection: the old 8-bit cry in Generation 1-5 games, today's cry elsewhere (now: always)
 let CRY = null;
-function playCry(pid) {
-  const m = MON.get(pid), base = SP[m.sid].forms[0], old = G.gen <= 5 && G.id !== CHAMP;
+function playCry(pid, now) {
+  const m = MON.get(pid), base = SP[m.sid].forms[0], old = !now && G.gen <= 5 && G.id !== CHAMP;
   const urls = [...(old ? [`snd/cryo/${pid}.mp3`, `snd/cryo/${base}.mp3`] : []), `snd/cry/${pid}.mp3`, `snd/cry/${base}.mp3`].filter((u, i, a) => a.indexOf(u) === i);
   if (CRY) { try { CRY.pause(); } catch (e) { /* already stopped */ } }
   const at = (i) => {
