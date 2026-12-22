@@ -1458,7 +1458,6 @@ button.ckrk{min-height:30px}
 /* badges: a gem in the leader's type colour; empty slots stay faint */
 .frgem{display:inline-block;flex:none;width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}
 .frgem.on{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#fff) 0 30%,var(--tc) 31% 70%,color-mix(in srgb,var(--tc) 75%,#000) 71%)}
-.frgem.big{width:44px;height:50px}
 .frgems{display:flex;align-items:center;gap:4px}
 
 /* ---- a room fills the page. One --u is one unit of the backdrop's drawing (390 x 750, kept at the bottom edge), so what
@@ -1472,9 +1471,9 @@ button.ckrk{min-height:30px}
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
 .frbg{position:absolute;z-index:-2;left:50%;bottom:calc(-150*var(--u));width:calc(390*var(--u));height:calc(900*var(--u));margin-left:calc(-195*var(--u));image-rendering:pixelated}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}}
 :root[data-theme=dark] .view.frstg:not(.frdk){--fg:#fff}
-:root[data-theme=dark] .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}
+:root[data-theme=dark] .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}
 .frhud{position:absolute;z-index:4;right:calc(10px + var(--sr));top:var(--st);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:var(--fg);--cell:transparent}
 .frhud b{font:750 17px/1 var(--round)}
 .frhud svg{width:28px;height:28px}
@@ -1503,7 +1502,7 @@ button.ckrk{min-height:30px}
 .frballs.one button:disabled{opacity:0;animation:none}
 .frballs.one button{animation:frfloat 2s ease-in-out infinite}
 .frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
-.frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}
+.frdrop b{font:750 17px/1.15 var(--round)}
 @media (prefers-reduced-motion:reduce){.frballs.one button{animation:none}}
 /* the way out is a wooden signpost in the lower left corner, in every room */
 .frexit{position:relative;flex:none;max-width:52%;min-height:48px;padding:0 18px 4px 32px;font:750 17px/1.1 var(--sans);color:#FFF6DF;text-align:left;filter:drop-shadow(2px 0 0 #1B1626) drop-shadow(-2px 0 0 #1B1626) drop-shadow(0 2px 0 #1B1626) drop-shadow(0 -2px 0 #1B1626);transition:translate .12s}
@@ -1624,7 +1623,6 @@ button.ckrk{min-height:30px}
 .frorbs{display:flex;align-items:center;gap:10px;min-height:52px;margin-left:var(--gx);font:750 17px/1.2 var(--round);color:var(--fg)}
 .frorbs .grow{flex:none}
 .frorbs svg{width:12px;height:18px}
-.frorbs .frorb svg{width:20px;height:20px}
 
 /* things that lie around, to take one of */
 .frthings{position:absolute;left:4px;right:4px;bottom:calc(204*var(--u));display:flex;justify-content:space-evenly;align-items:flex-start}
@@ -1636,24 +1634,16 @@ button.ckrk{min-height:30px}
 .frdk .frthing b,.frdk .frthing small{text-shadow:0 1px 4px rgba(0,0,0,.55)}
 .frthing small{font:650 14px/1.25 var(--sans);text-wrap:balance;text-align:center;opacity:.85}
 .frthing:active{transform:translateY(-6px)}
-.frthing .frorb{width:74px;height:74px}
-.frthing .frorb svg{width:38px;height:38px}
-.frthing .frorb .ty{width:48px;height:48px}
-.frthing .frorb .ty svg{width:31px;height:31px}
 .frthing.low{left:calc(50% + 52*var(--u));bottom:calc(206*var(--u))}
 .frthing.low:active{transform:translateX(-50%) translateY(-6px)}
 .frthing.low .iti{filter:none}
 .frthing.egg>span{width:120px;height:132px}
 .frthing.egg svg{width:132px;height:132px}
-.fryen{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:#F2C14A;font:850 38px/1 var(--round)!important;color:#7A5200}
-.fralt{color:#D8436B}
-.fralt svg{display:block;width:70px;height:70px}
 .frreroll{display:flex;align-items:center;gap:8px;margin-right:auto}
 .frreroll svg{width:21px;height:21px}
 .frreroll:disabled{opacity:.45}
 .frcash{font:850 23px/1.3 var(--round)}
 .frmedal{left:calc(50% + 100*var(--u));bottom:calc(410*var(--u))}
-.frmedal .frgem.big{width:112px;height:126px}
 .r-gift .frthings{bottom:calc(74*var(--u))}
 .r-gift .frhero{left:calc(50% + 70*var(--u));bottom:calc(286*var(--u));transform:translateX(-50%)}
 .frtm{display:block;width:44px;height:44px;background:center/36px no-repeat;image-rendering:pixelated}
@@ -1730,7 +1720,6 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frmach button:active{transform:translateY(7px);box-shadow:0 2px 0 #6B0C12}
 .frmach button:disabled{filter:grayscale(.9) brightness(.7)}
 .frflask{bottom:calc(272*var(--u));display:grid;place-items:center;width:calc(176*var(--u));height:calc(176*var(--u));--cell:#12525A}
-.frflask>svg{width:100%;height:100%}
 .frdemon,.frangel{left:calc(50% + 34*var(--u));bottom:calc(366*var(--u));width:calc(250*var(--u));height:calc(250*var(--u))}
 .frdemon .art{filter:brightness(.1) drop-shadow(0 0 8px rgba(255,60,80,.95)) drop-shadow(0 0 30px rgba(220,20,60,.75))}
 .r-deal .frthings{bottom:calc(126*var(--u))}
@@ -1803,22 +1792,26 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frrel.danger{color:var(--bad)}
 
 /* boons: an orb in the colour of its tier, white for common, violet for rare, gold for mythic, dark for a curse */
-.frorb{--o1:#DDE6F2;--o2:#7E93B5;--oi:#23344F;flex:none;position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,var(--o1) 32%,var(--o2));color:var(--oi);--bk:var(--o1);box-shadow:inset 0 -3px 6px rgba(0,0,0,.18)}
-.frorb svg{display:block;width:29px;height:29px}
-.frorb.t2{--o1:#D9B8FF;--o2:#7A3FD0;--oi:#2C0B5C}
-.frorb.t3{--o1:#FFE08A;--o2:#E08A00;--oi:#5A2C00}
-.frorb.t0{--o1:#8C4B6E;--o2:#2A0B22;--oi:#FFD9E6;background:radial-gradient(circle at 34% 28%,#B97A99,var(--o1) 30%,var(--o2))}
-.frorb .ty{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tb);color:var(--tx);--bk:var(--tb)}
-.frorb .ty svg{width:23px;height:23px}
-.frorb.sm{width:38px;height:38px}
-.frorb.sm svg{width:20px;height:20px}
-.frorb.sm .ty{width:25px;height:25px}
-.frorb.sm .ty svg{width:16px;height:16px}
-.frorb.xl{width:96px;height:96px;}
+/* boons and curses: a picture of 40 by 40 pixels (pics.js), shown at one, two or three times the size */
+.frorb{--gl:rgba(255,255,255,.75);position:relative;flex:none;display:block;width:80px;height:80px}
+.frorb i{position:absolute;inset:0;background:center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 5px var(--gl))}
+.frorb .who{inset:7.5% 0 17.5%;filter:none}
+.frorb .who.up{inset:0 0 25%}
+.frorb.sm{width:40px;height:40px}
+.frorb.sm i{filter:none}
+.frorb.xl{width:120px;height:120px}
+/* rare ones shine, mythic ones even more; around a curse the air is dark */
+.frorb:not(.sm)::before{content:'';position:absolute;inset:-26%;border-radius:50%}
+.frorb.t2{--gl:rgba(170,110,255,.9)}
+.frorb.t2::before{background:radial-gradient(closest-side,rgba(176,120,255,.55),rgba(176,120,255,0))}
+.frorb.t3{--gl:rgba(255,205,70,1)}
+.frorb.t3::before{background:repeating-conic-gradient(rgba(255,214,90,.75) 0 14deg,rgba(255,214,90,0) 14deg 36deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent);animation:frrays 14s linear infinite}
+.frorb.t0{--gl:rgba(120,20,90,.95)}
+.frorb.t0::before{background:radial-gradient(closest-side,rgba(38,6,40,.62),rgba(38,6,40,0))}
+.frpic{display:block;background:center/100% 100% no-repeat;image-rendering:pixelated}
+@keyframes frrays{to{rotate:360deg}}
 .frprize .frorb.xl,.frfloat .frorb.xl{animation:frfloat 3s ease-in-out infinite}
-.frorb.xl svg{width:50px;height:50px}
-.frorb.xl .ty{width:62px;height:62px}
-.frorb.xl .ty svg{width:40px;height:40px}
+@media (prefers-reduced-motion:reduce){.frorb.t3::before,.frprize .frorb.xl,.frfloat .frorb.xl{animation:none}}
 @keyframes frfloat{50%{transform:translateY(-7px)}}
 
 .frdie{display:grid;grid-template-columns:repeat(3,1fr);place-items:center;width:98px;height:98px;padding:13px;border-radius:22px;background:linear-gradient(150deg,#fff,#DFE4EC);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.3)}
@@ -1826,9 +1819,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frdie i.on{background:#C2341F}
 .frslot{position:absolute;left:50%;top:50%;display:flex;gap:8px;padding:14px;border-radius:20px;background:linear-gradient(#FFD15A,#C77E0B);transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.2)}
 .frslot>span{display:grid;place-items:center;width:68px;height:82px;border-radius:11px;background:#fff;box-shadow:inset 0 5px 10px rgba(0,0,0,.22)}
-.frslot .fryen{width:44px;height:44px;font-size:24px!important;background:#F6DFA4;color:#7A5200}
 .frsy{display:grid;place-items:center;width:46px;height:46px;color:#8B4FE0;font-style:normal}
-.frsy svg{width:42px;height:42px}
 .frsy.s7{font:900 46px/1 var(--round);color:#E3350D}
 .frglow{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(75% 55% at 50% 45%,rgba(200,220,255,.65),transparent)}
 .frglow.t2{background:radial-gradient(80% 60% at 50% 45%,rgba(160,90,255,.7),transparent)}
@@ -5989,23 +5980,23 @@ Object.assign(T.de, {
    Tiers: 1 common, 2 rare, 3 mythic. A mythic one on the first floor can carry a run, and that is the point. */
 // mul: factors on the stats; now: happens once; everything else is looked up where it matters
 const FR_POWERS = {
-  giant: { t: 1, ic: 'heart', mul: { hp: 1.4 } }, brute: { t: 1, ic: 'sword', mul: { atk: 1.35 } }, sage: { t: 1, ic: 'sword', mul: { spa: 1.35 } },
-  stone: { t: 1, ic: 'shield', mul: { def: 1.4 } }, veil: { t: 1, ic: 'shield', mul: { spd: 1.4 } }, wind: { t: 1, ic: 'wing', mul: { spe: 1.5 } },
-  duelist: { t: 1, ic: 'sword', mul: { atk: 1.2, spe: 1.2 } }, mystic: { t: 1, ic: 'sword', mul: { spa: 1.2, spd: 1.2 } }, bulwark: { t: 1, ic: 'shield', mul: { hp: 1.15, def: 1.2 } },
-  glass: { t: 2, ic: 'sword', mul: { atk: 1.6, spa: 1.6, def: 0.7, spd: 0.7 } }, turtle: { t: 2, ic: 'shield', mul: { hp: 1.4, def: 1.4, spd: 1.4, spe: 0.5 } },
-  berserk: { t: 2, ic: 'flame', mul: { atk: 1.45, spa: 1.45, spe: 1.3 } }, whole: { t: 2, ic: 'star', mul: { hp: 1.2, atk: 1.2, def: 1.2, spa: 1.2, spd: 1.2, spe: 1.2 } },
-  colossus: { t: 3, ic: 'star', mul: { hp: 1.5, atk: 1.45, def: 1.45, spa: 1.45, spd: 1.45, spe: 1.2 } },
-  leech: { t: 1, ic: 'heart' }, medic: { t: 1, ic: 'heart' }, midas: { t: 1, ic: 'coin' }, scavenger: { t: 1, ic: 'bag' }, sprout: { t: 1, ic: 'up' }, teacher: { t: 1, ic: 'up' },
-  magnet: { t: 1, ic: 'ball' }, merchant: { t: 1, ic: 'coin' }, spurt: { t: 1, ic: 'up', now: 1 }, star: { t: 1, ic: 'star', now: 1 },
-  phoenix: { t: 2, ic: 'flame' }, scholar: { t: 2, ic: 'up' }, limitless: { t: 2, ic: 'up' }, lucky: { t: 2, ic: 'star' }, bloom: { t: 2, ic: 'up', now: 1 }, morph: { t: 2, ic: 'swirl', now: 1 }, twin: { t: 2, ic: 'swirl', now: 1 },
-  miracle: { t: 3, ic: 'swirl', now: 1 }, apex: { t: 3, ic: 'up', now: 1 }, immortal: { t: 3, ic: 'flame' },
+  giant: { t: 1, mul: { hp: 1.4 } }, brute: { t: 1, mul: { atk: 1.35 } }, sage: { t: 1, mul: { spa: 1.35 } },
+  stone: { t: 1, mul: { def: 1.4 } }, veil: { t: 1, mul: { spd: 1.4 } }, wind: { t: 1, mul: { spe: 1.5 } },
+  duelist: { t: 1, mul: { atk: 1.2, spe: 1.2 } }, mystic: { t: 1, mul: { spa: 1.2, spd: 1.2 } }, bulwark: { t: 1, mul: { hp: 1.15, def: 1.2 } },
+  glass: { t: 2, mul: { atk: 1.6, spa: 1.6, def: 0.7, spd: 0.7 } }, turtle: { t: 2, mul: { hp: 1.4, def: 1.4, spd: 1.4, spe: 0.5 } },
+  berserk: { t: 2, mul: { atk: 1.45, spa: 1.45, spe: 1.3 } }, whole: { t: 2, mul: { hp: 1.2, atk: 1.2, def: 1.2, spa: 1.2, spd: 1.2, spe: 1.2 } },
+  colossus: { t: 3, mul: { hp: 1.5, atk: 1.45, def: 1.45, spa: 1.45, spd: 1.45, spe: 1.2 } },
+  leech: { t: 1 }, medic: { t: 1 }, midas: { t: 1 }, scavenger: { t: 1 }, sprout: { t: 1 }, teacher: { t: 1 },
+  magnet: { t: 1 }, merchant: { t: 1 }, spurt: { t: 1, now: 1 }, star: { t: 1, now: 1 },
+  phoenix: { t: 2 }, scholar: { t: 2 }, limitless: { t: 2 }, lucky: { t: 2 }, bloom: { t: 2, now: 1 }, morph: { t: 2, now: 1 }, twin: { t: 2, now: 1 },
+  miracle: { t: 3, now: 1 }, apex: { t: 3, now: 1 }, immortal: { t: 3 },
 };
 const FR_CURSES = {
-  xheart: { ic: 'heart', mul: { hp: 0.7 } }, xfrail: { ic: 'shield', mul: { def: 0.65 } }, xthin: { ic: 'shield', mul: { spd: 0.65 } }, xlead: { ic: 'wing', mul: { spe: 0.5 } },
-  xdull: { ic: 'sword', mul: { atk: 0.7 } }, xdim: { ic: 'sword', mul: { spa: 0.7 } }, xill: { ic: 'skull', mul: { hp: 0.9, atk: 0.9, def: 0.9, spa: 0.9, spd: 0.9, spe: 0.9 } },
-  xlazy: { ic: 'eye', ab: 'Truant' }, xstart: { ic: 'eye', ab: 'Slow Start' }, xdefeat: { ic: 'eye', ab: 'Defeatist' }, xklutz: { ic: 'eye', ab: 'Klutz' },
-  xwound: { ic: 'drop' }, xsleepy: { ic: 'up' }, xgreed: { ic: 'coin' }, xshun: { ic: 'heart' }, xstomach: { ic: 'bag' },
-  xback: { ic: 'up', now: 1 }, xforget: { ic: 'swirl', now: 1 }, xhex: { ic: 'swirl', now: 1 }, xdrop: { ic: 'bag', now: 1 },
+  xheart: { mul: { hp: 0.7 } }, xfrail: { mul: { def: 0.65 } }, xthin: { mul: { spd: 0.65 } }, xlead: { mul: { spe: 0.5 } },
+  xdull: { mul: { atk: 0.7 } }, xdim: { mul: { spa: 0.7 } }, xill: { mul: { hp: 0.9, atk: 0.9, def: 0.9, spa: 0.9, spd: 0.9, spe: 0.9 } },
+  xlazy: { ab: 'Truant' }, xstart: { ab: 'Slow Start' }, xdefeat: { ab: 'Defeatist' }, xklutz: { ab: 'Klutz' },
+  xwound: {}, xsleepy: {}, xgreed: {}, xshun: {}, xstomach: {},
+  xback: { now: 1 }, xforget: { now: 1 }, xhex: { now: 1 }, xdrop: { now: 1 },
 };
 // abilities and moves by their English names, so the lists stay readable; a region only offers what its games know
 const FR_AB_T = {
@@ -8072,21 +8063,33 @@ function frLive(v, run, el, W, o) {
   S.poke = (x, y) => { const c = W.wild.map((q) => [Math.hypot(q.x - x, (q.y - 12 - y) * 1.1), q]).filter((q) => q[0] < 19).sort((a, z) => a[0] - z[0])[0]; if (!c || W.puffs.some((p) => p.a > 0.5 && Math.hypot(p.x - c[1].x, p.y - c[1].y + 8) < 11)) return null; c[1].jump = performance.now(); c[1].go = null; return c[1]; };
   return S;
 }
+/* ---------------- Battle Frontier: a brush for small pixel pictures ----------------
+   What props.js and pics.js paint with. Light always comes from the upper left; T gives a colour its four tones. */
+function frBrush(w, h, seed = 1) {
+  const cv = frCanvas(w, h), g = cv.getContext('2d'), rnd = frMul32(seed);
+  const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  const px = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  const T = (c) => [mix(c, '#120C1E', 0.55), mix(c, '#1A1230', 0.28), frHex6(c), mix(c, '#FFFFFF', 0.34)];
+  // a round thing, or any other shape inside(x, y) gives, with x and y from -1 to 1
+  const blob = (x, y, a, b, c, inside) => { const t = T(c); for (let j = -b; j <= b; j++) for (let i = -a; i <= a; i++) { if (!inside(i / (a + 0.01), j / (b + 0.01))) continue; const l = -j / b * 0.7 - i / a * 0.45 + (FR_BAYER[((Math.round(x + i)) & 3) + (((Math.round(y + j)) & 3) << 2)] - 0.5) * 0.4; px(x + i, y + j, 1, 1, l > 0.6 ? t[3] : l > -0.35 ? t[2] : t[1]); } };
+  const ball = (x, y, a, b, c) => { const t = T(c); for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); for (let i = -s; i <= s; i++) { const l = -j / b * 0.7 - i / a * 0.45 + (FR_BAYER[((Math.round(x + i)) & 3) + (((Math.round(y + j)) & 3) << 2)] - 0.5) * 0.4; px(x + i, y + j, 1, 1, l > 0.6 ? t[3] : l > -0.35 ? t[2] : t[1]); } } };
+  const poly = (pts, c) => { const ys = pts.map((p) => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)); } xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) px(xs[i], y, Math.max(1, Math.round(xs[i + 1] - xs[i])), 1, c); } };
+  const line = (x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, t, t, c); };
+  const post = (x, y, a, b, c) => { const t = T(c); px(x, y, a, b, t[2]); px(x, y, Math.max(1, a >> 2), b, t[3]); px(x + a - Math.max(1, a >> 2), y, Math.max(1, a >> 2), b, t[1]); };
+  // an arc of dots, in degrees from the right, clockwise
+  const arc = (x, y, a, b, from, to, c, t = 1) => { for (let q = from; q <= to; q += 3) px(x + Math.cos(q / 57.3) * a, y + Math.sin(q / 57.3) * b, t, t, c); };
+  const seen = () => { const d = g.getImageData(0, 0, w, h).data; return (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 40; };
+  const rim = (c = '#1B1626') => { const on = seen(), o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) o.push([x, y]); o.forEach(([x, y]) => px(x, y, 1, 1, c)); };
+  // flat shapes get a light edge above and a dark one below
+  const bevel = () => { const on = seen(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { if (!on(x, y - 1) || !on(x - 1, y)) { g.globalAlpha = 0.34; px(x, y, 1, 1, '#FFFFFF'); } else if (!on(x, y + 1) || !on(x + 1, y)) { g.globalAlpha = 0.3; px(x, y, 1, 1, '#120C1E'); } } g.globalAlpha = 1; };
+  return { cv, g, rnd, mix, px, T, blob, ball, poly, line, post, arc, rim, bevel };
+}
 /* ---------------- Battle Frontier: things that stand in the land ----------------
    One picture for every encounter (meet.js): trash bins, a broken cage, an old telescope. Painted like the buildings of
    the map, 100 x 78 pixels with the foot in the middle of the lower edge; scene.js puts it beside the Pokémon. */
 // f: one of two moments, for a fire that flickers or a leaf that drips
 function frProp(kind, L, seed, f = 0) {
-  const w = 100, h = 78, m = 50, cv = frCanvas(w, h), g = cv.getContext('2d'), rnd = frMul32(seed);
-  const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
-  const px = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
-  const T = (c) => [mix(c, '#120C1E', 0.55), mix(c, '#1A1230', 0.28), frHex6(c), mix(c, '#FFFFFF', 0.34)];
-  // a ball, lit from the upper left, in the tones of c
-  const ball = (x, y, a, b, c) => { const t = T(c); for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); for (let i = -s; i <= s; i++) { const l = -j / b * 0.7 - i / a * 0.45 + (FR_BAYER[((Math.round(x + i)) & 3) + (((Math.round(y + j)) & 3) << 2)] - 0.5) * 0.4; px(x + i, y + j, 1, 1, l > 0.6 ? t[3] : l > -0.35 ? t[2] : t[1]); } } };
-  const poly = (pts, c) => { const ys = pts.map((p) => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)); } xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) px(xs[i], y, Math.max(1, Math.round(xs[i + 1] - xs[i])), 1, c); } };
-  const line = (x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, t, t, c); };
-  const post = (x, y, a, b, c) => { const t = T(c); px(x, y, a, b, t[2]); px(x, y, Math.max(1, a >> 2), b, t[3]); px(x + a - Math.max(1, a >> 2), y, Math.max(1, a >> 2), b, t[1]); };
-  const rim = (c = '#1B1626') => { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) o.push([x, y]); o.forEach(([x, y]) => px(x, y, 1, 1, c)); };
+  const w = 100, h = 78, m = 50, { cv, g, rnd, mix, px, T, ball, poly, line, post, rim } = frBrush(w, h, seed);
   const wood = L.wood[1], leaf = L.tree[2], b = h - 1;
   const trunk = (x, tall, c = wood) => { post(x - 5, b - tall, 10, tall, c); px(x - 7, b - 3, 14, 3, T(c)[1]); for (let k = 0; k < tall / 7; k++) px(x - 3 + (k % 3) * 2, b - tall + 3 + k * 7, 2, 1, T(c)[0]); };
   const crown = (x, y, r) => { ball(x - r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x + r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x, y - 2, r, r * 0.75, leaf); };
@@ -8138,6 +8141,161 @@ function frPropLit(cv) {
   const o = frCanvas(cv.width, cv.height);
   o.getContext('2d').putImageData(im, 0, 0);
   return o;
+}
+/* ---------------- Battle Frontier: a picture for every boon and curse ----------------
+   Like the items in The Binding of Isaac: you should know what one is from its picture alone. Powers and curses are
+   things (a glass cannon, a ball and chain), an infusion is a heart, a vial, a soul or a stone of its type, a new ability
+   is a figurine of the Pokémon known for it, a move a spell book with its Pokémon rising from the pages.
+   40 x 40 pixels each, shown at one, two or three times the size. */
+const FR_PIC_AB = 'Intimidate 130,Levitate 110,Thick Fat 143,Guts 214,Rough Skin 319,Static 25,Flame Body 126,Water Absorb 134,Volt Absorb 135,Flash Fire 136,Serene Grace 175,Compound Eyes 12,Shed Skin 24,Marvel Scale 350,Clear Body 376,Hyper Cutter 127,Technician 212,Sniper 224,Super Luck 359,Iron Fist 107,Filter 122,Motor Drive 466,Reckless 106,Sturdy 213,Storm Drain 423,Sap Sipper 241,Iron Barbs 598,Justified 448,Defiant 625,Infiltrator 169,Analytic 462,Competitive 39,Strong Jaw 697,Mega Launcher 693,Bulletproof 652,Stamina 750,Fluffy 760,Queenly Majesty 763,Steelworker 781,Punk Rock 849,Steely Spirit 863,Sharpness 475,Rocky Payload 962,Earth Eater 968,Well-Baked Body 927,Thermal Exchange 998,Wind Rider 947,Speed Boost 291,Drizzle 382,Drought 383,Sand Stream 248,Magic Guard 36,Adaptability 474,Tinted Lens 49,Solid Rock 464,Unaware 195,No Guard 68,Moxie 553,Multiscale 149,Sheer Force 34,Regenerator 80,Magic Bounce 196,Protean 658,Gale Wings 663,Tough Claws 689,Aerilate 373,Pixilate 700,Refrigerate 699,Fur Coat 676,Beast Boost 794,Soul-Heart 801,Prism Armor 800,Electric Surge 785,Psychic Surge 786,Grassy Surge 787,Triage 764,Shadow Shield 792,Libero 815,Intrepid Sword 888,Dauntless Shield 889,Ice Scales 873,Transistor 894,Dragon\'s Maw 895,Good as Gold 1000,Purifying Salt 934,Supreme Overlord 983,Orichalcum Pulse 1007,Hadron Engine 1008,Sword of Ruin 1002,Beads of Ruin 1004,Toxic Debris 970,Huge Power 184,Wonder Guard 292,Pure Power 308,Parental Bond 115';
+const FR_PIC_MV = 'Slash 28,Crabhammer 99,Cross Chop 68,Megahorn 214,Leaf Blade 254,Blaze Kick 257,Hydro Cannon 9,Recover 121,Swords Dance 123,Drill Peck 22,Sludge Bomb 89,Shadow Ball 94,Hyper Voice 295,Rock Slide 76,Ice Punch 124,Thunder Punch 125,Fire Punch 126,Dragon Claw 373,Dark Pulse 197,Air Slash 468,Aura Sphere 448,Gunk Shot 454,Brave Bird 398,Wood Hammer 389,Power Gem 302,Hurricane 279,Scald 186,Moonblast 36,Play Rough 210,Drain Punch 62,Sacred Fire 250,Aeroblast 249,Spore 286,Extreme Speed 59,Meteor Mash 376,Psycho Boost 386,Luster Purge 381,Mist Ball 380,Water Spout 321,Eruption 157,Volt Tackle 25,Dragon Dance 149,Superpower 297,Nasty Plot 229,Judgment 493,Spacial Rend 484,Roar of Time 483,Magma Storm 485,Crush Grip 486,Seed Flare 492,Shadow Force 487,Close Combat 392,Head Smash 409,Flare Blitz 78,Bolt Strike 644,Blue Flare 643,Secret Sword 647,Fusion Flare 643,Fusion Bolt 644,Quiver Dance 637,Sacred Sword 638,Night Daze 571,Searing Shot 494,Oblivion Wing 717,Thousand Arrows 718,Origin Pulse 382,Precipice Blades 383,Dragon Ascent 384,Boomburst 715,Diamond Storm 719,Light of Ruin 670,Moongeist Beam 792,Sunsteel Strike 791,Spectral Thief 802,Fleur Cannon 801,Behemoth Blade 888,Dynamax Cannon 890,Surging Strikes 892,Wicked Blow 892,Glacial Lance 898,Astral Barrage 898,Thunder Cage 894,Fiery Wrath 146,Pyro Ball 815,Collision Course 1007,Electro Drift 1008,Gigaton Hammer 959,Bitter Blade 937,Armor Cannon 936,Population Bomb 925,Flower Trick 908,Torch Song 911,Aqua Step 914,Make It Rain 1000,Kowtow Cleave 983,V-create 494,Shell Smash 91,Geomancy 716';
+let FR_PIC_WHO = null;
+// the Pokémon on a figurine or a book
+function frPicWho(id) {
+  if (!FR_PIC_WHO) {
+    FR_PIC_WHO = {};
+    const read = (s, k, of) => s.split(',').forEach((x) => { const i = x.lastIndexOf(' '), n = of(x.slice(0, i)); if (n) FR_PIC_WHO[k + n] = +x.slice(i + 1); });
+    read(FR_PIC_AB, 'a', abilIdOf);
+    read(FR_PIC_MV, 'm', (s) => (moveOf(s) || {}).id);
+  }
+  return MON.has(FR_PIC_WHO[id]) ? FR_PIC_WHO[id] : 0;
+}
+const FR_PICS = new Map();
+// the picture as an address for CSS
+function frPic(id) {
+  if (!FR_PICS.has(id)) FR_PICS.set(id, frPicDraw(id).toDataURL());
+  return FR_PICS.get(id);
+}
+function frPicDraw(id) {
+  const B = frBrush(40, 40, 7), { cv, g, px, T, mix, blob, ball, poly, line, post, arc, rim, bevel } = B;
+  const heart = (x, y, r, c) => blob(x, y, r, r, c, (i, j) => { const u = i * 1.18, v = -j * 1.2 + 0.12; return (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0; });
+  const star = (x, y, r, c, n = 5, k = 0.45) => blob(x, y, r, r, c, (i, j) => { const a = Math.atan2(i, -j), q = ((a / 6.283) * n + n) % 1, d = Math.abs(q - 0.5) * 2; return Math.hypot(i, j) <= k + (1 - k) * d ** 1.5; });
+  const shine = (x, y, s = 2) => { px(x, y - s, 1, s * 2 + 1, '#FFFFFF'); px(x - s, y, s * 2 + 1, 1, '#FFFFFF'); };
+  const flame = (x, y, s, c = ['#E4491A', '#FF9A2B', '#FFE680']) => { poly([[x - 6 * s, y], [x - 7 * s, y - 6 * s], [x - 4 * s, y - 11 * s], [x - 2 * s, y - 8 * s], [x + s, y - 17 * s], [x + 5 * s, y - 9 * s], [x + 7 * s, y - 5 * s], [x + 5 * s, y]], c[0]); poly([[x - 4 * s, y], [x - 4 * s, y - 5 * s], [x, y - 11 * s], [x + 4 * s, y - 5 * s], [x + 3 * s, y]], c[1]); poly([[x - 2 * s, y], [x - 2 * s, y - 3 * s], [x, y - 6 * s], [x + 2 * s, y - 3 * s], [x + 2 * s, y]], c[2]); };
+  const drop = (x, y, r, c) => blob(x, y, r, Math.round(r * 1.5), c, (i, j) => { const v = (j + 1) / 2, s = v < 0.55 ? v / 0.55 * 0.92 : Math.sqrt(Math.max(0, 1 - ((v - 0.6) / 0.42) ** 2)); return Math.abs(i) <= s; });
+  // a small glass bottle with something in it
+  const vial = (c, more) => { blob(20, 25, 11, 11, '#CFE4F2', (i, j) => i * i + j * j <= 1); blob(20, 26, 9, 8, c, (i, j) => i * i + j * j <= 1 && j > -0.45); post(16, 7, 8, 9, '#CFE4F2'); px(14, 7, 12, 2, '#EAF6FF'); post(16, 2, 8, 6, '#A9743F'); px(12, 20, 2, 6, '#FFFFFF'); px(13, 18, 2, 2, '#FFFFFF'); if (more) more(); };
+  // a soul: a small flame with eyes
+  const soul = (c, more) => { blob(19, 25, 11, 11, c, (i, j) => i * i + j * j <= 1); poly([[9, 24], [11, 13], [17, 7], [16, 13], [24, 4], [25, 13], [30, 18], [29, 26]], T(c)[2]); poly([[14, 25], [15, 17], [20, 12], [24, 18], [25, 26]], mix(c, '#FFFFFF', 0.4)); ball(19, 27, 7, 7, mix(c, '#FFFFFF', 0.55)); px(15, 25, 3, 5, '#1B1626'); px(22, 25, 3, 5, '#1B1626'); px(15, 25, 1, 2, '#FFF'); px(22, 25, 1, 2, '#FFF'); if (more) more(); };
+  // a rough stone
+  const rock = (c, more) => { const t = T(c); poly([[6, 30], [5, 20], [12, 9], [24, 6], [34, 15], [35, 27], [28, 34], [12, 35]], t[2]); poly([[12, 9], [24, 6], [21, 15], [11, 19]], t[3]); poly([[34, 15], [35, 27], [28, 34], [25, 22]], t[1]); poly([[12, 35], [11, 19], [21, 15], [25, 22], [28, 34]], mix(c, '#1A1230', 0.1)); if (more) more(); };
+  const zzz = (x, y, c = '#FFFFFF') => { for (const [a, b, s] of [[0, 0, 6], [7, -7, 5], [12, -13, 4]]) { px(x + a, y + b, s, 1, c); line(x + a + s - 1, y + b, x + a, y + b + s - 1, c); px(x + a, y + b + s - 1, s, 1, c); } };
+  const P = {
+    /* powers */
+    giant: () => { heart(20, 21, 17, '#E5383B'); line(20, 10, 18, 17, '#B3202A', 2); line(18, 17, 22, 23, '#B3202A', 1); line(12, 14, 14, 21, '#B3202A', 1); px(9, 11, 5, 3, '#FFC2C2'); px(8, 13, 2, 4, '#FFC2C2'); px(30, 3, 3, 9, '#FFFFFF'); px(27, 6, 9, 3, '#FFFFFF'); },
+    brute: () => { const c = '#E8A36B', t = T(c); poly([[7, 27], [34, 25], [35, 37], [11, 37]], t[2]); ball(24, 23, 10, 8, c); poly([[3, 32], [5, 13], [15, 13], [17, 25], [15, 33], [10, 37]], t[2]); poly([[3, 32], [5, 13], [8, 13], [7, 34]], t[3]); ball(10, 8, 7, 6, c); for (const y of [5, 8, 11]) px(12, y, 5, 1, t[1]); px(7, 9, 5, 1, t[1]); arc(24, 24, 9, 7, 200, 300, t[3], 1); line(16, 29, 25, 31, t[1], 1); px(32, 23, 6, 15, '#C2243A'); px(32, 23, 2, 15, '#F0606A'); line(22, 11, 24, 6, '#FFE680', 2); line(29, 12, 33, 8, '#FFE680', 2); },
+    sage: () => { const c = '#F08CA0', t = T(c); ball(13, 18, 9, 10, c); ball(26, 18, 9, 10, c); ball(20, 13, 11, 8, c); px(19, 7, 2, 21, t[1]); for (const [x, y, w] of [[8, 14, 7], [6, 20, 6], [11, 24, 6], [24, 13, 7], [28, 19, 6], [23, 24, 6]]) { px(x, y, w, 1, t[1]); px(x + w - 1, y, 1, 3, t[1]); } post(17, 28, 6, 6, t[1]); line(33, 3, 29, 8, '#7FE3FF', 2); line(29, 8, 34, 9, '#7FE3FF', 2); line(34, 9, 30, 14, '#7FE3FF', 2); line(6, 3, 9, 7, '#7FE3FF', 2); },
+    stone: () => { const c = '#98A0AE', t = T(c); poly([[20, 3], [34, 7], [34, 20], [29, 30], [20, 37], [11, 30], [6, 20], [6, 7]], t[2]); poly([[20, 3], [20, 37], [11, 30], [6, 20], [6, 7]], t[3]); line(20, 6, 16, 14, t[0], 1); line(16, 14, 23, 20, t[0], 1); line(23, 20, 18, 31, t[0], 1); line(23, 20, 31, 17, t[0], 1); line(16, 14, 9, 17, t[0], 1); px(26, 8, 5, 2, '#7FA65A'); px(28, 10, 4, 2, '#7FA65A'); px(8, 24, 4, 2, '#7FA65A'); },
+    veil: () => { ball(20, 18, 15, 15, '#C7D3E6'); ball(20, 18, 12, 12, '#EEF5FF'); poly([[10, 22], [22, 8], [27, 9], [12, 27]], '#FFFFFF'); poly([[18, 28], [30, 14], [31, 18], [22, 29]], '#D3E2F6'); post(17, 32, 6, 6, '#9FB0CC'); line(1, 8, 8, 13, '#FFE680', 2); line(37, 4, 31, 9, '#FFE680', 2); },
+    wind: () => { const c = '#3A86D8', t = T(c); poly([[10, 10], [20, 10], [21, 21], [34, 25], [36, 31], [10, 31]], t[2]); poly([[10, 10], [14, 10], [15, 31], [10, 31]], t[3]); px(9, 31, 28, 4, '#F4F6FA'); px(9, 8, 12, 4, '#F4F6FA'); px(21, 20, 4, 2, '#FFFFFF'); px(24, 23, 4, 2, '#FFFFFF'); poly([[10, 18], [0, 8], [3, 14], [0, 15], [4, 19], [2, 21], [10, 25]], '#FFFFFF'); line(2, 11, 9, 19, '#B9CBE2', 1); line(3, 18, 9, 22, '#B9CBE2', 1); px(0, 28, 7, 1, '#FFFFFF'); px(2, 32, 5, 1, '#FFFFFF'); },
+    duelist: () => { for (const s of [0, 1]) { const X = (x) => (s ? 39 - x : x); line(X(6), 4, X(27), 27, '#DDE6F2', 3); line(X(7), 4, X(27), 25, '#FFFFFF', 1); line(X(22), 31, X(31), 22, '#D9A441', 3); line(X(28), 29, X(34), 35, '#7A3B2A', 3); ball(X(35), 36, 2, 2, '#D9A441'); } },
+    mystic: () => { poly([[10, 37], [13, 31], [27, 31], [30, 37]], '#C9962F'); px(12, 30, 16, 2, '#F2CF74'); ball(20, 17, 14, 14, '#7B4FD6'); ball(20, 19, 10, 9, '#A97BF2'); arc(20, 18, 8, 6, 20, 250, '#E9D9FF', 1); arc(21, 19, 4, 3, 180, 400, '#FFFFFF', 1); px(11, 8, 5, 3, '#F3EAFF'); px(10, 11, 2, 4, '#F3EAFF'); shine(31, 5, 2); },
+    bulwark: () => { const c = '#B0664A', t = T(c); px(4, 12, 32, 25, t[2]); for (const x of [4, 13, 22, 31]) px(x, 6, 6, 7, t[2]); for (let y = 12; y < 37; y += 5) { px(4, y, 32, 1, t[0]); for (let x = 8 + ((y / 5) & 1) * 4; x < 36; x += 8) px(x, y, 1, 5, t[0]); } px(16, 25, 8, 12, '#2B1C22'); px(17, 23, 6, 3, '#2B1C22'); px(18, 27, 1, 10, '#8A8F9C'); px(21, 27, 1, 10, '#8A8F9C'); },
+    glass: () => { const c = '#A9DDF2'; poly([[3, 19], [26, 8], [31, 19], [9, 30]], c); poly([[3, 19], [26, 8], [27, 11], [5, 22]], '#EFFBFF'); ball(29, 13, 4, 7, '#D7F2FC'); ball(30, 13, 2, 5, '#4B86A8'); ball(14, 31, 6, 6, '#8CC6E2'); ball(14, 31, 3, 3, '#E2F7FF'); line(14, 14, 18, 20, '#FFFFFF', 1); line(18, 20, 15, 24, '#FFFFFF', 1); line(18, 20, 24, 20, '#FFFFFF', 1); line(7, 23, 3, 30, c, 2); shine(34, 4, 2); shine(6, 9, 1); },
+    turtle: () => { const c = '#6B8E4E'; ball(33, 22, 5, 5, '#A9C77A'); px(29, 17, 8, 2, '#F4F4F0'); px(34, 21, 2, 2, '#1B1626'); px(33, 27, 2, 5, '#F4F4F0'); px(35, 26, 2, 7, '#F4F4F0'); ball(9, 32, 4, 4, '#A9C77A'); ball(25, 32, 4, 4, '#A9C77A'); blob(17, 24, 15, 13, c, (i, j) => i * i + j * j <= 1 && j < 0.35); for (const [x, y] of [[17, 15], [9, 21], [25, 21], [17, 24]]) { ball(x, y, 4, 3, '#93B36A'); px(x - 2, y - 1, 2, 1, '#D2E6AA'); } px(3, 28, 28, 2, '#E6D9A8'); },
+    berserk: () => { flame(20, 20, 1.05); const c = '#7E8798', t = T(c); blob(20, 26, 12, 12, c, (i, j) => i * i + j * j <= 1); px(18, 15, 4, 20, t[3]); px(9, 25, 22, 3, t[0]); px(11, 27, 7, 4, '#1B1220'); px(22, 27, 7, 4, '#1B1220'); px(14, 28, 3, 2, '#FF3B2F'); px(23, 28, 3, 2, '#FF3B2F'); poly([[9, 22], [1, 17], [2, 7], [6, 14], [12, 17]], '#F1E6CC'); poly([[31, 22], [39, 17], [38, 7], [34, 14], [28, 17]], '#F1E6CC'); },
+    whole: () => { for (const s of [0, 1]) { const X = (x) => (s ? 39 - x : x); poly([[X(18), 22], [X(11), 11], [X(1), 9], [X(3), 15], [X(2), 19], [X(5), 22], [X(5), 26], [X(9), 28], [X(11), 32], [X(18), 31]], '#FFFFFF'); for (const [y, a] of [[16, 5], [21, 7], [26, 10]]) line(X(a), y, X(17), y + 5, '#BFD0EA', 1); } heart(20, 26, 8, '#FF8FB1'); arc(20, 6, 9, 3, 0, 360, '#FFD24A', 2); },
+    colossus: () => { const c = '#8D93A3', t = T(c); poly([[8, 37], [7, 12], [12, 4], [28, 4], [33, 12], [32, 37]], t[2]); poly([[7, 12], [12, 4], [28, 4], [30, 8], [11, 14], [11, 37], [8, 37]], t[3]); px(9, 13, 22, 4, t[1]); px(11, 17, 7, 3, '#171222'); px(22, 17, 7, 3, '#171222'); px(13, 17, 3, 3, '#FFD24A'); px(24, 17, 3, 3, '#FFD24A'); poly([[18, 16], [22, 16], [24, 28], [16, 28]], t[3]); px(23, 18, 2, 10, t[1]); px(13, 31, 14, 2, t[0]); px(9, 24, 3, 3, '#7FA65A'); px(29, 7, 4, 3, '#7FA65A'); },
+    leech: () => { ball(20, 15, 17, 9, '#C2243A'); ball(20, 16, 13, 6, '#3A0B18'); px(9, 10, 22, 4, '#FFFFFF'); poly([[11, 13], [16, 13], [13, 25]], '#FFFFFF'); poly([[24, 13], [29, 13], [27, 25]], '#FFFFFF'); px(17, 13, 6, 2, '#F2F2F2'); drop(13, 31, 3, '#E5383B'); drop(27, 34, 2, '#E5383B'); },
+    medic: () => { post(14, 5, 12, 6, '#8A3038'); px(17, 8, 6, 3, '#3A1C24'); px(4, 11, 32, 24, '#F7F3EA'); px(4, 11, 32, 4, '#FFFFFF'); px(4, 21, 32, 2, '#D5CDBD'); px(4, 31, 32, 4, '#D5CDBD'); px(16, 15, 8, 16, '#E5383B'); px(12, 19, 16, 8, '#E5383B'); px(16, 15, 2, 4, '#FF7A7A'); px(12, 19, 4, 2, '#FF7A7A'); },
+    midas: () => { const c = '#F2B92C'; ball(20, 26, 11, 9, c); for (const [x, y] of [[6, 18], [14, 9], [26, 9], [34, 18]]) ball(x, y, 4, 5, c); px(14, 21, 5, 2, '#FFF3B8'); px(12, 23, 2, 3, '#FFF3B8'); shine(30, 31, 2); shine(8, 6, 2); shine(35, 6, 1); },
+    scavenger: () => { px(23, 2, 4, 14, '#8F5E36'); px(20, 3, 10, 4, '#B8BFCC'); ball(12, 9, 4, 4, '#E5383B'); px(11, 4, 2, 2, '#4FA65A'); ball(20, 27, 15, 11, '#A9743F'); poly([[9, 19], [13, 12], [29, 12], [33, 19]], T('#A9743F')[1]); px(12, 15, 18, 3, '#E5C46B'); px(22, 24, 9, 8, '#C99A5E'); px(22, 24, 9, 1, '#E8C894'); for (const [x, y] of [[21, 23], [31, 23], [21, 32], [31, 32]]) px(x, y, 1, 1, '#5A3820'); },
+    sprout: () => { poly([[9, 25], [31, 25], [28, 38], [12, 38]], '#C4673C'); px(7, 22, 26, 5, '#DB8453'); px(10, 22, 20, 2, '#5A3820'); line(20, 22, 20, 10, '#3E9A4A', 2); blob(11, 9, 8, 5, '#66C25E', (i, j) => i * i + j * j <= 1); blob(29, 7, 8, 5, '#7FD66A', (i, j) => i * i + j * j <= 1); line(5, 10, 18, 10, '#2F7A3C', 1); line(22, 9, 35, 6, '#2F7A3C', 1); },
+    teacher: () => { px(3, 5, 34, 24, '#A9743F'); px(5, 7, 30, 20, '#2F5D4C'); line(9, 12, 9, 20, '#FFFFFF', 1); px(8, 13, 1, 1, '#FFF'); line(13, 16, 17, 16, '#FFFFFF', 1); line(15, 14, 15, 18, '#FFFFFF', 1); line(21, 12, 21, 20, '#FFFFFF', 1); px(20, 13, 1, 1, '#FFF'); px(24, 15, 4, 1, '#FFFFFF'); px(24, 18, 4, 1, '#FFFFFF'); px(30, 13, 3, 1, '#FFE680'); px(32, 14, 1, 2, '#FFE680'); px(30, 16, 3, 1, '#FFE680'); px(30, 17, 1, 3, '#FFE680'); px(30, 20, 3, 1, '#FFE680'); px(6, 29, 28, 2, '#7A5230'); line(10, 30, 7, 38, '#7A5230', 2); line(29, 30, 32, 38, '#7A5230', 2); px(20, 27, 5, 2, '#FFFFFF'); },
+    magnet: () => { heart(20, 20, 17, '#F2689A'); poly([[2, 19], [38, 19], [36, 24], [4, 24]], '#1B1626'); blob(20, 22, 17, 15, '#FFFFFF', (i, j) => { const v = j * 0.95 + 0.02; return v > 0.12 && Math.abs(i) < 0.98 - v * 1.12; }); ball(20, 21, 5, 5, '#1B1626'); ball(20, 21, 3, 3, '#FFFFFF'); px(9, 10, 5, 3, '#FFD3E2'); shine(34, 5, 2); },
+    merchant: () => { poly([[4, 18], [18, 4], [35, 5], [36, 22], [22, 36]], '#F2C14A'); poly([[7, 18], [19, 7], [32, 8], [33, 21], [22, 32]], '#FFE08A'); ball(29, 11, 3, 3, '#1B1626'); line(29, 10, 37, 1, '#E5383B', 1); line(14, 25, 26, 15, '#B3261E', 2); ball(15, 18, 2, 2, '#B3261E'); ball(25, 23, 2, 2, '#B3261E'); },
+    spurt: () => { px(4, 3, 12, 35, '#F2C14A'); px(4, 3, 3, 35, '#FFE08A'); for (let y = 6; y < 37; y += 4) px(y % 8 === 6 ? 9 : 12, y, y % 8 === 6 ? 7 : 4, 1, '#7A5230'); poly([[27, 3], [37, 15], [31, 15], [31, 36], [23, 36], [23, 15], [17, 15]], '#4CB85C'); px(24, 15, 2, 21, '#A6E8A8'); },
+    star: () => { star(17, 22, 15, '#FFD24A', 4, 0.2); star(32, 9, 7, '#FFF3B0', 4, 0.2); star(31, 32, 5, '#FFF3B0', 4, 0.2); star(6, 7, 4, '#FFF3B0', 4, 0.2); px(16, 17, 3, 10, '#FFFFFF'); px(12, 21, 11, 3, '#FFFFFF'); },
+    phoenix: () => { poly([[34, 2], [36, 12], [30, 24], [19, 31], [11, 31], [10, 24], [17, 12], [27, 4]], '#E4491A'); poly([[33, 4], [32, 13], [26, 22], [15, 28], [13, 24], [19, 14]], '#FF9A2B'); poly([[32, 5], [26, 15], [17, 24], [20, 15]], '#FFE680'); line(33, 4, 5, 37, '#FFF6D0', 1); px(27, 25, 6, 1, '#1B1626'); px(12, 18, 4, 1, '#1B1626'); px(4, 21, 2, 3, '#FF9A2B'); px(24, 34, 3, 3, '#FF9A2B'); px(8, 12, 2, 3, '#FFE680'); },
+    scholar: () => { poly([[10, 20], [30, 20], [30, 30], [20, 34], [10, 30]], '#2B3150'); poly([[20, 5], [39, 15], [20, 25], [1, 15]], '#3C4676'); poly([[20, 5], [39, 15], [20, 16], [1, 15]], '#5563A0'); ball(20, 14, 2, 1, '#F2C14A'); line(21, 15, 34, 19, '#F2C14A', 1); line(34, 19, 34, 29, '#F2C14A', 1); px(32, 29, 5, 7, '#F2C14A'); px(33, 31, 1, 5, '#A87A1E'); px(35, 31, 1, 5, '#A87A1E'); },
+    limitless: () => { for (const [r, c] of [[4, '#5B2FB8'], [2, '#B58CFF']]) for (let q = 0; q < 6.283; q += 0.03) { const d = 1 + Math.sin(q) ** 2, x = 20 + (16 * Math.cos(q)) / d, y = 20 + (20 * Math.sin(q) * Math.cos(q)) / d; ball(x, y, r, r, c); } shine(32, 11, 2); shine(8, 28, 1); },
+    lucky: () => { star(20, 21, 18, '#FFD24A', 5, 0.52); px(15, 18, 3, 5, '#1B1626'); px(23, 18, 3, 5, '#1B1626'); px(15, 18, 1, 2, '#FFF'); px(23, 18, 1, 2, '#FFF'); px(12, 24, 3, 2, '#FF9A7A'); px(26, 24, 3, 2, '#FF9A7A'); px(18, 25, 5, 1, '#7A3B1A'); px(19, 26, 3, 1, '#7A3B1A'); },
+    bloom: () => { line(20, 22, 20, 38, '#3E9A4A', 2); blob(12, 33, 7, 3, '#66C25E', (i, j) => i * i + j * j <= 1); blob(29, 31, 7, 3, '#66C25E', (i, j) => i * i + j * j <= 1); for (let k = 0; k < 6; k++) { const q = k * 1.047 + 0.5; ball(20 + Math.cos(q) * 9, 15 + Math.sin(q) * 8, 6, 5, k % 2 ? '#FF7FA8' : '#FFA3C2'); } ball(20, 15, 5, 5, '#FFD24A'); px(17, 12, 3, 2, '#FFF3B0'); shine(35, 5, 2); shine(5, 25, 1); },
+    morph: () => { line(20, 0, 20, 6, '#7A5230', 2); px(8, 1, 24, 3, '#7A5230'); blob(20, 22, 10, 16, '#8FBF6A', (i, j) => i * i + j * j <= 1); for (const y of [12, 18, 24, 30]) arc(20, y - 3, 10, 5, 25, 155, '#4F7F42', 1); poly([[20, 12], [24, 20], [20, 25], [24, 33], [18, 26], [21, 20], [17, 14]], '#FFFDE0'); poly([[24, 18], [36, 9], [37, 19], [27, 25]], '#7FC4FF'); poly([[26, 25], [35, 24], [32, 32], [25, 29]], '#B58CFF'); },
+    twin: () => { ball(18, 15, 14, 14, '#D9A441'); ball(18, 15, 11, 11, '#BFE6F7'); poly([[10, 18], [19, 6], [22, 7], [12, 21]], '#FFFFFF'); post(16, 28, 5, 11, '#D9A441'); ball(14, 15, 3, 3, '#4A5BA8'); ball(23, 15, 3, 3, '#4A5BA8'); px(13, 14, 1, 2, '#FFF'); px(22, 14, 1, 2, '#FFF'); shine(35, 5, 2); },
+    miracle: () => { for (let k = 0; k < 8; k++) { const q = k * 0.785 + 0.39; line(20 + Math.cos(q) * 13, 20 + Math.sin(q) * 13, 20 + Math.cos(q) * 18, 20 + Math.sin(q) * 18, '#FFE680', 2); } blob(20, 21, 11, 14, '#F2B92C', (i, j) => { const w = j < 0 ? 0.92 : 1; return (i / w) ** 2 + j * j <= 1; }); poly([[9, 19], [13, 22], [17, 18], [21, 23], [25, 18], [29, 22], [31, 19], [31, 21], [29, 25], [25, 21], [21, 26], [17, 21], [13, 25], [9, 22]], '#FFFFFF'); px(14, 11, 4, 3, '#FFF6D0'); px(13, 14, 2, 3, '#FFF6D0'); star(20, 30, 3, '#FFF6D0', 4, 0.3); },
+    apex: () => { poly([[1, 37], [14, 14], [19, 20], [26, 7], [39, 37]], '#6E7894'); poly([[26, 7], [39, 37], [27, 37], [24, 20]], '#4C5672'); poly([[26, 7], [31, 18], [27, 16], [24, 20], [21, 17]], '#FFFFFF'); poly([[14, 14], [18, 20], [14, 22], [10, 21]], '#FFFFFF'); line(26, 7, 26, 0, '#5A3820', 1); poly([[27, 0], [36, 2], [27, 5]], '#E5383B'); star(8, 7, 5, '#FFD24A', 5, 0.45); },
+    immortal: () => { const c = '#F2B92C', t = T(c); arc(20, 11, 7, 8, 0, 360, t[2], 4); arc(20, 11, 8, 9, 180, 290, t[3], 1); px(18, 18, 6, 20, t[2]); px(18, 18, 2, 20, t[3]); px(6, 20, 29, 6, t[2]); px(6, 20, 29, 2, t[3]); px(4, 19, 3, 8, t[2]); px(34, 19, 3, 8, t[2]); px(16, 35, 10, 3, t[2]); ball(21, 23, 2, 2, '#E5383B'); shine(34, 7, 2); shine(6, 33, 1); },
+    /* curses */
+    xheart: () => { heart(20, 21, 13, '#6B3A52'); line(20, 12, 17, 18, '#1B1220', 2); line(17, 18, 23, 22, '#1B1220', 2); line(23, 22, 19, 30, '#1B1220', 2); px(12, 14, 3, 2, '#A9718C'); px(33, 26, 2, 2, '#6B3A52'); px(6, 29, 3, 2, '#6B3A52'); },
+    xfrail: () => { const c = '#EFE6D2'; for (const [x, y, d] of [[8, 30, 1], [32, 10, -1]]) { ball(x - 3 * d, y - 2 * d, 4, 4, c); ball(x + 2 * d, y + 4 * d, 4, 4, c); } line(9, 29, 16, 22, c, 5); line(23, 17, 29, 11, c, 5); poly([[16, 21], [21, 20], [18, 24], [22, 26], [17, 28]], c); poly([[22, 14], [21, 19], [25, 19], [24, 23], [28, 19]], c); px(17, 14, 2, 2, c); px(25, 26, 2, 2, c); px(13, 17, 2, 1, c); px(28, 23, 2, 1, c); },
+    xthin: () => { g.globalAlpha = 0.5; ball(20, 20, 16, 16, '#9CC9E8'); g.globalAlpha = 1; arc(20, 20, 16, 16, 0, 360, '#CFEAFB', 1); arc(20, 20, 13, 13, 190, 260, '#FFFFFF', 2); arc(20, 20, 13, 13, 20, 60, '#F7B8E0', 1); arc(20, 20, 11, 11, 20, 70, '#BBA6F2', 1); px(27, 9, 3, 2, '#FFFFFF'); },
+    xlead: () => { ball(14, 26, 12, 12, '#4A5062'); px(8, 18, 4, 3, '#9AA3B8'); px(7, 21, 2, 3, '#9AA3B8'); for (const [x, y] of [[22, 15], [26, 11], [30, 8]]) { arc(x, y, 3, 2, 0, 360, '#B8BFCC', 1); } arc(33, 7, 5, 5, 0, 360, '#8E95A6', 2); },
+    xdull: () => { line(33, 4, 25, 12, '#C7D0DE', 5); line(32, 4, 25, 11, '#EEF3FA', 1); poly([[20, 16], [25, 12], [30, 17], [26, 20], [24, 17], [21, 20]], '#C7D0DE'); poly([[14, 27], [16, 21], [19, 24], [21, 21], [21, 28]], '#C7D0DE'); line(9, 23, 18, 32, '#8A6A3A', 4); line(12, 30, 6, 36, '#5A3020', 4); px(18, 14, 2, 2, '#EEF3FA'); px(25, 24, 2, 2, '#EEF3FA'); },
+    xdim: () => { ball(20, 15, 12, 12, '#77708A'); poly([[13, 23], [27, 23], [25, 30], [15, 30]], '#5F5872'); post(15, 29, 10, 7, '#8A8F9C'); px(15, 31, 10, 1, '#4A4F5C'); px(15, 34, 10, 1, '#4A4F5C'); px(18, 36, 4, 2, '#3A3F4C'); line(16, 23, 17, 14, '#2B2438', 1); line(24, 23, 23, 14, '#2B2438', 1); line(17, 14, 19, 17, '#2B2438', 1); line(23, 14, 21, 12, '#2B2438', 1); line(12, 8, 16, 12, '#C9C3DA', 1); line(16, 12, 14, 17, '#C9C3DA', 1); for (const [x, y] of [[29, 5], [33, 2], [31, 9]]) px(x, y, 3, 2, '#9C95AE'); },
+    xill: () => { ball(18, 21, 15, 15, '#9DB86A'); line(9, 16, 14, 18, '#3A4A22', 2); line(26, 16, 21, 18, '#3A4A22', 2); px(10, 19, 4, 2, '#1B1626'); px(22, 19, 4, 2, '#1B1626'); arc(17, 31, 6, 4, 200, 340, '#3A4A22', 1); line(20, 28, 33, 21, '#FFFFFF', 3); line(27, 25, 33, 22, '#E5383B', 1); ball(35, 20, 2, 2, '#E5383B'); px(6, 24, 4, 2, '#7C9A4C'); px(26, 26, 3, 2, '#7C9A4C'); drop(8, 6, 2, '#8CC6EA'); },
+    xlazy: () => { poly([[2, 26], [6, 19], [28, 17], [37, 22], [36, 33], [28, 37], [6, 37], [2, 33]], '#C9CDE8'); poly([[6, 19], [28, 17], [33, 22], [10, 26]], '#EDEFFF'); line(12, 30, 18, 28, '#8F95C2', 1); line(22, 31, 29, 28, '#8F95C2', 1); zzz(15, 13); },
+    xstart: () => { ball(11, 8, 5, 4, '#B0404A'); ball(29, 8, 5, 4, '#B0404A'); px(18, 3, 4, 4, '#8A8F9C'); line(10, 33, 7, 38, '#5A3038', 2); line(29, 33, 32, 38, '#5A3038', 2); ball(20, 22, 14, 14, '#B0404A'); ball(20, 22, 10, 10, '#F4EFE2'); line(20, 22, 20, 15, '#1B1626', 2); line(20, 22, 26, 26, '#1B1626', 2); px(20, 13, 1, 2, '#8A8F9C'); px(20, 30, 1, 2, '#8A8F9C'); px(11, 22, 2, 1, '#8A8F9C'); px(28, 22, 2, 1, '#8A8F9C'); line(28, 14, 24, 19, '#8A7F90', 1); line(24, 19, 27, 22, '#8A7F90', 1); },
+    xdefeat: () => { line(9, 4, 14, 38, '#8F5E36', 3); poly([[11, 5], [19, 8], [27, 4], [36, 7], [35, 14], [37, 22], [29, 20], [21, 24], [14, 21]], '#F4F4F8'); poly([[19, 8], [27, 4], [29, 20], [21, 24]], '#D5D9E6'); px(24, 11, 2, 2, '#8CC6EA'); },
+    xklutz: () => { const c = '#F2CF3E'; poly([[17, 9], [22, 7], [24, 20], [17, 21]], c); poly([[17, 18], [6, 23], [1, 33], [6, 35], [11, 28], [18, 24]], c); poly([[23, 18], [34, 22], [39, 32], [34, 35], [29, 28], [22, 24]], c); poly([[17, 20], [23, 20], [23, 34], [19, 38], [16, 33]], '#FFE680'); poly([[17, 9], [19, 3], [23, 3], [22, 8]], '#7A5230'); line(4, 32, 9, 26, '#A8862A', 1); line(36, 32, 31, 26, '#A8862A', 1); },
+    xwound: () => { line(6, 13, 26, 33, '#E8B98C', 8); line(6, 12, 27, 33, '#F6D3AE', 2); line(26, 9, 6, 29, '#E8B98C', 8); line(27, 8, 6, 29, '#F6D3AE', 2); px(13, 16, 12, 11, '#FBE9D2'); ball(19, 21, 4, 4, '#C2243A'); drop(31, 32, 4, '#C2243A'); for (const [x, y] of [[8, 14], [10, 32], [30, 11], [27, 13]]) px(x, y, 1, 1, '#B98A5E'); },
+    xsleepy: () => { ball(28, 9, 8, 8, '#FFE9A8'); g.globalCompositeOperation = 'destination-out'; ball(32, 7, 7, 7, '#000000'); g.globalCompositeOperation = 'source-over'; ball(12, 26, 9, 8, '#A7A3D8'); ball(24, 24, 11, 10, '#B9B5E8'); ball(33, 28, 6, 6, '#A7A3D8'); px(5, 29, 32, 6, '#A7A3D8'); px(5, 34, 32, 1, '#7F7ABF'); arc(17, 25, 3, 2, 0, 180, '#3A3560', 1); arc(27, 25, 3, 2, 0, 180, '#3A3560', 1); px(4, 10, 5, 1, '#FFF'); line(8, 10, 4, 14, '#FFF'); px(4, 14, 5, 1, '#FFF'); },
+    xgreed: () => { poly([[14, 12], [25, 12], [31, 20], [33, 30], [28, 36], [11, 36], [6, 30], [8, 20]], '#8A6B45'); poly([[14, 12], [18, 12], [13, 22], [11, 34], [6, 30], [8, 20]], '#B08C5E'); poly([[13, 11], [11, 4], [17, 7], [20, 3], [23, 7], [28, 4], [26, 11]], '#8A6B45'); px(12, 11, 15, 2, '#C2243A'); poly([[22, 27], [31, 25], [30, 33], [24, 33]], '#1B1220'); for (const [x, y] of [[29, 34], [34, 30], [35, 36]]) { ball(x, y, 3, 2, '#F2B92C'); px(x - 1, y - 1, 2, 1, '#FFF3B0'); } line(15, 20, 21, 20, '#3A2A1C', 1); line(18, 18, 18, 26, '#3A2A1C', 1); },
+    xshun: () => { arc(31, 23, 6, 6, 260, 460, '#D8D4E4', 3); poly([[5, 15], [31, 15], [29, 32], [25, 36], [11, 36], [7, 32]], '#EDEAF4'); poly([[24, 15], [31, 15], [29, 32], [25, 36], [22, 36]], '#BDB7D0'); ball(18, 15, 13, 4, '#FFFFFF'); ball(18, 15, 10, 3, '#5A3622'); px(10, 22, 6, 5, '#FFFFFF'); px(19, 22, 6, 5, '#FFFFFF'); px(12, 23, 2, 3, '#1B1626'); px(21, 23, 2, 3, '#1B1626'); px(10, 28, 6, 1, '#A78FBF'); px(19, 28, 6, 1, '#A78FBF'); for (const x of [12, 19, 25]) { line(x, 9, x + 2, 6, '#D8D4E4', 1); line(x + 2, 6, x, 2, '#D8D4E4', 1); } },
+    xstomach: () => { g.save(); g.translate(14, 22); g.rotate(-1.05); g.translate(-14, -22); px(8, 13, 14, 21, '#B36A3A'); px(8, 13, 3, 21, '#D8935E'); px(11, 7, 8, 7, '#B36A3A'); px(9, 4, 12, 4, '#EDEAF4'); px(9, 18, 12, 11, '#F4EFE2'); px(14, 20, 2, 7, '#5FA35A'); px(12, 22, 6, 2, '#5FA35A'); g.restore(); poly([[27, 17], [34, 22], [38, 34], [32, 37], [16, 37], [13, 34], [24, 31]], '#8FC24A'); ball(20, 35, 2, 1, '#D2F09A'); ball(32, 32, 2, 2, '#D2F09A'); px(36, 27, 2, 2, '#8FC24A'); },
+    xback: () => { px(7, 3, 26, 4, '#A9743F'); px(7, 33, 26, 4, '#A9743F'); px(9, 7, 2, 26, '#7A5230'); px(29, 7, 2, 26, '#7A5230'); poly([[12, 7], [28, 7], [28, 12], [21, 20], [28, 28], [28, 33], [12, 33], [12, 28], [19, 20], [12, 12]], '#CFE4F2'); poly([[14, 10], [26, 10], [20, 18]], '#B78BE0'); px(20, 18, 1, 10, '#B78BE0'); poly([[13, 33], [20, 27], [27, 33]], '#B78BE0'); px(13, 8, 2, 4, '#FFFFFF'); },
+    xforget: () => { ball(20, 15, 17, 13, '#DAD5EC'); ball(9, 31, 4, 3, '#DAD5EC'); ball(4, 37, 2, 2, '#DAD5EC'); const c = '#5A3F86'; arc(20, 11, 5, 5, 180, 380, c, 3); line(25, 13, 21, 17, c, 3); px(21, 17, 3, 4, c); px(21, 23, 3, 3, c); },
+    xhex: () => { const c = '#C9A26B'; ball(19, 9, 7, 7, c); poly([[12, 16], [26, 16], [27, 29], [11, 29]], c); line(12, 18, 4, 23, c, 4); line(25, 18, 32, 23, c, 4); line(14, 28, 12, 36, c, 4); line(22, 28, 24, 36, c, 4); line(14, 6, 17, 9, '#1B1626', 1); line(17, 6, 14, 9, '#1B1626', 1); ball(23, 8, 1, 1, '#1B1626'); px(16, 13, 7, 1, '#7A5230'); px(17, 12, 1, 3, '#7A5230'); px(21, 12, 1, 3, '#7A5230'); heart(20, 22, 4, '#8E2BB8'); for (const [x, y, a, b, k] of [[36, 6, 24, 12, '#E5383B'], [37, 17, 24, 21, '#5FB8E6'], [2, 12, 14, 23, '#8E2BB8']]) { line(x, y, a, b, '#D8DEEA', 1); ball(x, y, 2, 2, k); } },
+    xdrop: () => { poly([[4, 22], [9, 17], [31, 15], [36, 20], [35, 30], [30, 34], [8, 35], [4, 31]], '#F2A6C2'); poly([[9, 17], [31, 15], [36, 20], [8, 24], [4, 22]], '#FFD3E2'); px(12, 26, 16, 3, '#D87A9E'); for (const [x, y, r] of [[8, 9, 4], [18, 6, 3], [29, 8, 5], [35, 12, 2], [23, 11, 2]]) { g.globalAlpha = 0.7; ball(x, y, r, r, '#BFE6F7'); g.globalAlpha = 1; px(x - 1, y - 1, 1, 1, '#FFFFFF'); } },
+    /* the souls, hearts, vials and stones of the types */
+    t1: () => { heart(20, 20, 15, '#D9C6A5'); px(12, 13, 4, 3, '#FFF6E2'); },
+    t2: () => soul('#D8502E', () => { px(5, 15, 7, 7, '#F4F4F0'); px(29, 15, 7, 7, '#F4F4F0'); px(6, 17, 6, 1, '#B9B2C4'); px(29, 17, 6, 1, '#B9B2C4'); line(14, 23, 17, 25, '#1B1626', 1); line(26, 23, 23, 25, '#1B1626', 1); px(10, 20, 20, 2, '#F4F4F0'); }),
+    t3: () => soul('#7FA8E8', () => { poly([[9, 27], [0, 18], [1, 24], [0, 27], [3, 30], [9, 33]], '#FFFFFF'); poly([[30, 27], [39, 18], [38, 24], [39, 27], [36, 30], [30, 33]], '#FFFFFF'); }),
+    t4: () => vial('#A23FC8', () => { px(16, 25, 3, 3, '#1B1220'); px(22, 25, 3, 3, '#1B1220'); px(18, 30, 5, 2, '#1B1220'); ball(26, 21, 1, 1, '#E3A6FF'); ball(15, 32, 1, 1, '#E3A6FF'); }),
+    t5: () => rock('#C99A52', () => { line(12, 22, 26, 18, '#7A5426', 1); line(13, 27, 29, 23, '#7A5426', 1); line(16, 32, 29, 28, '#7A5426', 1); line(22, 6, 22, 0, '#3E9A4A', 1); ball(24, 2, 3, 2, '#66C25E'); }),
+    t6: () => rock('#8F8A78', () => { ball(20, 23, 6, 6, '#FF8226'); ball(20, 23, 3, 3, '#FFE680'); line(26, 23, 32, 21, '#FF8226', 1); line(16, 18, 13, 13, '#FF8226', 1); line(20, 29, 18, 34, '#FF8226', 1); }),
+    t7: () => soul('#9CC23A', () => { line(14, 14, 8, 4, '#3A4A1A', 1); line(24, 14, 31, 4, '#3A4A1A', 1); ball(8, 4, 2, 2, '#E8F2A0'); ball(31, 4, 2, 2, '#E8F2A0'); g.globalAlpha = 0.75; blob(5, 23, 6, 4, '#E6F4FF', (i, j) => i * i + j * j <= 1); blob(34, 23, 6, 4, '#E6F4FF', (i, j) => i * i + j * j <= 1); g.globalAlpha = 1; }),
+    t8: () => soul('#6A4FA8', () => { px(15, 25, 3, 5, '#FF4F6A'); px(22, 25, 3, 5, '#FF4F6A'); px(16, 32, 8, 2, '#1B1220'); px(17, 31, 1, 1, '#1B1220'); px(22, 31, 1, 1, '#1B1220'); }),
+    t9: () => vial('#9FB0C2', () => { ball(17, 26, 3, 2, '#E8F0F8'); px(20, 29, 6, 2, '#5E7086'); px(23, 24, 3, 2, '#E8F0F8'); px(14, 30, 4, 1, '#5E7086'); }),
+    t10: () => { flame(20, 22, 1.1); heart(20, 27, 12, '#D8321E'); line(20, 21, 17, 26, '#FFB03A', 1); line(17, 26, 22, 30, '#FFB03A', 1); line(22, 30, 20, 35, '#FFB03A', 1); px(12, 22, 4, 2, '#FF9A7A'); px(33, 12, 2, 3, '#FF9A2B'); px(5, 14, 2, 2, '#FFE680'); },
+    t11: () => soul('#3A8FE0', () => { px(9, 27, 21, 2, '#CFEFFF'); for (let x = 9; x < 30; x += 4) px(x, 26, 2, 1, '#CFEFFF'); ball(33, 10, 3, 3, '#A9DBF4'); ball(6, 12, 2, 2, '#A9DBF4'); }),
+    t12: () => vial('#4FAE4A', () => { blob(20, 27, 5, 3, '#C6F29A', (i, j) => i * i + j * j <= 1); line(14, 30, 26, 24, '#2F7A3C', 1); poly([[23, 3], [33, 0], [35, 6], [27, 9]], '#66C25E'); line(23, 8, 33, 2, '#2F7A3C', 1); }),
+    t13: () => { heart(20, 20, 16, '#4A4F78'); poly([[23, 4], [13, 21], [19, 21], [15, 36], [28, 17], [21, 17], [27, 4]], '#FFD93A'); poly([[23, 5], [15, 20], [18, 20], [25, 5]], '#FFF6B8'); line(4, 6, 8, 10, '#FFE680', 2); line(36, 27, 32, 24, '#FFE680', 2); },
+    t14: () => { blob(20, 21, 18, 12, '#F6EFFA', (i, j) => Math.abs(j) <= Math.cos(i * 1.57)); ball(20, 21, 8, 8, '#F0569A'); ball(20, 21, 4, 4, '#2B0F2A'); px(16, 16, 4, 3, '#FFFFFF'); arc(20, 28, 18, 19, 205, 335, '#B0307A', 2); for (const [x, y] of [[20, 1], [9, 4], [31, 4]]) line(x, y, 20 + (x - 20) * 0.8, y + 4, '#F0A6CC', 2); },
+    t15: () => { poly([[5, 9], [18, 2], [34, 6], [37, 25], [29, 37], [11, 37], [3, 24]], '#9BD6F2'); poly([[5, 9], [18, 2], [15, 16], [6, 25]], '#D9F3FD'); poly([[34, 6], [37, 25], [29, 37], [28, 18]], '#6FB4DC'); heart(20, 21, 9, '#4B7FC0'); px(14, 16, 2, 2, '#BFE0FF'); line(24, 5, 30, 12, '#FFFFFF', 1); line(9, 28, 14, 34, '#FFFFFF', 1); },
+    t16: () => vial('#4A48D8', () => { for (const [x, y] of [[15, 25], [20, 24], [25, 25], [17, 29], [22, 29], [20, 33]]) { arc(x, y - 1, 2, 2, 0, 180, '#A8B4FF', 1); } poly([[15, 3], [9, 0], [12, 6]], '#F1E6CC'); poly([[25, 3], [31, 0], [28, 6]], '#F1E6CC'); }),
+    t17: () => soul('#4B4250', () => { px(15, 25, 3, 5, '#FFD24A'); px(22, 25, 3, 5, '#FFD24A'); px(16, 26, 1, 3, '#1B1220'); px(23, 26, 1, 3, '#1B1220'); ball(32, 9, 6, 6, '#FFE9A8'); g.globalCompositeOperation = 'destination-out'; ball(35, 7, 5, 5, '#000000'); g.globalCompositeOperation = 'source-over'; }),
+    t18: () => { vial('#F7A6CE', () => { for (const [x, y] of [[15, 27], [21, 24], [25, 29], [19, 31]]) px(x, y, 1, 1, '#FFFFFF'); shine(20, 27, 2); }); star(33, 8, 5, '#FFF3B0', 4, 0.25); star(7, 13, 4, '#FFD3EA', 4, 0.25); star(34, 20, 3, '#FFD3EA', 4, 0.25); },
+    /* other things on these pages */
+    heal: () => { for (let k = 0; k < 8; k++) { const q = k * 0.785; line(20 + Math.cos(q) * 15, 20 + Math.sin(q) * 15, 20 + Math.cos(q) * 18, 20 + Math.sin(q) * 18, '#FFE680', 1); } heart(20, 21, 13, '#FF7FA3'); px(18, 13, 5, 14, '#FFFFFF'); px(13, 18, 15, 5, '#FFFFFF'); },
+    flask: () => { g.globalAlpha = 0.5; poly([[15, 5], [25, 5], [25, 14], [36, 34], [33, 38], [7, 38], [4, 34], [15, 14]], '#D8F4F4'); g.globalAlpha = 1; poly([[11, 22], [29, 22], [36, 34], [33, 38], [7, 38], [4, 34]], '#4FD6A8'); poly([[11, 22], [29, 22], [30, 24], [10, 24]], '#A6F5D8'); ball(15, 31, 2, 2, '#A6F5D8'); ball(24, 34, 1, 1, '#A6F5D8'); ball(26, 28, 2, 2, '#A6F5D8'); ball(19, 27, 1, 1, '#A6F5D8'); px(13, 2, 14, 4, '#EAFBFB'); line(16, 7, 16, 14, '#FFFFFF', 1); line(15, 16, 8, 29, '#FFFFFF', 1); },
+    /* what stands under or behind a Pokémon */
+    figure: () => { const c = '#C9962F', t = T(c); px(9, 31, 22, 3, t[2]); px(9, 31, 22, 1, t[3]); px(11, 34, 18, 2, t[1]); px(7, 36, 26, 3, t[2]); px(7, 36, 26, 1, t[3]); px(16, 36, 8, 2, '#FFF3B8'); },
+    coin: () => { ball(20, 20, 15, 15, '#F2B92C'); ball(20, 20, 11, 11, '#FFD75E'); const c = '#8A5A10'; px(15, 12, 2, 17, c); px(17, 12, 6, 2, c); px(17, 19, 6, 2, c); px(23, 13, 2, 7, c); px(12, 23, 11, 2, c); px(10, 10, 4, 3, '#FFF3B8'); shine(33, 7, 2); },
+  };
+  if (id[0] === 'm' && /^m\d+$/.test(id)) {
+    // an open book in the colour of the move's type, light coming from its pages
+    const c = TCOL[(MOVE.get(+id.slice(1)) || { type: 1 }).type] || '#888888', b = frHex6(Array.isArray(c) ? c[0] : c.bg || c), t = T(b);
+    g.globalAlpha = 0.42; poly([[8, 30], [2, 4], [38, 4], [32, 30]], mix(b, '#FFFFFF', 0.45)); g.globalAlpha = 1;
+    const beam = g.getImageData(0, 0, 40, 40);
+    g.clearRect(0, 0, 40, 40);
+    poly([[1, 28], [19, 31], [19, 39], [1, 36]], t[2]); poly([[39, 28], [21, 31], [21, 39], [39, 36]], t[1]);
+    poly([[3, 25], [19, 28], [19, 36], [3, 33]], '#FBF4E0'); poly([[37, 25], [21, 28], [21, 36], [37, 33]], '#EADFC2');
+    for (const y of [28, 31]) { line(5, y, 17, y + 2, '#BBAA88', 1); line(35, y, 23, y + 2, '#BBAA88', 1); }
+    px(19, 28, 2, 11, t[0]);
+    rim();
+    const book = frCanvas(40, 40); book.getContext('2d').drawImage(cv, 0, 0);
+    g.clearRect(0, 0, 40, 40); g.putImageData(beam, 0, 0); g.drawImage(book, 0, 0);
+    return cv;
+  }
+  if (/^b\d+$/.test(id)) {
+    // a badge: a cut stone in the colour of its type, in gold. Some types have a shape of their own.
+    const n = +id.slice(1), c = TCOL[n] || '#9FA19F', t = T(c), pts = { 10: [[20, 2], [30, 14], [32, 26], [26, 36], [14, 36], [8, 26], [10, 15], [15, 18]], 11: [[20, 2], [31, 18], [33, 27], [28, 35], [20, 38], [12, 35], [7, 27], [9, 18]], 12: [[35, 4], [36, 18], [28, 32], [14, 35], [5, 36], [6, 24], [12, 12], [23, 5]], 13: [[24, 2], [34, 4], [27, 16], [35, 17], [14, 38], [17, 23], [6, 23]], 3: [[2, 9], [18, 13], [37, 5], [34, 20], [23, 30], [20, 37], [15, 28], [5, 22]], 6: [[12, 4], [28, 4], [37, 14], [35, 29], [24, 37], [11, 34], [3, 22], [5, 11]], 2: [[20, 2], [36, 8], [36, 22], [20, 38], [4, 22], [4, 8]], 14: [[20, 2], [38, 20], [20, 38], [2, 20]], 8: [[20, 2], [38, 20], [20, 38], [2, 20]] }[n] || [[20, 2], [36, 11], [36, 29], [20, 38], [4, 29], [4, 11]];
+    const mx = pts.reduce((a, q) => a + q[0], 0) / pts.length, my = pts.reduce((a, q) => a + q[1], 0) / pts.length, at = (k) => pts.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]);
+    poly(pts, '#E0A92E'); bevel();
+    const inner = at(0.8), core = at(0.44);
+    poly(inner, t[2]);
+    inner.forEach((q, i) => { const r = inner[(i + 1) % inner.length], d = ((q[0] + r[0]) / 2 - mx) * 0.5 + ((q[1] + r[1]) / 2 - my) * 0.8; poly([q, r, core[(i + 1) % core.length], core[i]], d < -6 ? mix(c, '#FFFFFF', 0.55) : d < 0 ? t[3] : d < 7 ? t[2] : t[1]); });
+    poly(core, mix(c, '#FFFFFF', 0.2));
+    rim();
+    shine(Math.round(mx - 6), Math.round(my - 9), 2);
+    return cv;
+  }
+  const kind = /^a\d+$/.test(id) ? 'figure' : /^x\d+$/.test(id) ? 'xhex' : id;
+  (P[kind] || P.star)();
+  if (kind !== 'xthin') bevel();
+  rim();
+  return cv;
 }
 /* ---------------- Battle Frontier: the land seen from the ground ----------------
    Where everything outdoors happens: encounters, battles, events. Painted with the colours, plants and clouds of the map
@@ -8294,7 +8452,8 @@ function frSceneDraw(g, S, T, calm, front = true) {
 }
 // Starts every scene on a page that was just drawn, and keeps it going for as long as it is there.
 function frSceneRun(v) {
-  v.sc.querySelectorAll('canvas.frbg').forEach((el) => {
+  frIndoorRun(v);
+  v.sc.querySelectorAll('canvas.frbg[data-k]').forEach((el) => {
     const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK(), front = !el.closest('.frcam');
     if (!S) return;
     frSceneDraw(g, S, performance.now(), calm, front);
@@ -8309,7 +8468,8 @@ function frSceneRun(v) {
    the arena and the night sky go on to 900, because a battle looks further down);
    what stands in them is placed in the same units with --u in frontier.css. Under the open sky you see the land of the
    floor, at its hour and in its weather. */
-const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 900" aria-hidden="true">${s}</svg>`;
+// They are drawn as shapes here; indoor.js turns them into pixels and moves what is in them (air).
+const frBg = (s, air = '') => frBgTag(s, air);
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
 // how the floor looks: its land, hour and sky; before a run it is a sunny meadow
@@ -8337,7 +8497,7 @@ function frArena(ty) {
     <rect y="372" width="390" height="528" fill="url(#frcourt)"/>
     <g fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"><path d="M44 392H346L521 910M44 392L-131 910"/><path d="M-12 492H402"/><ellipse cx="195" cy="492" rx="76" ry="25"/></g><ellipse cx="195" cy="492" rx="25" ry="8.5" fill="#fff" opacity=".7"/>
     <path d="M250 0h46l92 430H172z" fill="url(#frbeam)" opacity=".55"/><path d="M60 0h34l70 600H-46z" fill="url(#frbeam)" opacity=".3"/>
-    <ellipse cx="274" cy="424" rx="106" ry="20" fill="#fff" opacity=".26"/><ellipse cx="98" cy="574" rx="126" ry="26" fill="#fff" opacity=".2"/>`);
+    <ellipse cx="274" cy="424" rx="106" ry="20" fill="#fff" opacity=".26"/><ellipse cx="98" cy="574" rx="126" ry="26" fill="#fff" opacity=".2"/>`, 'gym');
 }
 // Pokémon Center: a counter with the healing machine
 const frHall = () => frBg(`<defs>${frGrad('frpink', [[0, '#FBD3DC'], [1, '#FCE9EC']])}${frGrad('frtile', [[0, '#F7EDE6'], [1, '#E7CFC6']])}</defs>
@@ -8346,7 +8506,7 @@ const frHall = () => frBg(`<defs>${frGrad('frpink', [[0, '#FBD3DC'], [1, '#FCE9E
     <g stroke="#D9B7AC" stroke-width="2" opacity=".7"><path d="M0 604H390M0 668H390M-40 750L70 540M90 750L148 540M300 750L242 540M430 750L320 540"/></g>
     <path d="M0 470H300c26 0 40 12 40 34v96H0z" fill="#E5708B"/><path d="M0 452H306c30 0 46 14 46 34v14c0-20-16-32-46-32H0z" fill="#FFF7F4"/><path d="M0 560H340v14H0z" fill="#C9536F"/>
     <g transform="translate(40 392)"><rect x="0" y="22" width="188" height="42" rx="12" fill="#7D8AA0"/><rect x="0" y="54" width="188" height="12" rx="6" fill="#56627A"/><rect x="66" y="-34" width="56" height="58" rx="10" fill="#93A0B6"/><rect x="74" y="-26" width="40" height="26" rx="5" fill="#CFF5E4"/></g>
-    <g transform="translate(312 232) scale(.86)"><circle r="54" fill="#fff"/><circle r="45" fill="#E5486D"/><path d="M-11-29h22v18h18v22h-18v18h-22v-18h-18v-22h18z" fill="#fff"/></g>`);
+    <g transform="translate(312 232) scale(.86)"><circle r="54" fill="#fff"/><circle r="45" fill="#E5486D"/><path d="M-11-29h22v18h18v22h-18v18h-22v-18h-18v-22h18z" fill="#fff"/></g>`, 'center');
 // Poké Mart: the wall behind the shelves
 const frStore = () => frBg(`<defs>${frGrad('frblue', [[0, '#1C6F9C'], [1, '#2D8DBA']])}</defs><rect width="390" height="750" fill="url(#frblue)"/>
     <g fill="#fff" opacity=".06">${Array.from({ length: 7 }, (_, i) => `<rect x="${i * 62 - 8}" width="31" height="750"/>`).join('')}</g><rect y="640" width="390" height="110" fill="#17506F"/><rect y="632" width="390" height="12" fill="#F4F8FA"/>`);
@@ -8354,46 +8514,138 @@ const frStore = () => frBg(`<defs>${frGrad('frblue', [[0, '#1C6F9C'], [1, '#2D8D
 const frVault = () => frBg(`<defs>${frGrad('frrock', [[0, '#1B1420'], [0.6, '#4A3340'], [1, '#2A1C26']])}${frGrad('frray', [[0, '#FFE9A8', 0.75], [1, '#FFD873', 0.06]])}${frRad('frpool', [[0, '#FFE6A0', 0.9], [1, '#FFD873', 0]])}</defs>
     <rect width="390" height="750" fill="url(#frrock)"/><g fill="#000" opacity=".2"><path d="M0 90h92v44H0zM98 90h120v44H98zM224 90h166v44H224zM0 140h50v46H0zM56 140h130v46H56zM192 140h110v46H192zM308 140h82v46h-82zM0 192h110v46H0zM116 192h92v46h-92zM214 192h130v46H214zM350 192h40v46h-40zM0 244h64v46H0zM70 244h126v46H70zM202 244h90v46h-90zM298 244h92v46h-92zM0 296h120v46H0zM126 296h84v46h-84zM216 296h120v46H216zM342 296h48v46h-48z"/></g>
     <path d="M0 520C80 500 310 500 390 520v230H0z" fill="#3A2832"/><path d="M168 0h54l86 560H82z" fill="url(#frray)"/><ellipse cx="195" cy="566" rx="150" ry="36" fill="url(#frpool)"/>
-    <path d="M136 560l14-86h90l14 86z" fill="#8F7467"/><path d="M126 462h138v18H126zM122 552h146v20H122z" fill="#B7998A"/><g fill="#0E0910"><path d="M0 0h42c-14 70-10 180 6 260 10 60-20 120-12 210L0 520zM390 0h-46c16 90 6 170-4 250-8 60 22 130 12 220l38 50z"/></g>`);
+    <path d="M136 560l14-86h90l14 86z" fill="#8F7467"/><path d="M126 462h138v18H126zM122 552h146v20H122z" fill="#B7998A"/><g fill="#0E0910"><path d="M0 0h42c-14 70-10 180 6 260 10 60-20 120-12 210L0 520zM390 0h-46c16 90 6 170-4 250-8 60 22 130 12 220l38 50z"/></g>`, 'vault');
 // rows of old books
 const frShelves = () => { const C = ['#7C3A2E', '#2F5D57', '#A9772C', '#3C4A78', '#6E2F4F', '#51653A', '#8A5530']; return frBg(`<defs>${frGrad('frwood', [[0, '#3B2417'], [1, '#22130C']])}${frRad('frlamp', [[0, '#FFC871', 0.6], [1, '#FFC871', 0]])}</defs><rect width="390" height="750" fill="url(#frwood)"/>
     ${[96, 200, 304].map((y, r) => { let x = 10, s = ''; for (let i = 0; x < 376; i++) { const w = 13 + ((i * 7 + r * 5) % 13), h = 62 + ((i * 11 + r * 17) % 24); if ((i + r * 3) % 11 !== 7) s += `<rect x="${x}" y="${y + 88 - h}" width="${w}" height="${h}" rx="2" fill="${C[(i * 3 + r) % 7]}"/><rect x="${x}" y="${y + 88 - h + 10}" width="${w}" height="4" fill="#E8C878" opacity=".55"/>`; x += w + 2; } return `${s}<rect x="0" y="${y + 88}" width="390" height="12" fill="#6B4327"/>`; }).join('')}
-    <path d="M0 470h390v280H0z" fill="#5A3620"/><path d="M0 456h390v22H0z" fill="#8A5A36"/><circle cx="195" cy="440" r="290" fill="url(#frlamp)"/>`); };
+    <path d="M0 470h390v280H0z" fill="#5A3620"/><path d="M0 456h390v22H0z" fill="#8A5A36"/><circle cx="195" cy="440" r="290" fill="url(#frlamp)"/>`, 'books'); };
 // a black hallway full of thorns
 const frThorns = (open) => { const v = (d, k = 1) => `<path d="${d}" fill="none" stroke="#1A0713" stroke-width="${15 * k}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4B1430" stroke-width="${7 * k}" stroke-linecap="round" stroke-dasharray="1 25"/>`;
   return frBg(`<defs>${frRad('frmaw', [[0, '#A8283F'], [0.55, '#4A0F2A'], [1, '#160510']], 'cx=".5" cy=".46" r=".62"')}</defs><rect width="390" height="750" fill="url(#frmaw)"/>
     <path d="M98 600V300a97 97 0 01194 0v300z" fill="#0A0208"/><path d="M84 604V300a111 111 0 01222 0v304" fill="none" stroke="#3A1A2C" stroke-width="22"/><path d="M0 600h390v150H0z" fill="#1A0812"/>
-    ${open ? v('M-10 200C60 240 40 380 70 470S20 640 40 760') + v('M400 160C330 230 360 360 318 460S380 640 350 760') : v('M-10 180C90 240 300 210 400 330') + v('M-10 330C120 300 210 420 400 400') + v('M-20 470C100 420 240 540 410 500') + v('M60 160C120 290 90 430 150 620') + v('M330 170C260 300 320 440 250 620', 1.1)}`); };
+    ${open ? v('M-10 200C60 240 40 380 70 470S20 640 40 760') + v('M400 160C330 230 360 360 318 460S380 640 350 760') : v('M-10 180C90 240 300 210 400 330') + v('M-10 330C120 300 210 420 400 400') + v('M-20 470C100 420 240 540 410 500') + v('M60 160C120 290 90 430 150 620') + v('M330 170C260 300 320 440 250 620', 1.1)}`, 'thorns'); };
 // iron spikes under a red light
 const frPit = () => frBg(`<defs>${frRad('frred', [[0, '#B8323C'], [0.6, '#4C1220'], [1, '#17070E']], 'cx=".5" cy=".35" r=".75"')}${frGrad('friron', [[0, '#F1F3F7'], [0.5, '#B9C0CC'], [1, '#5C6474']], 'x2="1" y2="0"')}</defs><rect width="390" height="750" fill="url(#frred)"/>
     <path d="M0 0h390v70C330 96 300 60 250 84S150 66 96 90 30 70 0 92z" fill="#12050B"/>
     <g fill="#8E97A8" opacity=".5">${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 48 - 22} 520l22-96 22 96z"/>`).join('')}</g>
-    <g fill="url(#friron)">${Array.from({ length: 7 }, (_, i) => `<path d="M${i * 64 - 28} 640l32-${i % 2 ? 168 : 196} 32 168z"/>`).join('')}</g><path d="M0 610h390v140H0z" fill="#1C0A12"/><path d="M0 606h390v10H0z" fill="#5C6474"/>`);
+    <g fill="url(#friron)">${Array.from({ length: 7 }, (_, i) => `<path d="M${i * 64 - 28} 640l32-${i % 2 ? 168 : 196} 32 168z"/>`).join('')}</g><path d="M0 610h390v140H0z" fill="#1C0A12"/><path d="M0 606h390v10H0z" fill="#5C6474"/>`, 'spikes');
 // green felt with a golden rim
 const frFelt = () => frBg(`<defs>${frRad('frfelt', [[0, '#2F8F62'], [1, '#0E4530']], 'cx=".5" cy=".45" r=".7"')}</defs><rect width="390" height="750" fill="#3A1D12"/><ellipse cx="195" cy="396" rx="324" ry="276" fill="#C79A3C"/><ellipse cx="195" cy="396" rx="308" ry="260" fill="url(#frfelt)"/>
-    <ellipse cx="195" cy="404" rx="186" ry="150" fill="none" stroke="#E9CE86" stroke-opacity=".55" stroke-width="3"/><g fill="#E9CE86" opacity=".5"><path d="M195 178l13 18-13 18-13-18zM195 588l13 18-13 18-13-18z"/></g>`);
+    <ellipse cx="195" cy="404" rx="186" ry="150" fill="none" stroke="#E9CE86" stroke-opacity=".55" stroke-width="3"/><g fill="#E9CE86" opacity=".5"><path d="M195 178l13 18-13 18-13-18zM195 588l13 18-13 18-13-18z"/></g>`, 'table');
 // a dark hall with neon
 const frNeon = () => frBg(`<defs>${frGrad('frnight', [[0, '#150A2C'], [1, '#3A1556']])}</defs><rect width="390" height="750" fill="url(#frnight)"/>
     <g fill="none" stroke-linecap="round"><path d="M-10 150C80 90 120 210 200 140S330 80 400 150" stroke="#FF4FA3" stroke-width="5"/><path d="M-10 172C80 112 120 232 200 162S330 102 400 172" stroke="#40E0FF" stroke-width="3" opacity=".8"/></g>
     <g fill="#241041"><rect x="-16" y="262" width="74" height="330" rx="12"/><rect x="332" y="262" width="74" height="330" rx="12"/></g><g fill="#FFD15A" opacity=".85"><rect x="0" y="290" width="42" height="54" rx="6"/><rect x="348" y="290" width="42" height="54" rx="6"/></g>
-    <path d="M0 590h390v160H0z" fill="#1A0B30"/><g stroke="#FF4FA3" stroke-width="2" opacity=".4"><path d="M0 590H390M0 630H390M0 684H390M195 590V750M120 590L20 750M270 590L370 750M50 590L-120 750M340 590L510 750"/></g>`);
+    <path d="M0 590h390v160H0z" fill="#1A0B30"/><g stroke="#FF4FA3" stroke-width="2" opacity=".4"><path d="M0 590H390M0 630H390M0 684H390M195 590V750M120 590L20 750M270 590L370 750M50 590L-120 750M340 590L510 750"/></g>`, 'neon');
 // tubes and a cold light
 const frLabBg = () => frBg(`<defs>${frGrad('frcold', [[0, '#0A2A33'], [1, '#12525A']])}${frRad('frglowl', [[0, '#7CF5D6', 0.7], [1, '#7CF5D6', 0]])}</defs><rect width="390" height="750" fill="url(#frcold)"/>
     ${[[-14, 0.7], [320, 0.7]].map(([x, a]) => `<g transform="translate(${x} 170)" opacity="${a}"><rect width="84" height="300" rx="30" fill="#0B3A42"/><rect x="8" y="30" width="68" height="240" rx="24" fill="#2BA68F" opacity=".45"/><circle cx="34" cy="190" r="6" fill="#BFFFEF" opacity=".7"/><circle cx="50" cy="130" r="4" fill="#BFFFEF" opacity=".7"/><rect x="-6" y="286" width="96" height="26" rx="8" fill="#0A2D35"/></g>`).join('')}
-    <circle cx="195" cy="390" r="190" fill="url(#frglowl)"/><path d="M0 548h390v202H0z" fill="#0A2D35"/><path d="M0 540h390v12H0z" fill="#59C9B4"/><g stroke="#59C9B4" stroke-width="3" fill="none" opacity=".5"><path d="M0 120h120v60h40M390 100H280v70h-50"/></g>`);
+    <circle cx="195" cy="390" r="190" fill="url(#frglowl)"/><path d="M0 548h390v202H0z" fill="#0A2D35"/><path d="M0 540h390v12H0z" fill="#59C9B4"/><g stroke="#59C9B4" stroke-width="3" fill="none" opacity=".5"><path d="M0 120h120v60h40M390 100H280v70h-50"/></g>`, 'lab');
 // where the shadow and the light speak to you
-const frVoid = () => frBg(`<defs>${frRad('frvoid', [[0, '#8E1230'], [0.42, '#35081C'], [1, '#080209']], 'cx=".5" cy=".36" r=".62"')}</defs><rect width="390" height="750" fill="url(#frvoid)"/><g fill="#050106"><path d="M0 750V470c40 40 60-30 96 18s70-34 110 6 74-46 108-2 50-20 76-14v272z"/></g><g fill="#B8193C" opacity=".35"><circle cx="60" cy="210" r="3"/><circle cx="330" cy="170" r="4"/><circle cx="96" cy="330" r="2.5"/><circle cx="300" cy="350" r="3"/><circle cx="200" cy="90" r="2.5"/></g>`);
-const frHeaven = () => frBg(`<defs>${frRad('frsol', [[0, '#fff'], [0.45, '#FFF2C9'], [1, '#F3C878']], 'cx=".5" cy=".36" r=".75"')}</defs><rect width="390" height="750" fill="url(#frsol)"/><g fill="#fff" opacity=".42">${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30 + 8} 195 270)" d="M195 270L168-260h54z"/>`).join('')}</g>
-    <g fill="#fff" opacity=".9"><ellipse cx="60" cy="640" rx="150" ry="60"/><ellipse cx="250" cy="664" rx="190" ry="66"/><ellipse cx="380" cy="620" rx="120" ry="56"/><rect y="660" width="390" height="90"/></g>`);
+const frVoid = () => frBg(`<defs>${frRad('frvoid', [[0, '#8E1230'], [0.42, '#35081C'], [1, '#080209']], 'cx=".5" cy=".36" r=".62"')}</defs><rect width="390" height="750" fill="url(#frvoid)"/><g fill="#050106"><path d="M0 750V470c40 40 60-30 96 18s70-34 110 6 74-46 108-2 50-20 76-14v272z"/></g><g fill="#B8193C" opacity=".35"><circle cx="60" cy="210" r="3"/><circle cx="330" cy="170" r="4"/><circle cx="96" cy="330" r="2.5"/><circle cx="300" cy="350" r="3"/><circle cx="200" cy="90" r="2.5"/></g>`, 'shadow');
+// in dark mode it is the last light of the evening
+const frHeaven = (eve = frIsDark()) => frBg(`<defs>${frRad('frsol', eve ? [[0, '#FFE2A8'], [0.3, '#C987B4'], [0.62, '#5C4694'], [1, '#231D52']] : [[0, '#fff'], [0.45, '#FFF2C9'], [1, '#F3C878']], 'cx=".5" cy=".36" r=".75"')}</defs><rect width="390" height="750" fill="url(#frsol)"/><g fill="${eve ? '#FFD9A0' : '#fff'}" opacity="${eve ? 0.2 : 0.42}">${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30 + 8} 195 270)" d="M195 270L168-260h54z"/>`).join('')}</g>
+    <g fill="${eve ? '#4F4488' : '#fff'}" opacity=".9"><ellipse cx="60" cy="640" rx="150" ry="60"/><ellipse cx="250" cy="664" rx="190" ry="66"/><ellipse cx="380" cy="620" rx="120" ry="56"/><rect y="660" width="390" height="90"/></g>`, 'light');
 // a night sky for what is older than the floor
-const frDusk = (extra = '') => frBg(`<defs>${frGrad('frdusk', [[0, '#0C0F2E'], [0.7, '#4B3F8A'], [1, '#8A6BB0']])}${frRad('frhalo', [[0, '#B9A6FF', 0.8], [1, '#B9A6FF', 0]])}</defs><rect width="390" height="560" fill="url(#frdusk)"/><g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 61 + 23) % 330}" r="${i % 5 ? 1 : 1.8}" opacity=".7"/>`).join('')}</g>
-    <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/><rect y="740" width="390" height="160" fill="#12122E"/>${extra}`);
+const frDusk = (extra = '', air = 'night') => frBg(`<defs>${frGrad('frdusk', [[0, '#0C0F2E'], [0.7, '#4B3F8A'], [1, '#8A6BB0']])}${frRad('frhalo', [[0, '#B9A6FF', 0.8], [1, '#B9A6FF', 0]])}</defs><rect width="390" height="560" fill="url(#frdusk)"/><g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 61 + 23) % 330}" r="${i % 5 ? 1 : 1.8}" opacity=".7"/>`).join('')}</g>
+    <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/><rect y="740" width="390" height="160" fill="#12122E"/>${extra}`, air);
 // a hot pool between the rocks, in front of open country
 const frPool = (run) => frField(run, { bare: 1, pool: 1 });
 // an old shrine on a hill at night
-const frShrineBg = () => frDusk('<g transform="translate(150 306)"><path d="M-60 150h180v16H-60zM-46 134h152v18H-46z" fill="#8A90A6"/><path d="M-26 134V62h17v72zM69 134V62h17v72z" fill="#C23B2B"/><path d="M4 134V84h52v50z" fill="#171A2E"/><path d="M-64 66C-30 60 6 34 30 0c24 34 60 60 94 66l-8 18H-56z" fill="#3B4468"/><path d="M-64 66C-30 60 6 34 30 0c6 9 13 17 20 25C20 52-30 72-56 84z" fill="#4F5A86"/><circle cx="30" cy="108" r="9" fill="#FFD66B"/><circle cx="30" cy="108" r="24" fill="#FFD66B" opacity=".25"/></g>');
+const frShrineBg = () => frDusk('<g transform="translate(150 306)"><path d="M-60 150h180v16H-60zM-46 134h152v18H-46z" fill="#8A90A6"/><path d="M-26 134V62h17v72zM69 134V62h17v72z" fill="#C23B2B"/><path d="M4 134V84h52v50z" fill="#171A2E"/><path d="M-64 66C-30 60 6 34 30 0c24 34 60 60 94 66l-8 18H-56z" fill="#3B4468"/><path d="M-64 66C-30 60 6 34 30 0c6 9 13 17 20 25C20 52-30 72-56 84z" fill="#4F5A86"/><circle cx="30" cy="108" r="9" fill="#FFD66B"/><circle cx="30" cy="108" r="24" fill="#FFD66B" opacity=".25"/></g>', 'shrine');
 // the Hall of Fame: gold on black
-const frGold = () => frBg(`<defs>${frRad('frau', [[0, '#8A6417'], [0.5, '#33240A'], [1, '#0E0A05']], 'cx=".5" cy=".3" r=".8"')}</defs><rect width="390" height="750" fill="url(#frau)"/><g fill="#FFD66B" opacity=".1">${Array.from({ length: 9 }, (_, i) => `<path transform="rotate(${i * 40} 195 210)" d="M195 210L160-420h70z"/>`).join('')}</g><path d="M0 640h390v110H0z" fill="#1A1206"/><path d="M40 596h310v50H40z" fill="#5A4212"/><path d="M40 590h310v10H40z" fill="#C99A2E"/>`);
+const frGold = () => frBg(`<defs>${frRad('frau', [[0, '#8A6417'], [0.5, '#33240A'], [1, '#0E0A05']], 'cx=".5" cy=".3" r=".8"')}</defs><rect width="390" height="750" fill="url(#frau)"/><g fill="#FFD66B" opacity=".1">${Array.from({ length: 9 }, (_, i) => `<path transform="rotate(${i * 40} 195 210)" d="M195 210L160-420h70z"/>`).join('')}</g><path d="M0 640h390v110H0z" fill="#1A1206"/><path d="M40 596h310v50H40z" fill="#5A4212"/><path d="M40 590h310v10H40z" fill="#C99A2E"/>`, 'gold');
+/* ---------------- Battle Frontier: indoor rooms in pixels ----------------
+   The backdrops of stage.js are drawn as shapes. Here they become pixel pictures of the same grain as the land outside:
+   painted at half size and brought down to few colours, with a dither pattern where they fade. On top of that every room
+   has something that moves: dust in the light, eyes in the dark, bubbles in the tubes. */
+const FR_INDOOR = new Map(), FR_BG_SRC = new Map(), FR_EVENING = { center: '#6664AC' };
+function frBgTag(s, air) {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  // in dark mode the bright rooms are seen in the evening
+  const k = `${h}.${s.length}${frIsDark() && FR_EVENING[air] ? `.${air}` : ''}`;
+  FR_BG_SRC.set(k, s);
+  return FR_INDOOR.has(k) ? frIndoorTag(k, air) : `<svg class="frbg" viewBox="0 0 390 900" data-r="${k}" data-air="${air}" aria-hidden="true">${s}</svg>`;
+}
+const frIndoorTag = (k, air) => `<canvas class="frbg" width="${FR_SW}" height="450" data-r="${k}" data-air="${air}" aria-hidden="true"></canvas>`;
+function frIndoorPaint(k, then) {
+  const im = new Image();
+  im.onload = () => {
+    const cv = frCanvas(FR_SW, 450), g = cv.getContext('2d', { willReadFrequently: true });
+    try {
+      g.drawImage(im, 0, 0, FR_SW, 450);
+      const eve = FR_EVENING[k.split('.')[2]];
+      if (eve) { g.globalCompositeOperation = 'multiply'; g.fillStyle = eve; g.fillRect(0, 0, FR_SW, 450); g.globalCompositeOperation = 'source-over'; }
+      const D = g.getImageData(0, 0, FR_SW, 450), d = D.data, was = new Uint32Array(d.slice().buffer), N = 20;
+      // one even colour all around stays as it is; only what fades gets a pattern
+      const even = (x, y, i) => { const c = was[i]; return (x < 3 || was[i - 3] === c) && (x > FR_SW - 4 || was[i + 3] === c) && (y < 3 || was[i - 3 * FR_SW] === c) && (y > 446 || was[i + 3 * FR_SW] === c); };
+      for (let y = 0, i = 0; y < 450; y++) for (let x = 0; x < FR_SW; x++, i += 4) {
+        if (!d[i + 3]) continue;
+        if (d[i + 3] > 127) d[i + 3] = 255;
+        if (even(x, y, i >> 2)) continue;
+        const b = (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.47) * N;
+        d[i] = Math.round((d[i] + b) / N) * N; d[i + 1] = Math.round((d[i + 1] + b) / N) * N; d[i + 2] = Math.round((d[i + 2] + b) / N) * N;
+      }
+      g.putImageData(D, 0, 0);
+    } catch (e) { return; }
+    FR_INDOOR.set(k, cv);
+    then();
+  };
+  im.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${FR_SW}" height="450" viewBox="0 0 390 900" shape-rendering="crispEdges">${FR_BG_SRC.get(k)}</svg>`)}`;
+}
+// what moves in a room; s: seconds, r(i): a fixed random number for the i-th thing
+const FR_ALIVE = (() => {
+  const r = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }, wrap = (v, n) => ((v % n) + n) % n;
+  // small lights that drift: how many, their colours, speed upwards, how far they sway, and where [x, y, width, height]
+  const drift = (n, C, up, sway, [X, Y, W, H], big = 0.8) => (px, s) => { for (let i = 0; i < n; i++) { const f = Math.sin(s * 1.6 + i * 2.3); if (f < -0.35) continue; const x = X + wrap(r(i) * W + Math.sin(s * 0.6 + i) * sway, W), y = Y + wrap(r(i, 1) * H - s * up * (0.6 + r(i, 2)), H), z = r(i, 3) > big ? 2 : 1; px(x, y, C[f > 0.45 ? 0 : 1], z, z); } };
+  const stars = (px, s) => {
+    for (let i = 0; i < 14; i++) { const x = r(i, 7) * 195, y = r(i, 8) * 150 + 6, f = Math.sin(s * 1.5 + i * 1.9); if (f > 0.3) px(x, y, '#FFFFFF'); if (f > 0.8) { px(x - 1, y, '#AEB8FF', 3); px(x, y - 1, '#AEB8FF', 1, 3); px(x, y, '#FFFFFF'); } }
+    const q = wrap(s, 9); // a falling star now and then
+    if (q < 0.7) { const k = Math.floor(s / 9), x = 30 + r(k, 4) * 120 + q * 60, y = 14 + r(k, 5) * 40 + q * 34; for (let i = 0; i < 6; i++) px(x - i * 2, y - i * 1.1, i ? '#BFC6FF' : '#FFFFFF', 2, 1); }
+  };
+  const dust = drift(24, ['#FFF3C4', '#D9B870'], -1.5, 6, [48, 20, 100, 260]), sparks = drift(26, ['#FFB04A', '#E4491A'], 13, 5, [0, 60, 195, 300]), dark = drift(24, ['#FF5C6E', '#8E1230'], 8, 6, [0, 60, 195, 280]), fire = drift(9, ['#F2FF9A', '#8FB84A'], 1.5, 14, [10, 210, 175, 90]);
+  return {
+    vault: dust,
+    books: (px, s) => { drift(18, ['#FFDFA0', '#B98A4A'], -1.2, 7, [0, 30, 195, 220])(px, s); },
+    thorns: (px, s) => { for (let i = 0; i < 4; i++) { const k = Math.floor(s / 3.4 + i * 0.7), q = wrap(s / 3.4 + i * 0.7, 1), x = 62 + r(k, i) * 66, y = 128 + r(k, i + 9) * 120; if (q > 0.12 && q < 0.8 && !(q > 0.44 && q < 0.48)) for (const e of [0, 7]) { px(x + e, y, '#FF3B4E', 3, 2); px(x + e + 1, y, '#FFC2B0'); } } },
+    spikes: (px, s) => { sparks(px, s); const q = wrap(s * 0.5, 2.6); if (q < 1) { const k = Math.floor(q * 7), x = 2 + k * 32, y = k % 2 ? 236 : 222; px(x, y - 4, '#FFFFFF', 1, 9); px(x - 4, y, '#FFFFFF', 9, 1); } },
+    table: (px, s) => { for (let i = 0; i < 6; i++) { const f = Math.sin(s * 1.2 + i * 1.7); if (f > 0.75) { const q = r(i, 2) * 6.28, x = 97 + Math.cos(q) * 93, y = 198 + Math.sin(q) * 74; px(x - 2, y, '#FFF3C4', 5); px(x, y - 2, '#FFF3C4', 1, 5); } } },
+    neon: (px, s) => {
+      for (const X of [2, 176]) for (let i = 0; i < 15; i++) px(X + (i % 5) * 4, 182 + Math.floor(i / 5) * 6, ['#FF4FA3', '#40E0FF', '#FFD15A', '#7CF58A'][Math.floor(s * 3 + i * 1.7) % 4], 2, 2);
+      const q = Math.floor(s * 9) % 24; for (let k = 0; k < 4; k++) { px(wrap(q * 8 + k * 50, 195), 296, '#FF9AD0', 6, 1); px(wrap(195 - q * 8 + k * 50, 195), 316, '#9AF0FF', 6, 1); }
+      if (wrap(s, 5.3) < 0.09 || Math.abs(wrap(s, 5.3) - 0.22) < 0.05) px(0, 0, 'rgba(12,4,30,.45)', 195, 120);
+    },
+    lab: (px, s) => { for (const [X, W] of [[2, 26], [168, 25]]) for (let i = 0; i < 7; i++) { const y = 218 - wrap(r(i, X) * 110 + s * (7 + r(i, 3) * 9), 112), z = r(i, 5) > 0.6 ? 3 : 2, x = X + r(i, 6) * W + Math.sin(s * 2 + i) * 1.5; px(x, y, '#BFFFEF', z, z); px(x, y, '#FFFFFF'); } if (wrap(s, 1.4) < 0.7) px(28, 58, '#A6FFE9', 3, 3); if (wrap(s + 0.6, 1.1) < 0.5) px(138, 83, '#A6FFE9', 3, 3); },
+    shadow: dark,
+    light: (px, s) => { for (let i = 0; i < 9; i++) { const y = wrap(r(i) * 330 + s * (6 + r(i, 1) * 5), 330), a = Math.sin(s * 1.1 + i * 2), x = r(i, 2) * 195 + a * 10; px(x, y, '#FFFFFF', a > 0 ? 5 : 4, 1); px(x + 1, y + (a > 0 ? -1 : 1), '#FFFFFF', 2, 1); px(x + 1, y + 2, 'rgba(190,140,60,.35)', 3, 1); } },
+    night: stars,
+    shrine: (px, s) => { stars(px, s); fire(px, s); const f = Math.floor(s * 7) % 3; px(88 - f, 208 - f, 'rgba(255,205,110,.45)', 7 + f * 2, 9 + f * 2); px(90, 210, '#FFE9A8', 3, 5); },
+    gold: (px, s) => { drift(34, ['#FFF3C4', '#E0A92E'], -9, 5, [0, 0, 195, 330], 0.6)(px, s); },
+    // cameras in the stands, and dust in the light of the lamps
+    gym: (px, s) => { for (let i = 0; i < 5; i++) { const k = Math.floor(s * 0.9 + i * 0.37), q = wrap(s * 0.9 + i * 0.37, 1), x = 4 + r(k, i) * 186, y = 166 + r(k, i + 4) * 8; if (q < 0.1) { px(x - 3, y, '#FFFFFF', 7, 1); px(x, y - 3, '#FFFFFF', 1, 7); px(x - 1, y - 1, '#FFFFFF', 3, 3); } } drift(16, ['#FFFFFF', 'rgba(255,255,255,.45)'], -2, 5, [70, 10, 110, 190], 1)(px, s); },
+    center: (px, s) => { if (frIsDark()) { for (const R of [30, 26]) for (let j = -R; j <= R; j++) { const a = Math.round(Math.sqrt(R * R - j * j)); px(156 - a, 116 + j, 'rgba(255,190,205,.1)', a * 2, 1); } px(151, 104, '#FFF4F2', 10, 25); px(143, 112, '#FFF4F2', 26, 10); } const q = wrap(s * 26, 60); for (let x = 0; x < 20; x++) { const y = x > 7 && x < 13 ? [0, -4, 3, -1, 0][x - 8] : 0; px(57 + x, 189 + y, q > x && q < x + 34 ? '#1E9E6A' : '#A6E0C6'); } for (let i = 0; i < 6; i++) px(26 + i * 12, 210, Math.floor(s * 3) % 6 === i ? '#FFFFFF' : '#5D6A82', 3, 2); },
+  };
+})();
+// Paints the indoor backdrops of a page that was just drawn, and keeps what is in them moving.
+function frIndoorRun(v) {
+  const start = (el) => {
+    const im = FR_INDOOR.get(el.dataset.r), g = el.getContext('2d'), live = FR_ALIVE[el.dataset.air], px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+    const draw = (T) => { g.clearRect(0, 0, el.width, el.height); g.drawImage(im, 0, 0); if (live && motionOK()) live(px, T / 1000); };
+    draw(performance.now());
+    if (!live || !motionOK()) return;
+    let last = 0;
+    const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; draw(T); };
+    requestAnimationFrame(loop);
+  };
+  v.sc.querySelectorAll('canvas.frbg[data-r]').forEach(start);
+  v.sc.querySelectorAll('svg.frbg[data-r]').forEach((el) => frIndoorPaint(el.dataset.r, () => {
+    if (!el.isConnected) return;
+    el.insertAdjacentHTML('afterend', frIndoorTag(el.dataset.r, el.dataset.air));
+    start(el.nextElementSibling);
+    el.remove();
+  }));
+}
 /* ---------------- Battle Frontier: the page ----------------
    One view for the whole run. What it shows follows from the saved run: its phase (gift, floor, map, foe, after,
    event, mart, center, between, over, won), and before that anything a Pokémon is waiting to have answered (a move to
@@ -8463,7 +8715,7 @@ const frNum = (n) => Math.round(n).toLocaleString(locale());
 const frCash = (n) => t('frMoney', frNum(n));
 const frName = (m) => (m.egg ? t('frEgg') : monName(m.pid));
 const frHpBar = (hp) => `<span class="frhp" role="img" aria-label="${esc(t('frHpL', pct(Math.round(hp * 100))))}"><i style="width:${Math.max(0, hp * 100).toFixed(1)}%;background:${hpCol(hp * 100)}"></i></span>`;
-const frGem = (x, big) => `<i class="frgem${x ? ' on' : ''}${big ? ' big' : ''}"${x ? ` style="${tvars(x.t || 0)}"` : ''} aria-hidden="true"></i>`;
+const frGem = (x) => `<i class="frgem${x ? ' on' : ''}"${x ? ` style="${tvars(x.t || 0)}"` : ''} aria-hidden="true"></i>`;
 const frSvg = (d, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${d}</svg>`;
 const FR_CROWN = frSvg('<path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill="currentColor"/>', 20);
 const FR_LOCK = frSvg('<rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/>', 20);
@@ -8891,7 +9143,7 @@ function frResult(v, el) {
 // what a card looks like: [picture, title, text, colour class]
 function frCardParts(run, c) {
   if (c.k === 'bag') return [itemIcon(FR_IT[c.it], 78), c.n > 1 ? t('frTimes', c.n, itemName(FR_IT[c.it])) : itemName(FR_IT[c.it]), t('frC')[c.it]];
-  if (c.k === 'money') return ['<b class="fryen">₽</b>', frCash(c.n), ''];
+  if (c.k === 'money') return [frCoin(), frCash(c.n), ''];
   if (c.k === 'charm') return [itemIcon(FR_CHARMS[c.c], 78), itemName(FR_CHARMS[c.c]), t('frCharm')[c.c]];
   if (c.k === 'held') return [itemIcon(c.i, 78), itemName(c.i), frItemText(c.i)];
   if (c.k === 'boon') { const x = frBoonInfo(run, c.id); return [frOrb(x), x.ti, x.sub]; }
@@ -9004,7 +9256,7 @@ function frAfterView(v, run) {
   } else {
     const cost = frRerollCost(run), blind = run.sign === 'blind';
     frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
-      in: `${b ? `<span class="frmedal">${frGem(w.badge, true)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? '<b class="fryen">₽</b>' : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
+      in: `${b ? `<span class="frmedal">${frPicI(`b${w.badge.t || 1}`, 3)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? frCoin() : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
       mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
   }
   if (fresh) frDeal(v);
@@ -9406,40 +9658,30 @@ function frBanner() {
 }
 /* ---------------- Battle Frontier: boons on the page, special rooms and deals ---------------- */
 const FR_BIC = {
-  heart: '<path d="M12 20.5S3.5 15.5 3.5 9.2A4.7 4.7 0 0112 6.7a4.7 4.7 0 018.5 2.5c0 6.3-8.5 11.3-8.5 11.3z" fill="currentColor"/>',
-  sword: '<path d="M20 3.5l-1 4.7-8.3 8.3-3.2-3.2L15.8 5z" fill="currentColor"/><path d="M5.2 12.5l6.3 6.3M8 16l-4.3 4.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  shield: '<path d="M12 2.8l7.5 2.7v6c0 4.8-3.2 8-7.5 9.7-4.3-1.7-7.5-4.9-7.5-9.7v-6z" fill="currentColor"/>',
-  wing: '<path d="M3 16.5C4 9 10 4.5 21 4c-.5 3-2 4.5-4 5 1.5.2 2.3 0 2.7-.2-.7 2.6-2.7 4-5 4.4 1 .4 1.9.4 2.3.3C15.5 17 10 19.5 3 16.5z" fill="currentColor"/>',
-  flame: '<path d="M12 2.5c1 3.5 5.5 5.5 5.5 11A5.5 5.5 0 0112 21a5.5 5.5 0 01-5.5-7.5c.3-1.5 1.2-2.7 2-3.5.2 1.5.8 2.3 1.5 2.7C9.7 9 10.5 5 12 2.5z" fill="currentColor"/>',
-  star: '<path d="M12 2.5l2.8 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.8 3.2 1.3-6.5L2.6 9.3l6.6-.8z" fill="currentColor"/>',
-  coin: '<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M9.5 7h3.7a2.5 2.5 0 010 5H9.5m0-5v10.5M7.8 14.5h5.5" fill="none" stroke="var(--bk,#000)" stroke-width="1.8" stroke-linecap="round"/>',
-  bag: '<path d="M8 8V7a4 4 0 018 0v1" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4.5 8h15l-1 12.5h-13z" fill="currentColor"/>',
-  up: '<path d="M12 3l7.5 8H15v4H9v-4H4.5zM9 17h6v3H9z" fill="currentColor"/>',
-  ball: '<path d="M3 11a9 9 0 0118 0h-5.6a3.5 3.5 0 00-6.8 0zM3 13h5.6a3.5 3.5 0 006.8 0H21a9 9 0 01-18 0z" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/>',
   swirl: '<path d="M12 12.5a1.5 1.5 0 011.5-1.5 3 3 0 013 3c0 2.8-2.2 4.5-4.7 4.5A6.3 6.3 0 015.5 12c0-4 3.2-7 7-7a8.3 8.3 0 018 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
-  eye: '<path d="M1.8 12S5.5 5.5 12 5.5 22.2 12 22.2 12 18.5 18.5 12 18.5 1.8 12 1.8 12z" fill="currentColor"/><circle cx="12" cy="12" r="3.3" fill="var(--bk,#000)"/>',
-  book: '<path d="M12 6.5C10 5 7 4.5 3 4.8v13.4c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7z" fill="currentColor"/><path d="M12 7v12" stroke="var(--bk,#000)" stroke-width="1.5"/>',
-  drop: '<path d="M12 2.5c4 5 6.5 8.3 6.5 11.7a6.5 6.5 0 01-13 0c0-3.4 2.5-6.7 6.5-11.7z" fill="currentColor"/>',
-  skull: '<path d="M12 3a8.2 8.2 0 00-8.2 8.2c0 2.8 1.3 4.7 3.2 5.8v3.5h10V17c1.9-1.1 3.2-3 3.2-5.8A8.2 8.2 0 0012 3z" fill="currentColor"/><circle cx="8.8" cy="11.5" r="2" fill="var(--bk,#000)"/><circle cx="15.2" cy="11.5" r="2" fill="var(--bk,#000)"/>',
 };
-const FR_FLASK = frSvg('<path d="M9 3h6M10 3v6L4.8 17.8A2.2 2.2 0 006.7 21h10.6a2.2 2.2 0 001.9-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.7 15h8.6l2 3.5a1 1 0 01-.9 1.5H6.6a1 1 0 01-.9-1.5z" fill="currentColor"/>');
 const frKindName = (k) => t('frSpK')[k] || t('frKinds')[k];
 
 // a boon or a curse as the page shows it
 function frBoonInfo(run, id) {
   const R = frRegion(run.r), k = frBoonKind(id), n = +String(id).slice(1), tier = k === 'curse' || k === 'hex' ? 0 : frBoonTier(R, id);
-  if (k === 'ab') return { ti: abilName(n), sub: t('frAbT'), tier, ic: 'eye' };
-  if (k === 'mv') { const o = frMove(R, n); return { ti: moveName(n), sub: t('frMvT', tname(o.type)), tier, ic: 'book', ty: o.type }; }
-  if (k === 'type') return { ti: t('frInf')[n], sub: t('frInfT', tname(n)), tier, ic: 'drop', ty: n };
-  if (k === 'hex') return { ti: t('frCur').xhex[0], sub: t('frHexed', tname(n)), tier, ic: 'swirl' };
+  if (k === 'ab') return { id, ti: abilName(n), sub: t('frAbT'), tier };
+  if (k === 'mv') { const o = frMove(R, n); return { id, ti: moveName(n), sub: t('frMvT', tname(o.type)), tier, ty: o.type }; }
+  if (k === 'type') return { id, ti: t('frInf')[n], sub: t('frInfT', tname(n)), tier, ty: n };
+  if (k === 'hex') return { id, ti: t('frCur').xhex[0], sub: t('frHexed', tname(n)), tier };
   const x = (k === 'curse' ? t('frCur') : t('frPwr'))[id] || ['?', ''];
-  return { ti: x[0], sub: x[1], tier, ic: frBoonDef(id).ic || 'star' };
+  return { id, ti: x[0], sub: x[1], tier };
 }
-const frOrb = (x, size = '') => `<span class="frorb t${x.tier} ${size}" role="img" aria-label="${esc(t('frTier')[x.tier])}"${x.ty ? ` style="${tvars(x.ty)}"` : ''}><span class="${x.ty ? 'ty' : ''}">${frSvg(FR_BIC[x.ic])}</span></span>`;
+// its picture (pics.js); size: sm 40, else 80, xl 120 pixels. A Pokémon stands on top as its small icon.
+const frOrb = (x, size = '') => {
+  const who = MON.get(frPicWho(x.id)), n = size === 'sm' ? 1 : size === 'xl' ? 3 : 2;
+  return `<span class="frorb t${x.tier} ${size}" role="img" aria-label="${esc(t('frTier')[x.tier])}"><i style="background-image:url(${frPic(x.id)})"></i>${who ? `<i class="who${x.id[0] === 'm' ? ' up' : ''}" style="background:url(${vq('img/mons.webp')}) ${-(who.idx % 32) * 40 * n}px ${-Math.floor(who.idx / 32) * 30 * n}px/${1280 * n}px auto"></i>` : ''}</span>`;
+};
 // cards lying face down, held like a hand
 const frHand = (n) => `<div class="frhand n${n}">${Array.from({ length: n }, (_, i) => `<button class="frback" style="--i:${i - (n - 1) / 2}" data-act="frcard" data-i="${i}" data-haptic aria-label="${esc(t('frHidden'))}">${frSvg(FR_BIC.swirl)}</button>`).join('')}</div>`;
 const frPillsOf = (run, m) => pills(frTypesOf(run, m), 'xs');
 // boons that wait in the bag: a bright row on the map and before battles
+const frPicI = (id, n = 2) => `<i class="frpic" style="width:${40 * n}px;height:${40 * n}px;background-image:url(${frPic(id)})"></i>`, frCoin = (n = 2) => frPicI('coin', n);
 const frOrbRow = (run) => (run.orbs.length ? `<button class="frorbs" data-act="frorbs">${frOrb(frBoonInfo(run, run.orbs[0]), 'sm')}<span class="grow">${esc(t('frOrbs'))}</span><b>${run.orbs.length}</b>${ICON.chev}</button>` : '');
 
 // light over the page when a boon arrives; brighter for the rare ones, dark for a curse
@@ -9474,7 +9716,7 @@ function frGotText(run, x) {
 }
 
 /* ---------------- the rooms ---------------- */
-const FR_REEL = { ball: () => itemIcon(FR_IT.ball, 44), med: () => itemIcon(FR_IT.super, 44), coin: () => '<b class="fryen">₽</b>', candy: () => itemIcon(FR_IT.candy, 44), star: () => `<i class="frsy">${frSvg(FR_BIC.star)}</i>`, seven: () => '<i class="frsy s7">7</i>' };
+const FR_REEL = { ball: () => itemIcon(FR_IT.ball, 44), med: () => itemIcon(FR_IT.super, 44), coin: () => frCoin(1), candy: () => itemIcon(FR_IT.candy, 44), star: () => frPicI('lucky', 1), seven: () => '<i class="frsy s7">7</i>' };
 const FR_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const frDieHtml = (d) => `<span class="frdie">${Array.from({ length: 9 }, (_, i) => `<i class="${FR_PIPS[d].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
 function frSpecialView(v, run) {
@@ -9500,7 +9742,7 @@ function frSpecialView(v, run) {
   else if (k === 'lab') {
     const m = sp.done ? frMem(run, sp.u) : null, n = m ? monName(m.pid) : '';
     Object.assign(o, { bg: frLabBg(), s: !sp.done ? t('frLabT') : sp.r === 'none' ? t('frLabNone') : sp.r === 'morph' ? t('frLabMorph', n) : `${n}: ${frBoonInfo(run, sp.id).ti}`,
-      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : FR_FLASK}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
+      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : frPicI('flask', 4)}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
   }
   frStage(v, run, o);
   const again = (snd) => { frSave(run); if (snd) sfx(snd, { pan: 0 }); renderInPlace(v); const p = v.sc.querySelector('.frtop p'); if (motionOK() && p) p.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 }); };
@@ -9573,7 +9815,7 @@ function frDealView(v, run) {
   const d = run.deal, R = frRegion(run.r), dark = d.k === 'dark', who = dark ? (R.gen >= 4 ? 491 : 94) : R.gen >= 4 ? 488 : 385;
   const need = run.party.some((m) => !m.egg && (m.hp < 0.7 || frCursed(m).length));
   const list = d.done ? [] : (dark ? d.offers : d.ids.map((id) => ({ id }))).map((o, i) => { const x = frBoonInfo(run, o.id); return frThing(`data-act="frdeal" data-i="${i}"`, '', frOrb(x), x.ti, o.pay ? t('frPay')[o.pay] : ''); });
-  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', `<span class="fralt">${FR_CROSS}</span>`, t('frAlt')));
+  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', frPicI('heal'), t('frAlt')));
   frStage(v, run, { bg: dark ? frVoid() : frHeaven(), dark, cls: `deal ${dark ? 'dark' : 'light'}`, t: t(dark ? 'frDarkT' : 'frLightT'), s: d.done ? d.lines.join(' ') : '',
     in: `<span class="${dark ? 'frdemon' : 'frangel'}">${art(who)}</span>${list.length ? frThings(list) : ''}`, exit: d.done ? null : t('frNoDeal'), main: d.done ? ['frleave', t('frNext')] : null });
   if (!d.done) frDeal(v);

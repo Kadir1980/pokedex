@@ -3,16 +3,7 @@
    the map, 100 x 78 pixels with the foot in the middle of the lower edge; scene.js puts it beside the Pokémon. */
 // f: one of two moments, for a fire that flickers or a leaf that drips
 function frProp(kind, L, seed, f = 0) {
-  const w = 100, h = 78, m = 50, cv = frCanvas(w, h), g = cv.getContext('2d'), rnd = frMul32(seed);
-  const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
-  const px = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
-  const T = (c) => [mix(c, '#120C1E', 0.55), mix(c, '#1A1230', 0.28), frHex6(c), mix(c, '#FFFFFF', 0.34)];
-  // a ball, lit from the upper left, in the tones of c
-  const ball = (x, y, a, b, c) => { const t = T(c); for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); for (let i = -s; i <= s; i++) { const l = -j / b * 0.7 - i / a * 0.45 + (FR_BAYER[((Math.round(x + i)) & 3) + (((Math.round(y + j)) & 3) << 2)] - 0.5) * 0.4; px(x + i, y + j, 1, 1, l > 0.6 ? t[3] : l > -0.35 ? t[2] : t[1]); } } };
-  const poly = (pts, c) => { const ys = pts.map((p) => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1)); } xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) px(xs[i], y, Math.max(1, Math.round(xs[i + 1] - xs[i])), 1, c); } };
-  const line = (x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, t, t, c); };
-  const post = (x, y, a, b, c) => { const t = T(c); px(x, y, a, b, t[2]); px(x, y, Math.max(1, a >> 2), b, t[3]); px(x + a - Math.max(1, a >> 2), y, Math.max(1, a >> 2), b, t[1]); };
-  const rim = (c = '#1B1626') => { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) o.push([x, y]); o.forEach(([x, y]) => px(x, y, 1, 1, c)); };
+  const w = 100, h = 78, m = 50, { cv, g, rnd, mix, px, T, ball, poly, line, post, rim } = frBrush(w, h, seed);
   const wood = L.wood[1], leaf = L.tree[2], b = h - 1;
   const trunk = (x, tall, c = wood) => { post(x - 5, b - tall, 10, tall, c); px(x - 7, b - 3, 14, 3, T(c)[1]); for (let k = 0; k < tall / 7; k++) px(x - 3 + (k % 3) * 2, b - tall + 3 + k * 7, 2, 1, T(c)[0]); };
   const crown = (x, y, r) => { ball(x - r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x + r * 0.6, y + 3, r * 0.75, r * 0.6, leaf); ball(x, y - 2, r, r * 0.75, leaf); };

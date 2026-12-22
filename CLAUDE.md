@@ -55,9 +55,12 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/meet.js` | Battle Frontier: encounters: who can join where, what is behind it, the test and the Friend Ball; no HTML |
 | `features/frontier/map.js` | Battle Frontier: digging a floor, what you can see of it, walking, the secret room |
 | `features/frontier/world.js` | Battle Frontier: the map as a pixel-art world: `FR_LANDS`, `frMood()` (what a floor looks like), `frWorld()` paints the ground once, `frLive()` everything that moves |
+| `features/frontier/pixels.js` | Battle Frontier: `frBrush()`, what small pixel pictures are painted with |
 | `features/frontier/props.js` | Battle Frontier: `frProp()`, the thing each encounter happens at, painted in pixels |
+| `features/frontier/pics.js` | Battle Frontier: `frPic()`, a 40 x 40 picture for every boon, curse and badge, and which Pokémon stands for an ability or a move |
 | `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
+| `features/frontier/indoor.js` | Battle Frontier: turns those drawings into pixel pictures and moves what is in them (`FR_ALIVE`) |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
 | `features/quiz.js` | Who's that Pokémon? |
@@ -128,6 +131,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   and leaves the mode only on the map (`data-back`). Messages go through `frPickup`, never over buttons. Things are touched
   where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
   chance or a price; items and boons have a catchphrase, like in The Binding of Isaac. Players find out by trying.
+- Battle Frontier, a new boon or curse needs a picture in `frPicDraw` that tells what it does without a word; a new
+  ability or move needs its Pokémon in `FR_PIC_AB` or `FR_PIC_MV`.
 - Battle Frontier, a new encounter: an id in `FR_MEETS`, a sentence in both languages, a picture in `frProp`.
   Large Pokémon go through `frArt()`, which gives them their real height.
 - Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
