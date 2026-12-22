@@ -30,9 +30,9 @@
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
 .frbg{position:absolute;z-index:-2;left:50%;bottom:calc(-150*var(--u));width:calc(390*var(--u));height:calc(900*var(--u));margin-left:calc(-195*var(--u));image-rendering:pixelated}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}}
 :root[data-theme=dark] .view.frstg:not(.frdk){--fg:#fff}
-:root[data-theme=dark] .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}
+:root[data-theme=dark] .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}
 .frhud{position:absolute;z-index:4;right:calc(10px + var(--sr));top:var(--st);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:var(--fg);--cell:transparent}
 .frhud b{font:750 17px/1 var(--round)}
 .frhud svg{width:28px;height:28px}

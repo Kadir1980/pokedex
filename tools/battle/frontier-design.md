@@ -59,7 +59,8 @@ overpower you. Code: `src/js/features/frontier/`.
 - From floor 2 on nearly every second floor has an omen; it changes a rule and can be seen in the sky.
 
 ## Screens
-- `frStage` draws every room as a place that fills the page (`stage.js` has the backdrops, 390 x 750 units, `--u` in the
+- `frStage` draws every room as a place that fills the page (`stage.js` has the backdrops as SVG, `indoor.js` makes pixel
+  pictures of them, with dust, sparks, bubbles or eyes in the dark; 390 x 750 units, `--u` in the
   CSS is one unit). The sky follows the climb: morning on floor 1, night at the League.
 - Foe on the right in the distance, your lead on the left in front, the party in a row at the bottom, the way out bottom
   left, the main action bottom right. Orbs, dice, coins, cards and items are touched where they lie.

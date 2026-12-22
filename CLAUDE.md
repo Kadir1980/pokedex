@@ -60,6 +60,7 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/pics.js` | Battle Frontier: `frPic()`, a 40 x 40 picture for every boon, curse and badge, and which Pokémon stands for an ability or a move |
 | `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
+| `features/frontier/indoor.js` | Battle Frontier: turns those drawings into pixel pictures and moves what is in them (`FR_ALIVE`) |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
 | `features/quiz.js` | Who's that Pokémon? |

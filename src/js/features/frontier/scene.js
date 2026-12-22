@@ -153,7 +153,8 @@ function frSceneDraw(g, S, T, calm, front = true) {
 }
 // Starts every scene on a page that was just drawn, and keeps it going for as long as it is there.
 function frSceneRun(v) {
-  v.sc.querySelectorAll('canvas.frbg').forEach((el) => {
+  frIndoorRun(v);
+  v.sc.querySelectorAll('canvas.frbg[data-k]').forEach((el) => {
     const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK(), front = !el.closest('.frcam');
     if (!S) return;
     frSceneDraw(g, S, performance.now(), calm, front);

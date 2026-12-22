@@ -1073,6 +1073,22 @@ const tests = [
     expect(!a && !c && d === 1, 'an ability does not show the Pokémon known for it');
     return p;
   }],
+  ['Battle Frontier: indoor rooms are pixel pictures too, and something moves in them', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    const room = v.locator('canvas.frbg[data-r]'), look = () => room.evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] + d[i + 1] * 7 + d[i + 2] * 13) | 0; return h; });
+    const enter = async () => { await again("door('center'); r.cards = null;"); await v.locator('.frnode.k-center').click(); await room.waitFor({ timeout: 10000 }); };
+    await enter();
+    expect(!await v.locator('svg.frbg').count(), 'the smooth backdrop is still there');
+    const a = await look();
+    await p.waitForTimeout(700);
+    expect(a !== await look(), 'nothing moves in the Pokémon Center');
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await enter();
+    const c = await look();
+    await p.waitForTimeout(700);
+    expect(c === await look(), 'it moves although motion is reduced');
+    return p;
+  }],
   ['Battle Frontier: an ordinary wild Pokémon stays wild, and the walk goes on by itself', async (b) => {
     const { p, v, run, again } = await frontierRun(b);
     await again("door('wild'); r.cards = null; r.party[0] = { ...r.party[0], pid: 9, lv: 70, m: [57], b: [] };");
