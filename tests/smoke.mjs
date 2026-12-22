@@ -878,7 +878,7 @@ const tests = [
     expect(m.room >= 80 && m.way >= 112 && m.any >= 112, 'rooms too small or too close: ' + JSON.stringify(m));
     expect(m.you > 0.15 && m.you < 0.85, 'you are not in view: ' + JSON.stringify(m));
     // the lead walks to another room and the page goes with it
-    const far = (await run()).map.nodes.findIndex((n, i) => i !== 3 && n.k !== 'boss' && n.k !== 'elite' && i > 4), y0 = await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop);
+    const all = (await run()).map.nodes, far = all.map((n, i) => i).filter((i) => i !== 3 && all[i].k !== 'boss').sort((x, y) => Math.abs(all[y].py - all[3].py) - Math.abs(all[x].py - all[3].py))[0], y0 = await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop);
     await v.locator(`.frnode[data-i="${far}"]`).dispatchEvent('click');
     await v.locator(`.frnode.here[data-i="${far}"]`).waitFor({ timeout: 15000 });
     expect((await run()).map.at === far && await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop) !== y0, 'the page did not follow the walk');
@@ -915,6 +915,27 @@ const tests = [
       const m = (await run()).map;
       expect(!errs.length && m.lay === 2 && m.mood && m.mood.land, `an old run saved at "${phase}" was not brought up to date: ` + errs[0]);
     }
+    return p;
+  }],
+  ['Battle Frontier: the secret cave gives its reward once', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("door('secret'); r.map.secret = 1; r.orbs = []; r.held = []; r.tms = []; r.charms = [];");
+    await v.locator('.frnode.k-secret').click();
+    await v.locator('[data-act=frcard]').first().waitFor({ timeout: 10000 });
+    expect(await v.locator('[data-act=frcard]').count() === 3, 'the cave does not offer three things');
+    await v.locator('[data-act=frcard]').first().click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    await p.waitForTimeout(500);
+    if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
+    const r = await run(), i = r.map.nodes.findIndex((n) => n.k === 'secret');
+    expect(r.map.at === i && r.map.nodes[i].v === 1 && r.map.nodes[i].done === 1, 'you do not stand in the cave afterwards: ' + JSON.stringify([r.map.at, r.map.nodes[i]]));
+    // away and back again: nothing there any more
+    await v.locator('.frnode.k-start').click();
+    await v.locator('.frnode.here.k-start').waitFor({ timeout: 10000 });
+    await v.locator('.frnode.k-secret').click();
+    await v.locator('.frnode.here.k-secret').waitFor({ timeout: 10000 });
+    await p.waitForTimeout(400);
+    expect((await run()).phase === 'map' && await v.locator('[data-act=frcard]').count() === 0, 'the cave gives its reward again');
     return p;
   }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
