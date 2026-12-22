@@ -959,6 +959,40 @@ const tests = [
     expect((await run()).phase === 'map' && await v.locator('[data-act=frcard]').count() === 0, 'the cave gives its reward again');
     return p;
   }],
+  ['Battle Frontier: Back leads out of a room, not out of the mode, and messages wait for each other', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), back = v.locator('.nav-back');
+    // a Center: Back is the way to the map
+    await again("door('center');");
+    await v.locator('.frnode.k-center').click();
+    await v.locator('[data-act=frheal]').waitFor();
+    expect(await back.innerText() === 'Karte' && await v.locator('.frexit').count() === 1, 'Back does not say where it leads: ' + await back.innerText());
+    await back.click();
+    await v.locator('.frmap').waitFor({ timeout: 5000 });
+    // a trainer: they wait, and the way past them stays closed
+    await again("door('trainer'); r.map.nodes[r.map.nodes[0].to[0]].foe = { cls: 0, team: [{ pid: 16, lv: 4, m: [33], iv: 10, ab: 0 }] };");
+    const at = (await run()).map.nodes[0].to[0];
+    await v.locator(`.frnode[data-i="${at}"]`).click();
+    await v.locator('[data-act=frfight]').waitFor();
+    await back.click();
+    await v.locator('.frmap').waitFor({ timeout: 5000 });
+    const r = await run();
+    expect(r.map.at === 0 && !r.map.nodes[at].v && !r.map.nodes[at].done && r.map.nodes[at].foe, 'turning back from a trainer went wrong: ' + JSON.stringify(r.map.nodes[at]));
+    // while you have to choose there is no way back
+    await again("const n = r.map.nodes[r.map.nodes[0].to[0]]; r.phase = 'reward'; r.cards = [{ k: 'bag', it: 'ball', n: 1 }, { k: 'money', n: 500 }]; r.after = null;");
+    await v.locator('[data-act=frcard]').first().waitFor();
+    expect(!(await back.isVisible()), 'Back is there although you have to choose');
+    // everything seen: the thing you take and the secret door are two messages, one after the other
+    await again("N.forEach((n) => { if (n.k !== 'boss') n.v = n.done = 1; }); r.map.secret = 0; r.phase = 'reward'; r.cards = [{ k: 'bag', it: 'ball', n: 1 }]; r.after = null;");
+    await v.locator('[data-act=frcard]').first().click();
+    let most = 0;
+    const said = new Set();
+    for (let i = 0; i < 30; i++) { const l = await v.locator('.frpickup').allInnerTexts(); most = Math.max(most, l.length); l.forEach((x) => said.add(x)); await p.waitForTimeout(120); }
+    expect(most === 1 && [...said].some((x) => /Pokéball/.test(x)) && [...said].some((x) => /Geheimer Raum/.test(x)), `messages lie on top of each other or one is missing: ${most}, ${[...said].join(' / ')}`);
+    // on the map Back leaves the mode
+    await back.click();
+    await p.locator('.frban').waitFor({ timeout: 5000 });
+    return p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));

@@ -329,8 +329,13 @@ function frKindNow(run) {
   return !n ? '' : n.foe && n.foe.wild ? 'wild' : n.k;
 }
 const frFled = (run) => { run.catch = null; run.after = null; frToMap(run); };
-// you can turn round at the Gym Leader's door
-function frTurnBack(run) { run.map.at = run.map.prev; run.node = run.map.prev; run.phase = 'map'; }
+// You can turn round at the Gym Leader's door and in front of any trainer: they wait, and you have not been past them.
+function frTurnBack(run) {
+  const n = run.map.nodes[run.map.at];
+  if (n && n.foe && !n.done) n.v = 0;
+  run.map.at = run.map.prev; run.node = run.map.prev;
+  run.phase = 'map';
+}
 
 /* ---------------- events ---------------- */
 // mystery rooms: a find, a risk or a deal. Which one it is stays hidden until you step in.

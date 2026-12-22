@@ -89,7 +89,7 @@ function* frSceneGen(M, o) {
   if (o.pool) {
     const cx = 98, cy = 330, a = 97, b = 46, W = ['#2F7FB8', '#4BA3D3', '#79C8E8', '#C9F1FB'], T = ['#4B5262', '#6E7787', '#959EAD', '#C2C9D4'];
     for (let y = -b; y <= b; y++) { const s = Math.round(a * Math.sqrt(1 - (y / (b + 0.5)) ** 2)); for (let x = -s; x <= s; x++) { const q = (x / (a - 9)) ** 2 + (y / (b - 8)) ** 2, d = FR_BAYER[((cx + x) & 3) + (((cy + y) & 3) << 2)] - 0.5; px(cx + x, cy + y, q > 1 ? T[y < -b * 0.3 ? 1 : 2] : q > 0.93 ? W[0] : W[n1((cx + x) / 26, y / 7) + d * 0.3 - y / 190 > 0.56 ? 2 : 1]); } }
-    for (let k = 0; k < 40; k++) { const q = rnd() * 6.3, u = rnd() * 0.72; glints.push([cx + Math.cos(q) * a * u, cy + Math.sin(q) * b * u, 4 + rnd() * 9, rnd() * 6.3]); }
+    for (let k = 0; k < 40; k++) { const q = rnd() * 6.3, u = rnd() * 0.72; glints.push([cx + Math.cos(q) * a * u, cy - Math.abs(Math.sin(q)) * b * u, 4 + rnd() * 9, rnd() * 6.3]); }
     for (let k = 0; k < 9; k++) steam.push([cx - 62 + rnd() * 124, cy - 18 + rnd() * 26, rnd()]);
     // stones around it, the near ones last
     const ring = Array.from({ length: 30 }, (_, k) => (k / 30) * 6.283).sort((p, q) => Math.sin(p) - Math.sin(q));
