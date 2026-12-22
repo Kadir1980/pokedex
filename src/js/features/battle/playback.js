@@ -159,7 +159,7 @@ function bCry(v, pid, faint) {
   if (!sndOn() || !shownNow(v.el)) return;
   const m = MON.get(pid);
   if (!m) return;
-  const base = SP[m.sid].forms[0], old = G.gen <= 5 && G.id !== CHAMP;
+  const base = SP[m.sid].forms[0], old = G.gen <= 5 && G.id !== CHAMP && !v.state.fr; // the Battle Frontier has today's cries only
   const urls = [...(old ? [`snd/cryo/${pid}.mp3`, `snd/cryo/${base}.mp3`] : []), `snd/cry/${pid}.mp3`, `snd/cry/${base}.mp3`].filter((u, i, a) => a.indexOf(u) === i);
   const at = (i) => {
     if (i >= urls.length) return;

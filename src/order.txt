@@ -71,6 +71,7 @@ js/features/frontier/indoor.js
 js/features/frontier/doors.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js
+js/features/frontier/box.js
 js/features/quiz.js
 js/features/daily.js
 js/features/pokedex/list.js

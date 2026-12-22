@@ -1,8 +1,9 @@
 /* ---------------- battle sounds ---------------- */
-// Recorded and designed sound effects, all CC0 (Kenney, lentikula and others, see About), in snd/.
+// Recorded instruments (VSCO 2) playing short pieces of our own, and recorded effects (Kenney, lentikula and others), all
+// CC0, in snd/; see About and tools/sounds. Nothing is made by the browser.
 // They are fetched once while you pick an opponent and kept for offline use like the rest of the app.
 const SND = { ctx: null, out: null, buf: {}, loading: null };
-const SND_FILES = ['throw', 'whoosh', 'pop', 'sparkle', 'recall', 'down', 'buff', 'heal', 'change', 'hit1', 'hit2', 'hit3', 'hith1', 'hith2', 'hith3', 'boom', 'blast', 'crack', 'thud', 'rock', 'metal', 'slash', 'slime', 'fire', 'water', 'elec', 'ice', 'grass', 'earth', 'wind', 'psychic', 'fairy', 'rain', 'sun', 'sand', 'snow', 'ping', 'ding', 'click', 'toggle', 'start', 'win', 'lose'];
+const SND_FILES = ['throw', 'whoosh', 'pop', 'sparkle', 'recall', 'down', 'buff', 'heal', 'change', 'hit1', 'hit2', 'hit3', 'hith1', 'hith2', 'hith3', 'boom', 'blast', 'crack', 'thud', 'rock', 'metal', 'slash', 'slime', 'fire', 'water', 'elec', 'ice', 'grass', 'earth', 'wind', 'psychic', 'fairy', 'rain', 'sun', 'sand', 'snow', 'ping', 'ding', 'click', 'toggle', 'start', 'win', 'lose', 'found', 'levelup', 'won', 'badge', 'setoff', 'secret', 'curse', 'ko', 'fell'];
 const sndOn = () => store.get('bsound', true) !== false;
 function sndCtx() {
   if (SND.ctx) return SND.ctx;
@@ -78,36 +79,44 @@ const WEATHER_SND = { rain: ['rain', 1], sun: ['sun', 1], sand: ['sand', 1], sno
 const SFX = {
   tap: () => play('click', { gain: 0.35, vary: 0.05 }),
   toggle: (o) => play('toggle', { gain: 0.4, rate: o.on ? 1.1 : 0.9, vary: 0 }),
-  ability: (o) => play('ping', { gain: 0.45, pan: o.pan }),
-  throw: (o) => play('throw', { gain: 0.55, pan: o.pan }),
-  open: (o) => { play('pop', { gain: 0.6, pan: o.pan }); play('sparkle', { gain: 0.45, pan: o.pan, delay: 0.02 }); },
-  recall: (o) => play('recall', { gain: 0.55, pan: o.pan }),
-  swoosh: (o) => play(o.slash ? 'slash' : 'whoosh', { gain: o.slash ? 0.55 : 0.5, rate: o.slash ? 1 : 1.15, pan: o.pan }),
-  shot: (o) => play('whoosh', { gain: 0.32, rate: 1.45, pan: o.pan }),
+  ability: (o) => play('ping', { gain: 0.24, pan: o.pan }),
+  throw: (o) => play('throw', { gain: 0.5, pan: o.pan }),
+  open: (o) => { play('pop', { gain: 0.6, pan: o.pan }); play('sparkle', { gain: 0.26, pan: o.pan, delay: 0.03, vary: 0 }); },
+  recall: (o) => play('recall', { gain: 0.36, pan: o.pan, vary: 0 }),
+  swoosh: (o) => play(o.slash ? 'slash' : 'whoosh', { gain: o.slash ? 0.5 : 0.4, rate: o.slash ? 1 : 1.15, pan: o.pan }),
+  shot: (o) => play('whoosh', { gain: 0.28, rate: 1.45, pan: o.pan }),
   impact: (o) => {
     const s = TYPE_SND[o.type] || TYPE_SND[1];
-    play(s[0], { gain: s[2] * (o.k || 1), rate: s[1], pan: o.pan });
-    if (o.big) play('boom', { gain: 0.8, pan: o.pan });
+    play(s[0], { gain: s[2] * 0.85 * (o.k || 1), rate: s[1], pan: o.pan });
+    if (o.big) play('boom', { gain: 0.4, pan: o.pan });
   },
-  buff: (o) => play('buff', { gain: 0.5, pan: o.pan }),
+  buff: (o) => play('buff', { gain: 0.32, pan: o.pan, vary: 0 }),
   hit: (o) => {
-    if (o.kind === 'weak') { play(anyOf('hit1', 'hit2', 'hit3'), { gain: 0.5, rate: 1.3, pan: o.pan }); return; }
+    if (o.kind === 'weak') { play(anyOf('hit1', 'hit2', 'hit3'), { gain: 0.26, rate: 1.2, pan: o.pan }); return; }
     const heavy = o.kind === 'se' || o.kind === 'crit';
-    play(heavy ? anyOf('hith1', 'hith2', 'hith3') : anyOf('hit1', 'hit2', 'hit3'), { gain: heavy ? 1 : 0.85, pan: o.pan });
-    if (o.kind === 'se') play('boom', { gain: 0.9, pan: o.pan });
+    play(heavy ? anyOf('hith1', 'hith2', 'hith3') : anyOf('hit1', 'hit2', 'hit3'), { gain: heavy ? 0.62 : 0.46, pan: o.pan });
+    if (o.kind === 'se') play('boom', { gain: 0.36, pan: o.pan });
     if (o.kind === 'crit') play('crack', { gain: 0.6, pan: o.pan, delay: 0.01 });
   },
-  miss: (o) => play('whoosh', { gain: 0.45, rate: 0.95, pan: o.pan }),
-  faint: (o) => { play('whoosh', { gain: 0.35, rate: 0.7, pan: o.pan }); play('thud', { gain: 0.8, pan: o.pan, delay: 0.36 }); },
-  up: (o) => play('buff', { gain: 0.45, rate: 1.15, pan: o.pan }),
-  down: (o) => play('down', { gain: 0.5, pan: o.pan }),
-  heal: (o) => play('heal', { gain: 0.55, pan: o.pan }),
-  status: (o) => { const s = STATUS_SND[o.s]; if (s) play(s[0], { gain: s[2], rate: s[1], pan: o.pan }); },
-  change: (o) => { play('change', { gain: 0.6, pan: o.pan }); if (o.big) play('boom', { gain: 0.9, pan: o.pan, delay: 0.5 }); },
-  weather: (o) => { const w = WEATHER_SND[o.w]; if (w) play(w[0], { gain: 0.4, rate: w[1] }); },
-  start: () => play('start', { gain: 0.6, vary: 0 }),
-  win: () => play('win', { gain: 0.65, vary: 0 }),
-  lose: () => play('lose', { gain: 0.6, vary: 0 }),
+  miss: (o) => play('whoosh', { gain: 0.38, rate: 0.95, pan: o.pan }),
+  // one of theirs goes down lightly, one of yours does not
+  faint: (o) => play(o.pan < 0 ? 'fell' : 'ko', { gain: o.pan < 0 ? 0.5 : 0.48, pan: (o.pan || 0) / 2, vary: 0 }),
+  up: (o) => play('buff', { gain: 0.32, pan: o.pan, vary: 0 }),
+  down: (o) => play('down', { gain: 0.34, pan: o.pan, vary: 0 }),
+  heal: (o) => play('heal', { gain: 0.42, pan: o.pan, vary: 0 }),
+  status: (o) => { const s = STATUS_SND[o.s]; if (s) play(s[0], { gain: s[2] * 0.85, rate: s[1], pan: o.pan }); },
+  change: (o) => { play('change', { gain: 0.48, pan: o.pan, vary: 0 }); if (o.big) play('boom', { gain: 0.4, pan: o.pan, delay: 1.2 }); },
+  weather: (o) => { const w = WEATHER_SND[o.w]; if (w) play(w[0], { gain: 0.36, rate: w[1] }); },
+  start: () => play('start', { gain: 0.5, vary: 0 }),
+  win: (o) => play(o.wild ? 'won' : 'win', { gain: o.wild ? 0.44 : 0.5, vary: 0 }),
+  lose: () => play('lose', { gain: 0.46, vary: 0 }),
+  // Battle Frontier: something for you, a new level, a badge, a new floor, a door nobody saw, bad luck
+  found: () => play('found', { gain: 0.42, vary: 0 }),
+  level: (o) => play('levelup', { gain: 0.42, vary: 0, delay: o.delay || 0 }),
+  badge: () => play('badge', { gain: 0.5, vary: 0 }),
+  setoff: () => play('setoff', { gain: 0.46, vary: 0 }),
+  secret: () => play('secret', { gain: 0.44, vary: 0 }),
+  curse: () => play('curse', { gain: 0.5, vary: 0 }),
 };
 function sfx(name, o) {
   if (!sndOn() || !SND.ctx || SND.ctx.state !== 'running' || !SFX[name]) return;

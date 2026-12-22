@@ -81,8 +81,16 @@ async function frontierRun(b, rank = 0) {
     await p.waitForSelector('#splash', { state: 'detached' });
   };
   await v.locator('[data-act=frstart]').click();
-  await v.locator('[data-act=frcard]').nth(2).waitFor({ timeout: 20000 });
+  await v.locator('[data-act=frgo], [data-act=frcard]').first().waitFor({ timeout: 20000 });
   return { p, v, run, again };
+}
+
+// use one move again and again until the battle is over
+async function frontierFight(p, v, run, move) {
+  await v.locator('[data-act=frfight], [data-act=frmeet]').first().click();
+  const b = v.locator('.bmoves button:not([disabled])', { hasText: move });
+  await b.first().waitFor({ timeout: 30000 });
+  for (let i = 0; i < 60 && (await run()).phase === 'battle'; i++) { if (await b.count()) await b.first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); }
 }
 
 const tests = [
@@ -801,10 +809,10 @@ const tests = [
     expect((await run()).bag[low[0].k] === had + n, 'not everything arrived in the bag');
     const mid = await shop(4), high = await shop(8);
     expect(pieces(low) < pieces(mid) && pieces(mid) < pieces(high), `the stock does not grow: ${[low, mid, high].map(pieces)}`);
-    expect(heal(high) >= 8, `only ${heal(high)} healing items before the Elite Four`);
+    expect(heal(high) >= 5 && heal(low) < 5, `${heal(low)} healing items on the first floor, ${heal(high)} before the Elite Four`);
     return p;
   }],
-  ...[[0, 'on Normal a fainted Pokémon stays in the team'], [1, 'from Hard on a fainted Pokémon is gone']].map(([rank, name]) => [`Battle Frontier: ${name}`, async (b) => {
+  ...[[0, 'a fainted Pokémon is gone for good, on Normal too'], [1, 'a fainted Pokémon is gone for good on Hard']].map(([rank, name]) => [`Battle Frontier: ${name}`, async (b) => {
     const { p, v, run, again } = await frontierRun(b, rank);
     // the first one knocks itself out with Memento, the second one wins
     await again("door('wild'); r.cards = null; const m = r.party[0]; r.party = [{ ...m, u: 91, pid: 92, lv: 20, m: [262], i: 211, b: [] }, { ...m, u: 92, pid: 9, lv: 70, m: [57], b: [] }]; r.n = 92;");
@@ -814,19 +822,168 @@ const tests = [
     for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { const m = v.locator('.bmoves button:not([disabled])', { hasText: 'Surfer' }); if (await m.count()) await m.first().click().catch(() => {}); await p.waitForTimeout(500); }
     const r = await run();
     expect(r.phase === 'after', 'the battle was not won: ' + r.phase);
-    if (rank) {
-      expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
-      expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
-      await v.locator('.frtop', { hasText: 'verloren' }).waitFor();
-      expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
-      await again("door('mart');");
+    expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
+    expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
+    await v.locator('.frtop', { hasText: 'verloren' }).waitFor();
+    expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
+    // and nothing brings it back, on no floor
+    for (const f of [0, 4, 8]) {
+      await again(`r.floor = ${f}; door('mart');`);
       await v.locator('.frnode.k-mart').first().click();
       await v.locator('.frboard').first().waitFor();
       const m = await run();
-      expect(!m.map.nodes[m.map.at].shop.some((x) => x.k === 'revive'), 'the Mart sells Revives that help nobody');
-    } else expect(r.party.length === 2 && r.party[0].hp === 0, 'the fainted Pokémon left the team');
+      expect(!m.map.nodes[m.map.at].shop.some((x) => /^(revive|maxrev)$/.test(x.k)), 'the Mart sells Revives');
+    }
     return p;
   }]),
+  ['Battle Frontier: a run starts at once, with next to nothing', async (b) => {
+    const { p, v, run } = await frontierRun(b);
+    const r = await run(), n = Object.values(r.bag).reduce((a, x) => a + x, 0);
+    expect(r.phase === 'floor' && !r.cards && await v.locator('[data-act=frcard]').count() === 0, 'you choose a gift at the start: ' + r.phase);
+    expect(r.party.length === 1 && n <= 3 && !r.held.length && !r.orbs.length, 'the bag is full before the first step: ' + JSON.stringify([r.bag, r.held, r.orbs]));
+    // a run saved at its old gift goes on, and Revives leave the bag
+    await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('pdx.fr.run')); x.phase = 'gift'; x.cards = [{ k: 'bag', it: 'ball', n: 3 }]; delete x.box; x.bag.revive = 2; x.bag.maxrev = 1; localStorage.setItem('pdx.fr.run', JSON.stringify(x)); });
+    await p.reload();
+    await v.locator('[data-act=frgo]').waitFor({ timeout: 20000 });
+    const o = await run();
+    expect(!o.bag.revive && !o.bag.maxrev && !o.cards, 'an old run keeps its Revives or its gift: ' + JSON.stringify(o.bag));
+    return p;
+  }],
+  ['Battle Frontier: the team is as large as the one at the end of the floor, the others wait in the box', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), us = (l) => (l || []).map((m) => m.u).sort().join();
+    // Brock has two Pokémon, so the third one is one too many: whoever you tap makes room and goes into the box
+    const three = "r.cards = null; r.queue = []; const m = r.party[0]; r.party = [{ ...m, u: 1 }, { ...m, u: 2, pid: 16, m: [33] }]; r.box = []; r.n = 9; const third = { ...m, u: 3, pid: 19, m: [33] };";
+    await again(`${three} r.phase = 'map'; r.queue = [{ k: 'full', mon: third }];`);
+    await v.locator('[data-act=frout][data-u="2"]').click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    let r = await run();
+    expect(us(r.party) === '1,3' && us(r.box) === '2', 'swapping went wrong: team ' + us(r.party) + ', box ' + us(r.box));
+    // or it goes into the box itself
+    await again(`${three} r.phase = 'map'; r.queue = [{ k: 'full', mon: third }];`);
+    await v.locator('[data-act=frnofull]').click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    r = await run();
+    expect(us(r.party) === '1,2' && us(r.box) === '3', 'the third one did not go into the box: ' + us(r.box));
+    // out on the road the box only fills empty places
+    await again(`${three} r.box = [third]; r.phase = 'map'; const a = N[0].to[0]; N[a].v = N[a].done = 1; N[a].k = 'event'; r.map.at = r.map.prev = r.node = a;`);
+    await v.locator('[data-act=frbox]').click();
+    await v.locator('[data-act=frboxm][data-u="3"]').click();
+    await v.locator('[data-act=frboxt][data-u="2"]').click();
+    await p.waitForTimeout(400);
+    expect(us((await run()).party) === '1,2', 'the team can be changed in the middle of nowhere');
+    await again(`${three} r.party.pop(); r.box = [third]; r.phase = 'map'; const a = N[0].to[0]; N[a].v = N[a].done = 1; N[a].k = 'event'; r.map.at = r.map.prev = r.node = a;`);
+    await v.locator('[data-act=frbox]').click();
+    await v.locator('[data-act=frboxm][data-u="3"]').click();
+    await v.locator('.btn[data-act=frboxgo]').click();
+    await p.waitForTimeout(400);
+    r = await run();
+    expect(us(r.party) === '1,3' && !r.box.length, 'nobody came out of the box for the empty place: ' + us(r.party));
+    // in a Center they can change places
+    await again(`${three} r.box = [third]; door('center');`);
+    await v.locator('.frnode.k-center').click();
+    await v.locator('[data-act=frpc]').click();
+    await v.locator('[data-act=frboxm][data-u="3"]').click();
+    await v.locator('[data-act=frboxt][data-u="1"]').click();
+    await p.waitForTimeout(400);
+    r = await run();
+    expect(us(r.party) === '2,3' && us(r.box) === '1', 'no swap in the Center: ' + us(r.party));
+    await v.locator('[data-act=frboxout]').click();
+    await v.locator('[data-act=frheal]').waitFor({ timeout: 5000 });
+    // a floor with a smaller team at its end: somebody has to stay behind before you set off
+    await again(`${three} r.party.push(third); r.phase = 'floor';`);
+    await v.locator('[data-act=frgo]').click();
+    await v.locator('[data-act=frboxt]').first().waitFor({ timeout: 5000 });
+    expect(await v.locator('[data-act=frboxout]').isDisabled(), 'three set off where only two can');
+    await v.locator('[data-act=frboxt][data-u="1"]').click();
+    await v.locator('.btn[data-act=frboxgo]').click();
+    await v.locator('[data-act=frboxout]').click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    r = await run();
+    expect(us(r.party) === '2,3' && us(r.box) === '1' && r.phase === 'map', 'the wrong ones set off: ' + us(r.party));
+    return p;
+  }],
+  ['Battle Frontier: whoever only watches learns less, and near the level of the Gym Leader nobody learns much', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), fine = (m) => Math.cbrt(m.exp); // both grow with the cube of their level
+    const win = async (lv) => {
+      await again(`r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 3, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [[1, 26, 85], [2, 12, 94]].map(([u, pid, mv]) => ({ ...m, u, pid, lv: ${lv}, exp: ${lv} ** 3, hp: 1, m: [mv], b: [], egg: 0 }));`);
+      await v.locator('.frnode.k-wild').first().click();
+      await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+      await frontierFight(p, v, run, 'Donnerblitz');
+      const r = await run();
+      expect(r.phase !== 'over', 'lost against a Pidgey');
+      return [1, 2].map((u) => fine(r.party.find((m) => m.u === u)) - lv);
+    };
+    const [did, saw] = await win(7), [late] = await win(14);
+    expect(did > 0.3 && saw > 0 && saw < did * 0.7, `who fought learned ${did.toFixed(2)} levels, who watched ${saw.toFixed(2)}`);
+    expect(late < did * 0.4, `at the level of the Gym Leader you still learn ${late.toFixed(2)} levels, before that ${did.toFixed(2)}`);
+    return p;
+  }],
+  ['Battle Frontier: a book only helps somebody who can learn what it says', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    await again("r.cards = null; r.phase = 'map'; r.orbs = ['m57']; const m = r.party[0]; r.party = [{ ...m, u: 1, pid: 6 }, { ...m, u: 2, pid: 9, m: [33] }];"); // Surf
+    await v.locator('[data-act=frorbs]').click();
+    await p.locator('#sheetBody [data-u="2"]').waitFor();
+    expect(await p.locator('#sheetBody [data-u="1"]').isDisabled(), 'Charizard can learn Surf');
+    expect(await p.locator('#sheetBody [data-u="2"]').isEnabled(), 'Blastoise can not learn Surf');
+    return p;
+  }],
+  ['Battle Frontier: two wait for you from the fifth floor on, and special rooms are special', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), special = ['treasure', 'curse', 'sacrifice', 'dice', 'arcade', 'library', 'lab', 'alpha'];
+    const floor = async (f) => {
+      await again(`r.cards = null; r.queue = []; r.deal = null; r.floor = ${f - 1}; r.phase = 'map'; r.map.beat = 1;`);
+      await v.locator('[data-act=frdown]').click();
+      await v.locator('[data-act=frgo]').waitFor();
+      return (await run()).map.nodes;
+    };
+    const first = (await run()).map.nodes.length;
+    for (const f of [4, 6]) {
+      const all = await floor(f), m = all.filter((n) => n.k === 'meet');
+      expect(all.length > first, `floor ${f + 1} has ${all.length} rooms, the first one ${first}`);
+      expect(m.length === 2 && m[0].meet.pid !== m[1].meet.pid, `${m.length} encounters on floor ${f + 1}`);
+    }
+    expect((await floor(2)).filter((n) => n.k === 'meet').length === 1, 'not one encounter on floor 3');
+    const n = [];
+    for (let i = 0; i < 14; i++) n.push((await floor(1 + (i % 7))).filter((x) => special.includes(x.k)).length);
+    expect(n.includes(0) && Math.max(...n) <= 2 && n.reduce((a, x) => a + x, 0) / n.length < 1.2, 'special rooms per floor: ' + n.join(' '));
+    return p;
+  }],
+  ['Battle Frontier: a new level keeps showing after the fight, without moving when motion is reduced', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    const win = async () => {
+      await again("r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 4, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [{ ...m, u: 1, pid: 26, lv: 5, exp: 125, hp: 1, m: [85], b: [] }];");
+      await v.locator('.frnode.k-wild').first().click();
+      await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+      await frontierFight(p, v, run, 'Donnerblitz');
+      await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
+      expect((await run()).party[0].lv > 5, 'no new level');
+      await p.waitForTimeout(3500);
+      return v.locator('.frmate .frlvup').first().evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).length);
+    };
+    expect(await win() > 0, 'the new level does not keep moving');
+    await v.locator('[data-act=frnext]').click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await win() === 0, 'it moves although motion is reduced');
+    return p;
+  }],
+  ['Battle Frontier: it sounds of recordings, and Pokémon have their voices of today', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), got = [];
+    p.on('request', (q) => { const m = /\/snd\/([^?]+)/.exec(q.url()); if (m) got.push(m[1]); });
+    await p.evaluate(() => localStorage.setItem('pdx.bsound', 'true')); // the other tests are quiet
+    await p.addInitScript(() => { window.beeps = 0; const f = BaseAudioContext.prototype.createOscillator; BaseAudioContext.prototype.createOscillator = function () { window.beeps++; return f.call(this); }; });
+    await again("r.cards = null; const w = door('wild'); w.foe = { wild: 1, team: [{ pid: 16, lv: 2, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.map.mood = { ...r.map.mood, land: 'coast', sky: '', hour: 'day' }; r.party = [{ ...r.party[0], pid: 26, lv: 5, exp: 125, hp: 1, m: [85], b: [] }];");
+    await v.locator('.frnode.k-wild').first().click();
+    await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+    await p.mouse.click(195, 330); // the first touch wakes the sound up
+    await p.waitForTimeout(1200);
+    expect(got.includes('air/waves.mp3'), 'no waves at the coast: ' + got.filter((x) => x.startsWith('air')).join());
+    await frontierFight(p, v, run, 'Donnerblitz');
+    await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
+    for (const k of ['ko', 'won', 'levelup', 'found', 'hit1']) expect(got.includes(`${k}.mp3`), `the sound ${k} is never loaded`);
+    expect(got.some((x) => x.startsWith('cry/')) && !got.some((x) => x.startsWith('cryo/')), 'an old 8-bit cry: ' + got.filter((x) => x.startsWith('cry')).join());
+    expect(await p.evaluate(() => window.beeps) === 0, 'the browser makes sounds of its own');
+    return p;
+  }],
   ['Battle Frontier: the sacrifice room can end a run', async (b) => {
     const { p, v, run, again } = await frontierRun(b);
     await again("door('sacrifice'); r.party[0].hp = 0.1;");
@@ -1007,7 +1164,7 @@ const tests = [
     const soft = await meet(5), hard = await meet(12);
     expect(soft < hard && hard >= 11, `the rival is Lv. ${soft} for a beginner and Lv. ${hard} for a team at Lv. 12`);
     const r = await run();
-    expect(r.bag.ball === 2, 'a run starts with ' + r.bag.ball + ' balls');
+    expect(r.bag.ball === 1, 'a run starts with ' + r.bag.ball + ' balls');
     await again("door('mart');");
     await v.locator('.frnode.k-mart').click();
     await v.locator('.frgood').first().waitFor();
@@ -1125,7 +1282,7 @@ const tests = [
     expect(r.party.length === was.party.length, 'an ordinary wild Pokémon joined');
     return p;
   }],
-  ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
+  ['Battle Frontier: floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
     // change the saved run and open the app again on it
@@ -1138,13 +1295,9 @@ const tests = [
     expect(/Einall/.test(await v.innerText()), 'Unova is not Einall in German');
     await v.locator('[data-act=frst][data-i="1"]').click();
     await v.locator('[data-act=frstart]').click();
-    await v.locator('[data-act=frcard]').nth(2).waitFor({ timeout: 20000 });
+    await v.locator('[data-act=frgo]').waitFor({ timeout: 20000 });
     const r0 = await run();
     expect(r0.party.length === 1 && r0.party[0].pid === 4 && r0.party[0].lv === 5 && r0.floor === 0, 'does not start with Charmander at Lv. 5');
-    await v.locator('[data-act=frcard]').first().click();
-    await p.waitForTimeout(600);
-    if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
-    await v.locator('[data-act=frgo]').waitFor();
     expect(/Route 1/.test(await v.innerText()) && !/Rocko/.test(await v.innerText()), 'the first floor is not Route 1, or it tells who waits at its end');
     await v.locator('[data-act=frgo]').click();
     const seen = await v.locator('.frnode').count();
@@ -1218,7 +1371,7 @@ const tests = [
     await v.locator('[data-act=frdown]').click();
     await v.locator('[data-act=frgo]').waitFor();
     const r2 = await run();
-    expect(r2.floor === 1 && r2.badges.length === 1 && r2.phase === 'floor' && r2.map.nodes.length > r0.map.nodes.length, 'not on a bigger floor 2 after Brock: ' + [r2.floor, r2.phase]);
+    expect(r2.floor === 1 && r2.badges.length === 1 && r2.phase === 'floor' && JSON.stringify(r2.map.nodes) !== JSON.stringify(r0.map.nodes), 'not on a new floor 2 after Brock: ' + [r2.floor, r2.phase]);
     await v.locator('.nav button').first().click();
     await p.waitForTimeout(500);
     expect(/Etage 2 in Kanto/.test(await textOf(p, 'hub')), 'the start page does not show the run');

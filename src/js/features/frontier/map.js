@@ -76,16 +76,18 @@ function frMakeMap(run) {
   const F = frFloor(run), f = run.floor;
   run.lastSign = run.sign;
   run.sign = frRollSign(run);
-  // what this floor has, the rooms for the dead ends first
-  const sp = [frRollSpecial(run, 'treasure')];
-  if (f > 3 && !F.league) sp.push(frRollSpecial(run, 'treasure', sp[0]));
-  const ends = ['treasure', ...sp, 'mart', 'center'], inner = [];
+  // what this floor has, the rooms for the dead ends first; most floors have no special room or one
+  const sp = [];
+  if (Math.random() < (f ? 0.55 : 0.4)) sp.push(frRollSpecial(run));
+  if (f > 3 && !F.league && sp.length && Math.random() < 0.25) sp.push(frRollSpecial(run, sp[0]));
+  const ends = [...sp, 'mart', 'center'], inner = [];
   const foes = frShuffle(F.elites.slice()).slice(0, f > 4 && !F.league ? 2 : 1);
-  for (let k = 0; k < (f > 2 && !F.league ? 2 : 1); k++) inner.push({ k: 'event' });
+  if (Math.random() < 0.75) inner.push({ k: 'event' });
   // where the story has no rival or villain, somebody else stands in the way
   const fights = frFights(run) + (f > 4 && !F.league ? 2 : 1) - foes.length, kinds = Array.from({ length: fights }, (_, i) => (i % 2 ? 'trainer' : 'wild'));
-  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land), meet = F.league ? null : frMeetRoll(run, mood.land);
-  if (meet) { inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); kinds.splice(j >= 0 ? j : 0, 1); }
+  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land), meets = [];
+  // somebody who could come along waits on every floor, from the fifth on two of them
+  for (let k = 0; k < (f > 3 ? 2 : 1); k++) { const q = frMeetRoll(run, mood.land, meets.map((x) => x.pid)); if (!q) break; meets.push(q); inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); if (kinds.length > 2) kinds.splice(j >= 0 ? j : 0, 1); }
   const n = 2 + ends.length + inner.length + foes.length + kinds.length, G2 = frDig(n);
   const nodes = G2.cells.map(([x, y], i) => ({ x, y, to: G2.to[i], k: '', d: G2.dist[i] }));
   Object.assign(nodes[0], { k: 'start', v: 1, done: 1 });
@@ -96,12 +98,12 @@ function frMakeMap(run) {
   // a rival or villain stands further in, on the way to somewhere; the Gym Leader waits until they are beaten
   for (const b of foes) { const c = free(all).filter((i) => nodes[i].d > 1); Object.assign(nodes[frRand(c.length ? c : free(all))], { k: 'elite', b }); }
   // the first doors of a run lead into the tall grass, and one of them to somebody: a lone starter needs a friend
-  if (!f && meet) { const c = free(nodes[0].to); nodes[c.length ? frRand(c) : frRand(free(all))].k = 'meet'; inner.splice(inner.findIndex((x) => x.k === 'meet'), 1); }
+  if (!f && meets.length) { const c = free(nodes[0].to); nodes[c.length ? frRand(c) : frRand(free(all))].k = 'meet'; inner.splice(inner.findIndex((x) => x.k === 'meet'), 1); }
   if (!f) for (const i of free(nodes[0].to)) { nodes[i].k = 'wild'; const j = kinds.indexOf('wild'); if (j >= 0) kinds.splice(j, 1); else kinds.pop(); }
   const rest = frShuffle(free(all)), put = frShuffle([...inner.map((x) => x.k), ...kinds]);
   rest.forEach((i) => { nodes[i].k = put.pop() || 'wild'; });
   frLay(nodes);
-  if (meet) { const at = nodes.find((x) => x.k === 'meet') || nodes[frRand(all.filter((i) => ['wild', 'trainer', 'event'].includes(nodes[i].k)))]; at.k = 'meet'; at.meet = meet; }
+  for (const q of meets) { const at = nodes.find((x) => x.k === 'meet' && !x.meet) || nodes[frRand(all.filter((i) => ['wild', 'trainer', 'event'].includes(nodes[i].k)))]; at.k = 'meet'; at.meet = q; }
   run.map = { lay: 2, mood, nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
   run.node = 0;
 }
@@ -139,7 +141,8 @@ function frToMap(run) {
 function frDown(run) {
   run.floor++;
   run.sign = '';
-  frHeal(run, FR_HEAL[run.rank] * 0.3); // a rest in the Gym's town
+  frHeal(run, FR_HEAL[run.rank] * 0.5); // a rest in the Gym's town
+  frBoxed(run).forEach((m) => { if (!m.egg) m.hp = Math.min(1, m.hp + 0.5); }); // in the box they had nothing to do but sleep
   frMakeMap(run);
   run.phase = 'floor';
 }

@@ -58,13 +58,14 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/pixels.js` | Battle Frontier: `frBrush()`, what small pixel pictures are painted with |
 | `features/frontier/props.js` | Battle Frontier: `frProp()`, the thing each encounter happens at, painted in pixels |
 | `features/frontier/pics.js` | Battle Frontier: `frPic()`, a 40 x 40 picture for every boon, curse and badge, and which Pokémon stands for an ability or a move |
-| `features/frontier/ambience.js` | Battle Frontier: the sound of each place, made with Web Audio (`FR_AIR_SND`) |
+| `features/frontier/ambience.js` | Battle Frontier: the sound of each place, field recordings from `snd/air` (`FR_AIR_SND`) |
 | `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
 | `features/frontier/indoor.js` | Battle Frontier: turns those drawings into pixel pictures and moves what is in them (`FR_ALIVE`) |
 | `features/frontier/doors.js` | Battle Frontier: the pixel wipes between the map and a room |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
+| `features/frontier/box.js` | Battle Frontier: the box, where everybody rests who has no place in the team |
 | `features/quiz.js` | Who's that Pokémon? |
 | `features/pokedex/list.js` | Pokédex list and search |
 | `features/pokedex/detail.js` | Pokémon page |
@@ -102,6 +103,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Item locations: `ap`/`an`/`aq` in `data/items-<g>.json` come from Serebii (`tools/items/fetch_serebii.py`
   then `build_acquisition.py`; the "Item locations" workflow runs both, raw pages live on the
   `serebii-raw` branch). `loc`/`w`/`pl`/`src` are the exact pret spots and shops for Gen 1–3, Pt, HGSS.
+- Sounds: `snd/*.mp3` and `snd/air/*.mp3` come from `tools/sounds/build_music.py` (recorded instruments and field recordings,
+  see its README); nothing is synthesized in the browser. Credits are on the About page.
 - Battle text in German: translations live in `tools/battle/text-de.json` (English template -> German,
   `{POKEMON:dat}`, `{STAT:art}`, `{STAT:acc}`, `{TEAM:dat}` pick the case); `node tools/battle/text_de.mjs`
   rebuilds `data/battle-text-de.json` and lists templates still missing.
@@ -122,11 +125,13 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   placeholders). When data arrives late, redraw with `refresh(v)`, not `v.render()`.
 - Test on a phone-sized screen (390×844) in light and dark mode.
 - Battle Frontier: the design is in `tools/battle/frontier-design.md`. After changing a number, run
-  `node tools/battle/frontier_sim.mjs`: a simple bot should win about 15-25% of its runs on Normal, a few percent on
-  Hard, and get past floor 1 in more than 9 of 10. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame
+  `node tools/battle/frontier_sim.mjs`: with `careful` as the last argument a simple bot should get past floor 1 in about
+  85% of its runs on Normal, past every later floor in about 70%, and win 1-3%. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame
   in `fr.meta`.
-  `careful` as the last argument plays like a cautious person (whole floor first, rival last) and shows how hard the big
-  fights are: a rival should cost 15-25% of the team's HP and nobody should be more than about 5 levels ahead.
+  `careful` plays like a cautious person (whole floor first, rival last) and shows how hard the big fights are: a rival
+  should cost 20-40% of the team's HP, a Gym Leader 30-50%, and nobody should be more than about a level ahead.
+- Battle Frontier rules that are easy to break: whoever faints is gone (no Revives anywhere), the team is at most `frCap`,
+  new Pokémon go through `frJoin`, a move from a book only to whoever `frTakes` it.
 - Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. A battle happens in the
   same picture as the encounter (`frFight`, `.frcam`): the camera only looks further down.
 - Battle Frontier, getting out: `exit` in `frStage` is the wooden signpost; the button at the top does the same in a room

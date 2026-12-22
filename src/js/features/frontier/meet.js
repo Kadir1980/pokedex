@@ -42,8 +42,8 @@ const FR_FOODS = ['potion', 'super', 'hyper', 'candy'];
 function frFamily(pid) { for (let k = 0; k < 3 && EVO_TO.has(pid); k++) { const e = EVO_TO.get(pid), from = Array.isArray(e) ? (Array.isArray(e[0]) ? e[0][0] : e[0]) : e; if (!from || !MON.has(from) || from === pid) break; pid = from; } return MON.get(pid).sid; }
 // Rolls the encounter of a floor when the map is made: a scene that fits the land, best one you have not seen for a
 // while, and a Pokémon of the region that is not in your team yet.
-function frMeetRoll(run, land) {
-  const R = frRegion(run.r), have = new Set(run.party.filter((m) => !m.egg).map((m) => frFamily(m.pid))), seen = run.met || (run.met = []), ever = frMeta().met || {}, first = !run.floor;
+function frMeetRoll(run, land, not = []) {
+  const R = frRegion(run.r), have = new Set([...run.party, ...frBoxed(run)].filter((m) => !m.egg).map((m) => m.pid).concat(not).map(frFamily)), seen = run.met || (run.met = []), ever = frMeta().met || {}, first = !run.floor;
   // a lone starter is tested by somebody its size, whom it can touch
   const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
   const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;

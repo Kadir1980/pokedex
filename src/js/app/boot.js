@@ -47,7 +47,8 @@ async function boot() {
   addEventListener('hashchange', openLinkedMon);
   bar.style.width = '100%';
   $('#splash').classList.add('done');
-  setTimeout(() => $('#splash').remove(), 400);
+  // some iPhones keep the red of this screen behind the clock: say again which colours the app has
+  setTimeout(() => { $('#splash').remove(); document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.replaceWith(m.cloneNode())); }, 400);
   if (SWMODE) {
     pruneCache();
     updateNotice();

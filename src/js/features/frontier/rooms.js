@@ -39,11 +39,11 @@ function frOrbSheet(v, id, back) {
   const run = frRun();
   if (!run || !run.orbs.includes(id)) return;
   const x = frBoonInfo(run, id);
-  frPickMon(run, x.ti, (m) => !m.egg, (m) => {
+  frPickMon(run, x.ti, (m) => frTakes(run, m, id), (m) => {
     run.orbs.splice(run.orbs.indexOf(id), 1);
     frGiveBoon(run, m, id);
     frSave(run);
-    sfx(x.tier > 1 ? 'change' : 'up', { pan: 0 });
+    sfx(x.tier > 1 ? 'change' : 'found', { pan: 0 });
     frPickup(v, '', t('frGotBoon', monName(m.pid), x.ti));
     if (run.queue.length) frShow(v); else back();
     frGlow(v, x.tier);
@@ -91,7 +91,7 @@ function frSpecialView(v, run) {
   const quiet = (f) => async (b) => { if (st.flip) return; sndInit(); await f(b); };
   Object.assign(v.acts, {
     frleave: () => { if (st.flip) return; frToMap(run); sfx('tap'); frGo(v, run); if (['sacrifice', 'dice', 'arcade', 'curse'].includes(k)) { const c = k === 'curse' && sp.done ? sp.cards[sp.pick] : null; if (c && (c.k === 'held' || c.k === 'tm')) frAfterCard(v, run, c); else frFirstOrb(v); } },
-    frtake: quiet((b) => { const id = k === 'treasure' ? sp.id : sp.ids[+b.dataset.i]; sp.done = 1; run.orbs.push(id); frToMap(run); sfx('up'); frGo(v, run); frFirstOrb(v); }),
+    frtake: quiet((b) => { const id = k === 'treasure' ? sp.id : sp.ids[+b.dataset.i]; sp.done = 1; run.orbs.push(id); frToMap(run); sfx('found'); frGo(v, run); frFirstOrb(v); }),
     frenter: quiet(() => { sp.in = 1; frAlive(run).forEach((m) => { m.hp = Math.max(0.05, m.hp - 0.2); }); again('hit'); frDeal(v); }),
     frcard: quiet((b) => {
       if (sp.done) return;
@@ -99,7 +99,7 @@ function frSpecialView(v, run) {
       sp.pick = +b.dataset.i;
       sp.done = 1;
       if (c.k === 'x') { const m = frRand(frAlive(run)); c.id = frRollCurse(run, m); frGiveBoon(run, m, c.id); sp.text = monName(m.pid); } else { sp.text = frGotText(run, c); frTakeCard(run, c); }
-      again(c.k === 'x' ? 'down' : 'up');
+      again(c.k === 'x' ? 'curse' : 'found');
       frDeal(v);
       frGlow(v, c.k === 'x' ? 0 : c.k === 'boon' ? frBoonInfo(run, c.id).tier : 1);
     }),
@@ -117,8 +117,8 @@ function frSpecialView(v, run) {
       }
       st.flip = false;
       if (!v.el.isConnected || st.phase !== 'setup') return;
-      if (over) { sfx('down', { pan: 0 }); return frShow(v); }
-      again(x.k === 'none' ? '' : x.k === 'curse' ? 'down' : 'up');
+      if (over) { sfx('lose'); return frShow(v); }
+      again(x.k === 'none' ? '' : x.k === 'curse' ? 'curse' : 'found');
       if (x.k === 'boon' || x.k === 'curse') frGlow(v, frBoonInfo(run, x.id).tier);
     }),
     frroll: quiet(async () => {
@@ -131,7 +131,7 @@ function frSpecialView(v, run) {
       }
       st.flip = false;
       if (!v.el.isConnected || st.phase !== 'setup') return;
-      again(d === 1 ? 'down' : 'up');
+      again(d === 1 ? 'curse' : 'found');
       if (d === 6) frGlow(v, 3);
     }),
     frspin: quiet(async () => {
@@ -145,10 +145,10 @@ function frSpecialView(v, run) {
       }
       st.flip = false;
       if (!v.el.isConnected || st.phase !== 'setup') return;
-      again(won ? 'up' : 'miss');
+      again(won ? 'found' : 'miss');
       if (won && won.k === 'boon') frGlow(v, frBoonInfo(run, won.id).tier);
     }),
-    frinject: quiet((b) => { const m = frMem(run, +b.dataset.u); if (!m || m.egg || sp.done) return; frInject(run, sp, m); again(sp.r === 'curse' ? 'down' : sp.r === 'none' ? 'miss' : 'change'); if (sp.id) frGlow(v, frBoonInfo(run, sp.id).tier); }),
+    frinject: quiet((b) => { const m = frMem(run, +b.dataset.u); if (!m || m.egg || sp.done) return; frInject(run, sp, m); again(sp.r === 'curse' ? 'curse' : sp.r === 'none' ? 'miss' : 'change'); if (sp.id) frGlow(v, frBoonInfo(run, sp.id).tier); }),
   });
 }
 
@@ -168,14 +168,14 @@ function frDealView(v, run) {
     frdeal: (b) => {
       const o = dark ? d.offers[+b.dataset.i] : { id: d.ids[+b.dataset.i] }, x = frBoonInfo(run, o.id);
       sndInit();
-      frPickMon(run, x.ti, (m) => !m.egg, (m) => {
+      frPickMon(run, x.ti, (m) => frTakes(run, m, o.id), (m) => {
         const n = monName(m.pid), lines = [`${t('frGotBoon', n, x.ti)}.`];
         m.b = m.b || [];
         if (dark) frPay(run, o, m);
         frGiveBoon(run, m, o.id);
         if (o.curse) lines.push(`${frBoonInfo(run, o.curse).ti}.`);
         if (o.gone) lines.push(t('frPaidMate', monName(o.gone)));
-        finish(lines, x.tier, dark ? 'change' : 'up');
+        finish(lines, x.tier, dark ? 'change' : 'found');
       }, { top: `<div class="frask">${frOrb(x, 'xl')}</div><p class="frsayp">${esc([x.sub, o.pay ? t('frPay')[o.pay] : ''].filter(Boolean).join(', '))}</p>` });
     },
   });
