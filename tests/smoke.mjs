@@ -736,6 +736,77 @@ const tests = [
     expect(/Daily Pokémon/.test(await textOf(p, 'hub')), 'no Daily row on Home');
     return p;
   }],
+  ['Battle Frontier: gift, floor, map, catching, running, coming back, a Gym Leader and the next floor', async (b) => {
+    const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
+    const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
+    // change the saved run and open the app again on it
+    const again = async (f) => {
+      await p.evaluate((src) => { const r = JSON.parse(localStorage.getItem('pdx.fr.run')); new Function('r', src)(r); localStorage.setItem('pdx.fr.run', JSON.stringify(r)); }, f);
+      await p.reload();
+      await p.waitForSelector('#splash', { state: 'detached' });
+    };
+    expect(await v.locator('.frreg').count() === 8 && await v.locator('.frst').count() === 3, 'not eight regions and three starters');
+    expect(/Einall/.test(await v.innerText()), 'Unova is not Einall in German');
+    await v.locator('[data-act=frst][data-i="1"]').click();
+    await v.locator('[data-act=frstart]').click();
+    await v.locator('.frcard').nth(2).waitFor({ timeout: 20000 });
+    const r0 = await run();
+    expect(r0.party.length === 1 && r0.party[0].pid === 4 && r0.party[0].lv === 5 && r0.floor === 0, 'does not start with Charmander at Lv. 5');
+    await v.locator('.frcard').first().click();
+    await p.waitForTimeout(600);
+    if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
+    await v.locator('[data-act=frgo]').waitFor();
+    expect(/Rocko/.test(await v.innerText()) && /Route 1/.test(await v.innerText()), 'the first floor is not the way to Brock');
+    await v.locator('[data-act=frgo]').click();
+    expect(await v.locator('.frnode.can').count() >= 2, 'fewer than two rooms to choose from');
+    await v.locator('.frnode.can').first().click();
+    await v.locator('[data-act=frfight]').waitFor({ timeout: 5000 });
+    expect(/Ein wildes /.test(await v.innerText()), 'the first room has no wild Pokémon');
+    // a Master Ball always holds
+    const n0 = (await run()).party.length;
+    await again('r.bag.master = 1;');
+    await v.locator('[data-act=frthrow]').click();
+    await v.locator('[data-act=frball][data-k=master]').click();
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
+    const r1 = await run();
+    expect(r1.party.length === n0 + 1 && !r1.bag.master && r1.st.caught === 1, 'not caught with a Master Ball: ' + JSON.stringify([r1.party.length, r1.bag, r1.st]));
+    // a wild battle: its own text, and running keeps the run alive
+    await again("const n = r.map.nodes.find((x) => x.foe); r.phase = 'foe'; n.foe.wild = 1;");
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
+    await v.locator('[data-act=blog]').click();
+    expect(/Ein wildes .+ erscheint!/.test(await p.locator('#sheetBody').innerText()), 'a wild Pokémon is announced like a trainer');
+    await p.locator('#sheetDone').click();
+    await p.waitForTimeout(400);
+    await v.locator('[data-act=bquit]').click();
+    await p.locator('#sheetBody [data-x]').click();
+    await v.locator('.frmap').waitFor({ timeout: 5000 });
+    // a strong team at the end of the floor: beat Brock, take a reward, reach floor 2
+    await again('r.queue = []; r.map.at = r.map.nodes.findIndex((n) => !n.next.length); r.party = [r.party.find((m) => m.pid === 4)]; Object.assign(r.party[0], { lv: 60, hp: 1, m: [57, 55, 61, 127], i: 0 });');
+    await v.locator('.frboss.can').click();
+    await v.locator('[data-act=frfight]').click();
+    for (let i = 0; i < 90 && !(await v.locator('[data-act=frafter]').count()); i++) {
+      const mv = v.locator('.bmoves button:not([disabled])');
+      if (await mv.count()) await mv.first().click({ timeout: 1000 }).catch(() => {});
+      else await v.locator('.btext').click({ timeout: 1000 }).catch(() => {});
+      await p.waitForTimeout(250);
+    }
+    await v.locator('[data-act=frafter]').click();
+    for (let i = 0; i < 6 && !(await v.locator('.frcard').count()); i++) { // evolutions and moves come first
+      await v.locator('[data-act=frevono], [data-act=frnomove]').first().click({ timeout: 1000 }).catch(() => {});
+      await p.waitForTimeout(400);
+    }
+    expect(/Orden von Rocko/.test(await v.innerText()), 'no badge from Brock');
+    await v.locator('.frcard').first().click();
+    await p.waitForTimeout(600);
+    if (await p.locator('#sheet').isVisible()) await p.locator('#sheetDone').click();
+    const r2 = await run();
+    expect(r2.floor === 1 && r2.badges.length === 1 && r2.phase === 'floor', 'not on floor 2 after Brock: ' + [r2.floor, r2.phase]);
+    await v.locator('.nav button').first().click();
+    await p.waitForTimeout(500);
+    expect(/Etage 2 in Kanto/.test(await textOf(p, 'hub')), 'the start page does not show the run');
+    return p;
+  }],
   ['shiny artwork sits exactly where the normal artwork does', async (b) => {
     const p = await page(b, { lang: 'en', nav: { tab: 'dex', st: { dex: [['mon', 6]] } } });
     const v = top(p, 'dex'), box = async () => JSON.stringify(await v.locator('.hero .art').first().boundingBox());

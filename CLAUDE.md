@@ -47,6 +47,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/battle/playback.js` | plays the Showdown log back: text and animations |
 | `features/battle/fight.js` | HP boxes, starting the fight, stepping through the turns |
 | `features/battle/controls.js` | move buttons, end of battle, what is known about a Pokémon |
+| `features/frontier/strings.js` | Battle Frontier: all its text, English and German |
+| `features/frontier/run.js` | Battle Frontier: the rules of a run (floors from `prog`, map, rooms, experience, catching, rewards, records); no HTML |
+| `features/frontier/page.js` | Battle Frontier: every screen of a run, its sheets, the start page banner |
 | `features/quiz.js` | Who's that Pokémon? |
 | `features/pokedex/list.js` | Pokédex list and search |
 | `features/pokedex/detail.js` | Pokémon page |
@@ -101,6 +104,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Motion lives in `src/styles/motion.css` (page depth, press feedback, sheets, fades, `skeleton()`
   placeholders). When data arrives late, redraw with `refresh(v)`, not `v.render()`.
 - Test on a phone-sized screen (390×844) in light and dark mode.
+- Battle Frontier: the design is in `tools/battle/frontier-design.md`. After changing a number in `run.js`, run
+  `node tools/battle/frontier_sim.mjs`: a simple bot should win about 10-20% of its runs on Normal and get past
+  floor 1 in about 9 of 10. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame in `fr.meta`.
 - `tests/smoke.mjs` clicks through the main screens in Chromium; the "App tests" workflow runs it on every
   pull request. Run it locally with `python3 -m http.server 8765` in the repo root and `node tests/smoke.mjs`.
   When a feature changes, update its test.

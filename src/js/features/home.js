@@ -55,6 +55,7 @@ function renderHub(v) {
   ${hubHero(v)}
   ${huntStrip()}
   ${battleBanner()}
+  ${frBanner()}
   ${champBanner()}
   <div class="bento">${tiles}</div>
   <div class="list" style="margin-top:22px">

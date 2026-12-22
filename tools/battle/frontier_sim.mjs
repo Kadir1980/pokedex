@@ -1,0 +1,40 @@
+// Plays whole Battle Frontier runs with a simple bot, through the app's own rules and the real battle engine, and
+// shows how far it gets. Use it after changing a number in src/js/features/frontier/run.js.
+//
+//   python3 tools/build_app.py && python3 -m http.server 8765 &        (in the repo root)
+//   node tools/battle/frontier_sim.mjs [regions] [rank 0-3] [runs per starter]
+//   node tools/battle/frontier_sim.mjs kanto,sinnoh 1 12
+//
+// Needs playwright, like tests/smoke.mjs. The bot reads no Gym Leader's type before it picks a room and knows little
+// about held items, so a person who plans ahead does clearly better than it.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import playwright from 'playwright';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..', '..');
+const [,, regions = 'kanto,johto,hoenn,sinnoh,unova,kalos,galar,paldea', rank = '0', n = '4'] = process.argv;
+const URL = 'http://localhost:8765/frontier-sim.html';
+// the app with a door into its one script, so the bot can call the run's own functions
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), end = html.lastIndexOf('}', html.lastIndexOf('</script>'));
+const page = `${html.slice(0, end)}\nwindow.__ev = (c) => eval(c);\n${html.slice(end)}`, bot = fs.readFileSync(path.join(here, 'frontier_bot.js'), 'utf8');
+
+const jobs = [], runs = [];
+for (const r of regions.split(',')) for (let s = 0; s < 3; s++) for (let k = 0; k < +n; k++) jobs.push([r, s]);
+const browser = await playwright.chromium.launch();
+await Promise.all([0, 1].map(async () => {
+  const p = await (await browser.newContext({ serviceWorkers: 'block' })).newPage();
+  await p.route(URL, (x) => x.fulfill({ contentType: 'text/html', body: page }));
+  await p.goto(URL);
+  await p.waitForSelector('#splash', { state: 'detached' });
+  await p.evaluate((c) => window.__ev(c), bot);
+  while (jobs.length) {
+    const [r, s] = jobs.shift();
+    try { runs.push(await p.evaluate(([a, b, c]) => window.playRun(a, b, c), [r, +rank, s])); } catch (e) { console.log('failed', r, s, String(e.message).slice(0, 300)); }
+  }
+}));
+await browser.close();
+const pc = (a, b) => (b ? `${Math.round((a / b) * 100)}%`.padStart(4) : '   -');
+const row = (name, X) => console.log(name.padEnd(8), 'won', pc(X.filter((x) => x.won).length, X.length), ' got past floor 1-8:', Array.from({ length: 8 }, (_, k) => pc(X.filter((x) => x.floor > k || x.won).length, X.filter((x) => x.floor >= k).length)).join(' '));
+for (const r of regions.split(',')) row(r, runs.filter((x) => x.rk === r));
+row('all', runs);
