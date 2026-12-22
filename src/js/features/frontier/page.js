@@ -194,7 +194,7 @@ function frMapGeo(run) {
   return { H, known, pos: N.map((n) => ({ x: n.px, y: n.py - y0 + top })) };
 }
 function frMapView(v, run) {
-  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, g = frMapGeo(run), known = new Set(g.known), reach = new Set(frReach(run)), b = frBoss(R, M.boss[M.bi]);
+  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, g = frMapGeo(run), known = new Set(g.known), reach = new Set(frReach(run)), b = frBoss(R, M.boss[M.bi]), shut = frShut(run);
   // a winding path: bent to one side, the same way every time
   const line = (i, j, cls) => {
     const a = g.pos[i], z = g.pos[j], w = (N[i].w || 0) + (N[j].w || 0), dx = ((z.x - a.x) * FR_W) / 100, dy = z.y - a.y, l = Math.hypot(dx, dy) || 1, ox = ((-dy / l) * w * 100) / FR_W, oy = (dx / l) * w;
@@ -203,12 +203,12 @@ function frMapView(v, run) {
   let lines = '';
   N.forEach((n, i) => n.to.forEach((j) => { if (j > i && known.has(i) && known.has(j) && (N[i].v || N[j].v || run.sign === 'sight')) lines += line(i, j, N[i].v && N[j].v ? 'was' : i === M.at || j === M.at ? 'now' : N[i].v || N[j].v ? '' : 'off'); }));
   const node = (i) => {
-    const n = N[i], here = i === M.at, near = here || n.to.includes(M.at), boss = n.k === 'boss', fresh = !n.v, can = reach.has(i), hid = run.sign === 'fog' && fresh && !boss, eb = n.k === 'elite' ? frBoss(R, n.b) : null;
+    const n = N[i], here = i === M.at, near = here || n.to.includes(M.at), boss = n.k === 'boss', fresh = !n.v, can = reach.has(i), hid = run.sign === 'fog' && fresh && !boss, eb = n.k === 'elite' ? frBoss(R, n.b) : null, lock = boss && shut && n.to.some((j) => N[j].v);
     // rooms you left something in stay lit; finished ones fade
     const open = fresh || (!n.done && n.k !== 'start'), k = hid ? 'event' : boss && M.beat ? 'stairs' : n.k;
-    const name = hid ? t('frHidden') : boss ? foeName(b) : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
+    const name = hid ? t('frHidden') : boss ? foeName(b) + (lock ? `, ${t('frLocked')}` : '') : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
     const pic = here ? '' : boss && !M.beat ? frAv(run, b, 68) : eb && open && !hid ? frAv(run, eb, 50) : open || boss ? FR_KIND_IC[k] : '';
-    return `<button class="frnode k-${hid ? 'fog' : n.k}${open ? '' : ' done'}${can && fresh && near ? ' can' : ''}${here ? ' here' : ''}${boss && M.beat ? ' way' : ''}${fresh && !can ? ' far' : ''}" data-act="frnode" data-i="${i}" style="left:${g.pos[i].x}%;top:${g.pos[i].y}px;--kc:${hid ? '#7C8490' : FR_KIND_COL[n.k] || '#7C8490'}" aria-label="${esc(name)}"><span class="frnic">${pic || ''}</span></button>`;
+    return `<button class="frnode k-${hid ? 'fog' : n.k}${open ? '' : ' done'}${can && fresh && near ? ' can' : ''}${here ? ' here' : ''}${boss && M.beat ? ' way' : ''}${lock ? ' shut' : fresh && !can ? ' far' : ''}" data-act="frnode" data-i="${i}" style="left:${g.pos[i].x}%;top:${g.pos[i].y}px;--kc:${hid ? '#7C8490' : FR_KIND_COL[n.k] || '#7C8490'}" aria-label="${esc(name)}"><span class="frnic">${pic || ''}</span>${lock ? `<i class="frlock">${FR_LOCK}</i>` : ''}</button>`;
   };
   const lead = frAlive(run)[0] || run.party[0], at = g.pos[M.at];
   const next = M.beat ? ['frdown', t('frDownGo', run.floor + 1 >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', run.floor + 2))] : null, o = run.sign && t('frSign')[run.sign];
@@ -221,6 +221,18 @@ function frMapView(v, run) {
   st.mapKey = key;
   st.mapSeen = new Set(g.known);
   if (motionOK() && old) v.sc.querySelectorAll('.frnode').forEach((el) => { if (!old.has(+el.dataset.i)) el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards' }); });
+  // the last rival is beaten: the lock drops off the door
+  const door = v.sc.querySelector('.frnode.k-boss'), was = st.locked === key;
+  st.locked = v.sc.querySelector('.frnode.shut') ? key : '';
+  if (was && !st.locked && door) {
+    sfx('open', { pan: 0 });
+    if (motionOK()) {
+      door.insertAdjacentHTML('beforeend', `<i class="frlock">${FR_LOCK}</i>`);
+      const l = door.lastElementChild;
+      l.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-9px) rotate(-14deg)', opacity: 1, offset: 0.3, easing: 'ease-in' }, { transform: 'translateY(64px) rotate(38deg)', opacity: 0 }], { duration: 760, delay: 260, fill: 'both' }).finished.catch(() => {}).then(() => l.remove());
+      door.querySelector('.frnic').animate([{ filter: 'brightness(0)', opacity: 0.6 }, { filter: 'brightness(1)', opacity: 1 }], { duration: 500, delay: 420, fill: 'backwards' });
+    }
+  }
   // a big floor is taller than the screen: start where you stand
   requestAnimationFrame(() => { const w = v.sc.querySelector('.frwalk'); if (!w || !v.el.isConnected) return; const r = w.getBoundingClientRect(), x = v.sc.getBoundingClientRect(); if (r.top < x.top + 60 || r.bottom > x.bottom - 170) v.sc.scrollTop += r.top - x.top - x.height * 0.42; });
   if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
@@ -246,6 +258,12 @@ function frMapView(v, run) {
     frnode: (x) => {
       const i = +x.dataset.i, n = N[i];
       if (i === M.at && (n.done || n.k === 'start')) return;
+      if (x.classList.contains('shut')) {
+        sfx('miss', { pan: 0 });
+        if (motionOK()) x.animate([0, -7, 6, -4, 2, 0].map((d) => ({ translate: `${d}px 0` })), { duration: 320 });
+        if (!v.el.querySelector('.frpickup')) frPickup(v, t('frTurn'), t('frShutS'));
+        return;
+      }
       if (i !== M.at && !reach.has(i)) return;
       walk(i, () => {
         if (n.k === 'boss' && M.beat) return v.acts.frdown();

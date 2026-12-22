@@ -3,7 +3,7 @@
    treasure and other special rooms in dead ends. They are dug on a grid, but drawn as a trail through open country:
    every room is moved off its place, and paths wind between them. You start in the middle and only see the rooms next to those you
    have been in. You can walk back through every room you know, explore everything, or go on as soon as the Gym Leader
-   is beaten. Floors get bigger on the way up.
+   is beaten, who only lets you in after the floor's rival or villain. Floors get bigger on the way up.
    A node: x, y (grid), px, py (place on the page), k (kind), to (neighbours), v (you have been in it), done (nothing left
    to do there). */
 const FR_COLS = 5, FR_LINES = 8, FR_W = 358, FR_EDGE = 36, FR_NEAR = [68, 82]; // how close two rooms may stand, with their names
@@ -86,7 +86,7 @@ function frMakeMap(run) {
   nodes[boss].k = 'boss';
   const free = (list) => list.filter((i) => !nodes[i].k), all = nodes.map((x, i) => i);
   for (const k of ends) { const e = free(G2.ends), c = e.length ? e : free(all).filter((i) => nodes[i].d > 1); nodes[frRand(c.length ? c : free(all))].k = k; }
-  // a rival or villain stands further in, on the way to somewhere
+  // a rival or villain stands further in, on the way to somewhere; the Gym Leader waits until they are beaten
   for (const b of foes) { const c = free(all).filter((i) => nodes[i].d > 1); Object.assign(nodes[frRand(c.length ? c : free(all))], { k: 'elite', b }); }
   // the first doors of a run lead into the tall grass, a lone starter needs a friend
   if (!f) for (const i of free(nodes[0].to)) { nodes[i].k = 'wild'; const j = kinds.indexOf('wild'); if (j >= 0) kinds.splice(j, 1); else kinds.pop(); }
@@ -99,8 +99,10 @@ function frMakeMap(run) {
 const frBossNode = (run) => run.map.nodes.findIndex((n) => n.k === 'boss');
 // the rooms you know: those you have been in and those behind their doors (all of them under clear skies)
 const frKnown = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => N[i].v || (run.sign === 'sight' && N[i].k !== 'secret') || N[i].to.some((j) => N[j].v)); };
+// the Gym Leader's door stays shut until every rival and villain of the floor is beaten
+const frShut = (run) => run.map.nodes.some((n) => n.k === 'elite' && !n.done);
 // the rooms you can walk to: known ones that are next to a room you have been in
-const frReach = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => i !== run.map.at && (N[i].v || N[i].to.some((j) => N[j].v))); };
+const frReach = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => i !== run.map.at && (N[i].v || N[i].to.some((j) => N[j].v)) && !(N[i].k === 'boss' && frShut(run))); };
 // the way there through rooms you have been in
 function frPath(run, to) {
   const N = run.map.nodes, d = frWays(N.map((n) => n.to), to, (i) => N[i].v), out = [];

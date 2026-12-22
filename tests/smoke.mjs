@@ -74,7 +74,7 @@ async function frontierRun(b, rank = 0) {
     await p.evaluate((src) => {
       const r = JSON.parse(localStorage.getItem('pdx.fr.run')), N = r.map.nodes;
       const door = (k) => { N.forEach((x) => { if (x.k === k) x.k = 'event'; }); const n = N[N[0].to[0]], { x, y, px, py, w, to, d } = n; for (const q of Object.keys(n)) delete n[q]; Object.assign(n, { x, y, px, py, w, to, d, k }); r.map.at = r.map.prev = r.node = 0; r.phase = 'map'; r.sign = ''; r.queue = []; return n; };
-      new Function('r', 'door', src)(r, door);
+      new Function('r', 'door', 'N', src)(r, door, N);
       localStorage.setItem('pdx.fr.run', JSON.stringify(r));
     }, f);
     await p.reload();
@@ -848,6 +848,21 @@ const tests = [
     expect(await v.locator('.fropp .spr, .fropp .art').count() === 0, 'the team is given away before the battle');
     return p;
   }],
+  ['Battle Frontier: the Gym Leader is locked until the rival is beaten', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    const next = "const g = N.find((n) => n.k === 'boss').to[0]; N[g].v = N[g].done = 1; r.map.at = r.map.prev = r.node = g; r.phase = 'map'; r.sign = ''; r.queue = [];";
+    await again(next + " if (N[g].k === 'elite') { N[g].k = 'wild'; N.find((n) => n.k === 'trainer').k = 'elite'; }");
+    expect((await run()).map.nodes.some((n) => n.k === 'elite' && !n.done), 'no rival on the first floor');
+    await v.locator('.frnode.k-boss.shut').click();
+    await p.waitForTimeout(700);
+    expect((await run()).phase === 'map' && await v.locator('.frmap').count() === 1, 'the Gym Leader lets you in before the rival');
+    expect(/wartet noch auf dich/.test(await v.innerText()), 'nothing says why the door stays shut');
+    await again("N.filter((n) => n.k === 'elite').forEach((n) => { n.v = n.done = 1; });");
+    expect(await v.locator('.frnode.k-boss.shut').count() === 0, 'still locked after the rival');
+    await v.locator('.frnode.k-boss').click();
+    await v.locator('[data-act=frturn]').waitFor({ timeout: 5000 });
+    return p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
@@ -910,7 +925,7 @@ const tests = [
     const r4 = await run();
     expect(r4.party[0].b.includes('colossus') && r4.party[0].b.includes('xheart') && r4.pact === 1, 'the deal did not go through: ' + JSON.stringify(r4.party[0].b));
     // a strong team in front of the Gym Leader's door: beat Brock, take a reward, go on to floor 2
-    await again("r.phase = 'map'; r.deal = null; r.queue = []; r.orbs = []; const N = r.map.nodes, b = N.findIndex((n) => n.k === 'boss'); r.map.at = r.map.prev = r.node = N[b].to[0]; N[r.map.at].v = N[r.map.at].done = 1; r.party = [r.party.find((m) => m.pid === 4)]; Object.assign(r.party[0], { lv: 60, hp: 1, m: [57, 55, 61, 127], i: 0 });");
+    await again("r.phase = 'map'; r.deal = null; r.queue = []; r.orbs = []; const N = r.map.nodes, b = N.findIndex((n) => n.k === 'boss'); r.map.at = r.map.prev = r.node = N[b].to[0]; N[r.map.at].v = N[r.map.at].done = 1; N.filter((n) => n.k === 'elite').forEach((n) => { n.v = n.done = 1; }); r.party = [r.party.find((m) => m.pid === 4)]; Object.assign(r.party[0], { lv: 60, hp: 1, m: [57, 55, 61, 127], i: 0 });");
     expect(await v.locator('.frnode.k-boss').getAttribute('aria-label') === 'Rocko', 'the Gym Leader is not on the map next door');
     await v.locator('.frnode.k-boss').click();
     await v.locator('[data-act=frturn]').click();

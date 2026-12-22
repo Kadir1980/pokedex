@@ -18,6 +18,7 @@ overpower you. Code: `src/js/features/frontier/`.
   dead ends.
 - You see the rooms you have been in and those behind their doors. Known land is bright, the rest of the floor is dark.
 - Floors grow: about 12 rooms on the first, over 20 on the eighth. A run is about 100 rooms and 70 battles.
+- The Gym Leader's door stays shut until every rival and villain of the floor is beaten (`frShut`). They stand anywhere.
 - After the Gym Leader the stairs are open; the rest of the floor can still be explored. Whoever has seen every room
   finds a secret one.
 - The level of a room climbs from the last Gym Leader's to this one's with the distance and with every room you have
