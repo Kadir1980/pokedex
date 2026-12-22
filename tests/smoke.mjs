@@ -1089,6 +1089,26 @@ const tests = [
     expect(c === await look(), 'it moves although motion is reduced');
     return p;
   }],
+  ['Battle Frontier: the picture closes when you walk into a room, unless motion is reduced, and the bag has a sound switch', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    const enter = async () => {
+      await again("door('center'); r.cards = null;");
+      await v.evaluate((el) => { window.__doors = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('frdoor')) window.__doors++; }))).observe(el, { childList: true }); });
+      await v.locator('.frnode.k-center').click();
+      await v.locator('.r-hall').waitFor({ timeout: 10000 });
+      await p.waitForTimeout(700);
+      expect(!await v.locator('.frdoor').count(), 'the door stays closed');
+      return p.evaluate(() => window.__doors);
+    };
+    expect(await enter() === 2, 'no door closed and opened again');
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await enter() === 0, 'there is a door although motion is reduced');
+    const on = () => p.evaluate(() => localStorage.getItem('pdx.bsound') !== 'false'), was = await on();
+    await v.locator('[data-act=frbag]').click();
+    await p.locator('#sheetBody .frsnd').click();
+    expect(await on() !== was && await p.locator('#sheetBody .frsnd').getAttribute('aria-pressed') === String(!was), 'the sound switch does nothing');
+    return p;
+  }],
   ['Battle Frontier: an ordinary wild Pokémon stays wild, and the walk goes on by itself', async (b) => {
     const { p, v, run, again } = await frontierRun(b);
     await again("door('wild'); r.cards = null; r.party[0] = { ...r.party[0], pid: 9, lv: 70, m: [57], b: [] };");

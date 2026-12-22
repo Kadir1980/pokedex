@@ -57,7 +57,17 @@ function frBackToPage(v) {
   v.sc.querySelectorAll('.frtop, .frlow').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 260, fill: 'backwards' }));
 }
 // draw the next screen of the run from its top
-function frShow(v) { v.render(); v.sc.scrollTop = 0; if (motionOK()) v.sc.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
+function frShow(v) {
+  const st = v.state, door = st.door, inside = v.sc.querySelector('.frstage:not(.r-map)');
+  st.door = '';
+  v.render();
+  v.sc.scrollTop = 0;
+  if (!motionOK()) return v.el.querySelectorAll('.frdoor').forEach((x) => x.remove());
+  // through a door, or back out to the map, which first has to find its place on the screen
+  if (door) frDoor2(v, door, -1, [0.5, 0.45]);
+  else if (inside && v.sc.querySelector('.r-map')) queueMicrotask(() => frDoor2(v, 'iris', -1, frDoorAt(v)));
+  else v.sc.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+}
 const frRedraw = (v) => { if (v.el.isConnected && v.state.phase === 'setup') renderInPlace(v); };
 
 /* ---------------- small parts ---------------- */
@@ -251,7 +261,7 @@ function frMapView(v, run) {
   st.walking = false;
   v.title(frFloorName(run));
   const el = v.sc.querySelector('.frmap canvas'), key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
-  const L = st.live = frLive(v, run, el, W, { top, node: (i) => info[i], at: here, pid: lead.pid, t: b.t || 0, foes: known.filter((i) => N[i].k === 'elite' && !info[i].done).map((i) => [rooms[i].x, rooms[i].y]) });
+  const L = st.live = frLive(v, run, el, W, { top, node: (i) => info[i], at: here, prev: M.prev, pid: lead.pid, low: lead.hp < 0.25, pals: frAlive(run).filter((m) => m !== lead).slice(0, 2).map((m) => ({ pid: m.pid, low: m.hp < 0.25 })), t: b.t || 0, foes: known.filter((i) => N[i].k === 'elite' && !info[i].done).map((i) => [rooms[i].x, rooms[i].y]) });
   st.mapKey = key;
   st.mapSeen = new Set(known);
   // people in rooms you did not know until now step out of the clouds with them
@@ -322,9 +332,11 @@ function frMapView(v, run) {
         return;
       }
       if (i !== here && !reach.has(i)) return;
-      walk(i, () => {
+      walk(i, async () => {
         if (n.k === 'boss' && M.beat) return v.acts.frdown();
-        if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; renderInPlace(v); } else frGo(v, run); });
+        if (!n.done && n.k !== 'start') await frClose(v, frDoorKind(n.k), i);
+        if (!v.el.isConnected || st.phase !== 'setup' || run.phase !== 'map') { st.walking = false; return; }
+        if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; if (st.door) frShow(v); else renderInPlace(v); } else frGo(v, run); });
     },
     frdown: () => { frDown(run); sfx('start'); frGo(v, run); },
     fromen: () => frPickup(v, ...t('frSign')[run.sign]),
@@ -947,9 +959,17 @@ function frBagSheet(v) {
   ].map((x, i) => ({ ...x, i }));
   const names = [t('frOrbsN'), ...t('frShelfN'), t('frCharmsN')], info = (x) => `<div class="frgoodi"><span><b>${esc(x.ti)}</b>${x.tx ? `<small>${esc(x.tx)}</small>` : ''}</span>${x.act ? `<button class="btn" data-go="1"${x.off ? ' disabled' : ''}>${esc(x.act)}</button>` : ''}</div>`;
   let on = -1;
-  openSheet(t('frBag'), `<div class="frbagin">${list.length ? frBoards(names.map((n, g) => ({ t: n, l: list.filter((x) => x.g === g) }))) : `<p class="note bnote">${esc(t('frBagEmpty'))}</p>`}</div><div class="frpicked"></div>${run.phase === 'map' ? `<button class="linkbtn frquit" data-quit="1">${esc(t('frAbandon'))}</button>` : ''}`, (e) => {
-    const g = e.target.closest('.frgood'), b = e.target.closest('[data-go]');
+  openSheet(t('frBag'), `<div class="frbagin">${list.length ? frBoards(names.map((n, g) => ({ t: n, l: list.filter((x) => x.g === g) }))) : `<p class="note bnote">${esc(t('frBagEmpty'))}</p>`}</div><div class="frpicked"></div><div class="frbagf"><button class="frsnd" data-snd="1" aria-pressed="${sndOn()}" aria-label="${esc(t('bSoundBtn'))}">${sndOn() ? SPK_ON : SPK_OFF}</button>${run.phase === 'map' ? `<button class="linkbtn frquit" data-quit="1">${esc(t('frAbandon'))}</button>` : ''}</div>`, (e) => {
+    const g = e.target.closest('.frgood'), b = e.target.closest('[data-go]'), snd = e.target.closest('[data-snd]');
     if (e.target.closest('[data-quit]')) return frQuit(v);
+    if (snd) {
+      const yes = !sndOn();
+      store.set('bsound', yes);
+      snd.setAttribute('aria-pressed', yes);
+      snd.innerHTML = yes ? SPK_ON : SPK_OFF;
+      if (yes) { sndInit(); SND.ctx && SND.ctx.resume().then(() => { sfx('toggle', { on: true }); frAmbience(v); }).catch(() => {}); } else frHush(0.3);
+      return;
+    }
     if (g) {
       on = +g.dataset.i;
       $('#sheetBody').querySelectorAll('.frgood').forEach((x) => x.classList.toggle('on', x === g));

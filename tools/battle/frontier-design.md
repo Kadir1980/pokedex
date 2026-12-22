@@ -68,6 +68,9 @@ overpower you. Code: `src/js/features/frontier/`.
 - Boons and curses are things you recognise (`pics.js`): a glass cannon, a ball and chain. An ability is a figurine of
   the Pokémon known for it, a move an open book with its Pokémon, a type a heart, a vial, a soul or a stone. Rare ones
   shine violet, mythic ones have golden rays, around a curse the air is dark.
+- Between the map and a room the picture closes around you and opens again; a fight flashes and runs in as stripes.
+- The next two of your team follow on the map, leave prints in snow and sand, and sweat when badly hurt.
+- Every place has a quiet sound (`ambience.js`), softer in battle; the switch is in the bag.
 - Nothing is explained. Names, a picture and at most a catchphrase; numbers only where the games show them too.
 
 ## Experience

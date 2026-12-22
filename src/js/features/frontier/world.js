@@ -493,13 +493,22 @@ function frLive(v, run, el, W, o) {
   const g = el.getContext('2d'), calm = !motionOK(), L = W.L, t = TCOL[o.t] ? o.t : 0, N = W.rooms, sc = v.sc;
   const M = run.map.mood, sky = M.sky, [lc, ls, lamps] = run.sign === 'blood' ? ['#8E1220', 0.42, 0.9] : frIsDark() && FR_HOURS[M.hour][2] < 0.6 ? FR_HOURS.night : FR_HOURS[M.hour];
   W.puffPics = frPuffs(W.land, lamps >= 0.6);
-  const clear = run.sign === 'sight', me = { x: N[o.at].x, y: N[o.at].y + 8, face: 1, hop: 0, pid: o.pid }, S = { me, el, raf: 0, last: -1e9, a: 0, b: 0, busy: 0, now: 0 };
+  const clear = run.sign === 'sight', me = { x: N[o.at].x, y: N[o.at].y + 8, face: 1, hop: 0, pid: o.pid, low: o.low }, S = { me, el, raf: 0, last: -1e9, a: 0, b: 0, busy: 0, now: 0 };
+  // two of your team come along: they wait on the road you came by, and trot in your steps when you go on
+  const pals = o.pals.map((q) => ({ ...q, x: me.x, y: me.y, face: 1, hop: 0 })), trail = [[me.x, me.y]], prints = [], soft = { snow: '#B9CBE0', coast: '#C9A468', canyon: '#A8673C', volcano: '#2C1E22' }[W.land];
+  const behind = (d) => { let [x, y] = trail[trail.length - 1]; for (let k = trail.length - 2; k >= 0; k--) { const [a, b] = trail[k], l = Math.hypot(a - x, b - y); if (l >= d) return [x + ((a - x) * d) / l, y + ((b - y) * d) / l]; d -= l; [x, y] = [a, b]; } return [x, y]; };
+  const line = (still) => pals.forEach((q, j) => { const [x, y] = behind(20 * (j + 1)); if (still || Math.abs(x - q.x) > 0.15) q.face = still ? (me.x >= x ? 1 : -1) : x > q.x ? 1 : -1; q.x = x; q.y = y; });
+  {
+    const w = W.ways.find((q) => (q.i === o.at && q.j === o.prev) || (q.j === o.at && q.i === o.prev)), P = w ? (w.i === o.at ? w.P : w.P.slice().reverse()) : null;
+    if (P) for (let k = 0; k <= 60 && Math.hypot(P[k][0] - me.x, P[k][1] + 8 - me.y) < 54; k++) trail.unshift([P[k][0], P[k][1] + 8]); else trail.unshift([me.x - 40, me.y + 5], [me.x - 20, me.y + 4]);
+    line(true);
+  }
   // the clouds: away from every room you have been in, and just off the ones next door
-  const seen = N.map((r, i) => [r, o.node(i)]).filter(([, n]) => n.shown), trail = W.ways.filter((w) => o.node(w.i).shown && o.node(w.j).shown && (o.node(w.i).been || o.node(w.j).been));
+  const seen = N.map((r, i) => [r, o.node(i)]).filter(([, n]) => n.shown), roads = W.ways.filter((w) => o.node(w.i).shown && o.node(w.j).shown && (o.node(w.i).been || o.node(w.j).been));
   for (const p of W.puffs) {
     let d = 99;
     for (const [r, n] of seen) d = Math.min(d, Math.hypot(p.x - r.x, p.y - r.y + n.tall * 0.4) - (n.been ? 62 : 26 + n.tall * 0.42));
-    for (const w of trail) for (let k = 4; k < 60; k += 7) d = Math.min(d, Math.hypot(p.x - w.P[k][0], p.y - w.P[k][1]) - 24);
+    for (const w of roads) for (let k = 4; k < 60; k += 7) d = Math.min(d, Math.hypot(p.x - w.P[k][0], p.y - w.P[k][1]) - 24);
     d += Math.sin(p.s * 3) * 5;
     p.to = clear || d < 0 ? 0 : 1;
     p.rim = d < 17;
@@ -579,11 +588,19 @@ function frLive(v, run, el, W, o) {
     for (const [x, y, p, l] of W.sparks) if (y > Y0 && y < Y1) { const u = Math.sin(s * 1.7 + p); if (u > 0.25) { px(x + Math.round(Math.sin(s * 0.6 + p) * 2), y, L.water[u > 0.75 ? 3 : 2], l + (u > 0.75 ? 1 : 0)); } }
     g.fillStyle = L.water[3];
     for (let q = 0; q < W.shore.length; q += 2) { const y = W.shore[q + 1]; if (y < Y0) continue; if (y > Y1) break; const x = W.shore[q]; if (Math.sin(x * 0.42 + y * 0.31 - s * (L.lava ? 1 : 2.1)) > 0.42) g.fillRect(x, y, 1, 1); }
+    // where you have just walked: prints in snow and sand, a little dust everywhere
+    for (let k = prints.length - 1; k >= 0; k--) { const [x, y, t0] = prints[k], u = (T - t0) / 1000; if (u > 14) { prints.splice(k, 1); continue; } if (soft) { g.globalAlpha = Math.min(1, (14 - u) / 5) * 0.8; px(x - 2, y, soft, 2, 1); px(x + 1, y + 1, soft, 2, 1); } if (u < 0.4) { g.globalAlpha = (0.4 - u) * 1.8; const r = 2 + u * 14; px(x - r, y - u * 6, '#FFFFFF', 2, 2); px(x + r - 1, y - u * 5, '#FFFFFF', 2, 2); px(x, y - 1 - u * 9, '#FFFFFF', 2, 1); } g.globalAlpha = 1; }
     // plants, places, people and Pokémon from back to front
     const list = [];
     N.forEach((r, i) => { const n = o.node(i); if (n.shown && r.y > Y0 - 20 && r.y < Y1 + 90) list.push({ y: r.y - (n.k === 'trainer' ? 0 : n.k === 'wild' ? 22 : 2), f: () => room(r, i, n, T) }); });
     for (const c of W.wild) if (c.y > Y0 && c.y < Y1 + 34) list.push({ y: c.y, f: () => { const u = c.jump ? Math.min(1, (T - c.jump) / 420) : 0, hop = c.jump ? Math.sin(u * Math.PI) * 13 : c.go && !c.wet ? Math.abs(Math.sin(((T - c.go.t) / 150) * Math.PI * 0.5)) * 3 : Math.floor(s * 1.9 + c.s * 9) % 2; if (c.wet) { oval(c.x, c.y - 4, 13, 1, L.water[3]); oval(c.x, c.y - 4, 11, 1, L.water[1]); } else oval(c.x, c.y, 9, 2, 'rgba(16,20,44,.26)'); icon(c.pid, c.x, c.y - (c.wet ? 4 : 0) - hop, c.face, c.wet); if (c.jump) { px(c.x - 1, c.y - 40 - hop * 0.3, '#1B1626', 4, 9); px(c.x, c.y - 39 - hop * 0.3, '#FFD24A', 2, 4); px(c.x, c.y - 34 - hop * 0.3, '#FFD24A', 2, 2); } } });
-    list.push({ y: me.y, f: () => { oval(me.x, me.y, 10, 2, 'rgba(16,20,44,.3)'); icon(me.pid, me.x, me.y - me.hop - (me.walk ? 0 : Math.floor(s * 2.1) % 2), me.face); } });
+    [me, ...pals].forEach((c, j) => list.push({ y: c.y - j * 0.1, f: () => {
+      const u = c.jump ? (T - c.jump) / 420 : 1, up = c.hop + (u < 1 ? Math.sin(u * Math.PI) * 13 : me.walk ? 0 : Math.floor(s * 2.1 + j * 0.6) % 2);
+      oval(c.x, c.y, 10, 2, 'rgba(16,20,44,.3)');
+      icon(c.pid, c.x, c.y - up, c.face);
+      // somebody who is badly hurt sweats
+      if (c.low) { const d = (s * 0.8 + j * 0.4) % 1; g.globalAlpha = 1 - d * 0.7; px(c.x + c.face * 11, c.y - 24 - up + d * 7, '#1B1626', 4, 5); px(c.x + c.face * 11 + 1, c.y - 23 - up + d * 7, '#8FD3FF', 2, 3); g.globalAlpha = 1; }
+    } }));
     list.sort((a, z) => a.y - z.y);
     let q = 0;
     for (let k = from(Y0 - 4); k < W.things.length; k++) {
@@ -670,14 +687,20 @@ function frLive(v, run, el, W, o) {
       const u = Math.max(0, Math.min(1, (T - t0) / ms)), k = u * 60, i = Math.min(59, Math.floor(k)), f = k - i, x = P[i][0] + (P[i + 1][0] - P[i][0]) * f, y = P[i][1] + (P[i + 1][1] - P[i][1]) * f + 8;
       if (Math.abs(x - me.x) > 0.2) me.face = x > me.x ? 1 : -1;
       Object.assign(me, { x, y, hop: Math.abs(Math.sin(u * Math.PI * hops)) * 6 });
+      trail.push([x, y]);
+      if (trail.length > 400) trail.splice(0, 200);
+      line();
+      pals.forEach((c, j) => { c.hop = Math.abs(Math.sin((u * hops - 0.3 * (j + 1)) * Math.PI)) * 5; });
+      const step = Math.floor(u * hops); // feet come down
+      if (step !== S.step) { S.step = step; prints.push([x, y, T]); pals.forEach((c) => prints.push([c.x, c.y, T])); }
       follow(y - 8);
-      if (u >= 1) { S.walk = null; me.hop = 0; me.walk = false; done(); }
+      if (u >= 1) { S.walk = null; me.hop = 0; me.walk = false; pals.forEach((c) => { c.hop = 0; }); done(); }
     };
   });
   S.stop = () => { S.off = true; cancelAnimationFrame(S.raf); sc.removeEventListener('scroll', onScroll); };
   S.draw = () => draw(calm ? 0 : performance.now());
   S.start = () => { S.draw(); if (!calm) S.raf = requestAnimationFrame(loop); };
-  // a wild Pokémon under your finger jumps
-  S.poke = (x, y) => { const c = W.wild.map((q) => [Math.hypot(q.x - x, (q.y - 12 - y) * 1.1), q]).filter((q) => q[0] < 19).sort((a, z) => a[0] - z[0])[0]; if (!c || W.puffs.some((p) => p.a > 0.5 && Math.hypot(p.x - c[1].x, p.y - c[1].y + 8) < 11)) return null; c[1].jump = performance.now(); c[1].go = null; return c[1]; };
+  // whoever is under your finger jumps: one of yours, or a wild one
+  S.poke = (x, y) => { const own = me.walk ? null : [me, ...pals].find((q) => Math.hypot(q.x - x, (q.y - 12 - y) * 1.1) < 15); if (own) { own.jump = performance.now(); return own; } const c = W.wild.map((q) => [Math.hypot(q.x - x, (q.y - 12 - y) * 1.1), q]).filter((q) => q[0] < 19).sort((a, z) => a[0] - z[0])[0]; if (!c || W.puffs.some((p) => p.a > 0.5 && Math.hypot(p.x - c[1].x, p.y - c[1].y + 8) < 11)) return null; c[1].jump = performance.now(); c[1].go = null; return c[1]; };
   return S;
 }
