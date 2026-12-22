@@ -1497,6 +1497,10 @@ button.ckrk{min-height:30px}
 .r-meet .frtop p{max-width:19em;font:700 20.5px/1.34 var(--sans);text-wrap:pretty}
 .r-meet .fropp{z-index:1}
 .frballs.one{left:0;right:0;justify-content:center}
+/* what happens takes the place of what was said */
+.r-meet .frsay{top:calc(var(--st) + 50px);font:700 20.5px/1.34 var(--sans)}
+.r-meet:has(.frsay.on) .frtop p{visibility:hidden}
+.frballs.one button:disabled{opacity:0;animation:none}
 .frballs.one button{animation:frfloat 2s ease-in-out infinite}
 .frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
 .frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}
@@ -6545,14 +6549,17 @@ function frTrainer(run, i) {
 const frStarterKey = (run) => ['grass', 'fire', 'water'][run.starter] || 'grass';
 // a boss's real team at its real levels (plus the rank), with the moves the game gives it
 // Rivals and villains have been out there as long as you: whoever meets them late finds them stronger, up to just below
-// the Gym Leader. Weaker than in their story they never are.
+// the Gym Leader. Weaker than in their story they never are, except on the first floor: there you may be new to this.
 function frLift(run, team, b) {
   if (b.c === 'gym' || b.c === 'e4' || b.c === 'champ') return 0;
   const best = frAlive(run).map((m) => m.lv).sort((a, z) => z - a).slice(0, 3), mine = best.length ? best.reduce((a, x) => a + x, 0) / best.length : 0, top = Math.max(...team.map((p) => p[1]));
-  return Math.max(0, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
+  return Math.max(run.floor ? 0 : -5, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
 }
 function frBossTeam(run, b) {
-  const story = bossTeam(b, frStarterKey(run)), up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
+  // where yours is still two or three strong, a rival or villain does not send out everything they have
+  const all = bossTeam(b, frStarterKey(run)), most = ['gym', 'e4', 'champ'].includes(b.c) ? 6 : [2, 3][run.floor] || 6, cut = all.map((p) => p[1]).sort((x, y) => y - x)[most - 1] || 0;
+  let left = most;
+  const story = all.length > most ? all.filter((p) => p[1] >= cut && left-- > 0) : all, up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
   for (const [i, id] of frAura(run, b, team)) if (team[i]) (team[i].b = team[i].b || []).push(id);
   return team;
 }
@@ -6794,10 +6801,10 @@ function frGifts(run) {
   const R = frRegion(run.r), d = FR_GD[R.g], sids = new Set((STARTERS[R.g] || []).map((p) => MON.get(p).sid));
   // a second Pokémon: something small from anywhere in the region that is not a starter
   const pals = [...new Set((d.enc || []).filter((x) => FR_WILD.has(x[3])).map((x) => x[0]))].filter((p) => { const m = MON.get(p); return m && m.sid <= R.max && !EVO_TO.has(p) && EVO_FROM.has(p) && !sids.has(m.sid) && !(SP[m.sid].flags & 3) && frMovesAt(R, p, FR_START_LV).some((id) => (MOVE.get(id) || {}).power); });
-  const pool = [['pal', pals.length ? 3 : 0], ['boon', 3], ['candy', 2.5], ['held', 2], ['charm', 2], ['balls', 2], ['money', 1.5]].filter((x) => x[1] > 0), out = [];
+  const pool = [['pal', pals.length ? 3 : 0], ['boon', 3], ['candy', 2.5], ['held', 2], ['charm', 2], ['balls', 1], ['money', 1.5]].filter((x) => x[1] > 0), out = [];
   while (out.length < 3) {
     const k = frWeighted(pool.filter((x) => !out.some((c) => c.id === x[0])));
-    out.push({ id: k, ...{ pal: () => ({ k: 'pal', pid: frRand(pals) }), boon: () => ({ k: 'boon', id: frRollBoon(run) }), candy: () => ({ k: 'bag', it: 'candy', n: 4 }), held: () => ({ k: 'held', i: frRand(frHeldPool(run)) }), charm: () => ({ k: 'charm', c: frRand(Object.keys(FR_CHARMS)) }), balls: () => ({ k: 'bag', it: 'great', n: 8 }), money: () => ({ k: 'money', n: 4000 }) }[k]() });
+    out.push({ id: k, ...{ pal: () => ({ k: 'pal', pid: frRand(pals) }), boon: () => ({ k: 'boon', id: frRollBoon(run) }), candy: () => ({ k: 'bag', it: 'candy', n: 4 }), held: () => ({ k: 'held', i: frRand(frHeldPool(run)) }), charm: () => ({ k: 'charm', c: frRand(Object.keys(FR_CHARMS)) }), balls: () => ({ k: 'bag', it: 'ultra', n: 3 }), money: () => ({ k: 'money', n: 4000 }) }[k]() });
   }
   return out;
 }
@@ -7093,16 +7100,16 @@ T.de.frMeets = {
   leaf: (n) => `Es regnet seit Tagen. Ein ${n} sitzt unter einem Blatt, das viel zu klein ist.`,
 };
 Object.assign(T.en, {
-  frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.',
+  frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.', frMeetIn: (n) => `${n} comes along!`,
   frTwist: {
     hurt: (n) => `${n} was hurt the whole time.`, parent: (n) => `Its big one steps aside. ${n} may go.`, owner: () => 'Nobody else wants it back now.', gift: (n, x) => `${n} brought something: ${x}.`,
     gifted: (n) => `There is something about this ${n}.`, cursed: (n) => `Something came along with ${n}.`, hungry: (n, x) => `It ate your ${x}. Now it follows you.`, twins: (n) => `Another ${n} comes out from behind it. They only go together.`,
-    thief: (n, x) => `${n} has your purse, and is gone. ${x} are missing.`, fake: (n) => `That was no ${n}.`, old: (n) => `This ${n} has seen a lot.`,
+    thief: (n, x) => `${n} has your purse, and is gone. ${x} is missing.`, fake: (n) => `That was no ${n}.`, old: (n) => `This ${n} has seen a lot.`,
   },
   frMeetPar: (n) => `Something big stands up behind ${n}.`, frMeetOwn: (n) => `“That ${n} is mine!”`, frDropped: (x) => `It dropped ${x}.`,
 });
 Object.assign(T.de, {
-  frMeetGo: 'Hingehen', frMeetApp: (n) => `${n} will sehen, was du kannst!`, frMeetWon: (n) => `${n} hat genug gesehen.`, frMeetT: (n) => `${n} hat sich entschieden.`, frMeetMiss: 'Es ist herausgeschlüpft. Es ist noch da.',
+  frMeetGo: 'Hingehen', frMeetApp: (n) => `${n} will sehen, was du kannst!`, frMeetWon: (n) => `${n} hat genug gesehen.`, frMeetT: (n) => `${n} hat sich entschieden.`, frMeetMiss: 'Es ist herausgeschlüpft. Es ist noch da.', frMeetIn: (n) => `${n} kommt mit!`,
   frTwist: {
     hurt: (n) => `${n} war die ganze Zeit verletzt.`, parent: (n) => `Das Große tritt zur Seite. ${n} darf gehen.`, owner: () => 'Zurückhaben will es jetzt niemand mehr.', gift: (n, x) => `${n} hat etwas mitgebracht: ${x}.`,
     gifted: (n) => `Irgendetwas ist an diesem ${n}.`, cursed: (n) => `Mit ${n} ist noch etwas mitgekommen.`, hungry: (n, x) => `Es hat dein Item gefressen: ${x}. Jetzt läuft es dir nach.`, twins: (n) => `Dahinter kommt noch ein ${n} hervor. Es gibt sie nur zu zweit.`,
@@ -7156,7 +7163,9 @@ function frFamily(pid) { for (let k = 0; k < 3 && EVO_TO.has(pid); k++) { const 
 // while, and a Pokémon of the region that is not in your team yet.
 function frMeetRoll(run, land) {
   const R = frRegion(run.r), have = new Set(run.party.filter((m) => !m.egg).map((m) => frFamily(m.pid))), seen = run.met || (run.met = []), ever = frMeta().met || {}, first = !run.floor;
-  const fits = (pid) => MON.has(pid) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
+  // a lone starter is tested by somebody its size, whom it can touch
+  const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
+  const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
   const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
   if (!list.length) return null;
   const s = frWeighted(list.map((x) => [x, (x.own ? 2.2 : 1) / (1 + (ever[x.id] || 0))]));
@@ -7205,7 +7214,7 @@ function frMeetGo(run) {
     q.tw = '';
   }
   if (q.tw === 'owner') n.foe = Object.assign(frTrainer(run, run.map.at), { meet: 1 });
-  else if (q.tw === 'parent') { const b = frMon(run, q.big, q.lv + 1, 'wild'); n.foe = { wild: 1, meet: 1, team: [{ pid: b.pid, lv: b.lv, m: b.m, iv: b.iv, nat: b.nat, ab: b.ab }] }; } else n.foe = { wild: 1, meet: 1, team: [Object.assign({}, q.mon, q.tw === 'hurt' ? { hp: 0.5 } : {})] };
+  else if (q.tw === 'parent') { const b = frMon(run, q.big, q.lv + 1, 'wild'); n.foe = { wild: 1, meet: 1, team: [{ pid: b.pid, lv: b.lv, m: b.m, iv: b.iv, nat: b.nat, ab: b.ab }] }; } else n.foe = { wild: 1, meet: 1, team: [Object.assign({}, q.mon, { lv: q.lv - (run.floor ? 0 : 1) }, q.tw === 'hurt' ? { hp: 0.5 } : {})] };
   return 'fight';
 }
 // the Pokémon that wants to come along, for the page where you throw the ball
@@ -7214,7 +7223,7 @@ function frMeetCatch(run, n) {
   if (q.tw === 'hurt') c.hp = 0.35;
   if (q.tw === 'gift') c.i = q.item = q.item || frRand(frHeldPool(run));
   if (q.tw === 'gifted') c.b = [q.boon = q.boon || frRollBoon(run, [55, 40, 5])];
-  if (q.tw === 'cursed') c.b = [q.boon = q.boon || frRollBoon(run, [0, 80, 20]), q.curse = q.curse || frRollCurse(run, { b: [] })];
+  if (q.tw === 'cursed') c.b = [q.boon = q.boon || frRollBoon(run, [0, 80, 20]), q.curse = q.curse || frRollCurse(run, c)];
   if (q.tw === 'twins') { const m = frMon(run, q.real, q.lv, 'wild'); c.twin = { pid: m.pid, lv: m.lv, iv: m.iv, nat: m.nat, ab: m.ab, m: m.m, shiny: m.shiny }; }
   return c;
 }
@@ -8310,7 +8319,8 @@ const frMoodNow = (run) => {
   const M = (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 }, n = run && run.map && run.phase !== 'map' && run.map.nodes && run.map.nodes[run.map.at];
   return n && n.k === 'meet' && n.meet && FR_MEET_AIR[n.meet.id] ? { ...M, ...FR_MEET_AIR[n.meet.id] } : M;
 };
-const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// where the sky is dark enough for light text: late, and always under a volcano
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || frMoodNow(run).land === 'volcano' || ['dusk', 'night'].includes(frMoodNow(run).hour);
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
 const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, prop: o.prop || (o.duel && run && run.map && frRoom(run).k === 'meet' ? frRoom(run).meet.id + (frRoom(run).meet.id === 'poster' ? `:${frRoom(run).meet.pid}` : '') : ''), sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
@@ -8529,7 +8539,7 @@ function renderFrontier(v) {
   // a floor from before the painted map gets new places and a land of its own
   const M = run.map;
   // a floor from before the encounters gets one, where nobody has been yet
-  if (M && M.mood && !frFloor(run).league && !M.nodes.some((n) => n.k === 'meet') && !M.beat) { const c = M.nodes.filter((n) => !n.v && !n.foe && !n.ev && ['wild', 'event', 'trainer'].includes(n.k)), q = c.length ? frMeetRoll(run, M.mood.land) : null; if (q) { Object.assign(frRand(c), { k: 'meet', meet: q }); frSave(run); } }
+  if (M && M.mood && !run.met && !frFloor(run).league && !M.beat) { const c = M.nodes.filter((n) => !n.v && !n.foe && !n.ev && ['wild', 'event', 'trainer'].includes(n.k)), q = c.length ? frMeetRoll(run, M.mood.land) : null; if (q) { Object.assign(frRand(c), { k: 'meet', meet: q }); frSave(run); } }
   if (M && (M.lay !== 2 || !M.mood)) { if (M.lay !== 2) frLay(M.nodes); M.lay = 2; M.mood = M.mood || frMood(run, frBoss(R, M.boss[0]).t); frSave(run); }
   const over = run.phase === 'over' || run.phase === 'won';
   if (!over && run.queue.length && frQueueView(v, run)) return;
@@ -8775,7 +8785,7 @@ function frFoeView(v, run) {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -9054,7 +9064,7 @@ async function frThrowFx(v, run, k) {
       if (res.fled) await an(mon, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(150px)', opacity: 0 }], 420, { easing: 'ease-in' });
     }
   }
-  if (say) { say.textContent = res.ok ? t('frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
+  if (say) { say.textContent = res.ok ? t(c.friend ? 'frMeetIn' : 'frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
   await sleep(res.ok ? 1500 : res.fled ? 1200 : 900);
   st.throwing = false;
   if (!v.el.isConnected || st.phase !== 'setup') return;
@@ -9226,7 +9236,7 @@ function frEventView(v, run) {
   if (k === 'egg') Object.assign(o, { main: null, in: frThing('data-act="frdo"', 'low egg', FR_EGG) });
   if (k === 'gamble') Object.assign(o, { main: ev.done ? o.main : null, in: frThing(`data-act="frdo"${ev.done || run.money < ev.bet ? ' disabled' : ''}`, 'coin', '<i class="frcoin">₽</i>', ev.done ? '' : frCash(ev.bet)) });
   if (k === 'spring') Object.assign(o, { bg: frPool(run), cls: 'pool', line: {} });
-  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? art(got.pid, got.shiny) : art(ev.mon.pid)}</span>` });
+  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? frArt(got.pid, got.shiny) : frArt(ev.mon.pid)}</span>` });
   if (k === 'tutor') Object.assign(o, { in: `<span class="frdisc">${frTm(run, ev.mv, 'big')}</span>`, low: ev.done ? '' : `<p class="frmvn">${esc(moveName(ev.mv))}</p>` });
   if (k === 'shrine') Object.assign(o, { bg: frShrineBg(), dark: true, line: {}, main: ev.done && ev.good && run.cards ? ['frshrine', t('frTakeReward')] : o.main });
   if (k === 'legend') Object.assign(o, { bg: frDusk(), dark: true, cls: 'legend', in: `<span class="frshade">${frArt(ev.foe.team[0].pid)}</span>` });

@@ -44,7 +44,9 @@ function frFamily(pid) { for (let k = 0; k < 3 && EVO_TO.has(pid); k++) { const 
 // while, and a Pokémon of the region that is not in your team yet.
 function frMeetRoll(run, land) {
   const R = frRegion(run.r), have = new Set(run.party.filter((m) => !m.egg).map((m) => frFamily(m.pid))), seen = run.met || (run.met = []), ever = frMeta().met || {}, first = !run.floor;
-  const fits = (pid) => MON.has(pid) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
+  // a lone starter is tested by somebody its size, whom it can touch
+  const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
+  const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
   const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
   if (!list.length) return null;
   const s = frWeighted(list.map((x) => [x, (x.own ? 2.2 : 1) / (1 + (ever[x.id] || 0))]));
@@ -93,7 +95,7 @@ function frMeetGo(run) {
     q.tw = '';
   }
   if (q.tw === 'owner') n.foe = Object.assign(frTrainer(run, run.map.at), { meet: 1 });
-  else if (q.tw === 'parent') { const b = frMon(run, q.big, q.lv + 1, 'wild'); n.foe = { wild: 1, meet: 1, team: [{ pid: b.pid, lv: b.lv, m: b.m, iv: b.iv, nat: b.nat, ab: b.ab }] }; } else n.foe = { wild: 1, meet: 1, team: [Object.assign({}, q.mon, q.tw === 'hurt' ? { hp: 0.5 } : {})] };
+  else if (q.tw === 'parent') { const b = frMon(run, q.big, q.lv + 1, 'wild'); n.foe = { wild: 1, meet: 1, team: [{ pid: b.pid, lv: b.lv, m: b.m, iv: b.iv, nat: b.nat, ab: b.ab }] }; } else n.foe = { wild: 1, meet: 1, team: [Object.assign({}, q.mon, { lv: q.lv - (run.floor ? 0 : 1) }, q.tw === 'hurt' ? { hp: 0.5 } : {})] };
   return 'fight';
 }
 // the Pokémon that wants to come along, for the page where you throw the ball
@@ -102,7 +104,7 @@ function frMeetCatch(run, n) {
   if (q.tw === 'hurt') c.hp = 0.35;
   if (q.tw === 'gift') c.i = q.item = q.item || frRand(frHeldPool(run));
   if (q.tw === 'gifted') c.b = [q.boon = q.boon || frRollBoon(run, [55, 40, 5])];
-  if (q.tw === 'cursed') c.b = [q.boon = q.boon || frRollBoon(run, [0, 80, 20]), q.curse = q.curse || frRollCurse(run, { b: [] })];
+  if (q.tw === 'cursed') c.b = [q.boon = q.boon || frRollBoon(run, [0, 80, 20]), q.curse = q.curse || frRollCurse(run, c)];
   if (q.tw === 'twins') { const m = frMon(run, q.real, q.lv, 'wild'); c.twin = { pid: m.pid, lv: m.lv, iv: m.iv, nat: m.nat, ab: m.ab, m: m.m, shiny: m.shiny }; }
   return c;
 }

@@ -68,16 +68,16 @@ T.de.frMeets = {
   leaf: (n) => `Es regnet seit Tagen. Ein ${n} sitzt unter einem Blatt, das viel zu klein ist.`,
 };
 Object.assign(T.en, {
-  frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.',
+  frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.', frMeetIn: (n) => `${n} comes along!`,
   frTwist: {
     hurt: (n) => `${n} was hurt the whole time.`, parent: (n) => `Its big one steps aside. ${n} may go.`, owner: () => 'Nobody else wants it back now.', gift: (n, x) => `${n} brought something: ${x}.`,
     gifted: (n) => `There is something about this ${n}.`, cursed: (n) => `Something came along with ${n}.`, hungry: (n, x) => `It ate your ${x}. Now it follows you.`, twins: (n) => `Another ${n} comes out from behind it. They only go together.`,
-    thief: (n, x) => `${n} has your purse, and is gone. ${x} are missing.`, fake: (n) => `That was no ${n}.`, old: (n) => `This ${n} has seen a lot.`,
+    thief: (n, x) => `${n} has your purse, and is gone. ${x} is missing.`, fake: (n) => `That was no ${n}.`, old: (n) => `This ${n} has seen a lot.`,
   },
   frMeetPar: (n) => `Something big stands up behind ${n}.`, frMeetOwn: (n) => `“That ${n} is mine!”`, frDropped: (x) => `It dropped ${x}.`,
 });
 Object.assign(T.de, {
-  frMeetGo: 'Hingehen', frMeetApp: (n) => `${n} will sehen, was du kannst!`, frMeetWon: (n) => `${n} hat genug gesehen.`, frMeetT: (n) => `${n} hat sich entschieden.`, frMeetMiss: 'Es ist herausgeschlüpft. Es ist noch da.',
+  frMeetGo: 'Hingehen', frMeetApp: (n) => `${n} will sehen, was du kannst!`, frMeetWon: (n) => `${n} hat genug gesehen.`, frMeetT: (n) => `${n} hat sich entschieden.`, frMeetMiss: 'Es ist herausgeschlüpft. Es ist noch da.', frMeetIn: (n) => `${n} kommt mit!`,
   frTwist: {
     hurt: (n) => `${n} war die ganze Zeit verletzt.`, parent: (n) => `Das Große tritt zur Seite. ${n} darf gehen.`, owner: () => 'Zurückhaben will es jetzt niemand mehr.', gift: (n, x) => `${n} hat etwas mitgebracht: ${x}.`,
     gifted: (n) => `Irgendetwas ist an diesem ${n}.`, cursed: (n) => `Mit ${n} ist noch etwas mitgekommen.`, hungry: (n, x) => `Es hat dein Item gefressen: ${x}. Jetzt läuft es dir nach.`, twins: (n) => `Dahinter kommt noch ein ${n} hervor. Es gibt sie nur zu zweit.`,

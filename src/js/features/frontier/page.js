@@ -143,7 +143,7 @@ function renderFrontier(v) {
   // a floor from before the painted map gets new places and a land of its own
   const M = run.map;
   // a floor from before the encounters gets one, where nobody has been yet
-  if (M && M.mood && !frFloor(run).league && !M.nodes.some((n) => n.k === 'meet') && !M.beat) { const c = M.nodes.filter((n) => !n.v && !n.foe && !n.ev && ['wild', 'event', 'trainer'].includes(n.k)), q = c.length ? frMeetRoll(run, M.mood.land) : null; if (q) { Object.assign(frRand(c), { k: 'meet', meet: q }); frSave(run); } }
+  if (M && M.mood && !run.met && !frFloor(run).league && !M.beat) { const c = M.nodes.filter((n) => !n.v && !n.foe && !n.ev && ['wild', 'event', 'trainer'].includes(n.k)), q = c.length ? frMeetRoll(run, M.mood.land) : null; if (q) { Object.assign(frRand(c), { k: 'meet', meet: q }); frSave(run); } }
   if (M && (M.lay !== 2 || !M.mood)) { if (M.lay !== 2) frLay(M.nodes); M.lay = 2; M.mood = M.mood || frMood(run, frBoss(R, M.boss[0]).t); frSave(run); }
   const over = run.phase === 'over' || run.phase === 'won';
   if (!over && run.queue.length && frQueueView(v, run)) return;
@@ -389,7 +389,7 @@ function frFoeView(v, run) {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -668,7 +668,7 @@ async function frThrowFx(v, run, k) {
       if (res.fled) await an(mon, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(150px)', opacity: 0 }], 420, { easing: 'ease-in' });
     }
   }
-  if (say) { say.textContent = res.ok ? t('frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
+  if (say) { say.textContent = res.ok ? t(c.friend ? 'frMeetIn' : 'frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
   await sleep(res.ok ? 1500 : res.fled ? 1200 : 900);
   st.throwing = false;
   if (!v.el.isConnected || st.phase !== 'setup') return;
@@ -840,7 +840,7 @@ function frEventView(v, run) {
   if (k === 'egg') Object.assign(o, { main: null, in: frThing('data-act="frdo"', 'low egg', FR_EGG) });
   if (k === 'gamble') Object.assign(o, { main: ev.done ? o.main : null, in: frThing(`data-act="frdo"${ev.done || run.money < ev.bet ? ' disabled' : ''}`, 'coin', '<i class="frcoin">₽</i>', ev.done ? '' : frCash(ev.bet)) });
   if (k === 'spring') Object.assign(o, { bg: frPool(run), cls: 'pool', line: {} });
-  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? art(got.pid, got.shiny) : art(ev.mon.pid)}</span>` });
+  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? frArt(got.pid, got.shiny) : frArt(ev.mon.pid)}</span>` });
   if (k === 'tutor') Object.assign(o, { in: `<span class="frdisc">${frTm(run, ev.mv, 'big')}</span>`, low: ev.done ? '' : `<p class="frmvn">${esc(moveName(ev.mv))}</p>` });
   if (k === 'shrine') Object.assign(o, { bg: frShrineBg(), dark: true, line: {}, main: ev.done && ev.good && run.cards ? ['frshrine', t('frTakeReward')] : o.main });
   if (k === 'legend') Object.assign(o, { bg: frDusk(), dark: true, cls: 'legend', in: `<span class="frshade">${frArt(ev.foe.team[0].pid)}</span>` });

@@ -56,6 +56,10 @@
 .r-meet .frtop p{max-width:19em;font:700 20.5px/1.34 var(--sans);text-wrap:pretty}
 .r-meet .fropp{z-index:1}
 .frballs.one{left:0;right:0;justify-content:center}
+/* what happens takes the place of what was said */
+.r-meet .frsay{top:calc(var(--st) + 50px);font:700 20.5px/1.34 var(--sans)}
+.r-meet:has(.frsay.on) .frtop p{visibility:hidden}
+.frballs.one button:disabled{opacity:0;animation:none}
 .frballs.one button{animation:frfloat 2s ease-in-out infinite}
 .frdrop{position:absolute;left:50%;bottom:calc(196*var(--u));display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%)}
 .frdrop b:not(.fryen){font:750 17px/1.15 var(--round)}

@@ -13,7 +13,8 @@ const frMoodNow = (run) => {
   const M = (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 }, n = run && run.map && run.phase !== 'map' && run.map.nodes && run.map.nodes[run.map.at];
   return n && n.k === 'meet' && n.meet && FR_MEET_AIR[n.meet.id] ? { ...M, ...FR_MEET_AIR[n.meet.id] } : M;
 };
-const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// where the sky is dark enough for light text: late, and always under a volcano
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || frMoodNow(run).land === 'volcano' || ['dusk', 'night'].includes(frMoodNow(run).hour);
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
 const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, prop: o.prop || (o.duel && run && run.map && frRoom(run).k === 'meet' ? frRoom(run).meet.id + (frRoom(run).meet.id === 'poster' ? `:${frRoom(run).meet.pid}` : '') : ''), sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {

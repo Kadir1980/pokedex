@@ -51,8 +51,11 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/boons-text.js` | Battle Frontier: names and one-line hints of boons, curses, omens, items and special rooms |
 | `features/frontier/boons.js` | Battle Frontier: what boons and curses do, omens, special rooms, deals; no HTML |
 | `features/frontier/run.js` | Battle Frontier: the rules of a run (floors from `prog`, rooms, experience, catching, Marts, rewards, records); no HTML |
+| `features/frontier/meet-text.js` | Battle Frontier: the stories of the encounters, English and German |
+| `features/frontier/meet.js` | Battle Frontier: encounters: who can join where, what is behind it, the test and the Friend Ball; no HTML |
 | `features/frontier/map.js` | Battle Frontier: digging a floor, what you can see of it, walking, the secret room |
 | `features/frontier/world.js` | Battle Frontier: the map as a pixel-art world: `FR_LANDS`, `frMood()` (what a floor looks like), `frWorld()` paints the ground once, `frLive()` everything that moves |
+| `features/frontier/props.js` | Battle Frontier: `frProp()`, the thing each encounter happens at, painted in pixels |
 | `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
@@ -125,6 +128,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   and leaves the mode only on the map (`data-back`). Messages go through `frPickup`, never over buttons. Things are touched
   where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
   chance or a price; items and boons have a catchphrase, like in The Binding of Isaac. Players find out by trying.
+- Battle Frontier, a new encounter: an id in `FR_MEETS`, a sentence in both languages, a picture in `frProp`.
+  Large Pokémon go through `frArt()`, which gives them their real height.
 - Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
   painted by code from the floor's `run.map.mood` (rolled in `frMood`), so never store pictures in the run. With reduced
   motion it stands still. A new kind of room needs a picture in `frPlaceArt`, and a size in `FR_HIT` and `FR_TALL`.
