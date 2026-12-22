@@ -33,7 +33,14 @@ function frRunSheet(v) {
 function frBackToPage(v) {
   battleStop(v);
   v.state.phase = 'setup';
-  frShow(v);
+  const lift = v.state.lift;
+  v.state.lift = 0;
+  if (!lift || !motionOK()) return frShow(v);
+  v.render();
+  v.sc.scrollTop = 0;
+  const how = { duration: 700, easing: 'cubic-bezier(.45,0,.2,1)' };
+  v.sc.querySelectorAll('.frbg').forEach((el) => el.animate([{ translate: `0 ${lift}px` }, { translate: '0 0' }], how));
+  v.sc.querySelectorAll('.frtop, .frlow').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 260, fill: 'backwards' }));
 }
 // draw the next screen of the run from its top
 function frShow(v) { v.render(); v.sc.scrollTop = 0; if (motionOK()) v.sc.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
@@ -85,6 +92,7 @@ function frStage(v, run, o) {
     <header class="frtop">${o.t ? `<h2>${esc(o.t)}</h2>` : ''}${o.s || o.sh ? `<p aria-live="polite">${o.sh || esc(o.s)}</p>` : ''}</header>
     <div class="frin">${o.in || ''}</div>
     <footer class="frlow">${o.low || ''}${o.line ? frLine(run, o.line) : ''}${foot ? `<div class="fract">${exit ? `<button class="frexit" data-act="${exit[0]}">${esc(exit[1])}</button>` : '<span></span>'}${o.mid || ''}${o.main ? `<button class="btn" data-act="${o.main[0]}"${o.main[2] ? ' disabled' : ''}>${esc(o.main[1])}</button>` : ''}</div>` : ''}</footer></div>`;
+  frSceneRun(v);
 }
 // something lying in a room that you can take or use; at: its place (a class), tag: a small line below the name
 const frThing = (attr, at, ic, ti = '', tag = '') => `<button class="frthing ${at}" ${attr} data-haptic><span>${ic}</span>${ti ? `<b>${esc(ti)}</b>` : ''}${tag ? `<small>${esc(tag)}</small>` : ''}</button>`;
@@ -97,7 +105,7 @@ const frMoveRow = (run, id, attr = '', el = 'div') => { const o = frMove(frRegio
 
 function renderFrontier(v) {
   const st = v.state;
-  v.el.classList.remove('frstg', 'frdk');
+  v.el.classList.remove('frstg', 'frdk', 'frfight', 'frwild');
   if (st.phase !== 'setup') return frFight(v);
   v.el.classList.remove('bfight');
   v.title(t('frTitle'));
@@ -302,17 +310,25 @@ function frMapView(v, run) {
 }
 
 /* ---------------- who stands in front of you ---------------- */
+// the place of an encounter, the same before the battle and in it: [backdrop, whether it is dark]
+function frFoePlace(run) {
+  const foe = frFoeNow(run), b = foe.b ? frBoss(frRegion(run.r), foe.b) : null, gym = b && frKindNow(run) === 'boss';
+  return foe.legend ? [frDusk(), true] : gym ? [frArena(b.t || 0), true] : [frField(run, { duel: 1 }), frLate(run)];
+}
+// the picture of whoever stands there
+const frFoePic = (run, foe, b) => (foe.cls != null && !b ? `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>` : frFull(run, b));
 function frFoeView(v, run) {
   const st = v.state, R = frRegion(run.r), foe = frFoeNow(run), kind = frKindNow(run), b = foe.b ? frBoss(R, foe.b) : null, x = foe.team[0];
   const lead = frAlive(run)[0], top = Math.max(...foe.team.map((y) => y.lv)), wild = kind === 'wild', gym = b && kind === 'boss', n = run.map.boss.length;
   const balls = Object.keys(FR_BALL).some((k) => frHas(run, k)), shiny = wild && x.shiny ? `<i class="frshy">${ICON.shiny}</i>` : '';
+  const [bg, dark] = frFoePlace(run);
   // like in a battle: the foe on the right in the distance, your Pokémon near you on the left. Trainers only show their
   // Poké Balls; what is in them shows in the battle.
   frStage(v, run, {
-    bg: foe.legend ? frDusk() : gym ? frArena(b.t || 0) : frField(run, { duel: 1 }), dark: foe.legend || gym || frLate(run), cls: `foe${foe.alpha ? ' alpha' : ''}`,
+    bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : gym && !run.map.bi && run.phase === 'foe' ? ['frturn', t('frTurn')] : null,
     mid: wild ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -332,7 +348,7 @@ function frFoeView(v, run) {
     frfight: () => {
       run.phase = 'battle';
       frSave(run);
-      Object.assign(st, { foeB: b, foeD: FR_GD[R.g], end: null, wild: kind === 'wild' });
+      Object.assign(st, { foeB: b, foePic: wild ? '' : frFoePic(run, foe, b), foeD: FR_GD[R.g], end: null, wild, opening: 1 });
       startFight(v);
     },
     frturn: () => { frTurnBack(run); sfx('tap'); frGo(v, run); },
@@ -347,9 +363,20 @@ function frFoeView(v, run) {
   }
 }
 // the fight view with what is different here: running from wild Pokémon, and what leaving costs
+// The place stays where it is and the camera looks down a little, so there is room for your moves: whoever you just met
+// is still standing there until the battle begins.
 function frFight(v) {
+  const st = v.state, run = frRun(), foe = run && frFoeNow(run);
   renderFight(v);
-  const st = v.state;
+  v.el.classList.add('frstg', 'frfight');
+  if (foe) {
+    const [bg, dark] = frFoePlace(run), bt = v.sc.querySelector('.bt');
+    v.el.classList.toggle('frdk', dark);
+    v.el.classList.toggle('frwild', !!st.wild);
+    bt.insertAdjacentHTML('afterbegin', `<div class="frcam" aria-hidden="true">${bg}${st.opening && st.wild ? `<span class="fropp">${art(foe.team[0].pid, foe.team[0].shiny)}</span>` : ''}</div>`);
+    frSceneRun(v);
+    if (st.opening) frOpening(v);
+  }
   v.acts.bquit = () => (st.wild ? frRunSheet(v) : openSheet(t('battleQuit'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
     if (!e.target.closest('[data-x]') || st.over) return;
     closeSheet();
@@ -359,19 +386,45 @@ function frFight(v) {
   }));
   v.acts.frafter = () => frBackToPage(v);
 }
+function frOpening(v) {
+  const st = v.state, cam = v.sc.querySelector('.frcam'), bridge = cam.querySelector('.fropp'), pic = v.sc.querySelector('.bpic[data-s=p2]'), tr = st.wild ? null : bTrainerEl(v);
+  st.opening = 0;
+  if (tr) tr.hidden = false;
+  if (motionOK()) {
+    const how = { duration: 620, easing: 'cubic-bezier(.45,0,.2,1)' };
+    cam.animate([{ translate: '0 0' }, { translate: getComputedStyle(cam).translate }], how);
+    if (tr) tr.animate([{ translate: `0 ${-parseFloat((getComputedStyle(cam).translate.split(' ')[1] || '0'))}px` }, { translate: '0 0' }], how);
+    v.sc.querySelectorAll('.btext, .bctl').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 200, fill: 'backwards' }));
+  }
+  // the moment the Pokémon itself is there, the picture that stood in for it goes
+  if (bridge && pic) {
+    const mo = new MutationObserver(() => { if (pic.classList.contains('out')) return; mo.disconnect(); if (motionOK()) bridge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.catch(() => {}).then(() => bridge.remove()); else bridge.remove(); });
+    mo.observe(pic, { attributes: true, attributeFilter: ['class'] });
+  }
+}
 function frResult(v, el) {
   const st = v.state;
   frRecord(st);
   const run = frRun(), win = st.over === 'win';
+  // a win goes on by itself, or at once with a tap: the camera lifts and you see what you got
+  if (win) {
+    let gone = false;
+    const id = st.id, on = () => { if (gone || st.id !== id || !v.el.isConnected || st.phase !== 'fight') return; gone = true; const cam = v.sc.querySelector('.frcam'); st.lift = cam ? parseFloat(getComputedStyle(cam).translate.split(' ')[1]) || 0 : 0; frBackToPage(v); };
+    el.innerHTML = `<button class="frwon" data-act="frafter" aria-label="${esc(t('frNext'))}"></button>`;
+    v.acts.frafter = on;
+    v.sc.querySelector('.bt').addEventListener('click', on);
+    setTimeout(on, st.fast ? 700 : 1300);
+    return;
+  }
   if (st.over === 'error' || st.over === 'tie') {
     // the engine failed or the battle was called off: it can start again
     if (run && run.phase === 'battle') { run.phase = 'foe'; frSave(run); }
     el.innerHTML = `<div class="brow"><button class="btn" data-act="frafter">${esc(run && run.phase === 'over' ? t('frSeeEnd') : t('frBackPrep'))}</button></div>`;
   } else {
     const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
-    el.innerHTML = `<div class="bres ${win ? 'win' : 'loss'}"><b>${esc(win ? t('battleWon') : t('frRunOver'))}</b>
+    el.innerHTML = `<div class="bres loss"><b>${esc(t('frRunOver'))}</b>
       <div class="bresl"><span><b>${st.turn || 0}</b>${esc(t('bTurnsL'))}</span><span><b>${left}/${st.pids.p1.length}</b>${esc(t('bLeftL'))}</span></div></div>
-      <div class="brow"><button class="btn" data-act="frafter">${esc(win ? t('frNext') : t('frSeeEnd'))}</button></div>
+      <div class="brow"><button class="btn" data-act="frafter">${esc(t('frSeeEnd'))}</button></div>
       <button class="bmore" data-act="blog">${esc(t('bShowLog'))}</button>`;
     bAnim(v, el.querySelector('.bres'), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
   }

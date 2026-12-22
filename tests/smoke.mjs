@@ -816,7 +816,6 @@ const tests = [
     if (rank) {
       expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
       expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
-      await v.locator('[data-act=frafter]').click({ timeout: 20000 });
       await v.locator('.r-catch').waitFor();
       expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
       await again("door('mart');");
@@ -917,6 +916,28 @@ const tests = [
     }
     return p;
   }],
+  ['Battle Frontier: a battle takes place in the land of the floor, on one screen, and the place is alive', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    await again("door('wild'); r.map.at = r.node = N[0].to[0]; N[r.node].foe = { team: [{ pid: 16, lv: 4, m: [33], iv: 10, ab: 0 }] }; r.phase = 'foe'; r.map.mood.sky = '';");
+    await v.locator('[data-act=frfight]').waitFor();
+    const land = () => v.locator('canvas.frbg').getAttribute('data-k');
+    const before = await land();
+    expect(before, 'the encounter has no land behind it');
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
+    expect(await land() === before, 'the battle is somewhere else than the encounter');
+    const m = await p.evaluate(() => {
+      const V = [...document.querySelectorAll('#tab-hub .view')].pop(), sc = V.querySelector('.scroller'), r = (s) => V.querySelector(s).getBoundingClientRect(), S = sc.getBoundingClientRect(), f = r('.bfield'), me = r('.bpic[data-s=p1]'), foe = r('.bpic[data-s=p2]'), moves = r('.bmoves');
+      return { wide: Math.round(f.width - S.width), more: sc.scrollHeight - sc.clientHeight, low: Math.round(moves.bottom - S.bottom), apart: me.top > foe.top && foe.left > me.left, free: Math.round(moves.top - me.bottom), top: Math.round(foe.top - S.top) };
+    });
+    expect(m.wide === 0 && m.more <= 0 && m.low < 0, 'the battle does not fill one screen: ' + JSON.stringify(m));
+    expect(m.apart && m.free >= -4 && m.top >= 0, 'the Pokémon do not stand where they should: ' + JSON.stringify(m));
+    const shot = () => p.evaluate(() => { const c = [...document.querySelectorAll('canvas.frbg')].pop(); return c.toDataURL(); });
+    const one = await shot();
+    await p.waitForTimeout(700);
+    expect(one !== await shot(), 'nothing moves behind the battle');
+    return p;
+  }],
   ['Battle Frontier: gift, floor, map, catching, running, boons, a dark deal, a Gym Leader and the next floor', async (b) => {
     const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
     const v = top(p, 'hub'), run = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.run')));
@@ -985,13 +1006,14 @@ const tests = [
     await v.locator('[data-act=frturn]').click();
     await v.locator('.frnode.k-boss').click();
     await v.locator('[data-act=frfight]').click();
-    for (let i = 0; i < 90 && !(await v.locator('[data-act=frafter]').count()); i++) {
+    // a win goes on to the loot by itself, without another tap
+    for (let i = 0; i < 90 && (await run()).phase === 'battle'; i++) {
       const mv = v.locator('.bmoves button:not([disabled])');
       if (await mv.count()) await mv.first().click({ timeout: 1000 }).catch(() => {});
       else await v.locator('.btext').click({ timeout: 1000 }).catch(() => {});
       await p.waitForTimeout(250);
     }
-    await v.locator('[data-act=frafter]').click();
+    await p.locator('#tab-hub .view:not(.bfight) .frstage').last().waitFor({ timeout: 10000 });
     for (let i = 0; i < 6 && !(await v.locator('[data-act=frcard]').count()); i++) { // evolutions and moves come first
       await v.locator('[data-act=frevono], [data-act=frnomove]').first().click({ timeout: 1000 }).catch(() => {});
       await p.waitForTimeout(400);

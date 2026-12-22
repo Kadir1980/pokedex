@@ -450,6 +450,39 @@ function frLampGlow(r, c) {
   if (!FR_GLOWS.has(key)) { const cv = frCanvas(r * 2, r * 2), g = cv.getContext('2d'), [R, G2, B] = frRgb(c); for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x + 0.5 - r, (y + 0.5 - r) * 1.15) / r, k = Math.floor((1 - d) * 5 + FR_BAYER[(x & 3) + ((y & 3) << 2)] * 0.8) / 5; if (k > 0) { g.fillStyle = `rgba(${R},${G2},${B},${(k * 0.62).toFixed(2)})`; g.fillRect(x, y, 1, 1); } } FR_GLOWS.set(key, cv); }
   return FR_GLOWS.get(key);
 }
+/* What drifts through the air of a land, and what falls from its sky, for the map and for the places you stand in (scene.js).
+   g: the canvas, w: its width, pics: the land's clouds. Gives a function that draws the moment T between y0 and y0 + h. */
+function frAirs(g, w, L, sky, lamps, pics) {
+  const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  // what drifts through the air, in the part of the picture you see
+  const bits = Array.from({ length: { snow: 60, petals: 26, leaves: 20, embers: 34, wisps: 18, pollen: 20, dust: 18, stars: 22, gulls: 4 }[L.air] }, (_, i) => [((i * 97.13) % 1000) / 1000, ((i * 61.7) % 1000) / 1000, ((i * 37.9) % 1000) / 1000]);
+  const drops = sky === 'rain' ? 70 : sky === 'blizzard' ? 60 : sky === 'ash' ? 40 : sky === 'dust' || sky === 'wind' ? 26 : sky === 'mist' ? 7 : 0, fall = Array.from({ length: drops }, (_, i) => [((i * 83.17) % 1000) / 1000, ((i * 47.3) % 1000) / 1000, ((i * 29.1) % 1000) / 1000]);
+  const storm = (T, y0, h) => {
+    const H = h + 40, s = T / 1000, wrap = (k, n) => ((k % n) + n) % n;
+    fall.forEach(([a, b, c], i) => {
+      if (sky === 'rain') { const y = wrap(b * H + s * (150 + c * 60), H), x = wrap(a * w - s * 34, w); g.globalAlpha = 0.6; px(x, y0 + y - 20, '#CFE4FF', 1, 5); px(x + 1, y0 + y - 23, '#CFE4FF', 1, 3); if (i % 3 === 0) { const u = (s * 2.2 + a * 7) % 1, X = ((i * 53) % w), Y = y0 + ((i * 71) % h); if (u < 0.5) { px(X - 1 - u * 5, Y, '#E6F2FF'); px(X + 1 + u * 5, Y, '#E6F2FF'); px(X, Y - 2 + u * 3, '#E6F2FF'); } } g.globalAlpha = 1; }
+      if (sky === 'blizzard') { const x = wrap(a * w - s * (60 + c * 50), w), y = wrap(b * H + s * (24 + c * 20), H); px(x, y0 + y - 20, '#FFFFFF', c > 0.5 ? 3 : 2, 1); }
+      if (sky === 'ash') { const x = wrap(a * w + Math.sin(s + i) * 6, w), y = wrap(b * H + s * (6 + c * 8), H); px(x, y0 + y - 20, c > 0.5 ? '#B8AFB2' : '#7E7478', c > 0.7 ? 2 : 1); }
+      if (sky === 'dust' || sky === 'wind') { const x = wrap(a * w + s * (70 + c * 70), w + 60) - 30; g.globalAlpha = 0.4; px(x, y0 + b * H - 20, sky === 'dust' ? '#F6DBB0' : '#FFFFFF', 9 + Math.round(c * 14)); g.globalAlpha = 1; }
+      if (sky === 'mist') { const x = wrap(a * (w + 120) + s * (3 + c * 5), w + 160) - 80; g.globalAlpha = 0.2; for (let q = -2; q < 3; q++) g.drawImage(pics[(i + q + 8) % 6].body, Math.round(x + q * 21), Math.round(y0 + b * h + (q % 2) * 5)); g.globalAlpha = 1; }
+    });
+  };
+  const weather = (T, y0, h) => {
+    const H = h + 30, s = T / 1000;
+    bits.forEach(([a, b, c], i) => {
+      const wrap = (k, n) => ((k % n) + n) % n;
+      if (L.air === 'snow') { const y = wrap(b * H + s * (9 + c * 13), H), x = wrap(a * w + Math.sin(s * 0.8 + i) * 5 - s * 3, w); px(x, y0 + y - 12, c > 0.6 ? '#FFFFFF' : '#EAF3FB', c > 0.6 ? 2 : 1, c > 0.6 ? 2 : 1); }
+      if (L.air === 'petals' || L.air === 'leaves') { const y = wrap(b * H + s * (7 + c * 8), H), x = wrap(a * w + Math.sin(s * 1.1 + i * 2) * 9 + s * 7, w), f = Math.floor(s * 4 + i) % 3, C = L.air === 'petals' ? ['#FFC1D8', '#FF9CC2', '#FFFFFF'] : ['#E0562B', '#F2A33A', '#B44E1D']; px(x, y0 + y - 12, C[i % 3], f ? 2 : 1, f === 1 ? 1 : 2); }
+      if (L.air === 'embers') { const y = wrap(b * H - s * (10 + c * 16), H), x = wrap(a * w + Math.sin(s * 1.6 + i) * 4, w), f = Math.sin(s * 7 + i * 2); px(x, y0 + y - 12, f > 0.3 ? '#FFE680' : f > -0.4 ? '#FF8226' : '#A83A1C', c > 0.8 ? 2 : 1, c > 0.8 ? 2 : 1); }
+      if (L.air === 'pollen') { const x = wrap(a * w + Math.sin(s * 0.5 + i) * 12, w), y = wrap(b * H - s * 2.2 + Math.cos(s * 0.7 + i) * 5, H), f = Math.sin(s * 1.7 + i * 1.3); if (lamps < 0.5 ? f > 0 : f > -0.2) px(x, y0 + y - 12, lamps >= 0.5 ? '#D9FF7A' : '#FFFBD0', lamps >= 0.5 && f > 0.5 ? 2 : 1); if (i < 3 && lamps < 0.5) { const X = wrap(a * w + s * 6 + Math.sin(s * 2 + i) * 8, w), Y = y0 + wrap(b * H + Math.sin(s * 1.4 + i * 2) * 16, H) - 12, q = Math.floor(T / 130 + i) % 2, C = ['#FFF3A0', '#8FD3FF', '#FFB0D0'][i]; px(X - (q ? 2 : 1), Y - 1, C, q ? 2 : 1, 2); px(X + 1, Y - 1, C, q ? 2 : 1, 2); px(X, Y, '#3A2A2A', 1, 2); } }
+      if (L.air === 'wisps') { const x = wrap(a * w + Math.sin(s * 0.4 + i) * 16, w), y = wrap(b * H - s * 3 + Math.cos(s * 0.6 + i * 2) * 7, H), f = Math.sin(s * 1.5 + i), C = i % 3 ? '#B9F26B' : '#C77DFF'; if (f > -0.1) { g.globalAlpha = Math.min(1, 0.35 + f); px(x - 1, y0 + y - 12, C, 3); px(x, y0 + y - 13, C, 1, 3); px(x, y0 + y - 12, '#FFFFFF'); g.globalAlpha = 1; } }
+      if (L.air === 'dust') { const x = wrap(a * w + s * (22 + c * 34), w + 40) - 20, y = b * H; g.globalAlpha = 0.5; px(x, y0 + y - 12, '#F6DBB0', 4 + Math.round(c * 7)); g.globalAlpha = 1; }
+      if (L.air === 'stars') { const f = Math.sin(s * 1.3 + i * 2.1), x = a * w, y = wrap(b * H - s * 1.5, H); if (f > 0.35) { px(x, y0 + y - 12, '#DCE7FF'); if (f > 0.85) { px(x - 1, y0 + y - 12, '#8FB4FF', 3); px(x, y0 + y - 13, '#8FB4FF', 1, 3); px(x, y0 + y - 12, '#FFFFFF'); } } }
+      if (L.air === 'gulls') { const x = wrap(a * 400 + s * (14 + c * 8), w + 160) - 60, y = y0 + b * h * 0.9 + Math.sin(s * 0.7 + i) * 6, q = Math.floor(T / 260 + i) % 3; g.globalAlpha = 0.22; px(x + 6, y + 24, '#123', 9, 2); g.globalAlpha = 1; px(x - 1, y, '#FFFFFF', 3, 2); px(x - 5, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x + 2, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x - 7, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 6, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 1, y + 1, '#F2A33A', 1); }
+    });
+  };
+  return (T, y0, h) => { weather(T, y0, h); if (drops) storm(T, y0, h); };
+}
 // Draws the world of a floor into a canvas and keeps it moving for as long as the canvas is on the page.
 // o: top (where the picture starts in the world, in its pixels), h, node(i) -> { k, shown, done, open, shut, next }, at, pid
 function frLive(v, run, el, W, o) {
@@ -512,33 +545,7 @@ function frLive(v, run, el, W, o) {
     }
   };
 
-  // what drifts through the air, in the part of the picture you see
-  const bits = Array.from({ length: { snow: 60, petals: 26, leaves: 20, embers: 34, wisps: 18, pollen: 20, dust: 18, stars: 22, gulls: 4 }[L.air] }, (_, i) => [((i * 97.13) % 1000) / 1000, ((i * 61.7) % 1000) / 1000, ((i * 37.9) % 1000) / 1000]);
-  const drops = sky === 'rain' ? 70 : sky === 'blizzard' ? 60 : sky === 'ash' ? 40 : sky === 'dust' || sky === 'wind' ? 26 : sky === 'mist' ? 7 : 0, fall = Array.from({ length: drops }, (_, i) => [((i * 83.17) % 1000) / 1000, ((i * 47.3) % 1000) / 1000, ((i * 29.1) % 1000) / 1000]);
-  const storm = (T, y0, h) => {
-    const w = W.w, H = h + 40, s = T / 1000, wrap = (k, n) => ((k % n) + n) % n;
-    fall.forEach(([a, b, c], i) => {
-      if (sky === 'rain') { const y = wrap(b * H + s * (150 + c * 60), H), x = wrap(a * w - s * 34, w); g.globalAlpha = 0.6; px(x, y0 + y - 20, '#CFE4FF', 1, 5); px(x + 1, y0 + y - 23, '#CFE4FF', 1, 3); if (i % 3 === 0) { const u = (s * 2.2 + a * 7) % 1, X = ((i * 53) % w), Y = y0 + ((i * 71) % h); if (u < 0.5) { px(X - 1 - u * 5, Y, '#E6F2FF'); px(X + 1 + u * 5, Y, '#E6F2FF'); px(X, Y - 2 + u * 3, '#E6F2FF'); } } g.globalAlpha = 1; }
-      if (sky === 'blizzard') { const x = wrap(a * w - s * (60 + c * 50), w), y = wrap(b * H + s * (24 + c * 20), H); px(x, y0 + y - 20, '#FFFFFF', c > 0.5 ? 3 : 2, 1); }
-      if (sky === 'ash') { const x = wrap(a * w + Math.sin(s + i) * 6, w), y = wrap(b * H + s * (6 + c * 8), H); px(x, y0 + y - 20, c > 0.5 ? '#B8AFB2' : '#7E7478', c > 0.7 ? 2 : 1); }
-      if (sky === 'dust' || sky === 'wind') { const x = wrap(a * w + s * (70 + c * 70), w + 60) - 30; g.globalAlpha = 0.4; px(x, y0 + b * H - 20, sky === 'dust' ? '#F6DBB0' : '#FFFFFF', 9 + Math.round(c * 14)); g.globalAlpha = 1; }
-      if (sky === 'mist') { const x = wrap(a * (w + 120) + s * (3 + c * 5), w + 160) - 80; g.globalAlpha = 0.2; for (let q = -2; q < 3; q++) g.drawImage(W.puffPics[(i + q + 8) % 6].body, Math.round(x + q * 21), Math.round(y0 + b * h + (q % 2) * 5)); g.globalAlpha = 1; }
-    });
-  };
-  const weather = (T, y0, h) => {
-    const w = W.w, H = h + 30, s = T / 1000;
-    bits.forEach(([a, b, c], i) => {
-      const wrap = (k, n) => ((k % n) + n) % n;
-      if (L.air === 'snow') { const y = wrap(b * H + s * (9 + c * 13), H), x = wrap(a * w + Math.sin(s * 0.8 + i) * 5 - s * 3, w); px(x, y0 + y - 12, c > 0.6 ? '#FFFFFF' : '#EAF3FB', c > 0.6 ? 2 : 1, c > 0.6 ? 2 : 1); }
-      if (L.air === 'petals' || L.air === 'leaves') { const y = wrap(b * H + s * (7 + c * 8), H), x = wrap(a * w + Math.sin(s * 1.1 + i * 2) * 9 + s * 7, w), f = Math.floor(s * 4 + i) % 3, C = L.air === 'petals' ? ['#FFC1D8', '#FF9CC2', '#FFFFFF'] : ['#E0562B', '#F2A33A', '#B44E1D']; px(x, y0 + y - 12, C[i % 3], f ? 2 : 1, f === 1 ? 1 : 2); }
-      if (L.air === 'embers') { const y = wrap(b * H - s * (10 + c * 16), H), x = wrap(a * w + Math.sin(s * 1.6 + i) * 4, w), f = Math.sin(s * 7 + i * 2); px(x, y0 + y - 12, f > 0.3 ? '#FFE680' : f > -0.4 ? '#FF8226' : '#A83A1C', c > 0.8 ? 2 : 1, c > 0.8 ? 2 : 1); }
-      if (L.air === 'pollen') { const x = wrap(a * w + Math.sin(s * 0.5 + i) * 12, w), y = wrap(b * H - s * 2.2 + Math.cos(s * 0.7 + i) * 5, H), f = Math.sin(s * 1.7 + i * 1.3); if (lamps < 0.5 ? f > 0 : f > -0.2) px(x, y0 + y - 12, lamps >= 0.5 ? '#D9FF7A' : '#FFFBD0', lamps >= 0.5 && f > 0.5 ? 2 : 1); if (i < 3 && lamps < 0.5) { const X = wrap(a * w + s * 6 + Math.sin(s * 2 + i) * 8, w), Y = y0 + wrap(b * H + Math.sin(s * 1.4 + i * 2) * 16, H) - 12, q = Math.floor(T / 130 + i) % 2, C = ['#FFF3A0', '#8FD3FF', '#FFB0D0'][i]; px(X - (q ? 2 : 1), Y - 1, C, q ? 2 : 1, 2); px(X + 1, Y - 1, C, q ? 2 : 1, 2); px(X, Y, '#3A2A2A', 1, 2); } }
-      if (L.air === 'wisps') { const x = wrap(a * w + Math.sin(s * 0.4 + i) * 16, w), y = wrap(b * H - s * 3 + Math.cos(s * 0.6 + i * 2) * 7, H), f = Math.sin(s * 1.5 + i), C = i % 3 ? '#B9F26B' : '#C77DFF'; if (f > -0.1) { g.globalAlpha = Math.min(1, 0.35 + f); px(x - 1, y0 + y - 12, C, 3); px(x, y0 + y - 13, C, 1, 3); px(x, y0 + y - 12, '#FFFFFF'); g.globalAlpha = 1; } }
-      if (L.air === 'dust') { const x = wrap(a * w + s * (22 + c * 34), w + 40) - 20, y = b * H; g.globalAlpha = 0.5; px(x, y0 + y - 12, '#F6DBB0', 4 + Math.round(c * 7)); g.globalAlpha = 1; }
-      if (L.air === 'stars') { const f = Math.sin(s * 1.3 + i * 2.1), x = a * w, y = wrap(b * H - s * 1.5, H); if (f > 0.35) { px(x, y0 + y - 12, '#DCE7FF'); if (f > 0.85) { px(x - 1, y0 + y - 12, '#8FB4FF', 3); px(x, y0 + y - 13, '#8FB4FF', 1, 3); px(x, y0 + y - 12, '#FFFFFF'); } } }
-      if (L.air === 'gulls') { const x = wrap(a * 400 + s * (14 + c * 8), w + 160) - 60, y = y0 + b * h * 0.9 + Math.sin(s * 0.7 + i) * 6, q = Math.floor(T / 260 + i) % 3; g.globalAlpha = 0.22; px(x + 6, y + 24, '#123', 9, 2); g.globalAlpha = 1; px(x - 1, y, '#FFFFFF', 3, 2); px(x - 5, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x + 2, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x - 7, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 6, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 1, y + 1, '#F2A33A', 1); }
-    });
-  };
+  const airs = frAirs(g, W.w, L, sky, lamps, W.puffPics);
 
   const draw = (T) => {
     if (!el.isConnected) return;
@@ -578,7 +585,7 @@ function frLive(v, run, el, W, o) {
     while (q < list.length) list[q++].f();
     // shadows of clouds pass over the land by day
     if (lamps < 0.5 && !calm && sky !== 'rain') for (let k = 0; k < 3; k++) { const y = Y0 + ((k * 0.37 + 0.1) % 1) * h, x = ((s * 5 + k * 137) % (W.w + 160)) - 80; g.globalAlpha = 0.1; oval(x, y, 44, 13, '#101C3C'); oval(x + 22, y + 9, 34, 11, '#101C3C'); g.globalAlpha = 1; }
-    if (!calm) { weather(T, Y0, h); if (drops) storm(T, Y0, h); }
+    if (!calm) airs(T, Y0, h);
     // clouds
     const step = S.busy ? Math.min(0.12, (T - (S.pt || T)) / 700) : 1;
     S.pt = T;

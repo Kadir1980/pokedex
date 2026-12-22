@@ -30,7 +30,7 @@
 .view.frstg:has(.r-map) .nav-t{visibility:visible;opacity:1;color:#fff;text-shadow:0 1px 3px rgba(8,12,30,.6)}
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
-.frbg{position:absolute;z-index:-2;left:0;bottom:0;width:100%;height:100%}
+.frbg{position:absolute;z-index:-2;left:50%;bottom:calc(-150*var(--u));width:calc(390*var(--u));height:calc(900*var(--u));margin-left:calc(-195*var(--u));image-rendering:pixelated}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}}
 :root[data-theme=dark] .view.frstg:not(.frdk){--fg:#fff}
 :root[data-theme=dark] .view.frstg:not(.frdk) .frbg{filter:brightness(.58) saturate(.9)}
@@ -203,9 +203,6 @@
 .frthing.coin small{font:800 20px/1 var(--round);opacity:1}
 .frcoin{display:grid;place-items:center;width:138px;height:138px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE89A,#E3A81C 62%,#B87A08);box-shadow:inset 0 0 0 8px rgba(255,255,255,.35);font:850 66px/1 var(--round);font-style:normal;color:#7A5200}
 .r-pool .fract{padding-top:14px}
-.frsteam path{animation:frsteam 3.4s ease-in-out infinite}
-.frsteam path:nth-child(2){animation-delay:-1.1s}.frsteam path:nth-child(3){animation-delay:-2.2s}
-@keyframes frsteam{0%{transform:translateY(16px);opacity:0}40%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 .frshade{left:calc(50% + 21*var(--u));bottom:calc(236*var(--u));width:calc(262*var(--u));height:calc(262*var(--u))}
 .frshade .art{filter:brightness(0) drop-shadow(0 0 9px rgba(190,170,255,.95))}
 
@@ -385,3 +382,50 @@
 .r-deal .frdemon,.r-deal .frangel{width:calc(196*var(--u));height:calc(196*var(--u));left:calc(50% + 70*var(--u))}
 .frtop h2{font-size:31px}
 }
+
+/* ---- the battle itself, in the same place: the camera (.frcam) looks further down, --pan, so both Pokémon stand above
+   your moves. Everything on the field is placed from --foe and --me, the ground under their feet, measured from the
+   field's lower edge. ---- */
+.view.frfight .nav-t{visibility:visible;color:var(--fg)}
+.view.frwild .nav-t{visibility:hidden}
+.frfight .bt{--u:max(100cqw / 390,100cqh / 750);--ctl:300px;--pan:clamp(0px,var(--ctl) + 12px - 162*var(--u),149*var(--u));--foe:calc(326*var(--u) + var(--pan) - var(--ctl));--me:calc(176*var(--u) + var(--pan) - var(--ctl));position:relative;isolation:isolate;height:100cqh;padding:0;justify-content:flex-end;overflow:hidden;color:#fff}
+.frcam{position:absolute;z-index:-1;inset:0;translate:0 calc(-1*var(--pan))}
+.view.frfight .bt .bfield{position:absolute;inset:0 0 var(--ctl);display:block;height:auto;margin:0;padding:0;border-radius:0;background:none;overflow:visible}
+.view.frfight .bt .bfield:not([data-w]):after,.view.frfight .bt .bfield[data-w=""]::after{background:none}
+.frfight .bfield.bw::after,.frfight .bfield .bwx,.frfight .bfield.bw::before{inset:0 0 calc(-1*var(--ctl));height:auto}
+.frfight .bfield.bw::before{top:auto;height:calc(var(--ctl) + 60%)}
+.frfight .bfield.bw.room{box-shadow:none}
+.frfight .bfoe,.frfight .bme{display:contents}
+.frfight .bspot,.frfight .bme .bspot{position:absolute;z-index:1;width:calc(150*var(--u));height:calc(150*var(--u));max-width:none;aspect-ratio:auto;left:calc(50% + 4*var(--u));bottom:calc(var(--foe) - 9*var(--u))}
+.frfight .bme .bspot{z-index:2;width:calc(172*var(--u));height:calc(172*var(--u));left:calc(50% - 184*var(--u));bottom:calc(var(--me) - 13*var(--u))}
+.frfight .bfield.bw .bspot::before{display:none}
+.frfight .btrainer{top:auto;right:auto;left:calc(50% + 79*var(--u));bottom:calc(var(--foe) - 8*var(--u));width:auto;max-width:none;height:auto;transform-origin:50% 100%;margin-left:calc(-90*var(--u));min-width:calc(180*var(--u))}
+.frfight .btrainer>*{scale:1.35;transform-origin:50% 100%}
+.frfight .btrainer .tav{background:none}
+.frfight .bground.p2{right:auto;left:calc(50% - 26*var(--u));top:auto;bottom:calc(var(--foe) - 20*var(--u));width:calc(210*var(--u));height:calc(64*var(--u))}
+.frfight .bground.p1{left:calc(50% - 216*var(--u));bottom:calc(var(--me) - 26*var(--u));width:calc(240*var(--u));height:calc(76*var(--u))}
+.frfight .binfo{position:absolute;z-index:3;max-width:none;margin:0;color:#23202E}
+.frfight .bfoe .binfo{left:calc(12px + var(--sl,0px));top:calc(var(--st) + 50px);width:min(53%,220px)}
+.frfight .bme .binfo{right:12px;bottom:8px;width:min(51%,214px)}
+/* the name plates look like those in the games: cream with a dark rim, cut at one corner */
+.frfight .bbox{--good:#1B7F3B;--warn:#A86A00;--bad:#B3261E;--accent:#C0280F;--ink:#23202E;--ink2:#5B5668;--ink3:#8F8A9C;--fill:#3A3548;--cell:#FBF6E8;padding:7px 11px 8px;border-radius:3px 3px 14px 3px;background:#FBF6E8;box-shadow:0 0 0 2px #23202E,0 5px 0 rgba(16,20,44,.32)}
+.frfight .bme .bbox{border-radius:3px 3px 3px 14px}
+.frfight .bhp{height:8px;padding:1px;border-radius:2px;background:#3A3548}
+.frfight .bhp i{border-radius:1px}
+.frfight .btext{z-index:2;align-items:center;min-height:76px;margin:0;padding:18px calc(14px + var(--sr)) 6px calc(18px + var(--sl,0px));border-radius:0;background:linear-gradient(rgba(10,14,34,0),rgba(10,14,34,.62) 34px)}
+.frfight .btext p{font:650 17.5px/1.32 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(8,12,30,.5)}
+.frfight .bturn{color:rgba(255,255,255,.75)}
+.frfight .bspeed,.frfight .bsnd{background:rgba(255,255,255,.17);color:#fff}
+.frfight .bspeed.on{background:#fff;color:#14182A}
+.frfight .bctl{z-index:2;box-sizing:border-box;height:calc(var(--ctl) - 76px);margin:0;padding:6px calc(var(--gy) + var(--sr,0px)) 0 var(--gx);background:linear-gradient(rgba(10,14,34,.62),rgba(10,14,34,.86))}
+.frfight .bctl:has(.bgim){--pad:0}
+.frfight .bmoves button{border-radius:5px 5px 14px 5px;box-shadow:0 0 0 2px rgba(20,18,34,.85),inset 0 -4px 0 rgba(0,0,0,.14);transition:translate .12s}
+.frfight .bmoves button:nth-child(odd){border-radius:5px 5px 5px 14px}
+.frfight .bmoves button:active{translate:0 3px;filter:none}
+.frfight .brow .btn.sec,.frfight .brow .btn.bq{background:rgba(255,255,255,.17);color:#fff}
+.frfight .bres>b{color:#fff}
+.frfight .bresl span{--cell:rgba(255,255,255,.13);--ink:#fff;--ink2:rgba(255,255,255,.78)}
+.frfight .bmore{color:#fff}
+.frwon{position:absolute;inset:0;width:100%;height:100%}
+.frfight .bctl{position:relative}
+@container (max-height:640px){.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}
