@@ -169,6 +169,10 @@
 .frnode.here .frnic{opacity:0}
 .frnode.k-boss{z-index:2;width:92px;height:92px;margin:-46px 0 0 -46px}
 .frnode.k-boss .frnic{width:84px;height:84px;background:radial-gradient(closest-side,var(--tc) 62%,transparent)}
+.frnode.shut .frnic{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink3) 55%,var(--land)) 62%,transparent)}
+.frnode.shut .tav{filter:brightness(0);opacity:.6}
+.frlock{position:absolute;right:8px;bottom:4px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--cell)}
+.frlock svg{width:19px;height:19px}
 .frnode.k-boss.way .frnic{width:60px;height:60px;background:#17803D;color:#fff}
 .frwalk{position:absolute;z-index:3;width:56px;height:56px;margin:-36px 0 0 -28px;pointer-events:none}
 .frwalk::before{content:'';position:absolute;left:14%;right:14%;bottom:7px;height:11px;border-radius:50%;background:rgba(20,30,20,.24)}
