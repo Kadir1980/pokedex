@@ -239,11 +239,33 @@ const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved
 const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
 let FRW = null; // the world of the floor you are on
 
+/* Painting takes a moment, so the painters are generators: they yield after every few rows. Whoever needs the picture now
+   runs one to its end (frPaint); while you look at something else it is painted ahead in slices of a few milliseconds
+   between two frames (frAhead), so no tap ever waits for it. slot: 'world' or 'scene' */
+const FR_JOBS = {};
+function frPaint(slot, key, make) {
+  const j = FR_JOBS[slot] && FR_JOBS[slot].key === key ? FR_JOBS[slot] : { gen: make() };
+  delete FR_JOBS[slot];
+  for (;;) { const r = j.gen.next(); if (r.done) return r.value; }
+}
+function frAhead(slot, key, make, ok, wait) {
+  if (FR_JOBS[slot] && FR_JOBS[slot].key === key) return;
+  const j = FR_JOBS[slot] = { key, gen: make() }, step = () => {
+    if (FR_JOBS[slot] !== j) return;
+    if (!ok()) { delete FR_JOBS[slot]; return; }
+    for (const t = performance.now(); performance.now() - t < 6;) if (j.gen.next().done) { delete FR_JOBS[slot]; return; }
+    setTimeout(step, 24);
+  };
+  setTimeout(step, wait);
+}
+
 // Paints the land of a floor for a page W pixels wide. Rooms and ways come from the map; everything else grows from the
 // run's own seed, so the same floor always looks the same.
-function frWorld(run, W) {
-  const M = run.map.mood, land = M.land, N = run.map.nodes, key = [run.t0, run.floor, N.length, W, land].join();
-  if (FRW && FRW.key === key) return FRW;
+const frWorldKey = (run, W) => [run.t0, run.floor, run.map.nodes.length, W, run.map.mood.land].join();
+const frWorld = (run, W) => { const key = frWorldKey(run, W); return FRW && FRW.key === key ? FRW : frPaint('world', key, () => frWorldGen(run, W)); };
+const frWorldAhead = (run, W, ok, wait) => { const key = frWorldKey(run, W); if (!FRW || FRW.key !== key) frAhead('world', key, () => frWorldGen(run, W), ok, wait); };
+function* frWorldGen(run, W) {
+  const M = run.map.mood, land = M.land, N = run.map.nodes, key = frWorldKey(run, W);
   // every floor of a land has a character of its own: drier or wetter, open or overgrown, flat or steep
   const base = FR_LANDS[land], L = { ...base, wet: base.wet + 0.09 - M.wet * 0.17, dense: Math.min(1.12, base.dense * (0.62 + M.dense * 0.62)), high: base.high + 0.1 - M.high * 0.22 }, old = FRW && FRW.base === key.replace(/^([^,]*,[^,]*),.*$/, '$1') ? FRW : null;
   const rnd = frMul32(M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
@@ -268,6 +290,7 @@ function frWorld(run, W) {
     P.forEach((p, k) => { const q = P[Math.min(60, k + 1)], o = P[Math.max(0, k - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; pts.push([p[0], p[1], p[2], (q[0] - o[0]) / l, (q[1] - o[1]) / l]); if (k % 2 === 0) stamp(rd, p[0], p[1], 22, 0, ri, pts.length - 1); });
   }));
   rooms.forEach((r) => stamp(rm, r.x, r.y + 3, r.r + 24, r.r));
+  yield;
   // a stream or two from side to side, where no room is in the way; the roads cross them on bridges
   const rivers = [];
   for (let t = 0; t < 60 && rivers.length < Math.round((h / 330) * (0.4 + M.wet * 1.4)); t++) {
@@ -278,7 +301,7 @@ function frWorld(run, W) {
     rivers.push({ y, at, hw, line: Float32Array.from({ length: w }, (_, x) => at(x)) });
   }
   const kind = new Uint8Array(w * h), GROUND = 0, ROAD = 1, WATER = 2, HIGH = 3, CLIFF = 4, BRIDGE = 5, PAVED = 6, WALL = L.lava ? 5 : 8;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  for (let y = 0; y < h; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) {
     const q = y * w + x, b = n2(x / 7, y / 7), d = rd[q], m = rm[q], road = 4.6 + b * 2.6;
     let wet = d > 13 && m > 9 && n1(x / 30, y / 26) > L.wet + 0.06;
     for (const r of rivers) if (Math.abs(y - r.line[x]) < r.hw + (b - 0.5) * 3) wet = true;
@@ -286,7 +309,8 @@ function frWorld(run, W) {
     else if (wet && m > -2) kind[q] = WATER;
     else if (m < -7 + b * 5) kind[q] = ROAD;
     else if (d > 15 && m > 8 && n3(x / 27, y / 21) > L.high) kind[q] = HIGH;
-  }
+  } }
+  yield;
   // the plaza in front of a house
   rooms.forEach((r) => { if (r.floor === 'paved') for (let y = Math.round(r.y - 6); y < r.y + 15; y++) for (let x = Math.round(r.x - r.r * 0.72); x <= r.x + r.r * 0.72; x++) if (x >= 0 && y >= 0 && x < w && y < h && (Math.abs(x - r.x) < r.r * 0.72 - 2 || (y > r.y - 5 && y < r.y + 13))) kind[y * w + x] = PAVED; });
   // a puddle is no pond and a lump is no plateau: patches that are too small go
@@ -298,6 +322,7 @@ function frWorld(run, W) {
     for (heap.push(q0), seen[q0] = 1; heap.length;) { const q = heap.pop(), x = q % w; patch.push(q); for (const o of [x ? q - 1 : -1, x < w - 1 ? q + 1 : -1, q - w, q + w]) if (o >= 0 && o < w * h && !seen[o] && kind[o] === k) { seen[o] = 1; heap.push(o); } }
     if (patch.length < (k === WATER ? 170 : 330)) for (const q of patch) kind[q] = GROUND;
   }
+  yield;
   // tiny leftovers of high ground look like dirt: only wide enough ones stay, then they get a rock face below
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (kind[q] !== HIGH) continue; let a = x, z = x; while (a > 0 && kind[y * w + a - 1] === HIGH) a--; while (z < w - 1 && kind[y * w + z + 1] === HIGH) z++; if (z - a < 13) for (let i = a; i <= z; i++) kind[y * w + i] = GROUND; x = z; }
   for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) { const q = y * w + x; if (kind[q] !== HIGH || (y < h - 1 && kind[q + w] === HIGH)) continue; for (let k = 1; k <= 8 && y + k < h; k++) { const u = q + k * w; if (kind[u] !== GROUND) break; kind[u] = CLIFF; } }
@@ -306,7 +331,7 @@ function frWorld(run, W) {
   const pal = {}; for (const k of ['ground', 'road', 'water', 'tree', 'wood', 'bloom']) pal[k] = L[k].map((c) => frRgb(frHex6(c)));
   const mul = (c, k) => c.map((x) => Math.round(x * k)), wall = [mul(pal.road[0], 0.52), mul(pal.road[0], 0.74), pal.road[0], pal.road[1]], plank = [mul(pal.wood[1], 0.62), pal.wood[1], mul(pal.wood[1], 1.35).map((x) => Math.min(255, x)), mul(pal.wood[1], 1.7).map((x) => Math.min(255, x))];
   const stone = ['#8D8798', '#B9B4C4', '#D3CFDB', '#ECE9F1'].map(frRgb), waterAt = (q) => kind[q] === WATER, sparks = [], shore = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  for (let y = 0; y < h; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) {
     const q = y * w + x, k = kind[q], up = y ? kind[q - w] : k, dn = y < h - 1 ? kind[q + w] : k, lf = x ? kind[q - 1] : k, rt = x < w - 1 ? kind[q + 1] : k, dith = FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5, b = n2(x / 11 + 9, y / 11), r = rnd();
     let c;
     if (k === GROUND || k === HIGH) {
@@ -342,8 +367,9 @@ function frWorld(run, W) {
       if (bank && d < 3) c = wall[d === 1 ? 1 : 0]; else if (!bank && d < 4) c = mul(pal.water[0], 0.74); else if ((bank && d === 3) || side) { c = pal.water[2]; shore.push(x, y); } else if (r < 0.022) sparks.push([x, y, rnd() * 6.3, 2 + ((rnd() * 3) | 0)]);
     }
     const o = q * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
-  }
+  } }
   g.putImageData(im, 0, 0);
+  yield;
   const dot = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, a, b); }, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 9 : kind[(y | 0) * w + (x | 0)]), dry = (x, y) => { const k = at(x, y); return k === GROUND || k === HIGH; };
   // little things on the ground: blades, flowers in patches, pebbles beside the road
   for (let k = 0; k < (w * h) / 60; k++) {
@@ -356,18 +382,21 @@ function frWorld(run, W) {
   if (L.lava) for (let k = 0; k < h / 22; k++) { let x = rnd() * w, y = rnd() * h, a = rnd() * 6.3; for (let s = 0; s < 22 && dry(x, y); s++) { dot(x, y, s % 5 ? '#DB3F15' : '#FF8226'); a += (rnd() - 0.5) * 1.3; x += Math.cos(a); y += Math.sin(a) * 0.7; } }
 
   // the forest: dense where the noise says so and along the edges, never on a road, a room or in the water
-  const seeds = {}; [...new Set(L.trees)].forEach((k) => { seeds[k] = Array.from({ length: 4 }, () => frPlant(k, L, rnd)); });
+  yield;
+  const seeds = {};
+  for (const k of new Set(L.trees)) { seeds[k] = []; for (let q = 0; q < 4; q++) { seeds[k].push(frPlant(k, L, rnd)); yield; } }
   const bushes = Array.from({ length: 3 }, () => frPlant(L.lava ? 'ashrock' : land === 'canyon' ? 'dry' : land === 'snow' ? 'snowrock' : 'bush', L, rnd)), things = [], shade = (x, y, a, b, o = 0.24) => { g.fillStyle = `rgba(16,20,44,${o})`; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
   // free: nothing you need to see is behind it; tall: how high it stands over its foot
   const free = (x, y, half, tall) => { for (let dy = 3; dy >= -tall; dy -= 3) for (const dx of [-half, 0, half]) { const X1 = Math.round(x + dx), Y1 = Math.round(y + dy); if (X1 < 0 || X1 >= w || Y1 < 0 || Y1 >= h) continue; const q = Y1 * w + X1; if (rd[q] < 7.5 || rm[q] < (dy < -8 ? -9 : -1)) return false; } return true; };
-  for (let gy = 8, row = 0; gy < h + 22; gy += 11, row++) for (let gx = -6; gx < w + 10; gx += 15.5) {
+  for (let gy = 8, row = 0; gy < h + 22; gy += 11, row++) { if (row % 10 === 0) yield; for (let gx = -6; gx < w + 10; gx += 15.5) {
     // rows that stand in each other's gaps, with room for every trunk
     const x = gx + (rnd() - 0.5) * 7 + (row % 2) * 7.8, y = gy + (rnd() - 0.5) * 6, side = Math.min(x, w - x), dens = n1(x / 24 + 50, y / 24 + 9) + (side < 16 ? 0.2 : 0);
     if (dens < 1 - L.dense * 0.62 || !(dry(x, y) || y >= h) || !free(x, y, 9, 25) || (y < h && (!dry(x - 5, y) || !dry(x + 5, y)))) { if (dens > 0.42 && rnd() < 0.24 && dry(x, y) && dry(x - 4, y) && dry(x + 4, y) && free(x, y, 6, 6)) { things.push({ x, y, p: bushes[(rnd() * 3) | 0], s: rnd() }); shade(x + 1, y, 7, 2); } continue; }
     const kinds = L.trees, k = kinds[(rnd() * kinds.length) | 0];
     things.push({ x, y, p: seeds[k][(rnd() * 4) | 0], s: rnd() });
     shade(x + 2, y, 9, 3);
-  }
+  } }
+  yield;
   // tall grass: a meadow of it where wild Pokémon wait, and some more on the way
   const tufts = Array.from({ length: 3 }, () => frTuft(L, rnd)), patch = (cx, cy, r, room) => { for (let y = cy - r * 0.62; y < cy + r * 0.62; y += 4.4) for (let x = cx - r; x < cx + r; x += 6) { const X1 = x + (rnd() - 0.5) * 2.4 + ((y / 4.4) | 0) % 2 * 3, d = Math.hypot((X1 - cx) / r, (y - cy) / (r * 0.62)) + (n2(X1 / 6, y / 6) - 0.5) * 0.5; if (d < 0.92 && at(X1, y) !== WATER && at(X1, y) < 9 && (room != null || (rd[(y | 0) * w + (X1 | 0)] > 8 && rm[(y | 0) * w + (X1 | 0)] > 2 && dry(X1, y)))) things.push({ x: X1, y: y + 3, p: tufts[(rnd() * 3) | 0], s: rnd(), t: 1, room }); } };
   rooms.forEach((r, i) => { if (r.k === 'wild') patch(r.x, r.y + 2, 23, i); });
@@ -375,6 +404,7 @@ function frWorld(run, W) {
   rooms.forEach((r) => { if (!['wild', 'trainer', 'elite'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
   things.sort((a, z) => a.y - z.y);
 
+  yield;
   // Pokémon of this place in the meadows, and water Pokémon in the water
   const pool = [...new Set(frFloor(run).pool.map((r) => r[0]))].map((p) => [rnd(), p]).sort((a, z) => a[0] - z[0]).map((x) => x[1]), swim = pool.filter((p) => MON.get(p).types.includes(11)), walk = pool.filter((p) => !swim.includes(p)), wild = [];
   for (let t = 0; t < 900 && wild.length < h / 58; t++) {

@@ -176,7 +176,7 @@ function frFloorView(v, run) {
     low: `<h2>${esc(frFloorName(run))}</h2><p>${esc(frPlaces(R, F))}</p>${o ? `<p class="fromen"><b>${esc(o[0])}</b> ${esc(o[1])}</p>` : ''}`, main: ['frgo', t('frFloorGo')] });
   v.acts.frgo = () => { run.phase = 'map'; sfx('tap'); frGo(v, run); };
   // the land behind is painted while you look at this
-  setTimeout(() => { if (v.el.isConnected && run.phase === 'floor') frWorld(run, v.el.clientWidth || innerWidth); }, 450);
+  requestAnimationFrame(() => frWorldAhead(run, v.el.clientWidth || innerWidth, () => v.el.isConnected && run.phase === 'floor', 500));
 }
 
 /* ---------------- the map ---------------- */
@@ -256,7 +256,7 @@ function frMapView(v, run) {
   const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.sc.clientWidth && Math.abs(v.sc.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
   ro.observe(v.sc);
   // and the place of the next battle while you look at the map
-  setTimeout(() => { if (el.isConnected && !st.walking) frField(run, { duel: 1 }); }, 2600);
+  frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);
   if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
   // the lead Pokémon hops along the bends of the road until it is there, and the page follows
   const walk = async (to, then) => {

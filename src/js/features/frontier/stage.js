@@ -9,9 +9,9 @@ const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id=
 const frMoodNow = (run) => (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 };
 const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
+const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
-  const M = frMoodNow(run), sign = run ? run.sign : '';
-  return frBg(`<image href="${frScene(M, { duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign, night: frIsDark() })}" width="390" height="750" style="image-rendering:pixelated"/>`);
+  return frBg(`<image href="${frScene(frMoodNow(run), frFieldO(run, o))}" width="390" height="750" style="image-rendering:pixelated"/>`);
 }
 // a Gym: the court of the Leader's type under the lights
 function frArena(ty) {

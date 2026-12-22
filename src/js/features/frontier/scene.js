@@ -3,9 +3,12 @@
    195 x 375 pixels, twice as large on the page. The horizon lies at 188. */
 const FR_AIRS = { day: ['#4FA6EA', '#CDEBFB'], dawn: ['#7C9FDC', '#FFD3BC'], gold: ['#6C9FDB', '#FFDC98'], dusk: ['#3B397F', '#F0918A'], night: ['#0A0F34', '#3C4D94'], blood: ['#24081A', '#B8383A'] };
 const FR_SCENES = new Map();
-function frScene(M, o) {
-  const hour = o.sign === 'blood' ? 'blood' : o.night && !['dusk', 'night'].includes(M.hour) ? 'night' : M.hour, key = [M.seed, M.land, hour, M.sky, o.duel, o.bare, o.pool, o.sign].join();
-  if (FR_SCENES.has(key)) return FR_SCENES.get(key);
+const frSceneHour = (M, o) => (o.sign === 'blood' ? 'blood' : o.night && !['dusk', 'night'].includes(M.hour) ? 'night' : M.hour);
+const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign].join();
+const frScene = (M, o) => { const key = frSceneKey(M, o); return FR_SCENES.get(key) || frPaint('scene', key, () => frSceneGen(M, o)); };
+const frSceneAhead = (M, o, ok, wait) => { const key = frSceneKey(M, o); if (!FR_SCENES.has(key)) frAhead('scene', key, () => frSceneGen(M, o), ok, wait); };
+function* frSceneGen(M, o) {
+  const hour = frSceneHour(M, o), key = frSceneKey(M, o);
   const L = FR_LANDS[M.land], w = 195, h = 375, H = 188, rnd = frMul32(M.seed + 11), n1 = frNoise(rnd), n2 = frNoise(rnd), cv = frCanvas(w, h), g = cv.getContext('2d');
   g.imageSmoothingEnabled = false;
   const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
@@ -17,7 +20,7 @@ function frScene(M, o) {
   if (grim) { top = mix(top, late ? '#1A2036' : '#7788A6', 0.6); low = mix(low, late ? '#3A4668' : '#C3CEDD', 0.55); }
   // the sky in bands that melt into each other
   const air = Array.from({ length: 9 }, (_, i) => mix(top, low, i / 8));
-  for (let y = 0; y < H + 8; y++) for (let x = 0; x < w; x++) px(x, y, air[Math.max(0, Math.min(8, Math.floor((y / H) ** 1.15 * 8 + FR_BAYER[(x & 3) + ((y & 3) << 2)])))]);
+  for (let y = 0; y < H + 8; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) px(x, y, air[Math.max(0, Math.min(8, Math.floor((y / H) ** 1.15 * 8 + FR_BAYER[(x & 3) + ((y & 3) << 2)])))]); }
   if (late && !grim) for (let k = 0; k < 60; k++) { const x = rnd() * w, y = rnd() * 120, c = mix('#FFFFFF', top, rnd() * 0.5); px(x, y, c); if (k % 9 === 0) { px(x - 1, y, mix(c, top, 0.5), 3); px(x, y - 1, mix(c, top, 0.5), 1, 3); px(x, y, '#FFFFFF'); } }
   // sun or moon
   const sx = 128 + rnd() * 40, sy = hour === 'day' ? 80 + rnd() * 14 : hour === 'night' ? 82 : 112 + rnd() * 24;
@@ -28,6 +31,7 @@ function frScene(M, o) {
   // clouds, tinted by the hour
   const P = frPuffs(M.land, late), puff = (x, y, n, a) => { g.globalAlpha = a; for (let q = 0; q < n; q++) { const u = q / (n - 1 || 1); g.drawImage(P[(q * 5 + n) % 6].rim, Math.round(x - 22 + (u - 0.5) * n * 15), Math.round(y - 18 - Math.sin(u * Math.PI) * 9)); } g.globalAlpha = 1; };
   if (grim) for (let k = 0; k < 9; k++) puff(k * 26 - 6, 26 + (k % 3) * 11 + rnd() * 6, 4, 0.92); else { puff(30 + rnd() * 30, 84 + rnd() * 20, 4, 0.95); puff(140 + rnd() * 40, 104 + rnd() * 16, 3, 0.85); if (rnd() > 0.4) puff(rnd() * 190, 138, 3, 0.7); }
+  yield;
   // far away: mountains, table hills or the sea
   const ridge = (base, tall, f, c, cap, flat) => { for (let x = 0; x < w; x++) { let t = n1(x * f + base, base * 0.1) * tall; if (flat) t = Math.round(t / flat) * flat; const y = Math.round(base - t); px(x, y, c, 1, H + 12 - y); px(x, y, mix(c, '#FFFFFF', 0.22)); if (cap && t > tall * 0.44) { const d = Math.round((t - tall * 0.4) * 0.7 + n2(x / 3, 4) * 4); px(x, y, cap, 1, d); } else if (x % 5 === 0 && t > 8) px(x, y + 3, mix(c, '#000000', 0.12), 1, 4 + (x % 3) * 2); } };
   const haze = low;
@@ -41,13 +45,14 @@ function frScene(M, o) {
     ridge(193, 30, 0.045, mix(M.land === 'canyon' ? L.ground[1] : L.tree[2], haze, 0.36), null, M.land === 'canyon' ? 7 : 0);
   }
   // the ground: bands of grass that get wider towards you
-  for (let y = H + 6; y < h; y++) { const u = (y - H - 6) / (h - H - 6), wave = Math.sin(Math.sqrt(u) * 21) * 0.12; for (let x = 0; x < w; x++) { const v = 0.74 - u * 0.42 + wave + (n1(x / (9 + u * 24), y / (3 + u * 15)) - 0.5) * 0.52 + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.14; px(x, y, L.ground[v > 0.72 ? 3 : v > 0.42 ? 2 : v > 0.2 ? 1 : 0]); } }
+  for (let y = H + 6; y < h; y++) { if (y % 8 === 0) yield; const u = (y - H - 6) / (h - H - 6), wave = Math.sin(Math.sqrt(u) * 21) * 0.12; for (let x = 0; x < w; x++) { const v = 0.74 - u * 0.42 + wave + (n1(x / (9 + u * 24), y / (3 + u * 15)) - 0.5) * 0.52 + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.14; px(x, y, L.ground[v > 0.72 ? 3 : v > 0.42 ? 2 : v > 0.2 ? 1 : 0]); } }
   if (M.land === 'coast') { for (let x = 0; x < w; x++) { const y = H + 5 + Math.sin(x / 11) * 2; px(x, y - 3, L.water[2], 1, 3); px(x, y, '#FFFFFF', 1, 2); px(x, y + 2, mix(L.ground[0], '#6B4A2A', 0.25), 1, 1); } }
   // plants: a wall of them in the distance, single ones to the sides
   const tree = (k, x, y, z = 1) => { const im = frPlant(k, L, rnd)[0], a = Math.round(im.width * z), b = Math.round(im.height * z); g.drawImage(im, Math.round(x - a / 2), Math.round(y - b + 1), a, b); };
   const kinds = L.trees, any = () => kinds[(rnd() * kinds.length) | 0];
-  if (M.land !== 'coast') for (let x = -4; x < w + 8; x += M.land === 'canyon' || M.land === 'volcano' ? 17 + rnd() * 12 : 12 + rnd() * 6) { g.globalAlpha = 0.2; oval(x + 2, H + 12, 9, 2, '#0E1630'); g.globalAlpha = 1; tree(any(), x, H + 9 + rnd() * 5); }
+  if (M.land !== 'coast') for (let x = -4; x < w + 8; x += M.land === 'canyon' || M.land === 'volcano' ? 17 + rnd() * 12 : 12 + rnd() * 6) { yield; g.globalAlpha = 0.2; oval(x + 2, H + 12, 9, 2, '#0E1630'); g.globalAlpha = 1; tree(any(), x, H + 9 + rnd() * 5); }
   for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(any(), x, y); }
+  yield;
   // little things in the grass, larger the nearer they are
   const tufts = frTuft(L, rnd);
   for (let k = 0; k < 74; k++) { const u = rnd() ** 0.8, y = H + 26 + u * (h - H - 30), x = rnd() * w, c = L.bloom[(n2(x / 24, y / 24) * 3) | 0]; if (n1(x / 19 + 30, y / 15) > 0.55) { px(x, y - 1, frHex6(c), 2, 1); px(x - 1, y, frHex6(c), 4, 2); px(x, y + 2, frHex6(c), 2, 1); px(x, y, '#FFF3B0', 2, 2); } else { px(x - 2, y - 2, L.ground[0], 1, 2); px(x, y - 1, L.ground[0], 1, 2); px(x + 2, y - 2, L.ground[0], 1, 2); } }
@@ -85,11 +90,13 @@ function frScene(M, o) {
   if (M.sky === 'mist' || o.sign === 'fog') {
     const thick = o.sign === 'fog' ? 0.3 : 0, c = late ? '#8C9AC8' : '#FFFFFF';
     for (let y = 70; y < h; y++) {
+      if (y % 12 === 0) yield;
       const near = Math.exp(-(((y - H - 14) / (thick ? 95 : 52)) ** 2));
       for (let x = 0; x < w; x++) { const v = (n2(x / 34, y / 7 + 60) * 0.75 + n1(x / 12, y / 4) * 0.25 + thick) * near + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.09; if (v > 0.3) { g.globalAlpha = v > 0.52 ? 0.66 : v > 0.41 ? 0.46 : 0.24; px(x, y, c); } }
     }
     g.globalAlpha = 1;
   }
+  yield;
   const url = cv.toDataURL();
   if (FR_SCENES.size > 7) FR_SCENES.delete(FR_SCENES.keys().next().value);
   FR_SCENES.set(key, url);
