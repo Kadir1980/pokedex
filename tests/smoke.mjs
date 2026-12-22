@@ -877,7 +877,7 @@ const tests = [
     expect(m.room >= 80 && m.way >= 112 && m.any >= 112, 'rooms too small or too close: ' + JSON.stringify(m));
     expect(m.you > 0.15 && m.you < 0.85, 'you are not in view: ' + JSON.stringify(m));
     // the lead walks to another room and the page goes with it
-    const far = (await run()).map.nodes.findIndex((n, i) => i !== 3 && n.k !== 'boss' && n.k !== 'elite' && i > 4), y0 = await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop);
+    const all = (await run()).map.nodes, far = all.map((n, i) => i).filter((i) => i !== 3 && all[i].k !== 'boss').sort((x, y) => Math.abs(all[y].py - all[3].py) - Math.abs(all[x].py - all[3].py))[0], y0 = await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop);
     await v.locator(`.frnode[data-i="${far}"]`).dispatchEvent('click');
     await v.locator(`.frnode.here[data-i="${far}"]`).waitFor({ timeout: 15000 });
     expect((await run()).map.at === far && await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop) !== y0, 'the page did not follow the walk');
