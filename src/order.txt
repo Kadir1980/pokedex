@@ -58,6 +58,8 @@ js/features/frontier/boons-text.js
 js/features/frontier/boons.js
 js/features/frontier/run.js
 js/features/frontier/map.js
+js/features/frontier/world.js
+js/features/frontier/scene.js
 js/features/frontier/stage.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js

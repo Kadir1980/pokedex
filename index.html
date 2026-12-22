@@ -1468,6 +1468,7 @@ button.ckrk{min-height:30px}
 .view.frstg .nav{position:absolute;left:0;right:0;top:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;pointer-events:none}
 .view.frstg .nav-back{pointer-events:auto;color:var(--fg)}
 .view.frstg .nav-t{visibility:hidden}
+.view.frstg:has(.r-map) .nav-t{visibility:visible;opacity:1;color:#fff;text-shadow:0 1px 3px rgba(8,12,30,.6)}
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
 .frbg{position:absolute;z-index:-2;left:0;bottom:0;width:100%;height:100%}
@@ -1523,8 +1524,7 @@ button.ckrk{min-height:30px}
 .fropp .art,.frhero .art,.frdemon .art,.frangel .art,.frshade .art,.frflask .art,.frevo .art,.frfoeo .art{display:block;width:100%;height:100%}
 .fropp.tr>*{transform:scale(1.35);transform-origin:50% 100%}
 .fropp.tr .tav,.frshape .tav{background:none}
-.frper{display:block;color:var(--fg);transform-origin:50% 100%}
-.frper svg{display:block;width:110px;height:110px}
+.frper{display:block;width:128px;height:128px;background-size:auto 128px;image-rendering:pixelated;transform-origin:50% 100%}
 .frhero{left:calc(50% - 97*var(--u));bottom:calc(166*var(--u));width:calc(186*var(--u));height:calc(186*var(--u));transform:translateX(-50%) scaleX(-1);pointer-events:none}
 .cheer{bottom:calc(330*var(--u))}
 .r-alpha .fropp{bottom:calc(312*var(--u));width:calc(214*var(--u));height:calc(214*var(--u))}
@@ -1579,45 +1579,26 @@ button.ckrk{min-height:30px}
 .r-intro .fract{margin-top:12px}
 .frlow p.fromen b{display:block;font-weight:850}
 
-/* the map: known land is bright, the rest of the floor lies in the dark. The rooms next to you stand out, others you know
-   of stay pale, and finished ones are only a dot on the way */
-.r-map{overflow:visible;--land:color-mix(in srgb,var(--tc) 12%,var(--cell));--dark:color-mix(in srgb,var(--tc) 34%,var(--bg));background:var(--dark);--fg:var(--ink)}
-.r-map .frin{padding-top:14px;display:flex;flex-direction:column;justify-content:center}
-.r-map::before{content:'';position:sticky;z-index:4;top:0;flex:none;height:calc(var(--st) + 46px);margin-bottom:calc(-46px - var(--st));background:linear-gradient(var(--dark) 72%,color-mix(in srgb,var(--dark) 0%,transparent));pointer-events:none}
-.r-map .frhud{position:sticky;z-index:5;right:auto;align-self:flex-end;margin:0 calc(10px + var(--sr)) -44px 0}
-.r-map .frtop p{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:none}
-.r-map .frlow{position:sticky;bottom:0;padding-top:20px;background:linear-gradient(color-mix(in srgb,var(--dark) 0%,transparent),var(--dark) 24px)}
-.fromen{min-height:28px;font:800 15.5px/1.2 var(--round);color:inherit}
-.frmap{position:relative;isolation:isolate}
-.frmap>svg{position:absolute;inset:0;width:100%;height:100%}
-.frmap path[vector-effect]{fill:none;stroke:color-mix(in srgb,var(--tc) 40%,var(--ink3));stroke-width:3.5;stroke-dasharray:.1 9;stroke-linecap:round}
-.frmap path.off{opacity:.5}
-.frmap path.was{stroke:color-mix(in srgb,var(--tc) 40%,var(--cell));stroke-dasharray:none;stroke-width:5}
-.frnode{position:absolute;display:grid;place-items:center;width:56px;height:56px;margin:-28px 0 0 -28px}
-.frnode::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:136px;height:128px;margin:-64px 0 0 -68px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:var(--land)}
-.frnode:nth-child(3n)::before{border-radius:55% 45% 47% 53%/45% 55% 45% 55%;width:148px;margin-left:-74px}
-.frnode.far::before{display:none}
-.frnic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:color-mix(in srgb,var(--kc) 75%,var(--ink3));transition:transform .2s}
-.frnic svg{width:34px;height:34px}
-.frnode.can .frnic{background:var(--kc);color:#fff;--cell:var(--kc)}
-.frnode.can .frnic svg{width:29px;height:29px}
-.frnode:active .frnic{transform:scale(.88)}
-.frnode .tav{border-radius:0;background:none}
-.frnode.k-elite .frnic{overflow:visible;background:none}
-.frnode.k-elite.can .tav{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.frnode.far .frnic{opacity:.5}
-.frnode.done:not(.way) .frnic{width:14px;height:14px;background:color-mix(in srgb,var(--tc) 52%,var(--ink3))}
-.frnode.here .frnic{opacity:0}
-.frnode.k-boss{z-index:2;width:92px;height:92px;margin:-46px 0 0 -46px}
-.frnode.k-boss .frnic{width:84px;height:84px;background:radial-gradient(closest-side,var(--tc) 62%,transparent)}
-.frnode.shut .frnic{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink3) 55%,var(--land)) 62%,transparent)}
-.frnode.shut .tav{filter:brightness(0);opacity:.6}
-.frlock{position:absolute;right:8px;bottom:4px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--cell)}
-.frlock svg{width:19px;height:19px}
-.frnode.k-boss.way .frnic{width:60px;height:60px;background:#17803D;color:#fff}
-.frwalk{position:absolute;z-index:3;width:56px;height:56px;margin:-36px 0 0 -28px;pointer-events:none}
-.frwalk::before{content:'';position:absolute;left:14%;right:14%;bottom:7px;height:11px;border-radius:50%;background:rgba(20,30,20,.24)}
-.frwalk .spr{position:relative}
+/* the map: a painted world under buttons nobody sees */
+.r-map{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:visible;--fg:#fff}
+.r-map>*{grid-area:1/1}
+/* the land goes from edge to edge; what you carry and how far you are lies over it, on a little shade */
+.r-map .frin{min-width:0}
+.r-map .frtop{position:sticky;z-index:4;top:0;align-self:start;padding-bottom:26px;background:linear-gradient(rgba(10,14,34,.66),rgba(10,14,34,.4) 58%,rgba(10,14,34,0))}
+.r-map .frtop p{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:none;margin:0}
+.r-map .frhud{position:sticky;z-index:5;right:auto;align-self:start;justify-self:end;margin:var(--st) calc(10px + var(--sr)) 0 0;top:var(--st)}
+.r-map .frlow{position:sticky;z-index:4;bottom:0;align-self:end;padding-top:34px;background:linear-gradient(rgba(10,14,34,0),rgba(10,14,34,.46) 40%,rgba(10,14,34,.74))}
+.frmap{position:relative;isolation:isolate;overflow-x:clip}
+.frmap canvas{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.frnode{position:absolute;-webkit-tap-highlight-color:transparent}
+.frwho{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:block;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,20,44,.35))}
+.frwho .tav{border-radius:0;background:none}
+.k-boss .frwho{left:calc(50% + 50px);bottom:2px}
+.frnode.shut .frwho{filter:brightness(0);opacity:.75}
+.frlock{position:absolute;left:50%;bottom:26px;display:grid;place-items:center;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#F2C14A;color:#3A2608;--cell:#F2C14A;box-shadow:0 0 0 2px #1B1626}
+.frlock svg{width:21px;height:21px}
+.r-night .frwho{filter:brightness(.82) saturate(.92)}
+.r-night .shut .frwho{filter:brightness(0)}
 .frorbs{display:flex;align-items:center;gap:10px;min-height:52px;margin-left:var(--gx);font:750 17px/1.2 var(--round);color:var(--fg)}
 .frorbs .grow{flex:none}
 .frorbs svg{width:12px;height:18px}
@@ -1653,9 +1634,9 @@ button.ckrk{min-height:30px}
 .frmedal .frgem.big{width:112px;height:126px}
 .r-gift .frthings{bottom:calc(74*var(--u))}
 .r-gift .frhero{left:calc(50% + 70*var(--u));bottom:calc(286*var(--u));transform:translateX(-50%)}
-.frtm{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tb);color:var(--tx);font:850 14px/1 var(--round);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-.frthing .frtm{width:72px;height:72px;font-size:21px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
-.frtm.big{width:calc(150*var(--u));height:calc(150*var(--u));font-size:44px;box-shadow:inset 0 -12px 0 rgba(0,0,0,.18)}
+.frtm{display:block;width:44px;height:44px;background:center/36px no-repeat;image-rendering:pixelated}
+.frthing .frtm{width:76px;height:76px;background-size:72px}
+.frtm.big{width:calc(156*var(--u));height:calc(156*var(--u));background-size:100%;filter:drop-shadow(0 6px 0 rgba(16,20,44,.3))}
 .frdisc{bottom:calc(270*var(--u))}
 .frmvn{margin:0 0 6px;padding:0 var(--gx);font:850 27px/1.1 var(--round);text-align:center}
 .frthing.coin{bottom:calc(230*var(--u))}
@@ -2040,7 +2021,7 @@ const T = {
     backupTeams: 'Back up teams', backupTeamsSub: 'Save all teams to a file', restoreTeams: 'Restore teams', restoreTeamsSub: 'Add the teams from a backup file',
     backupDone: 'Backup saved', backupEmpty: 'There are no teams to back up yet.', restoreBad: "That file isn't a team backup.", restoreNone: 'All teams in the backup are already here.',
     restoreDone: (n) => (n === 1 ? '1 team added' : `${n} teams added`),
-    aboutTrainerPics: (who) => `Trainer pictures: the in-game sprites of Generations 1–5 come from the <a href="https://github.com/smogon/sprites">Smogon sprite repository</a>; from Generation 6 on they are <a href="https://play.pokemonshowdown.com/sprites/trainers/">Pokémon Showdown's trainer sprites</a>${who ? `, drawn by ${who}` : ''}. Trainers without a picture show their strongest Pokémon.`,
+    aboutTrainerPics: (who) => `Trainer pictures: the in-game sprites of Generations 1–5 come from the <a href="https://github.com/smogon/sprites">Smogon sprite repository</a>; from Generation 6 on they are <a href="https://play.pokemonshowdown.com/sprites/trainers/">Pokémon Showdown's trainer sprites</a>${who ? `, drawn by ${who}` : ''}. Trainers without a picture show their strongest Pokémon. The small Pokémon icons and ordinary trainers of the Battle Frontier also come from the Smogon repository.`,
     game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', battle: 'Battle', battleSub: 'Test your team against any trainer', battleYou: 'Your team', battleFoe: 'Opponent', battleNoTeam: 'Build a team first', battleNoTeamSub: 'The Team tab is where your teams live', battleStart: 'Start battle', battleSim: (n) => `Simulate ${n} battles`, battleSimming: (a, n) => `Simulating ${n} battles…`, battleSimProg: (a, n) => `${a} of ${n} battles played`, battleSimRes: (w, n) => `Your team won ${w} of ${n} battles`, battleSimTurns: (n) => `About ${n} turns per battle.`, battleSimTop: (m, n) => `Top scorer: ${m} with ${n} knock-out${n === 1 ? '' : 's'}.`, battleNoteShort: 'Runs on Pokémon Showdown’s battle engine.', battleNote: 'The battles run on the battle engine of Pokémon Showdown, so the rules of the opponent’s game apply. Set to “Like the games”, trainers pick their moves the way they do in the games and only switch when a Pokémon faints; set to “Smart”, they play like a good player. Items from the bag are not used, and the IVs and natures of their Pokémon are estimated. The simulation lets the same AI play your team. During a battle, tap the field or the text to jump to the next message; the arrow button makes all text faster.', battleClassics: 'Classic battles', battleThisGame: (g) => `Trainers in ${g}`, battleNoEngine: 'The battle engine could not start.', battleLoading: 'Loading…', battleFainted: 'Fainted', battleActive: 'In battle', battlePickNext: 'Choose your next Pokémon.', battleWhat: (n) => `What will ${n} do?`, battleSwitch: 'Pokémon', battleLog: 'Log', battleQuit: 'Give up', battleQuitYes: 'Give up this battle', battleTurn: (n) => `Turn ${n}`, battleWon: 'You won!', battleLost: 'You lost', battleTie: 'Draw', battleTurns: (n) => `${n} turns`, battleAgain: 'Rematch', battleOther: 'New battle', battlePP: 'PP', bLeaveQ: 'Leave the battle?', bLeaveSub: 'The battle ends here. Nothing is saved.', bLeave: 'Leave battle', bPickFoe: 'Choose opponent', bAi: 'How the opponent plays', bAiSmart: 'Smart', bAiGame: 'Like the games', bAiSmartNote: 'Switches out of bad matchups, sends in the best answer, sets up and heals when it is safe, and uses status on what it cannot beat.', bAiGameNote: 'Like the trainers in the games: picks the strongest move and only switches when a Pokémon faints.', bPickFor: (n) => `Who comes in for ${n}?`, bTargetQ: (m) => `Use ${m} on which Pokémon?`, bFoeL: 'Opponent', bAllyL: 'Partner', bFmt: 'Battle style', bFmtNote1: 'One Pokémon on each side, like the main games.', bFmtNote2: 'Two Pokémon on each side, like VGC and Pokémon Champions. Moves like Earthquake hit everyone next to the user, your partner included.', chartCorner: 'Attacking type down, defending type across', lvUp: (n) => `Level up ${n}`, lvDown: (n) => `Level down ${n}`, lvMoveTitle: (m) => `New move: ${m}`, lvMoveQ: (n, m) => `${n} can learn ${m}.`, lvMoveFull: (n, m) => `${n} wants to learn ${m}, but already knows 4 moves. Forget one for it?`, lvForget: 'Forget', lvLearn: 'Learn', lvSkip: 'Skip', lvDont: (m) => `Don't learn ${m}`, lvLearned: (n, m) => `${n} learned ${m}`, lvLearnedFor: (n, m, o) => `${n} forgot ${o} and learned ${m}`, lvEvoTitle: (n) => `${n} can evolve`, lvEvoQ: (n, to) => `Evolve ${n} into ${to}?`, lvEvoHow: (h) => `Needs: ${h}`, lvEvoYes: 'Evolve', lvEvoNo: 'Not now', sortBy: 'Sort by', sortNum: 'Pokédex number', sortBst: 'Base stat total', sortedBy: (x) => `Sorted by ${x}`, shOdds: 'Odds', plusCharm: (k) => `${k} + Shiny Charm`, huntStart: 'Start a shiny hunt', huntEnc: 'encounters', huntLess: 'One less', huntMore: 'One more encounter', huntChance: (p) => `${p} chance of a shiny by now`, huntPast: 'past the odds', huntMethod: 'Method', huntFound: 'Found it!', huntStop: 'Stop', huntStopSure: 'Delete the count?', huntYay: (n, c) => `Shiny ${n} after ${c} encounters!`, huntDone: (c) => `Found shiny after ${c} encounters`, huntsTitle: 'Shiny hunts', huntOn: (n) => `Hunting, ${n} encounters so far`, huntShort: (p) => `${p} chance so far`, vsTitle: 'Compare', vsWith: 'Compare with another Pokémon', vsWithSub: 'Stats, speed and type matchups side by side', vsChange: (n) => `Change ${n}`, vsTapChange: 'Tap to change', vsSpeed: 'Top speed at Lv. 50', vsTie: (s) => `Speed tie: both reach ${s}.`, vsFaster: (n, a, b) => `${n} is faster: ${a} against ${b}.`, vsTypes: 'Same-type moves', vsHits: (a, ty, b) => `${a}’s ${ty} moves on ${b}`, vsWeak: 'Weak to', vsSwap: 'Swap sides', recentTitle: 'Recently viewed', recentClear: 'Clear', dailyTitle: 'Daily Pokémon', dailySub: 'A new Pokémon to guess every day', dailySolved: (n) => `Solved in ${n}`, dailyMissed: 'Not solved today', dailyGoing: (n, m) => `${n} of ${m} guesses used`, dailyStreakN: (n) => `${n}-day streak`, dailyStreak: 'Streak', dailyTry: 'Guess', dailyIntro: (n) => `Same Pokémon for everyone today, from every generation. You have ${n} guesses: each wrong one shows how close it was (types, generation, height, weight) and opens a hint.`, dailyGuesses: 'Your guesses', dailyHints: 'Hints', dailyGen: (g) => `Gen ${g}`, dailyYes: 'shared', dailyNo: 'not shared', dailySame: 'same', dailyHigher: 'the answer is higher', dailyLower: 'the answer is lower', dailyWon: (n) => `Got it in ${n}!`, dailyShare: 'Share result', dailyShareText: (d, n, m, l) => `Daily Pokémon ${d}: ${n}/${m}\n${l}`, dailyCopied: 'Result copied', dailyNext: (h, m) => `Next Pokémon in ${h} h ${m} min`, dailyAgain: (n) => `You already guessed ${n}`, bLevels: 'Levels', bLvOwn: 'Your levels', bLvMatch: (n) => `All at Lv. ${n}`, bLvMatch0: 'Opponent’s level', bFind: 'Search trainers or places', bNoFoe: 'No trainer found.', bChallenge: (n) => `You are challenged by ${n}!`, bWonVs: (n) => `You defeated ${n}!`, bLostVs: (n) => `${n} won the battle!`, bDraw: 'The battle ended in a draw.', bTurnsL: 'turns', bLeftL: 'Pokémon left', bMvp: (n) => (n === 1 ? '1 knock-out' : `${n} knock-outs`), bShowLog: 'Show battle log', bMega: 'Mega Evolve', bUltra: 'Ultra Burst', bZ: 'Z-Power', bDmax: 'Dynamax', bTera: (x) => `Terastallize · ${x}`, bEff0: 'No effect', bEff2: 'Super effective', bEffH: 'Not very effective', bHp: 'HP', bStats: 'Stats', bBoosts: 'Stat changes', bEffects: 'Effects', bMoves: 'Moves', bSeen: 'Moves seen so far', bTeraOn: 'Terastallized', bInfo: 'Details', bSpeed: 'Faster text', bQuitSub: 'Your opponent wins this battle.', bFailed: 'The battle engine stopped with an error.', bSound: 'Battle sounds', bSoundSub: 'Sound effects in battles. Your iPhone’s silent switch mutes them.', bSoundBtn: 'Sound', bVol_substitute: 'Substitute', bVol_confusion: 'Confused', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Leech Seed', bVol_taunt: 'Taunt', bVol_encore: 'Encore', bVol_perishsong: 'Perish Song', bVol_yawn: 'Drowsy', bVol_curse: 'Cursed', bVol_attract: 'In love', bAcc: 'Acc', bEva: 'Eva', bBestWin: 'Watch the best win', bBestWinSub: (l, n, x) => `${l} of ${n} Pokémon left after ${x} turns`, bBestTry: 'Watch the closest battle', bBestTrySub: (l, x) => `The opponent had ${l} Pokémon left, ${x} turns`, bReplay: 'Replay', bReplayEnd: 'End replay', bReplayAgain: 'Watch again', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
     offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
@@ -2211,7 +2192,7 @@ const T = {
     backupDone: 'Sicherung gespeichert', backupEmpty: 'Es gibt noch keine Teams zum Sichern.', restoreBad: 'Diese Datei ist keine Team-Sicherung.', restoreNone: 'Alle Teams der Sicherung sind schon da.',
     restoreDone: (n) => (n === 1 ? '1 Team hinzugefügt' : `${n} Teams hinzugefügt`),
     bChallenge: (n) => `${n} fordert dich zum Kampf heraus!`, bWonVs: (n) => `Du hast ${n} besiegt!`, bLostVs: (n) => `${n} hat den Kampf gewonnen!`, bDraw: 'Unentschieden!',
-    aboutTrainerPics: (who) => `Trainerbilder: Die Sprites aus den Spielen der Generationen 1–5 stammen aus dem <a href="https://github.com/smogon/sprites">Sprite-Archiv von Smogon</a>, ab Generation 6 sind es die <a href="https://play.pokemonshowdown.com/sprites/trainers/">Trainer-Sprites von Pokémon Showdown</a>${who ? `, gezeichnet von ${who}` : ''}. Trainer ohne Bild zeigen ihr stärkstes Pokémon.`,
+    aboutTrainerPics: (who) => `Trainerbilder: Die Sprites aus den Spielen der Generationen 1–5 stammen aus dem <a href="https://github.com/smogon/sprites">Sprite-Archiv von Smogon</a>, ab Generation 6 sind es die <a href="https://play.pokemonshowdown.com/sprites/trainers/">Trainer-Sprites von Pokémon Showdown</a>${who ? `, gezeichnet von ${who}` : ''}. Trainer ohne Bild zeigen ihr stärkstes Pokémon. Die kleinen Pokémon-Icons und die gewöhnlichen Trainer der Kampfzone kommen ebenfalls aus dem Archiv von Smogon.`,
     game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.O..`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Mit „Wie im Spiel“ wählen Trainer ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist; mit „Clever“ spielen sie wie ein guter Spieler. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bAi: 'Spielweise des Gegners', bAiSmart: 'Clever', bAiGame: 'Wie im Spiel', bAiSmartNote: 'Wechselt aus schlechten Duellen, schickt die beste Antwort, stärkt und heilt sich, wenn es sicher ist, und setzt Statusprobleme gegen das, was es nicht besiegen kann.', bAiGameNote: 'Wie die Trainer in den Spielen: nimmt die stärkste Attacke und wechselt nur, wenn ein Pokémon besiegt ist.', bPickFor: (n) => `Wer kommt für ${n}?`, bTargetQ: (m) => `${m} gegen welches Pokémon?`, bFoeL: 'Gegner', bAllyL: 'Partner', bFmt: 'Kampfart', bFmtNote1: 'Ein Pokémon auf jeder Seite, wie in den Hauptspielen.', bFmtNote2: 'Zwei Pokémon auf jeder Seite, wie bei VGC und in Pokémon Champions. Attacken wie Erdbeben treffen alle daneben, auch deinen Partner.', chartCorner: 'Angreifender Typ nach unten, verteidigender nach rechts', lvUp: (n) => `${n} ein Level hoch`, lvDown: (n) => `${n} ein Level runter`, lvMoveTitle: (m) => `Neue Attacke: ${m}`, lvMoveQ: (n, m) => `${n} kann ${m} lernen.`, lvMoveFull: (n, m) => `${n} möchte ${m} lernen, kennt aber schon 4 Attacken. Eine dafür vergessen?`, lvForget: 'Vergessen', lvLearn: 'Lernen', lvSkip: 'Überspringen', lvDont: (m) => `${m} nicht lernen`, lvLearned: (n, m) => `${n} hat ${m} gelernt`, lvLearnedFor: (n, m, o) => `${n} hat ${o} vergessen und ${m} gelernt`, lvEvoTitle: (n) => `${n} kann sich entwickeln`, lvEvoQ: (n, to) => `${n} zu ${to} entwickeln?`, lvEvoHow: (h) => `Braucht: ${h}`, lvEvoYes: 'Entwickeln', lvEvoNo: 'Jetzt nicht', sortBy: 'Sortieren nach', sortNum: 'Pokédex-Nummer', sortBst: 'Basiswertsumme', sortedBy: (x) => `Sortiert nach ${x}`, shOdds: 'Chancen', plusCharm: (k) => `${k} + Schillerpin`, huntStart: 'Shiny-Jagd starten', huntEnc: 'Begegnungen', huntLess: 'Eine weniger', huntMore: 'Eine Begegnung mehr', huntChance: (p) => `${p} Chance auf ein Shiny bis jetzt`, huntPast: 'über der Chance', huntMethod: 'Methode', huntFound: 'Gefunden!', huntStop: 'Beenden', huntStopSure: 'Zähler löschen?', huntYay: (n, c) => `Schillerndes ${n} nach ${c} Begegnungen!`, huntDone: (c) => `Shiny gefunden nach ${c} Begegnungen`, huntsTitle: 'Shiny-Jagden', huntOn: (n) => `Jagd läuft, bisher ${n} Begegnungen`, huntShort: (p) => `${p} Chance bis jetzt`, vsTitle: 'Vergleich', vsWith: 'Mit anderem Pokémon vergleichen', vsWithSub: 'Werte, Initiative und Typen nebeneinander', vsChange: (n) => `${n} ändern`, vsTapChange: 'Tippen zum Ändern', vsSpeed: 'Höchste Initiative auf Lv. 50', vsTie: (s) => `Gleichstand: beide erreichen ${s}.`, vsFaster: (n, a, b) => `${n} ist schneller: ${a} gegen ${b}.`, vsTypes: 'Attacken vom eigenen Typ', vsHits: (a, ty, b) => `${ty}-Attacken von ${a} gegen ${b}`, vsWeak: 'Schwach gegen', vsSwap: 'Seiten tauschen', recentTitle: 'Zuletzt angesehen', recentClear: 'Löschen', dailyTitle: 'Tages-Pokémon', dailySub: 'Jeden Tag ein neues Pokémon zum Raten', dailySolved: (n) => `Gelöst mit ${n}`, dailyMissed: 'Heute nicht gelöst', dailyGoing: (n, m) => `${n} von ${m} Versuchen`, dailyStreakN: (n) => `${n} Tage in Folge`, dailyStreak: 'Serie', dailyTry: 'Versuch', dailyIntro: (n) => `Heute für alle dasselbe Pokémon, aus allen Generationen. Du hast ${n} Versuche: Jeder falsche zeigt, wie nah er war (Typen, Generation, Größe, Gewicht), und deckt einen Hinweis auf.`, dailyGuesses: 'Deine Versuche', dailyHints: 'Hinweise', dailyGen: (g) => `Gen ${g}`, dailyYes: 'gleich', dailyNo: 'nicht gleich', dailySame: 'gleich', dailyHigher: 'die Lösung ist höher', dailyLower: 'die Lösung ist niedriger', dailyWon: (n) => `Mit ${n} Versuchen gelöst!`, dailyShare: 'Ergebnis teilen', dailyShareText: (d, n, m, l) => `Tages-Pokémon ${d}: ${n}/${m}\n${l}`, dailyCopied: 'Ergebnis kopiert', dailyNext: (h, m) => `Nächstes Pokémon in ${h} Std. ${m} Min.`, dailyAgain: (n) => `${n} hast du schon geraten`, bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => `${n} K.O.`, bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
     offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
@@ -6953,24 +6934,28 @@ function frFlee(st) {
    is beaten, who only lets you in after the floor's rival or villain. Floors get bigger on the way up.
    A node: x, y (grid), px, py (place on the page), k (kind), to (neighbours), v (you have been in it), done (nothing left
    to do there). */
-const FR_COLS = 5, FR_LINES = 8, FR_W = 358, FR_EDGE = 36, FR_NEAR = [68, 82]; // how close two rooms may stand, with their names
+// three lanes of big rooms, far apart: the map is longer than the screen and scrolls
+const FR_COLS = 3, FR_LINES = 13, FR_W = 390, FR_EDGE = 56, FR_PITCH = 172, FR_NEAR = [118, 142]; // how close two rooms may stand
 // how many rooms with a battle a floor has, besides everything else
 const frFights = (run) => (frFloor(run).league ? 3 : 4 + Math.round(run.floor * 0.75));
 
+// The shape of a floor, a different one every time: a long trail, a tree of side ways, or ways that meet again.
+// go: how eager a room is to dig on, meet: how often two ways may join
+const FR_SHAPES = [{ go: 0.62, meet: 0 }, { go: 0.4, meet: 0.05 }, { go: 0.52, meet: 0.12 }, { go: 0.55, meet: 0.4 }];
 // digs n rooms: from the middle outwards, seldom next to two others at once, so there are ways and dead ends
-function frDig(n) {
+function frDig(n, { go, meet } = frRand(FR_SHAPES)) {
   const near = (c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c[0] + dx, c[1] + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < FR_COLS && y < FR_LINES);
   const key = (c) => c[0] + ',' + c[1];
   let best = null;
   for (let t = 0; t < 400; t++) {
-    const start = [2, frInt(3, 4)], cells = [start], has = new Map([[key(start), 0]]);
+    const start = [frInt(0, FR_COLS - 1), frInt(3, 9)], cells = [start], has = new Map([[key(start), 0]]);
     for (let q = [start], guard = 0; cells.length < n && guard < 400; guard++) {
       const c = q.length ? q.shift() : frRand(cells);
       for (const d of frShuffle(near(c))) {
         if (cells.length >= n || has.has(key(d))) continue;
         const touch = near(d).filter((x) => has.has(key(x))).length;
-        if (touch > 1 && Math.random() > 0.08) continue;
-        if (Math.random() < 0.5) continue;
+        if (touch > 1 && Math.random() > meet + t / 500) continue;
+        if (Math.random() < go) continue;
         has.set(key(d), cells.length);
         cells.push(d);
         q.push(d);
@@ -6993,11 +6978,12 @@ function frWays(to, from, ok = () => true) {
   return d;
 }
 
-// Where the rooms stand on the page (x in percent of the card, y in pixels): rows shifted like bricks, everything
-// nudged a little, then pushed apart until nobody covers anybody.
+// Where the rooms stand on the page (x in percent of its width, y in pixels): the middle lane half a step lower, so
+// every way is a long one; everything nudged a little, then pushed apart until nobody covers anybody. only: place just
+// this one, the others stay.
 function frLay(nodes, only) {
-  const xs = nodes.map((n) => n.x), x0 = Math.min(...xs), span = Math.max(1, Math.max(...xs) - x0 + 0.5), W = FR_W - 2 * FR_EDGE, step = Math.min(96, W / span), left = FR_EDGE + (W - step * span) / 2;
-  const P = nodes.map((n, i) => (only != null && i !== only ? [(n.px / 100) * FR_W, n.py] : [left + (n.x - x0 + (n.y % 2 ? 0.5 : 0) + (Math.random() - 0.5) * 0.5) * step, n.y * 84 + (Math.random() - 0.5) * 44]));
+  const xs = nodes.map((n) => n.x), x0 = Math.min(...xs), span = Math.max(...xs) - x0, step = Math.min(139, (FR_W - 2 * FR_EDGE) / Math.max(1, span)), left = (FR_W - step * span) / 2;
+  const P = nodes.map((n, i) => (only != null && i !== only ? [(n.px / 100) * FR_W, n.py] : [left + (n.x - x0) * step + (Math.random() - 0.5) * 44, (n.y + (n.x % 2 ? 0.5 : 0)) * FR_PITCH + (Math.random() - 0.5) * 50]));
   for (let t = 0; t < 160; t++) {
     let calm = true;
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
@@ -7008,7 +6994,7 @@ function frLay(nodes, only) {
       P[i][0] -= dx * k * FR_NEAR[0] * mi; P[i][1] -= (dy || 0.01) * k * FR_NEAR[1] * mi;
       P[j][0] += dx * k * FR_NEAR[0] * mj; P[j][1] += (dy || 0.01) * k * FR_NEAR[1] * mj;
     }
-    for (const p of P) p[0] = Math.max(FR_EDGE, Math.min(FR_W - FR_EDGE, p[0]));
+    P.forEach((p, i) => { const e = nodes[i].k === 'boss' ? 86 : FR_EDGE; p[0] = Math.max(e, Math.min(FR_W - e, p[0])); }); // the Gym Leader's room is bigger
     if (calm) break;
   }
   nodes.forEach((n, i) => { n.px = Math.round((P[i][0] / FR_W) * 1000) / 10; n.py = Math.round(P[i][1]); if (n.w == null) n.w = frInt(-14, 14); });
@@ -7040,7 +7026,8 @@ function frMakeMap(run) {
   const rest = frShuffle(free(all)), put = frShuffle([...inner.map((x) => x.k), ...kinds]);
   rest.forEach((i) => { nodes[i].k = put.pop() || 'wild'; });
   frLay(nodes);
-  run.map = { nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
+  const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land);
+  run.map = { lay: 2, mood, nodes, at: 0, prev: 0, boss: F.league ? [...F.e4, F.boss] : [F.boss], bi: 0, beat: 0 };
   run.node = 0;
 }
 const frBossNode = (run) => run.map.nodes.findIndex((n) => n.k === 'boss');
@@ -7090,46 +7077,783 @@ function frRoomLv(run, i) {
   const story = from + (F.top - from) * Math.min(0.9, k), mine = Math.max(...run.party.map((m) => m.lv || 0));
   return Math.min(story, mine + 1); // never far above your best Pokémon: the Gym Leader is the wall, not the way there
 }
+/* ---------------- Battle Frontier: the land a floor lies in ----------------
+   The map is a small pixel-art world, painted by code: two CSS pixels are one pixel of the picture (FR_PX), so a floor
+   is only about 195 x 1300 of them. frWorld() paints the ground of a whole floor once and says what grows on it;
+   frLive() draws everything that moves on a second canvas, about 14 times a second: water, trees in the wind, weather,
+   lights at night, and the clouds over land nobody has seen yet. */
+const FR_PX = 2, FR_WW = FR_W / FR_PX, FR_PAD = 260; // width of the picture, and land above and below the outermost rooms
+// which lands a Gym's type can lie in; a floor draws one of them (frMood)
+const FR_LAND_OF = { 1: ['meadow', 'autumn', 'coast'], 2: ['canyon', 'autumn', 'meadow'], 3: ['meadow', 'coast', 'blossom'], 4: ['murk', 'autumn', 'meadow'], 5: ['canyon', 'coast', 'volcano'], 6: ['canyon', 'snow', 'volcano'], 7: ['meadow', 'blossom', 'autumn'], 8: ['murk', 'snow', 'autumn'], 9: ['autumn', 'canyon', 'snow'], 10: ['volcano', 'canyon', 'autumn'], 11: ['coast', 'meadow', 'snow'], 12: ['meadow', 'blossom', 'autumn', 'coast'], 13: ['autumn', 'meadow', 'canyon'], 14: ['blossom', 'murk', 'snow'], 15: ['snow'], 16: ['canyon', 'volcano', 'snow'], 17: ['murk', 'autumn', 'volcano'], 18: ['blossom', 'meadow', 'snow'] };
+// colours from dark to light. wet: how much water, high: how much raised ground, dense: how thick the forest is,
+// trees: what grows, air: what drifts through it
+const FR_LANDS = {
+  meadow: { ground: ['#4C9A4A', '#5FB054', '#74C260', '#93D674'], road: ['#9C7747', '#C9A268', '#DEBE82', '#EFD8A2'], tree: ['#173F33', '#236943', '#369257', '#62BC67'], wood: ['#3E2A20', '#6B4A33'], water: ['#2768B4', '#3A8BD6', '#5CADEB', '#D2F3FF'], bloom: ['#F2574E', '#FFD24A', '#FFFFFF'], wet: 0.6, high: 0.66, dense: 0.95, trees: ['round', 'round', 'round', 'pine'], air: 'pollen' },
+  coast: { ground: ['#D0AE72', '#E4C88D', '#F1DBA7', '#FBECC6'], road: ['#9A7646', '#BC965F', '#CFAB74', '#DDBE8B'], tree: ['#14493C', '#1F7450', '#3B9F5F', '#7CCB74'], wood: ['#5A3D28', '#8D6540'], water: ['#1479BC', '#2499D6', '#4CBDE8', '#E2FBFF'], bloom: ['#FF7E6B', '#FFF', '#FFC75A'], grass: ['#4E7A34', '#6E9C44', '#97C25C', '#C6E584'], wet: 0.44, high: 0.9, dense: 0.34, trees: ['palm', 'palm', 'bush'], air: 'gulls' },
+  canyon: { ground: ['#B06A3B', '#C67F4A', '#D8975F', '#E8B47C'], road: ['#8A5431', '#DDAE79', '#EBC592', '#F6DBB0'], tree: ['#4B2D20', '#7D4C2F', '#A66C41', '#CF9760'], wood: ['#3A2418', '#6A442B'], water: ['#2B7F9E', '#3FA2B8', '#66C2CB', '#DDF7F2'], bloom: ['#F2C14A', '#E86A4A', '#FFF1D0'], grass: ['#6B4420', '#9A6A2C', '#C6953F', '#EBC76C'], wet: 0.72, high: 0.5, dense: 0.62, trees: ['rock', 'cactus', 'rock', 'dry'], air: 'dust' },
+  snow: { ground: ['#B4CEE6', '#CFE2F2', '#E4F0FA', '#FFFFFF'], road: ['#7F9ABA', '#A9C0D8', '#BFD2E5', '#D6E4F1'], tree: ['#163B47', '#235A62', '#3C7F80', '#F4FBFF'], wood: ['#39302F', '#5F4C44'], water: ['#6BA6D2', '#8CC1E4', '#B2DAF1', '#FFFFFF'], bloom: ['#8AB9E0', '#C9E2F4', '#FFF'], wet: 0.62, high: 0.56, dense: 0.8, trees: ['fir', 'fir', 'fir', 'snowrock'], air: 'snow' },
+  volcano: { ground: ['#382B31', '#4B3B42', '#5E4B51', '#776065'], road: ['#241A1F', '#7E6156', '#977767', '#B2917E'], tree: ['#150E12', '#2B1E23', '#42302F', '#6A4B42'], wood: ['#150E12', '#33252A'], water: ['#A81D0C', '#DB3F15', '#FF8226', '#FFE680'], bloom: ['#FF8A2B', '#E4491A', '#8A6F72'], grass: ['#2A1D1C', '#5C3A2C', '#8E5634', '#C8803F'], wet: 0.6, high: 0.52, dense: 0.5, trees: ['dead', 'ashrock', 'dead', 'ashrock'], air: 'embers', lava: 1 },
+  murk: { ground: ['#34424A', '#415358', '#516767', '#6A827B'], road: ['#3A3340', '#655A69', '#7C7080', '#978A99'], tree: ['#17162C', '#29284C', '#3F3C6C', '#655E94'], wood: ['#17131F', '#3B3040'], water: ['#33285A', '#4C3D80', '#6D58A6', '#BFA9EC'], bloom: ['#B9F26B', '#C77DFF', '#7BE0D0'], grass: ['#12302F', '#1F5450', '#35807A', '#6FBBA6'], wet: 0.54, high: 0.7, dense: 0.86, trees: ['twisted', 'dead', 'twisted', 'shroom'], air: 'wisps' },
+  blossom: { ground: ['#62AC66', '#79C076', '#94D28A', '#B5E4A4'], road: ['#A17E69', '#D3B197', '#E5CAB3', '#F4E2D1'], tree: ['#7A2C57', '#C5558B', '#EB86AF', '#FFC1D8'], wood: ['#3F2A2C', '#6E4A44'], water: ['#3577BF', '#4C9ADC', '#77BCEF', '#E4F7FF'], bloom: ['#FF9CC2', '#FFFFFF', '#FFE17A'], grass: ['#1F5A40', '#2F8354', '#4FAE66', '#8ED688'], wet: 0.58, high: 0.68, dense: 0.8, trees: ['round', 'round', 'willow'], air: 'petals' },
+  autumn: { ground: ['#98963F', '#B2AD4D', '#C8C160', '#DED67E'], road: ['#8D6A40', '#C39C66', '#D8B680', '#EAD09E'], tree: ['#6A2A14', '#B44E1D', '#DF7B28', '#FAB04A'], wood: ['#3C271B', '#6A4830'], water: ['#2C6E9E', '#4090BC', '#66B0D2', '#DDF4FA'], bloom: ['#E0562B', '#FFD24A', '#FFF3C4'], grass: ['#6B4E16', '#A67C22', '#D3A83A', '#F4D675'], wet: 0.64, high: 0.62, dense: 0.84, trees: ['round', 'round', 'pine', 'round'], air: 'leaves' },
+  league: { ground: ['#27324F', '#314063', '#3E4F77', '#52658F'], road: ['#2B3049', '#737A98', '#8D94B0', '#AEB5CB'], tree: ['#0F172D', '#1A2745', '#283A60', '#43588A'], wood: ['#141626', '#2D3048'], water: ['#1B2F66', '#2A4688', '#4568AE', '#C7DAFF'], bloom: ['#8FB4FF', '#FFF', '#C6A8FF'], grass: ['#122A45', '#1F4666', '#356B8C', '#6FA8C2'], wet: 0.62, high: 0.5, dense: 0.9, trees: ['pine', 'pine', 'column', 'pine'], air: 'stars', cobble: 1 },
+};
+// the hours of a day: a colour over everything, how strong it is, and how bright the lamps burn
+const FR_HOURS = { day: ['#FFFFFF', 0, 0], dawn: ['#FFB7A0', 0.16, 0.25], gold: ['#FFB347', 0.17, 0.1], dusk: ['#8A3F8C', 0.3, 0.65], night: ['#16205C', 0.5, 1] };
+// what the sky can do in each land besides its own weather
+const FR_SKIES = { meadow: ['rain', 'mist'], coast: ['rain', 'mist'], canyon: ['dust'], snow: ['blizzard', 'mist'], volcano: ['ash'], murk: ['rain', 'mist'], blossom: ['rain', 'mist'], autumn: ['rain', 'mist', 'wind'], league: ['mist'] };
+// Rolls what a floor looks like, once, when it is made: no land twice in a row, later floors more often in the dark.
+function frMood(run, type, last) {
+  const f = run.floor, end = f >= FR_FLOORS - 1, lands = FR_LAND_OF[type] || ['meadow'], pick = lands.filter((x) => x !== last && (f > 1 || (x !== 'volcano' && x !== 'murk')));
+  const hours = end ? ['night'] : f < 2 ? ['day', 'day', 'day', 'gold', 'dawn'] : f < 6 ? ['day', 'day', 'dawn', 'gold', 'dusk', 'night'] : ['day', 'gold', 'dusk', 'dusk', 'night', 'night'], land = end ? 'league' : frRand(pick.length ? pick : lands);
+  return { land, hour: frRand(hours), sky: Math.random() < 0.34 ? frRand(FR_SKIES[land]) : '', wet: Math.random(), dense: Math.random(), high: Math.random(), seed: frInt(1, 1e9) };
+}
+
+const frMul32 = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+// smooth noise from 0 to 1 that repeats every 64 steps
+function frNoise(rnd) {
+  const g = new Float32Array(4096).map(() => rnd());
+  const at = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b), i = X & 63, j = (Y & 63) << 6, k = (X + 1) & 63, l = ((Y + 1) & 63) << 6; return (g[i + j] * (1 - u) + g[k + j] * u) * (1 - w) + (g[i + l] * (1 - u) + g[k + l] * u) * w; };
+  return (x, y) => at(x, y) * 0.6 + at(x * 2.1 + 17, y * 2.1 + 5) * 0.28 + at(x * 4.3 + 3, y * 4.3 + 29) * 0.12;
+}
+const frRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const frHex6 = (h) => (h.length === 4 ? `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}` : h);
+const frCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const FR_BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((x) => x / 16);
+
+/* ---- the ways between the rooms ---- */
+// a winding way, the same every time: its four Bézier points, x in percent of the width and y in CSS pixels
+function frWay(N, i, j) {
+  const a = N[i], z = N[j], w = ((a.w || 0) + (z.w || 0) || 9) * 2.3, dx = ((z.px - a.px) * FR_W) / 100, dy = z.py - a.py, l = Math.hypot(dx, dy) || 1, ox = ((-dy / l) * w * 100) / FR_W, oy = (dx / l) * w;
+  return [[a.px, a.py], [a.px + (z.px - a.px) * 0.3 + ox, a.py + dy * 0.3 + oy], [a.px + (z.px - a.px) * 0.7 - ox, a.py + dy * 0.7 - oy], [z.px, z.py]];
+}
+const frOnWay = (B, k) => [0, 1].map((c) => (1 - k) ** 3 * B[0][c] + 3 * (1 - k) ** 2 * k * B[1][c] + 3 * (1 - k) * k * k * B[2][c] + k ** 3 * B[3][c]);
+
+/* ---- what grows ---- */
+// every plant is a little canvas with its foot in the middle of the bottom edge; two pictures, the second one leaning
+// in the wind. Round shapes are lit from the upper left in four tones with a dark rim.
+function frPlant(kind, L, rnd) {
+  const C = L.tree.map(frHex6), W = L.wood.map(frHex6), w = 30, h = 36, cv = frCanvas(w, h), g = cv.getContext('2d'), px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  // balls: [x, y, r]; tones by the light on each ball
+  const blob = (balls, tone = C, rough = 0.5) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let best = -1, lit = 0;
+      for (const [bx, by, r] of balls) { const dx = (x + 0.5 - bx) / r, dy = (y + 0.5 - by) / r, q = dx * dx + dy * dy; if (q > 1) continue; const z = Math.sqrt(1 - q) * r + by * 0.15; if (z > best) { best = z; lit = -dx * 0.45 - dy * 0.75 + Math.sqrt(1 - q) * 0.45; } }
+      if (best < 0) continue;
+      const v = lit + (rnd() - 0.5) * rough * 0.5 + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.34;
+      px(x, y, v > 0.72 ? tone[3] : v > 0.22 ? tone[2] : tone[1]);
+    }
+  };
+  const rim = (c = C[0]) => { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, out = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) out.push([x, y]); out.forEach(([x, y]) => px(x, y, c)); };
+  const m = w / 2;
+  if (kind === 'round') { const r = 7 + rnd() * 1.6; px(m - 2, h - 9, W[1], 4, 8); px(m + 1, h - 9, W[0], 1, 8); blob([[m, h - 21, r + 1], [m - 6, h - 16, r - 1.4], [m + 6, h - 16, r - 1.4], [m, h - 13, r - 1], [m - 3, h - 25, r - 3], [m + 4, h - 24, r - 3]]); rim(); }
+  if (kind === 'pine' || kind === 'fir') {
+    px(m - 1, h - 6, W[1], 3, 5);
+    const tiers = kind === 'fir' ? 4 : 3 + (rnd() > 0.5 ? 1 : 0);
+    for (let k = tiers - 1; k >= 0; k--) { const top = h - 30 + (4 - tiers) * 5 + k * 6, rows = 10; for (let y = 0; y < rows; y++) { const half = 1 + ((y + 1) * (4.2 + k * 1.5)) / rows; for (let x = -Math.round(half); x <= Math.round(half); x++) { const e = (x + half) / (2 * half), v = 1 - e + (FR_BAYER[((x + 40) & 3) + ((y & 3) << 2)] - 0.5) * 0.5 - y / rows * 0.35; let c = v > 0.72 ? C[kind === 'fir' ? 2 : 3] : v > 0.3 ? C[2] : C[1]; if (kind === 'fir' && y < 5 - Math.abs(x) * 0.45 + rnd() * 1.4) c = v > 0.35 ? '#FFFFFF' : '#CFE2F2'; px(m + x, top + y, c); } } }
+    rim();
+  }
+  if (kind === 'palm') {
+    const lean = rnd() > 0.5 ? 1 : -1; let tx = m, ty = h - 2;
+    for (let k = 0; k < 20; k++) { tx = m + lean * Math.sin(k / 13) * 4.5; ty = h - 2 - k; px(tx - 1, ty, k % 3 ? W[1] : W[0], 3); }
+    for (const [ax, dy] of [[-10, 3], [10, 3], [-9, -3], [9, -3], [-5, -6], [5, -6], [-6, 7], [6, 7]]) for (let k = 0; k <= 10; k++) { const q = k / 10, X = tx + ax * q, Y = ty + dy * q + q * q * 5 - Math.sin(q * 3) * 2.4; px(X, Y, q < 0.5 ? C[3] : C[2], 2); px(X, Y + 1, q > 0.8 ? C[1] : C[2], 2); if (k % 2) px(X, Y + 2, C[1]); }
+    px(tx - 1, ty + 1, '#7A4A2A', 2, 2); px(tx + 1, ty + 2, '#8F5A34', 2, 2); rim();
+  }
+  if (kind === 'willow') { px(m - 2, h - 13, W[1], 4, 12); px(m + 1, h - 13, W[0], 1, 12); blob([[m, h - 23, 8.5], [m - 6, h - 20, 6], [m + 6, h - 20, 6]]); for (let k = 0; k < 13; k++) { const X = m - 11 + k * 1.8, l = 6 + rnd() * 7; for (let y = 0; y < l; y++) px(X, h - 19 + y, y > l - 3 ? C[3] : y % 3 ? C[2] : C[1]); } rim(); }
+  if (kind === 'bush') { blob([[m - 4, h - 6, 5], [m + 4, h - 6, 5], [m, h - 8, 5.5]]); rim(); }
+  if (['rock', 'snowrock', 'ashrock'].includes(kind)) {
+    const T = kind === 'snowrock' ? ['#4A5E78', '#7088A6', '#93AAC6', '#FFFFFF'] : kind === 'ashrock' ? ['#170F13', '#392B31', '#54424A', '#78626A'] : [C[0], C[1], C[2], C[3]], tall = 11 + rnd() * 9, half = 7 + rnd() * 3;
+    for (let y = 0; y < tall; y++) { const q = y / tall, a = half * (0.42 + 0.58 * Math.sqrt(q)) + (rnd() - 0.5); for (let x = -Math.round(a); x <= Math.round(a); x++) { const v = 0.95 - (x + a) / (2 * a) - q * 0.3 + (FR_BAYER[((x + 40) & 3) + ((y & 3) << 2)] - 0.5) * 0.28; px(m + x, h - 1 - tall + y, (kind === 'snowrock' && y < 3 + rnd()) || v > 0.68 ? T[3] : v > 0.34 ? T[2] : T[1]); } }
+    for (let k = 0; k < 2; k++) { const X = m - 3 + rnd() * 7; for (let y = 0; y < 5; y++) px(X + (y % 2), h - 9 + y, T[0]); } rim(T[0]);
+  }
+  if (kind === 'cactus') { const K = ['#17402F', '#2B6B45', '#46935A', '#7ABD73']; const col = (x, y0, y1, r) => { for (let y = y0; y < y1; y++) { px(x - r, y, K[3]); px(x - r + 1, y, y % 3 ? K[2] : K[3], r); px(x + 1, y, K[1], r); } }; col(m, h - 23, h - 1, 2); col(m - 7, h - 17, h - 11, 1); px(m - 7, h - 11, K[2], 6, 2); col(m + 7, h - 20, h - 13, 1); px(m + 2, h - 13, K[1], 6, 2); px(m - 1, h - 24, '#F2719A', 2); rim(K[0]); }
+  if (kind === 'dry') { for (const [ax, ay] of [[-7, -9], [7, -10], [-3, -13], [4, -14], [0, -11], [-9, -5], [9, -5]]) for (let k = 0; k <= 9; k++) px(m + (ax * k) / 9, h - 2 + (ay * k) / 9, k < 4 ? '#7A5230' : k < 8 ? '#A87B45' : '#D0A765'); }
+  if (kind === 'dead' || kind === 'twisted') {
+    const T = kind === 'dead' ? [C[0], C[2], C[3]] : [W[0], W[1], '#5C4A62'], arm = (x, y, a, l, t) => { for (let k = 0; k < l; k++) { x += Math.cos(a); y += Math.sin(a); a += (rnd() - 0.5) * 0.5; px(x - t / 2, y, t > 2 && k % 3 ? T[1] : T[2], Math.max(1, Math.round(t))); if (t > 1.6) px(x + t / 2 - 1, y, T[0]); if (k === Math.floor(l * 0.5) && l > 6) { arm(x, y, a - 0.8, l * 0.55, t * 0.6); arm(x, y, a + 0.8, l * 0.55, t * 0.6); } } };
+    arm(m, h, -Math.PI / 2 + (rnd() - 0.5) * 0.3, 21, 4);
+    if (kind === 'twisted') blob([[m - 6, h - 24, 5], [m + 6, h - 22, 5.5], [m, h - 27, 6]]);
+    rim(C[0]);
+  }
+  if (kind === 'shroom') { const T = rnd() > 0.5 ? ['#3A1750', '#8A3FB8', '#B66BE0', '#E3B4FF'] : ['#0F3F47', '#1F8A8C', '#3FBDB4', '#A6F2E0']; px(m - 2, h - 10, '#CFC2D8', 4, 9); px(m + 1, h - 10, '#9A8BA8', 1, 9); for (let y = 0; y < 8; y++) { const a = Math.sqrt(1 - ((7 - y) / 8) ** 2) * 9; for (let x = -Math.round(a); x <= Math.round(a); x++) px(m + x, h - 17 + y, y < 2 || (x < -2 && y < 4) ? T[3] : x > 3 ? T[1] : T[2]); } px(m - 4, h - 14, '#fff', 2, 2); px(m + 2, h - 15, '#fff', 2, 1); rim(T[0]); }
+  if (kind === 'column') { const T = ['#141C38', '#46557F', '#6D7DA8', '#A4B2D4']; px(m - 5, h - 4, T[1], 10, 3); px(m - 5, h - 4, T[3], 10); for (let y = 0; y < 22; y++) { px(m - 3, h - 26 + y, T[3]); px(m - 2, h - 26 + y, T[2], 3); px(m + 1, h - 26 + y, T[1], 2); } if (rnd() > 0.5) { px(m - 5, h - 29, T[2], 10, 3); px(m - 5, h - 29, T[3], 10); } else px(m - 3, h - 27, T[2], 3); rim(T[0]); }
+  // the same again with its upper part one pixel to the right
+  const lean = frCanvas(w, h), q = lean.getContext('2d'), still = ['rock', 'snowrock', 'ashrock', 'column', 'cactus'].includes(kind), mid = kind === 'bush' ? h - 7 : h - 15;
+  if (still) q.drawImage(cv, 0, 0); else { q.drawImage(cv, 0, 0, w, mid, 1, 0, w, mid); q.drawImage(cv, 0, mid, w, h - mid, 0, mid, w, h - mid); }
+  return [cv, lean];
+}
+
+/* ---- the places ---- */
+const FR_FOLK = `....KKKK....
+..KKHHHHKK..
+..KHHHHHHK..
+.KHHHHHHHhK.
+.KKKKKKKKKK.
+..KSSSSSSK..
+..KSESSESK..
+..KSSSSSSK..
+...KSSSsK...
+..KKCCCCKK..
+.KCCCCCCCcK.
+.KCKCCCCKcK.
+.KSKCCCCKSK.
+..KKCCCcKK..
+...KPPPpK...
+...KPKKpK...
+...KPKKpK...
+..KBBKKBBK..
+..KKKK.KKKK.`.split('\n');
+const FR_SKULL = `..KKKKKKK..
+.KWWWWWWwK.
+KWWWWWWWWwK
+KWKKWWKKWwK
+KWKKWWKKWwK
+KWWWKKWWWwK
+.KWWWWWWwK.
+..KWKWKwK..
+..KKKKKKK..`.split('\n');
+const FR_CLOTHES = [['#E0503A', '#A8321F', '#3A5FA8'], ['#3B78C8', '#25508F', '#5A4A3A'], ['#4FA05A', '#2F6E3C', '#8A6A3F'], ['#E6A63A', '#AE7420', '#4A5568'], ['#8C5CC0', '#613C8C', '#39415A']];
+// a place as a picture with its foot at the bottom centre. o: t type of the Gym, done, open, seed.
+// Also says what happens there: lights [x, y, radius, colour] from the foot, and fx for frLive.
+function frPlaceArt(kind, o, L) {
+  const w = 84, h = 78, cv = frCanvas(w, h), g = cv.getContext('2d'), m = w / 2, lights = [], fx = [];
+  const px = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  const map = (rows, x, y, pal) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (pal[c]) px(x + i, y + j, 1, 1, pal[c]); }));
+  const rim = (c = '#1B1626') => { const d = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0, out = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) out.push([x, y]); out.forEach(([x, y]) => px(x, y, 1, 1, c)); };
+  const mix = (a, b, k) => { const A = frRgb(a), B = frRgb(b); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  const tones = (c) => [mix(c, '#120C1E', 0.55), mix(c, '#1A1230', 0.28), c, mix(c, '#FFFFFF', 0.34)];
+  // a house from the front with its roof seen from above, like in the games
+  const house = (cx, by, W, wall, roof, R, T, more = {}) => {
+    const x0 = Math.round(cx - W / 2), top = by - wall;
+    px(x0, top, W, wall, T[2]); px(x0, top, 2, wall, T[3]); px(x0 + W - 4, top, 4, wall, T[1]);
+    for (let y = top + 6; y < by - 2; y += 5) px(x0 + 2, y, W - 6, 1, mix(T[2], T[1], 0.35));
+    px(x0, by - 3, W, 3, T[1]); px(x0, top, W, 3, T[0]);
+    for (let r = 0; r < roof; r++) {
+      const q = r / roof, inset = Math.round((1 - q) ** 1.6 * (more.steep || 6)), y = top - roof + r + 2, a = x0 - 4 + inset, b = W + 8 - 2 * inset;
+      px(a, y, b, 1, r < 2 ? R[3] : r % 4 === 3 ? R[1] : R[2]); px(a, y, 2, 1, R[3]); px(a + b - Math.round(b * 0.16), y, Math.round(b * 0.16), 1, r % 4 === 3 ? R[0] : R[1]);
+      if (r % 4 !== 3) for (let k = (Math.floor(r / 4) % 2) * 4 + 3; k < b - 3; k += 8) px(a + k, y, 1, 1, R[1]);
+    }
+    px(x0 - 4, top + 1, W + 8, 2, R[0]);
+  };
+  const windowAt = (x, y, a = 7, b = 7) => { px(x - 1, y - 1, a + 2, b + 2, '#4A4258'); px(x, y, a, b, o.done ? '#53627E' : o.night ? '#FFC65C' : '#9FDCF5'); px(x, y, a, 2, o.done ? '#6A7A98' : o.night ? '#FFF0B8' : '#DDF6FF'); px(x + (a >> 1), y, 1, b, '#4A4258'); if (!o.done) lights.push([x + a / 2 - m, y + b / 2 - h, 15, '#FFD98A']); fx.push(['window', x - m, y - h, a, b]); };
+  const doorAt = (x, by, a, b, c = '#7A5236') => { px(x - 1, by - b - 1, a + 2, b + 1, '#3A2C38'); px(x, by - b, a, b, c); px(x, by - b, a, 2, mix(c, '#FFFFFF', 0.3)); px(x + a - 3, by - (b >> 1), 1, 2, '#FFE08A'); };
+  const W = tones('#EDE6DA'), S = tones('#8E93A4');
+  if (kind === 'center') {
+    house(m, h - 1, 48, 22, 24, tones('#E5484D'), W);
+    px(m - 9, h - 41, 18, 16, '#FFFFFF'); px(m - 9, h - 27, 18, 2, '#D5CFC6'); px(m - 2, h - 39, 5, 12, '#E5484D'); px(m - 6, h - 35, 13, 4, '#E5484D');
+    windowAt(m - 19, h - 17); windowAt(m + 12, h - 17); doorAt(m - 6, h - 1, 13, 14, '#B7DCEB'); px(m, h - 15, 1, 14, '#4A4258'); lights.push([0, -8, 26, '#FFE3B0']);
+  } else if (kind === 'mart') {
+    house(m, h - 1, 46, 21, 20, tones('#2F7FD0'), W);
+    for (let k = 0; k < 8; k++) { px(m - 24 + k * 6, h - 22, 6, 5, k % 2 ? '#FFFFFF' : '#2F7FD0'); px(m - 24 + k * 6, h - 17, 6, 1, k % 2 ? '#CBD6E2' : '#1F5A9A'); }
+    px(m - 9, h - 38, 18, 13, '#FFFFFF'); px(m - 5, h - 32, 10, 6, '#2F7FD0'); px(m - 3, h - 35, 1, 3, '#2F7FD0'); px(m + 2, h - 35, 1, 3, '#2F7FD0'); px(m - 3, h - 36, 6, 1, '#2F7FD0');
+    windowAt(m - 19, h - 14, 11, 8); windowAt(m + 9, h - 14, 11, 8); doorAt(m - 5, h - 1, 11, 13, '#B7DCEB'); lights.push([0, -8, 24, '#FFE3B0']);
+  } else if (kind === 'lab') {
+    house(m, h - 1, 50, 22, 10, tones('#B9C4D2'), tones('#E9EEF3'), { steep: 3 });
+    const G = tones('#4FCBB4'); for (let y = 0; y < 13; y++) { const a = Math.sqrt(1 - ((13 - y) / 14) ** 2) * 15; px(m - a, h - 44 + y, a * 2, 1, G[2]); px(m - a, h - 44 + y, 3, 1, G[3]); px(m + a - 4, h - 44 + y, 4, 1, G[1]); } px(m - 6, h - 42, 4, 3, '#E9FFFA'); px(m, h - 44, 1, 13, G[1]); px(m - 15, h - 32, 30, 2, G[0]);
+    px(m + 19, h - 44, 2, 15, S[1]); px(m + 17, h - 46, 6, 2, S[3]); fx.push(['blink', 20, -47]);
+    windowAt(m - 21, h - 16, 9, 7); windowAt(m + 12, h - 16, 9, 7); doorAt(m - 5, h - 1, 11, 14, '#7F8CA0'); lights.push([0, -38, 26, '#7CF5D6']); fx.push(['smoke', -17, -34, '#9FF0DC']);
+  } else if (kind === 'library') {
+    const B = tones('#A67B52'), R = tones('#4F6D4A'); house(m, h - 1, 40, 38, 18, R, B, { steep: 12 });
+    for (const y of [h - 32, h - 16]) { windowAt(m - 16, y, 7, 9); windowAt(m + 9, y, 7, 9); }
+    px(m - 9, h - 36, 18, 12, '#5A3B28'); px(m - 7, h - 34, 6, 8, '#FFF3D6'); px(m + 1, h - 34, 6, 8, '#FFF3D6'); px(m - 1, h - 35, 2, 10, '#C9A878'); for (let k = 0; k < 3; k++) { px(m - 6, h - 32 + k * 2, 4, 1, '#B09A7A'); px(m + 2, h - 32 + k * 2, 4, 1, '#B09A7A'); }
+    doorAt(m - 5, h - 1, 11, 14, '#6A3E28'); lights.push([0, -8, 20, '#FFC871']);
+  } else if (kind === 'arcade') {
+    house(m, h - 1, 52, 26, 8, tones('#5B2D86'), tones('#8B4FC4'), { steep: 2 });
+    px(m - 22, h - 48, 44, 18, '#2B1244'); px(m - 20, h - 46, 40, 14, '#F2C230'); px(m - 20, h - 34, 40, 2, '#B98A12');
+    for (let k = 0; k < 3; k++) { px(m - 16 + k * 12, h - 44, 9, 9, '#FFFFFF'); px(m - 13 + k * 12, h - 42, 4, 1, '#E5484D'); px(m - 10 + k * 12, h - 41, 1, 2, '#E5484D'); px(m - 11 + k * 12, h - 39, 1, 3, '#E5484D'); }
+    fx.push(['bulbs', -22, -49, 44, 19]); windowAt(m - 22, h - 18, 10, 9); windowAt(m + 12, h - 18, 10, 9); doorAt(m - 7, h - 1, 15, 16, '#FF4FA3'); px(m, h - 17, 1, 16, '#3A1550'); lights.push([0, -36, 34, '#FF7EC8'], [0, -8, 22, '#FFB0DE']);
+  } else if (kind === 'boss') {
+    // the Gym, in the colour of its Leader
+    const T = tones(TCOL[o.t] || TCOL[0]), K = tones('#D9DCE6'); house(m, h - 1, 66, 25, 24, T, K);
+    for (const x of [m - 29, m - 17, m + 13, m + 25]) { px(x, h - 24, 5, 22, K[3]); px(x + 4, h - 24, 1, 22, K[1]); px(x - 1, h - 25, 7, 2, K[2]); px(x - 1, h - 3, 7, 2, K[1]); }
+    for (let y = 0; y < 19; y++) { const a = y < 5 ? y * 2 + 1 : y > 13 ? (18 - y) * 2 + 1 : 10; px(m - a, h - 53 + y, a * 2, 1, '#FFFFFF'); if (y > 1 && y < 17) { const b = Math.max(0, a - 2); px(m - b, h - 53 + y, b * 2, 1, T[2]); px(m - b, h - 53 + y, b, 1, y < 9 ? T[3] : T[2]); } }
+    px(m - 9, h - 21, 19, 21, '#2A2436'); if (o.open) { px(m - 8, h - 20, 17, 20, '#FFF1C2'); px(m - 5, h - 17, 11, 17, '#FFFFFF'); lights.push([0, -10, 40, '#FFF1C2']); fx.push(['beam', 0, -10]); } else { px(m - 8, h - 20, 17, 20, T[1]); px(m, h - 20, 1, 20, '#2A2436'); px(m - 8, h - 20, 17, 2, T[2]); if (o.shut) for (let k = 0; k < 6; k++) px(m - 8 + k * 3, h - 20, 1, 20, '#C9CEDB'); if (o.shut) { px(m - 8, h - 14, 17, 1, '#C9CEDB'); px(m - 8, h - 7, 17, 1, '#C9CEDB'); } }
+    for (const x of [m - 38, m + 34]) { px(x, h - 30, 1, 30, '#6A6478'); px(x + 1, h - 30, 6, 11, T[2]); px(x + 1, h - 21, 6, 2, T[1]); px(x + 3, h - 27, 2, 3, '#fff'); } lights.push([-24, -8, 18, '#FFE3B0'], [24, -8, 18, '#FFE3B0']);
+  } else if (kind === 'treasure') {
+    px(m - 17, h - 6, 34, 5, S[2]); px(m - 17, h - 6, 34, 1, S[3]); px(m - 17, h - 2, 34, 1, S[1]); px(m - 13, h - 9, 26, 3, S[3]); px(m - 13, h - 7, 26, 1, S[1]);
+    const B = tones('#A5622E'), G = tones('#F0B93A'); px(m - 11, h - 19, 22, 10, B[2]); px(m - 11, h - 11, 22, 2, B[1]); px(m - 11, h - 15, 22, 1, B[1]); for (let y = 0; y < 7; y++) { const a = 11 - (y < 2 ? 2 - y : 0); px(m - a, h - 26 + y, a * 2, 1, y < 2 ? B[3] : B[2]); } px(m - 11, h - 20, 22, 2, B[0]);
+    for (const x of [m - 11, m + 8]) { px(x, h - 25, 3, 16, G[2]); px(x, h - 25, 1, 16, G[3]); } px(m - 3, h - 22, 6, 6, G[2]); px(m - 3, h - 22, 6, 1, G[3]); px(m - 1, h - 20, 2, 3, '#4A2A18'); lights.push([0, -16, 22, '#FFE08A']); fx.push(['glint', 0, -20, 15]);
+  } else if (kind === 'curse') {
+    const T = tones('#5B5470'); for (const x of [m - 20, m + 12]) { px(x, h - 38, 8, 37, T[2]); px(x, h - 38, 2, 37, T[3]); px(x + 6, h - 38, 2, 37, T[1]); for (let y = h - 32; y < h - 3; y += 7) px(x, y, 8, 1, T[1]); px(x - 1, h - 41, 10, 3, T[3]); px(x - 1, h - 4, 10, 3, T[1]); }
+    for (let k = 0; k < 40; k++) { const a = Math.PI - (k / 39) * Math.PI; px(m + Math.cos(a) * 16 - 3, h - 40 - Math.sin(a) * 12, 6, 6, k % 5 ? T[2] : T[1]); } for (let y = 0; y < 38; y++) { const a = y < 10 ? Math.sqrt(1 - ((10 - y) / 11) ** 2) * 12 : 12; px(m - a, h - 47 + y + 9, a * 2, 1, y < 14 ? '#1E0B2C' : '#12061C'); }
+    map(FR_SKULL, m - 5, h - 62, { K: '#1B1626', W: '#F2EBDD', w: '#BDB2A6' }); fx.push(['flame', -16, -42, '#C77DFF', '#6A2BC0'], ['flame', 16, -42, '#C77DFF', '#6A2BC0'], ['eyes', 0, -22, '#FF4D6D']); lights.push([-16, -44, 20, '#B56BFF'], [16, -44, 20, '#B56BFF']);
+  } else if (kind === 'sacrifice') {
+    const T = tones('#6B5560'); px(m - 23, h - 9, 46, 8, T[2]); px(m - 23, h - 9, 46, 2, T[3]); px(m - 23, h - 3, 46, 2, T[1]); px(m - 18, h - 14, 36, 5, T[2]); px(m - 18, h - 14, 36, 1, T[3]);
+    for (let k = 0; k < 7; k++) { const x = m - 15 + k * 5, t = k % 2 ? 11 : 15; for (let y = 0; y < t; y++) { const a = Math.ceil((y / t) * 2.2); px(x - a, h - 14 - t + y, a, 1, '#F1F3F7'); px(x, h - 14 - t + y, a, 1, '#8E97A8'); } } px(m - 9, h - 13, 5, 2, '#B0202E'); px(m + 3, h - 12, 7, 2, '#B0202E'); px(m + 6, h - 10, 2, 4, '#B0202E');
+    fx.push(['flame', -21, -12, '#FF7A4D', '#C22A1E'], ['flame', 21, -12, '#FF7A4D', '#C22A1E']); lights.push([0, -14, 26, '#FF5A4D']);
+  } else if (kind === 'dice') {
+    // a giant die in a ring of coloured stones
+    for (let y = 0; y < 13; y++) { const a = Math.min(12, 2 * y + 1); px(m - a, h - 34 + y * 0.5, a * 2, 1, '#FFFFFF'); } const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
+    poly([[m, h - 36], [m + 15, h - 28], [m, h - 20], [m - 15, h - 28]], '#FFFFFF'); poly([[m - 15, h - 28], [m, h - 20], [m, h - 3], [m - 15, h - 11]], '#D8DEEA'); poly([[m + 15, h - 28], [m, h - 20], [m, h - 3], [m + 15, h - 11]], '#A5AFC4');
+    const dot = (x, y, a = 3, b = 4) => { px(x + (a > 3 ? 1 : 0), y, a - (a > 3 ? 2 : 0), b, '#D9352B'); px(x, y + 1, a, b - 2, '#D9352B'); }; dot(m - 3, h - 30, 6, 4); for (const [x, y] of [[-12, -23], [-8, -16], [-5, -9]]) dot(m + x, h + y); for (const [x, y] of [[3, -17], [10, -21], [3, -9], [10, -13]]) dot(m + x, h + y); fx.push(['glint', 0, -24, 16]); lights.push([0, -18, 22, '#FFFFFF']);
+  } else if (kind === 'event') {
+    // a stranger's tent
+    const T = tones('#8455C8'), Y = tones('#F0C04A'); for (let y = 0; y < 32; y++) { const a = 2 + (y / 32) ** 1.2 * 21; for (let k = -Math.round(a); k <= Math.round(a); k++) { const band = Math.floor(((k + a) / (2 * a)) * 6) % 2, side = k > a * 0.45; px(m + k, h - 33 + y, 1, 1, band ? (side ? Y[1] : Y[2]) : side ? T[1] : T[2]); } } for (let k = 0; k < 10; k++) px(m - 21 + k * 4.6, h - 2, 3, 2, '#FFFFFF');
+    for (let y = 0; y < 17; y++) px(m - 1 - y * 0.35, h - 17 + y, 2 + y * 0.7, 1, '#1C0F2E'); px(m, h - 42, 1, 10, '#6A6478'); px(m + 1, h - 42, 8, 5, '#FF5D5D'); fx.push(['question', 0, -50]); lights.push([0, -9, 22, '#FFCB7A']);
+  } else if (kind === 'alpha') {
+    const T = L.tree === FR_LANDS.canyon.tree ? tones('#A66C41') : tones('#7B7F8C'); for (let y = 0; y < 30; y++) { const a = Math.sqrt(1 - ((30 - y) / 31) ** 2) * 25; for (let k = -Math.round(a); k <= Math.round(a); k++) { const v = 1 - (k + a) / (2 * a) - (y / 30) * 0.25 + (FR_BAYER[((k + 40) & 3) + ((y & 3) << 2)] - 0.5) * 0.3; px(m + k, h - 31 + y, 1, 1, v > 0.74 ? T[3] : v > 0.36 ? T[2] : T[1]); } } for (let y = 0; y < 19; y++) { const a = Math.sqrt(1 - ((19 - y) / 20) ** 2) * 13; px(m - a, h - 20 + y, a * 2, 1, '#120A12'); } for (const [x, y] of [[-14, -23], [15, -20], [-20, -9]]) px(m + x, h + y, 4, 1, T[0]);
+    fx.push(['eyes', 0, -11, '#FF3B30'], ['smoke', 0, -20, '#FF9A6B']); lights.push([0, -10, 24, '#FF6A4D']);
+  } else if (kind === 'secret') {
+    const T = tones('#6B7180'); for (let y = 0; y < 26; y++) { const a = y < 12 ? Math.sqrt(1 - ((12 - y) / 13) ** 2) * 18 : 18; px(m - a, h - 27 + y, a * 2, 1, y % 6 === 5 ? T[1] : T[2]); px(m - a, h - 27 + y, 3, 1, T[3]); px(m + a - 4, h - 27 + y, 4, 1, T[1]); } for (let y = 0; y < 20; y++) { const a = y < 9 ? Math.sqrt(1 - ((9 - y) / 10) ** 2) * 11 : 11; px(m - a, h - 21 + y, a * 2, 1, '#0D0A16'); } for (let k = 0; k < 4; k++) px(m - 9 + k, h - 5 + k, 18 - 2 * k, 1, '#2A2540'); fx.push(['glint', 0, -12, 9]); lights.push([0, -10, 20, '#9FB4FF']);
+  } else if (kind === 'trainer') {
+    const c = FR_CLOTHES[o.seed % FR_CLOTHES.length], skin = o.seed % 3 ? '#F6C9A0' : '#B97A50'; map(FR_FOLK, m - 6, h - 20, { K: '#1B1626', H: c[0], h: c[1], S: skin, s: mix(skin, '#8A4A30', 0.3), E: '#1B1626', C: c[0], c: c[1], P: c[2], p: mix(c[2], '#120C1E', 0.3), B: '#F2F2F2' }); return { cv, w, h, lights, fx, bob: 1 };
+  } else if (kind === 'fog') {
+    // omen of the mist: nobody knows what is there
+    const B = tones('#9C6B3F'); px(m - 2, h - 14, 4, 13, B[2]); px(m + 1, h - 14, 1, 13, B[1]); px(m - 13, h - 30, 26, 17, B[2]); px(m - 13, h - 30, 26, 2, B[3]); px(m - 13, h - 15, 26, 2, B[1]); for (const [x, y, a, b] of [[-3, -27, 6, 2], [-4, -26, 2, 2], [2, -26, 2, 3], [0, -23, 3, 2], [-1, -21, 2, 2], [-1, -18, 2, 2]]) px(m + x, h + y, a, b, '#FFF3D6');
+  } else if (kind === 'start') {
+    const B = tones('#9C6B3F'); for (const x of [m - 17, m + 13]) { px(x, h - 28, 4, 27, B[2]); px(x, h - 28, 1, 27, B[3]); px(x + 3, h - 28, 1, 27, B[1]); } px(m - 21, h - 34, 42, 8, B[2]); px(m - 21, h - 34, 42, 2, B[3]); px(m - 21, h - 28, 42, 2, B[1]); for (let k = 0; k < 5; k++) { px(m - 14 + k * 6, h - 26, 5, 5, ['#F2574E', '#FFD24A', '#4FA05A', '#3B78C8', '#C77DFF'][k]); px(m - 13 + k * 6, h - 21, 3, 1, ['#F2574E', '#FFD24A', '#4FA05A', '#3B78C8', '#C77DFF'][k]); }
+  }
+  rim();
+  return { cv, w, h, lights, fx };
+}
+// a tuft of tall grass, upright and in the wind
+function frTuft(L, rnd) {
+  const c = (L.grass || L.tree).map(frHex6), out = [];
+  for (const lean of [0, 1]) { const cv = frCanvas(11, 11), g = cv.getContext('2d'), r = frMul32(rnd() * 1e6 + 7); for (const [x, t, d] of [[1, 6, -1], [3, 9, 0], [5, 10, 0], [7, 9, 1], [9, 6, 1]]) for (let y = 0; y < t; y++) { const q = y / t, X = x + (q > 0.55 ? d : 0) + (lean && q > 0.45 ? 1 : 0); g.fillStyle = q > 0.75 ? c[3] : q > 0.35 ? c[2] : c[1]; g.fillRect(X, 10 - y, q > 0.8 ? 1 : 2, 1); } void r; out.push(cv); }
+  return out;
+}
+
+/* ---- the ground ---- */
+// what stands where people walk: how far the forest keeps away from it, and what the floor around it is made of
+const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''] };
+const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
+let FRW = null; // the world of the floor you are on
+
+/* Painting takes a moment, so the painters are generators: they yield after every few rows. Whoever needs the picture now
+   runs one to its end (frPaint); while you look at something else it is painted ahead in slices of a few milliseconds
+   between two frames (frAhead), so no tap ever waits for it. slot: 'world' or 'scene' */
+const FR_JOBS = {};
+function frPaint(slot, key, make) {
+  const j = FR_JOBS[slot] && FR_JOBS[slot].key === key ? FR_JOBS[slot] : { gen: make() };
+  delete FR_JOBS[slot];
+  for (;;) { const r = j.gen.next(); if (r.done) return r.value; }
+}
+function frAhead(slot, key, make, ok, wait) {
+  if (FR_JOBS[slot] && FR_JOBS[slot].key === key) return;
+  const j = FR_JOBS[slot] = { key, gen: make() }, step = () => {
+    if (FR_JOBS[slot] !== j) return;
+    if (!ok()) { delete FR_JOBS[slot]; return; }
+    for (const t = performance.now(); performance.now() - t < 6;) if (j.gen.next().done) { delete FR_JOBS[slot]; return; }
+    setTimeout(step, 24);
+  };
+  setTimeout(step, wait);
+}
+
+// Paints the land of a floor for a page W pixels wide. Rooms and ways come from the map; everything else grows from the
+// run's own seed, so the same floor always looks the same.
+const frWorldKey = (run, W) => [run.t0, run.floor, run.map.nodes.length, W, run.map.mood.land].join();
+const frWorld = (run, W) => { const key = frWorldKey(run, W); return FRW && FRW.key === key ? FRW : frPaint('world', key, () => frWorldGen(run, W)); };
+const frWorldAhead = (run, W, ok, wait) => { const key = frWorldKey(run, W); if (!FRW || FRW.key !== key) frAhead('world', key, () => frWorldGen(run, W), ok, wait); };
+function* frWorldGen(run, W) {
+  const M = run.map.mood, land = M.land, N = run.map.nodes, key = frWorldKey(run, W);
+  // every floor of a land has a character of its own: drier or wetter, open or overgrown, flat or steep
+  const base = FR_LANDS[land], L = { ...base, wet: base.wet + 0.09 - M.wet * 0.17, dense: Math.min(1.12, base.dense * (0.62 + M.dense * 0.62)), high: base.high + 0.1 - M.high * 0.22 }, old = FRW && FRW.base === key.replace(/^([^,]*,[^,]*),.*$/, '$1') ? FRW : null;
+  const rnd = frMul32(M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
+  const y0 = Math.min(...N.map((n) => n.py)) - FR_PAD, w = Math.ceil(W / FR_PX), h = Math.ceil((Math.max(...N.map((n) => n.py)) + FR_PAD - y0) / FR_PX);
+  const X = (p) => (W >= FR_W ? (W - FR_W) / 2 + (p / 100) * FR_W : (p / 100) * W) / FR_PX, Y = (p) => (p - y0) / FR_PX;
+  const rooms = N.map((n) => { const [r, floor] = frRoomArea(n.k); return { x: X(n.px), y: Y(n.py), r, floor, k: n.k }; });
+  // how far every spot is from the next way and the next room
+  const far = 60, rd = new Float32Array(w * h).fill(far), ri = new Int16Array(w * h).fill(-1), rm = new Float32Array(w * h).fill(far), pts = [];
+  const stamp = (D, cx, cy, R, less, I, id) => {
+    for (let y = Math.max(0, Math.floor(cy - R)), y9 = Math.min(h - 1, cy + R); y <= y9; y++) {
+      const dy = y + 0.5 - cy, q0 = y * w;
+      for (let x = Math.max(0, Math.floor(cx - R)), x9 = Math.min(w - 1, cx + R); x <= x9; x++) { const dx = x + 0.5 - cx, d = Math.sqrt(dx * dx + dy * dy) - less; if (d < D[q0 + x]) { D[q0 + x] = d; if (I) I[q0 + x] = id; } }
+    }
+  };
+  const ways = [];
+  N.forEach((n, i) => n.to.forEach((j) => {
+    if (j < i) return;
+    const B = frWay(N, i, j), P = [];
+    let len = 0;
+    for (let k = 0; k <= 60; k++) { const [a, b] = frOnWay(B, k / 60), p = [X(a), Y(b)]; if (k) len += Math.hypot(p[0] - P[k - 1][0], p[1] - P[k - 1][1]); P.push([...p, len]); }
+    ways.push({ i, j, B, P });
+    P.forEach((p, k) => { const q = P[Math.min(60, k + 1)], o = P[Math.max(0, k - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; pts.push([p[0], p[1], p[2], (q[0] - o[0]) / l, (q[1] - o[1]) / l]); if (k % 2 === 0) stamp(rd, p[0], p[1], 22, 0, ri, pts.length - 1); });
+  }));
+  rooms.forEach((r) => stamp(rm, r.x, r.y + 3, r.r + 24, r.r));
+  yield;
+  // a stream or two from side to side, where no room is in the way; the roads cross them on bridges
+  const rivers = [];
+  for (let t = 0; t < 60 && rivers.length < Math.round((h / 330) * (0.4 + M.wet * 1.4)); t++) {
+    const y = 60 + rnd() * (h - 120), a = 9 + rnd() * 16, f = 0.018 + rnd() * 0.014, p = rnd() * 6, hw = 6 + rnd() * 3, at = (x) => y + Math.sin(x * f + p) * a + Math.sin(x * 0.07 + p * 2) * 3;
+    if (rivers.some((r) => Math.abs(r.y - y) < 90) || rooms.some((r) => Math.abs(at(r.x) - r.y - 3) < r.r + hw + 5)) continue;
+    // a way may cross it, but not run along inside it
+    if (ways.some((o) => { let k = 0; for (const q of o.P) if (Math.abs(at(q[0]) - q[1]) < hw + 2) k++; return k > 22; })) continue;
+    rivers.push({ y, at, hw, line: Float32Array.from({ length: w }, (_, x) => at(x)) });
+  }
+  const kind = new Uint8Array(w * h), GROUND = 0, ROAD = 1, WATER = 2, HIGH = 3, CLIFF = 4, BRIDGE = 5, PAVED = 6, WALL = L.lava ? 5 : 8;
+  for (let y = 0; y < h; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) {
+    const q = y * w + x, b = n2(x / 7, y / 7), d = rd[q], m = rm[q], road = 4.6 + b * 2.6;
+    let wet = d > 13 && m > 9 && n1(x / 30, y / 26) > L.wet + 0.06;
+    for (const r of rivers) if (Math.abs(y - r.line[x]) < r.hw + (b - 0.5) * 3) wet = true;
+    if (d < road) kind[q] = wet && m > 0 ? BRIDGE : ROAD;
+    else if (wet && m > -2) kind[q] = WATER;
+    else if (m < -7 + b * 5) kind[q] = ROAD;
+    else if (d > 15 && m > 8 && n3(x / 27, y / 21) > L.high) kind[q] = HIGH;
+  } }
+  yield;
+  // the plaza in front of a house
+  rooms.forEach((r) => { if (r.floor === 'paved') for (let y = Math.round(r.y - 6); y < r.y + 15; y++) for (let x = Math.round(r.x - r.r * 0.72); x <= r.x + r.r * 0.72; x++) if (x >= 0 && y >= 0 && x < w && y < h && (Math.abs(x - r.x) < r.r * 0.72 - 2 || (y > r.y - 5 && y < r.y + 13))) kind[y * w + x] = PAVED; });
+  // a puddle is no pond and a lump is no plateau: patches that are too small go
+  const seen = new Uint8Array(w * h), heap = [];
+  for (let q0 = 0; q0 < w * h; q0++) {
+    const k = kind[q0];
+    if (seen[q0] || (k !== WATER && k !== HIGH)) continue;
+    const patch = [];
+    for (heap.push(q0), seen[q0] = 1; heap.length;) { const q = heap.pop(), x = q % w; patch.push(q); for (const o of [x ? q - 1 : -1, x < w - 1 ? q + 1 : -1, q - w, q + w]) if (o >= 0 && o < w * h && !seen[o] && kind[o] === k) { seen[o] = 1; heap.push(o); } }
+    if (patch.length < (k === WATER ? 170 : 330)) for (const q of patch) kind[q] = GROUND;
+  }
+  yield;
+  // tiny leftovers of high ground look like dirt: only wide enough ones stay, then they get a rock face below
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (kind[q] !== HIGH) continue; let a = x, z = x; while (a > 0 && kind[y * w + a - 1] === HIGH) a--; while (z < w - 1 && kind[y * w + z + 1] === HIGH) z++; if (z - a < 13) for (let i = a; i <= z; i++) kind[y * w + i] = GROUND; x = z; }
+  for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) { const q = y * w + x; if (kind[q] !== HIGH || (y < h - 1 && kind[q + w] === HIGH)) continue; for (let k = 1; k <= 8 && y + k < h; k++) { const u = q + k * w; if (kind[u] !== GROUND) break; kind[u] = CLIFF; } }
+
+  const cv = frCanvas(w, h), g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data;
+  const pal = {}; for (const k of ['ground', 'road', 'water', 'tree', 'wood', 'bloom']) pal[k] = L[k].map((c) => frRgb(frHex6(c)));
+  const mul = (c, k) => c.map((x) => Math.round(x * k)), wall = [mul(pal.road[0], 0.52), mul(pal.road[0], 0.74), pal.road[0], pal.road[1]], plank = [mul(pal.wood[1], 0.62), pal.wood[1], mul(pal.wood[1], 1.35).map((x) => Math.min(255, x)), mul(pal.wood[1], 1.7).map((x) => Math.min(255, x))];
+  const stone = ['#8D8798', '#B9B4C4', '#D3CFDB', '#ECE9F1'].map(frRgb), waterAt = (q) => kind[q] === WATER, sparks = [], shore = [];
+  for (let y = 0; y < h; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) {
+    const q = y * w + x, k = kind[q], up = y ? kind[q - w] : k, dn = y < h - 1 ? kind[q + w] : k, lf = x ? kind[q - 1] : k, rt = x < w - 1 ? kind[q + 1] : k, dith = FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5, b = n2(x / 11 + 9, y / 11), r = rnd();
+    let c;
+    if (k === GROUND || k === HIGH) {
+      const v = n1(x / 17, y / 17) * 0.62 + b * 0.38 + dith * 0.13 + (k === HIGH ? 0.1 : 0);
+      c = pal.ground[v > 0.63 ? 3 : v > 0.42 ? 2 : 1];
+      const roady = (o) => o === ROAD || o === PAVED;
+      if (roady(up) || roady(lf) || roady(rt) || roady(dn)) c = pal.ground[0];
+      if (k === GROUND && (up === CLIFF || (y > 1 && kind[q - 2 * w] === CLIFF))) c = mul(pal.ground[0], 0.86);
+      if (k === HIGH && (up !== HIGH || lf !== HIGH || rt !== HIGH)) c = pal.ground[3];
+      if (k === HIGH && dn !== HIGH) c = mul(pal.ground[3], 1.06).map((z) => Math.min(255, z));
+    } else if (k === CLIFF) {
+      let d = 1; while (d < 9 && kind[q - d * w] === CLIFF) d++;
+      c = d === 1 ? wall[0] : wall[(x * 7 + ((y / 5) | 0) * 3) % 9 === 0 ? 0 : d < 4 ? ((x + (d > 2 ? 2 : 0)) % 5 < 2 ? 3 : 2) : d < 7 ? ((x + 1) % 4 ? 2 : 1) : 1];
+      if (dn !== CLIFF) c = wall[0];
+    } else if (k === ROAD) {
+      const v = b + dith * 0.35;
+      c = pal.road[v > 0.66 ? 3 : v > 0.3 ? 2 : 1];
+      const off = (o) => o === GROUND || o === HIGH || o === CLIFF;
+      if (off(up)) c = pal.road[0]; else if (off(lf) || off(rt) || off(dn) || (y > 1 && off(kind[q - 2 * w]))) c = pal.road[1];
+      if (L.cobble && c !== pal.road[0]) c = y % 4 === 0 || (x + (((y / 4) | 0) % 2) * 3) % 6 === 0 ? pal.road[1] : pal.road[r > 0.8 ? 3 : 2];
+    } else if (k === PAVED) {
+      c = (y % 5 === 0 || (x + (((y / 5) | 0) % 2) * 4) % 8 === 0) ? stone[1] : stone[r > 0.86 ? 3 : 2];
+      if (dn !== PAVED && dn !== ROAD) c = stone[0]; else if ((lf !== PAVED && lf !== ROAD) || (rt !== PAVED && rt !== ROAD)) c = stone[1];
+      if (land === 'league' || land === 'murk') c = mul(c, 0.8);
+    } else if (k === BRIDGE) {
+      const p = pts[ri[q]], along = p[2] + (x - p[0]) * p[3] + (y - p[1]) * p[4], side = (x - p[0]) * -p[4] + (y - p[1]) * p[3], a = Math.abs(side);
+      c = a > 4.6 ? plank[0] : a > 3.6 ? plank[3] : ((Math.round(along) % 4) + 4) % 4 === 0 ? plank[0] : plank[Math.floor(along / 4) % 3 ? 1 : 2];
+    } else {
+      // water lies lower than the land: a strip of earth, a line of foam, then deeper and deeper
+      let d = 1; while (d < 7 && y - d >= 0 && waterAt(q - d * w)) d++;
+      const bank = y - d >= 0 && kind[q - d * w] !== BRIDGE, side = !waterAt(q - 1) || !waterAt(q + 1) || !waterAt(q + w), deep = b + dith * 0.3 - (d < 5 ? 0.2 : 0);
+      c = pal.water[deep > 0.62 ? 0 : deep > 0.2 ? 1 : 2];
+      if (bank && d < 3) c = wall[d === 1 ? 1 : 0]; else if (!bank && d < 4) c = mul(pal.water[0], 0.74); else if ((bank && d === 3) || side) { c = pal.water[2]; shore.push(x, y); } else if (r < 0.022) sparks.push([x, y, rnd() * 6.3, 2 + ((rnd() * 3) | 0)]);
+    }
+    const o = q * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
+  } }
+  g.putImageData(im, 0, 0);
+  yield;
+  const dot = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, a, b); }, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 9 : kind[(y | 0) * w + (x | 0)]), dry = (x, y) => { const k = at(x, y); return k === GROUND || k === HIGH; };
+  // little things on the ground: blades, flowers in patches, pebbles beside the road
+  for (let k = 0; k < (w * h) / 60; k++) {
+    const x = rnd() * w, y = rnd() * h;
+    if (!dry(x, y) || !dry(x + 2, y) || !dry(x, y - 2)) continue;
+    const f = n3(x / 13 + 40, y / 13), c = L.bloom[(n2(x / 20, y / 20) * 3) | 0] || L.bloom[0];
+    if (f > 0.58 && land !== 'snow') { dot(x, y - 1, c); dot(x - 1, y, c); dot(x + 1, y, c); dot(x, y + 1, L.tree[2]); dot(x, y, land === 'volcano' ? '#FFE680' : '#FFF3B0'); } else if (rnd() > 0.35) { dot(x - 1, y - 1, L.ground[0]); dot(x, y, L.ground[0]); dot(x + 1, y - 1, L.ground[0]); } else { dot(x, y, L.road[1], 2, 1); dot(x, y - 1, L.road[3]); }
+  }
+  // cracks of glowing lava
+  if (L.lava) for (let k = 0; k < h / 22; k++) { let x = rnd() * w, y = rnd() * h, a = rnd() * 6.3; for (let s = 0; s < 22 && dry(x, y); s++) { dot(x, y, s % 5 ? '#DB3F15' : '#FF8226'); a += (rnd() - 0.5) * 1.3; x += Math.cos(a); y += Math.sin(a) * 0.7; } }
+
+  // the forest: dense where the noise says so and along the edges, never on a road, a room or in the water
+  yield;
+  const seeds = {};
+  for (const k of new Set(L.trees)) { seeds[k] = []; for (let q = 0; q < 4; q++) { seeds[k].push(frPlant(k, L, rnd)); yield; } }
+  const bushes = Array.from({ length: 3 }, () => frPlant(L.lava ? 'ashrock' : land === 'canyon' ? 'dry' : land === 'snow' ? 'snowrock' : 'bush', L, rnd)), things = [], shade = (x, y, a, b, o = 0.24) => { g.fillStyle = `rgba(16,20,44,${o})`; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
+  // free: nothing you need to see is behind it; tall: how high it stands over its foot
+  const free = (x, y, half, tall) => { for (let dy = 3; dy >= -tall; dy -= 3) for (const dx of [-half, 0, half]) { const X1 = Math.round(x + dx), Y1 = Math.round(y + dy); if (X1 < 0 || X1 >= w || Y1 < 0 || Y1 >= h) continue; const q = Y1 * w + X1; if (rd[q] < 7.5 || rm[q] < (dy < -8 ? -9 : -1)) return false; } return true; };
+  for (let gy = 8, row = 0; gy < h + 22; gy += 11, row++) { if (row % 10 === 0) yield; for (let gx = -6; gx < w + 10; gx += 15.5) {
+    // rows that stand in each other's gaps, with room for every trunk
+    const x = gx + (rnd() - 0.5) * 7 + (row % 2) * 7.8, y = gy + (rnd() - 0.5) * 6, side = Math.min(x, w - x), dens = n1(x / 24 + 50, y / 24 + 9) + (side < 16 ? 0.2 : 0);
+    if (dens < 1 - L.dense * 0.62 || !(dry(x, y) || y >= h) || !free(x, y, 9, 25) || (y < h && (!dry(x - 5, y) || !dry(x + 5, y)))) { if (dens > 0.42 && rnd() < 0.24 && dry(x, y) && dry(x - 4, y) && dry(x + 4, y) && free(x, y, 6, 6)) { things.push({ x, y, p: bushes[(rnd() * 3) | 0], s: rnd() }); shade(x + 1, y, 7, 2); } continue; }
+    const kinds = L.trees, k = kinds[(rnd() * kinds.length) | 0];
+    things.push({ x, y, p: seeds[k][(rnd() * 4) | 0], s: rnd() });
+    shade(x + 2, y, 9, 3);
+  } }
+  yield;
+  // tall grass: a meadow of it where wild Pokémon wait, and some more on the way
+  const tufts = Array.from({ length: 3 }, () => frTuft(L, rnd)), patch = (cx, cy, r, room) => { for (let y = cy - r * 0.62; y < cy + r * 0.62; y += 4.4) for (let x = cx - r; x < cx + r; x += 6) { const X1 = x + (rnd() - 0.5) * 2.4 + ((y / 4.4) | 0) % 2 * 3, d = Math.hypot((X1 - cx) / r, (y - cy) / (r * 0.62)) + (n2(X1 / 6, y / 6) - 0.5) * 0.5; if (d < 0.92 && at(X1, y) !== WATER && at(X1, y) < 9 && (room != null || (rd[(y | 0) * w + (X1 | 0)] > 8 && rm[(y | 0) * w + (X1 | 0)] > 2 && dry(X1, y)))) things.push({ x: X1, y: y + 3, p: tufts[(rnd() * 3) | 0], s: rnd(), t: 1, room }); } };
+  rooms.forEach((r, i) => { if (r.k === 'wild') patch(r.x, r.y + 2, 23, i); });
+  for (let k = 0; k < h / 70; k++) patch(rnd() * w, rnd() * h, 9 + rnd() * 9);
+  rooms.forEach((r) => { if (!['wild', 'trainer', 'elite'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
+  things.sort((a, z) => a.y - z.y);
+
+  yield;
+  // Pokémon of this place in the meadows, and water Pokémon in the water
+  const pool = [...new Set(frFloor(run).pool.map((r) => r[0]))].map((p) => [rnd(), p]).sort((a, z) => a[0] - z[0]).map((x) => x[1]), swim = pool.filter((p) => MON.get(p).types.includes(11)), walk = pool.filter((p) => !swim.includes(p)), wild = [];
+  for (let t = 0; t < 900 && wild.length < h / 58; t++) {
+    const x = 12 + rnd() * (w - 24), y = 24 + rnd() * (h - 40), wet = at(x, y) === WATER && at(x - 7, y) === WATER && at(x + 7, y) === WATER && !L.lava, list = wet ? swim : walk;
+    if (!list.length || (!wet && (!dry(x, y) || !dry(x - 8, y) || !dry(x + 8, y) || !dry(x, y - 6) || at(x, y + 5) === CLIFF)) || rd[(y | 0) * w + (x | 0)] < (wet ? 11 : 15) || rm[(y | 0) * w + (x | 0)] < 8 || wild.some((c) => Math.hypot(c.x - x, c.y - y) < 40) || things.some((o) => !o.t && Math.abs(o.x - x) < 15 && o.y > y - 5 && o.y < y + 26)) continue;
+    const pid = list.map((o) => [wild.filter((c) => c.pid === o).length + rnd(), o]).sort((a, z) => a[0] - z[0])[0][1];
+    wild.push({ x, y, hx: x, hy: y, pid, wet, face: rnd() > 0.5 ? 1 : -1, next: rnd() * 4000, s: rnd() });
+  }
+  // what covers the land you have not seen
+  const puffs = [];
+  for (let y = -150; y < h + 150; y += 9) for (let x = -6; x < w + 12; x += 12) puffs.push({ x: x + (rnd() - 0.5) * 8 + ((y / 9) | 0) % 2 * 6, y: y + (rnd() - 0.5) * 5, k: (rnd() * 6) | 0, s: rnd() * 6.3, a: 1, to: 1, low: n3(x / 34 + 90, y / 24 + 200) < 0.46, fold: n1(x / 21 + 90, y / 15 + 200) > 0.6 && rnd() > 0.45 });
+  FRW = { key, base: [run.t0, run.floor].join(), W, w, h, y0, land, L, X, Y, cv, kind, rooms, ways, things, wild, puffs, sparks, shore, puffPics: null, places: new Map(), at, dry };
+  if (old && old.w === w) puffs.forEach((p, i) => { const o = old.puffs[i]; if (o) p.a = o.a; });
+  return FRW;
+}
+// clouds in six shapes, each as a body without detail, a lit one for the rim, and its shadow; every land has its own:
+// white, steam, purple mist, smoke
+function frPuffs(land, night) {
+  let T = { volcano: ['#3B3135', '#5A4C51', '#74666A', '#93858A'], murk: ['#3B3560', '#544C82', '#6E659E', '#968EC0'], league: ['#3A477A', '#52629C', '#6E80BA', '#A0B0E0'], snow: ['#A9C0DC', '#CFDEEF', '#EAF2FA', '#FFFFFF'], blossom: ['#D3AFC9', '#EBCFDF', '#FAEDF3', '#FFFFFF'], canyon: ['#CFA680', '#E9C9A4', '#F8E7CF', '#FFF9EC'], autumn: ['#CDB690', '#E8D6B6', '#F8EFDC', '#FFFFFF'] }[land] || ['#A6BEDC', '#CDDDEF', '#EEF5FB', '#FFFFFF'];
+  const mix = (a, b, k) => { const A = frRgb(a), B = frRgb(b); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  if (night) T = T.map((c) => mix(c, '#2C3A78', land === 'league' || land === 'murk' ? 0.25 : 0.55));
+  const rnd = frMul32(77), W1 = 44, H1 = 34;
+  return Array.from({ length: 6 }, (_, k) => {
+    const z = 0.82 + k * 0.075, balls = [[22, 20, 11 * z], [22 - 10 * z, 23, (6.5 + rnd() * 2) * z], [22 + 10 * z, 23, (6.5 + rnd() * 2) * z], [22 - (3 + rnd() * 3) * z, 14, 7 * z], [22 + (4 + rnd() * 2) * z, 15, (6 + rnd() * 2) * z]];
+    const paint = (tone) => { const cv = frCanvas(W1, H1), g = cv.getContext('2d'); for (let y = 0; y < H1; y++) for (let x = 0; x < W1; x++) { let best = -9, lit = 0; for (const [bx, by, r] of balls) { const a = (x + 0.5 - bx) / r, b = (y + 0.5 - by) / r, q = a * a + b * b; if (q > 1) continue; const h = Math.sqrt(1 - q) * r; if (h > best) { best = h; lit = -b * 0.85 - a * 0.3; } } if (best < -8) continue; g.fillStyle = tone(lit + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.24, y); g.fillRect(x, y, 1, 1); } return cv; };
+    return { body: paint(() => T[2]), low: paint(() => mix(T[2], T[1], 0.3)), rim: paint((v) => (v > 0.5 ? T[3] : v > -0.3 ? T[2] : v > -0.72 ? T[1] : T[0])), fold: paint((v) => (v > 0.36 ? T[3] : v > 0.05 ? mix(T[3], T[2], 0.55) : v > -0.3 ? T[2] : v > -0.62 ? mix(T[2], T[1], 0.3) : mix(T[2], T[1], 0.62))), dark: paint(() => '#0E1630') };
+  });
+}
+
+/* ---- everything that moves ---- */
+let FR_ICONS = null; // the sheet with a small icon of every Pokémon (tools/build_icons.py), 40 x 30 each, 32 in a row
+function frIcons(then) {
+  if (!FR_ICONS) { FR_ICONS = new Image(); FR_ICONS.src = vq('img/mons.webp'); }
+  if (FR_ICONS.complete && FR_ICONS.naturalWidth) return FR_ICONS;
+  if (then) FR_ICONS.addEventListener('load', then, { once: true });
+  return null;
+}
+const frIsDark = () => { const s = document.documentElement.dataset.theme; return s ? s === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
+// a round light, brightest in the middle, in steps like everything else here
+const FR_GLOWS = new Map();
+function frLampGlow(r, c) {
+  const key = r + c;
+  if (!FR_GLOWS.has(key)) { const cv = frCanvas(r * 2, r * 2), g = cv.getContext('2d'), [R, G2, B] = frRgb(c); for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x + 0.5 - r, (y + 0.5 - r) * 1.15) / r, k = Math.floor((1 - d) * 5 + FR_BAYER[(x & 3) + ((y & 3) << 2)] * 0.8) / 5; if (k > 0) { g.fillStyle = `rgba(${R},${G2},${B},${(k * 0.62).toFixed(2)})`; g.fillRect(x, y, 1, 1); } } FR_GLOWS.set(key, cv); }
+  return FR_GLOWS.get(key);
+}
+// Draws the world of a floor into a canvas and keeps it moving for as long as the canvas is on the page.
+// o: top (where the picture starts in the world, in its pixels), h, node(i) -> { k, shown, done, open, shut, next }, at, pid
+function frLive(v, run, el, W, o) {
+  const g = el.getContext('2d'), calm = !motionOK(), L = W.L, t = TCOL[o.t] ? o.t : 0, N = W.rooms, sc = v.sc;
+  const M = run.map.mood, sky = M.sky, [lc, ls, lamps] = run.sign === 'blood' ? ['#8E1220', 0.42, 0.9] : frIsDark() && FR_HOURS[M.hour][2] < 0.6 ? FR_HOURS.night : FR_HOURS[M.hour];
+  W.puffPics = frPuffs(W.land, lamps >= 0.6);
+  const clear = run.sign === 'sight', me = { x: N[o.at].x, y: N[o.at].y + 8, face: 1, hop: 0, pid: o.pid }, S = { me, el, raf: 0, last: -1e9, a: 0, b: 0, busy: 0, now: 0 };
+  // the clouds: away from every room you have been in, and just off the ones next door
+  const seen = N.map((r, i) => [r, o.node(i)]).filter(([, n]) => n.shown), trail = W.ways.filter((w) => o.node(w.i).shown && o.node(w.j).shown && (o.node(w.i).been || o.node(w.j).been));
+  for (const p of W.puffs) {
+    let d = 99;
+    for (const [r, n] of seen) d = Math.min(d, Math.hypot(p.x - r.x, p.y - r.y + n.tall * 0.4) - (n.been ? 62 : 26 + n.tall * 0.42));
+    for (const w of trail) for (let k = 4; k < 60; k += 7) d = Math.min(d, Math.hypot(p.x - w.P[k][0], p.y - w.P[k][1]) - 24);
+    d += Math.sin(p.s * 3) * 5;
+    p.to = clear || d < 0 ? 0 : 1;
+    p.rim = d < 17;
+    if (calm) p.a = p.to; else if (p.a !== p.to) S.busy = 1600;
+  }
+  const place = (i) => {
+    const n = o.node(i), key = `${i}.${n.k}.${n.done ? 1 : 0}${n.open ? 1 : 0}${n.shut ? 1 : 0}${lamps >= 0.6 ? 'n' : ''}`;
+    if (!W.places.has(key)) W.places.set(key, frPlaceArt(n.k, { t, seed: i + (run.t0 % 7), done: n.done, open: n.open, shut: n.shut, night: lamps >= 0.6 }, L));
+    return W.places.get(key);
+  };
+  const icon = (pid, x, y, face, wet, k = 1) => {
+    const im = frIcons(() => { S.last = -1e9; draw(performance.now()); });
+    if (!im) return;
+    const m = MON.get(pid) || MON.get(1), sx = (m.idx % 32) * 40, sy = Math.floor(m.idx / 32) * 30, hh = wet ? 24 : 30;
+    g.save(); g.translate(Math.round(x), Math.round(y)); if (face > 0) g.scale(-1, 1); if (k !== 1) g.scale(k, k);
+    g.drawImage(im, sx, sy, 40, hh, -20, -hh + 1, 40, hh); g.restore();
+  };
+  const oval = (x, y, a, b, c) => { g.fillStyle = c; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
+  const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  // the first thing that can be seen from y on
+  const from = (y) => { let a = 0, z = W.things.length; while (a < z) { const m = (a + z) >> 1; if (W.things[m].y < y) a = m + 1; else z = m; } return a; };
+
+  // what happens at a place: smoke, flames, lights, eyes
+  const effect = (f, x, y, T, i) => {
+    const [k, a, b] = f, X = x + a, Y = y + b;
+    if (k === 'smoke') for (let q = 0; q < 4; q++) { const u = (T / 2600 + q / 4) % 1; g.globalAlpha = (1 - u) * 0.75; px(X + Math.sin(u * 5 + q) * 3 + u * 5, Y - u * 22, f[3], u < 0.35 ? 2 : 3, u < 0.35 ? 2 : 3); g.globalAlpha = 1; }
+    if (k === 'flame') { const s = Math.floor(T / 110 + a) % 3; oval(X, Y, 3, 2, f[4]); px(X - 2, Y - 4 - (s === 1 ? 1 : 0), f[4], 4, 4); px(X - 1 + (s === 2 ? 1 : 0), Y - 7 - s, f[4], 2, 4); px(X - 1, Y - 2, f[3], 3, 3); px(X, Y - 4, f[3], 1, 2); px(X, Y, '#FFF6D8'); }
+    if (k === 'eyes') { const u = (T / 1000 + i * 1.7) % 5; if (u > 0.18 && !(u > 2.4 && u < 2.55)) { px(X - 5, Y, f[3], 3, 2); px(X + 3, Y, f[3], 3, 2); px(X - 3, Y + 1, '#FFFFFF'); px(X + 3, Y + 1, '#FFFFFF'); } }
+    if (k === 'glint') { const u = (T / 900 + i) % 3, q = Math.floor(T / 2700 + i), r = f[3], X1 = X + Math.sin(q * 7.3) * r, Y1 = Y + Math.cos(q * 4.1) * r * 0.6; if (u < 0.6) { const s = u < 0.15 || u > 0.45 ? 1 : 2; px(X1 - s, Y1, '#FFFFFF', s * 2 + 1); px(X1, Y1 - s, '#FFFFFF', 1, s * 2 + 1); } }
+    if (k === 'blink' && T % 1400 < 700) { px(X - 1, Y, '#FF5D5D', 2, 2); }
+    if (k === 'bulbs') { const [, , , w, h] = f, s = Math.floor(T / 220) % 3; for (let q = 0, n = 0; q < 2 * (w + h); q += 4, n++) { const X1 = q < w ? q : q < w + h ? w - 1 : q < 2 * w + h ? 2 * w + h - q : 0, Y1 = q < w ? 0 : q < w + h ? q - w : q < 2 * w + h ? h - 1 : 2 * (w + h) - q; px(X + X1, Y + Y1, n % 3 === s ? '#FFF7C2' : '#FF4FA3', 2, 2); } }
+    if (k === 'question') { const y1 = Y + Math.sin(T / 420 + i) * 2; g.fillStyle = '#1B1626'; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [0, 0]]) { g.fillStyle = dx || dy ? '#1B1626' : '#FFE08A'; for (const [qx, qy, qw, qh] of [[-3, -9, 6, 2], [-4, -8, 2, 2], [2, -8, 2, 3], [0, -5, 3, 2], [-1, -3, 2, 2], [-1, 0, 2, 2]]) g.fillRect(Math.round(X + qx + dx), Math.round(y1 + qy + dy), qw, qh); } }
+    if (k === 'beam') { const s = 2 + Math.sin(T / 300) * 1.5; g.globalAlpha = 0.5; oval(X, Y + 16, 13 + s, 4, '#FFF1C2'); g.globalAlpha = 1; for (let q = 0; q < 5; q++) { const u = (T / 1500 + q / 5) % 1; px(X - 8 + ((q * 37) % 17), Y + 10 - u * 26, '#FFFFFF'); } }
+  };
+  const bubble = (x, y, c, T) => { const b = Math.floor(T / 420) % 2; px(x - 4, y - 13 - b, '#1B1626', 9, 12); px(x - 3, y - 12 - b, '#FFFFFF', 7, 10); px(x - 1, y - 2 - b, '#1B1626', 3, 2); px(x, y - 2 - b, '#FFFFFF'); px(x - 1, y - 10 - b, c, 3, 4); px(x - 1, y - 5 - b, c, 3, 2); };
+  const arrow = (x, y, T) => { const b = Math.round(Math.sin(T / 240) * 1.6 + 1.6); for (let q = 0; q < 6; q++) px(x - 6 + q, y - 8 + q - b, '#1B1626', 13 - 2 * q, 2); px(x - 5, y - 9 - b, '#1B1626', 11); for (let q = 0; q < 4; q++) px(x - 4 + q, y - 8 + q - b, q ? '#FFD24A' : '#FFF0A8', 9 - 2 * q); };
+
+  // wild Pokémon hop about where they live
+  const roam = (T) => {
+    for (const c of W.wild) {
+      if (c.jump) { const u = (T - c.jump) / 420; if (u >= 1) c.jump = 0; }
+      if (c.go) { const u = Math.min(1, (T - c.go.t) / c.go.ms); c.x = c.go.x0 + (c.go.x1 - c.go.x0) * u; c.y = c.go.y0 + (c.go.y1 - c.go.y0) * u; if (u >= 1) { c.go = null; c.next = T + 900 + Math.random() * 4200; } continue; }
+      if (!c.next || c.next > T + 9000) c.next = T + Math.random() * 3000;
+      if (T < c.next) continue;
+      const a = Math.random() * 6.3, d = 6 + Math.random() * 12, x = c.hx + Math.cos(a) * d, y = c.hy + Math.sin(a) * d * 0.6, k = W.at(x, y), fits = c.wet ? k === 2 && W.at(x - 6, y) === 2 && W.at(x + 6, y) === 2 : W.dry(x, y) && W.dry(x - 6, y) && W.dry(x + 6, y);
+      if (Math.random() < 0.3) { c.face *= -1; c.next = T + 700 + Math.random() * 2500; } else if (fits) { c.face = x > c.x ? 1 : -1; c.go = { x0: c.x, y0: c.y, x1: x, y1: y, t: T, ms: Math.hypot(x - c.x, y - c.y) * (c.wet ? 90 : 55) + 60 }; } else c.next = T + 400;
+    }
+  };
+
+  // what drifts through the air, in the part of the picture you see
+  const bits = Array.from({ length: { snow: 60, petals: 26, leaves: 20, embers: 34, wisps: 18, pollen: 20, dust: 18, stars: 22, gulls: 4 }[L.air] }, (_, i) => [((i * 97.13) % 1000) / 1000, ((i * 61.7) % 1000) / 1000, ((i * 37.9) % 1000) / 1000]);
+  const drops = sky === 'rain' ? 70 : sky === 'blizzard' ? 60 : sky === 'ash' ? 40 : sky === 'dust' || sky === 'wind' ? 26 : sky === 'mist' ? 7 : 0, fall = Array.from({ length: drops }, (_, i) => [((i * 83.17) % 1000) / 1000, ((i * 47.3) % 1000) / 1000, ((i * 29.1) % 1000) / 1000]);
+  const storm = (T, y0, h) => {
+    const w = W.w, H = h + 40, s = T / 1000, wrap = (k, n) => ((k % n) + n) % n;
+    fall.forEach(([a, b, c], i) => {
+      if (sky === 'rain') { const y = wrap(b * H + s * (150 + c * 60), H), x = wrap(a * w - s * 34, w); g.globalAlpha = 0.6; px(x, y0 + y - 20, '#CFE4FF', 1, 5); px(x + 1, y0 + y - 23, '#CFE4FF', 1, 3); if (i % 3 === 0) { const u = (s * 2.2 + a * 7) % 1, X = ((i * 53) % w), Y = y0 + ((i * 71) % h); if (u < 0.5) { px(X - 1 - u * 5, Y, '#E6F2FF'); px(X + 1 + u * 5, Y, '#E6F2FF'); px(X, Y - 2 + u * 3, '#E6F2FF'); } } g.globalAlpha = 1; }
+      if (sky === 'blizzard') { const x = wrap(a * w - s * (60 + c * 50), w), y = wrap(b * H + s * (24 + c * 20), H); px(x, y0 + y - 20, '#FFFFFF', c > 0.5 ? 3 : 2, 1); }
+      if (sky === 'ash') { const x = wrap(a * w + Math.sin(s + i) * 6, w), y = wrap(b * H + s * (6 + c * 8), H); px(x, y0 + y - 20, c > 0.5 ? '#B8AFB2' : '#7E7478', c > 0.7 ? 2 : 1); }
+      if (sky === 'dust' || sky === 'wind') { const x = wrap(a * w + s * (70 + c * 70), w + 60) - 30; g.globalAlpha = 0.4; px(x, y0 + b * H - 20, sky === 'dust' ? '#F6DBB0' : '#FFFFFF', 9 + Math.round(c * 14)); g.globalAlpha = 1; }
+      if (sky === 'mist') { const x = wrap(a * (w + 120) + s * (3 + c * 5), w + 160) - 80; g.globalAlpha = 0.2; for (let q = -2; q < 3; q++) g.drawImage(W.puffPics[(i + q + 8) % 6].body, Math.round(x + q * 21), Math.round(y0 + b * h + (q % 2) * 5)); g.globalAlpha = 1; }
+    });
+  };
+  const weather = (T, y0, h) => {
+    const w = W.w, H = h + 30, s = T / 1000;
+    bits.forEach(([a, b, c], i) => {
+      const wrap = (k, n) => ((k % n) + n) % n;
+      if (L.air === 'snow') { const y = wrap(b * H + s * (9 + c * 13), H), x = wrap(a * w + Math.sin(s * 0.8 + i) * 5 - s * 3, w); px(x, y0 + y - 12, c > 0.6 ? '#FFFFFF' : '#EAF3FB', c > 0.6 ? 2 : 1, c > 0.6 ? 2 : 1); }
+      if (L.air === 'petals' || L.air === 'leaves') { const y = wrap(b * H + s * (7 + c * 8), H), x = wrap(a * w + Math.sin(s * 1.1 + i * 2) * 9 + s * 7, w), f = Math.floor(s * 4 + i) % 3, C = L.air === 'petals' ? ['#FFC1D8', '#FF9CC2', '#FFFFFF'] : ['#E0562B', '#F2A33A', '#B44E1D']; px(x, y0 + y - 12, C[i % 3], f ? 2 : 1, f === 1 ? 1 : 2); }
+      if (L.air === 'embers') { const y = wrap(b * H - s * (10 + c * 16), H), x = wrap(a * w + Math.sin(s * 1.6 + i) * 4, w), f = Math.sin(s * 7 + i * 2); px(x, y0 + y - 12, f > 0.3 ? '#FFE680' : f > -0.4 ? '#FF8226' : '#A83A1C', c > 0.8 ? 2 : 1, c > 0.8 ? 2 : 1); }
+      if (L.air === 'pollen') { const x = wrap(a * w + Math.sin(s * 0.5 + i) * 12, w), y = wrap(b * H - s * 2.2 + Math.cos(s * 0.7 + i) * 5, H), f = Math.sin(s * 1.7 + i * 1.3); if (lamps < 0.5 ? f > 0 : f > -0.2) px(x, y0 + y - 12, lamps >= 0.5 ? '#D9FF7A' : '#FFFBD0', lamps >= 0.5 && f > 0.5 ? 2 : 1); if (i < 3 && lamps < 0.5) { const X = wrap(a * w + s * 6 + Math.sin(s * 2 + i) * 8, w), Y = y0 + wrap(b * H + Math.sin(s * 1.4 + i * 2) * 16, H) - 12, q = Math.floor(T / 130 + i) % 2, C = ['#FFF3A0', '#8FD3FF', '#FFB0D0'][i]; px(X - (q ? 2 : 1), Y - 1, C, q ? 2 : 1, 2); px(X + 1, Y - 1, C, q ? 2 : 1, 2); px(X, Y, '#3A2A2A', 1, 2); } }
+      if (L.air === 'wisps') { const x = wrap(a * w + Math.sin(s * 0.4 + i) * 16, w), y = wrap(b * H - s * 3 + Math.cos(s * 0.6 + i * 2) * 7, H), f = Math.sin(s * 1.5 + i), C = i % 3 ? '#B9F26B' : '#C77DFF'; if (f > -0.1) { g.globalAlpha = Math.min(1, 0.35 + f); px(x - 1, y0 + y - 12, C, 3); px(x, y0 + y - 13, C, 1, 3); px(x, y0 + y - 12, '#FFFFFF'); g.globalAlpha = 1; } }
+      if (L.air === 'dust') { const x = wrap(a * w + s * (22 + c * 34), w + 40) - 20, y = b * H; g.globalAlpha = 0.5; px(x, y0 + y - 12, '#F6DBB0', 4 + Math.round(c * 7)); g.globalAlpha = 1; }
+      if (L.air === 'stars') { const f = Math.sin(s * 1.3 + i * 2.1), x = a * w, y = wrap(b * H - s * 1.5, H); if (f > 0.35) { px(x, y0 + y - 12, '#DCE7FF'); if (f > 0.85) { px(x - 1, y0 + y - 12, '#8FB4FF', 3); px(x, y0 + y - 13, '#8FB4FF', 1, 3); px(x, y0 + y - 12, '#FFFFFF'); } } }
+      if (L.air === 'gulls') { const x = wrap(a * 400 + s * (14 + c * 8), w + 160) - 60, y = y0 + b * h * 0.9 + Math.sin(s * 0.7 + i) * 6, q = Math.floor(T / 260 + i) % 3; g.globalAlpha = 0.22; px(x + 6, y + 24, '#123', 9, 2); g.globalAlpha = 1; px(x - 1, y, '#FFFFFF', 3, 2); px(x - 5, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x + 2, y - (q === 0 ? 2 : q === 1 ? 0 : -1), '#FFFFFF', 4, 1); px(x - 7, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 6, y - (q === 0 ? 3 : q === 1 ? 0 : -2), '#8A98AA', 2); px(x + 1, y + 1, '#F2A33A', 1); }
+    });
+  };
+
+  const draw = (T) => {
+    if (!el.isConnected) return;
+    S.now = T;
+    const edge = sc.getBoundingClientRect().top - el.getBoundingClientRect().top, y0 = Math.max(0, Math.floor(edge / FR_PX) - 26), y1 = Math.min(el.height, Math.ceil((edge + sc.clientHeight) / FR_PX) + 26), top = o.top, s = T / 1000;
+    if (y1 <= y0) return;
+    S.a = y0; S.b = y1;
+    g.save();
+    g.beginPath(); g.rect(0, y0, W.w, y1 - y0); g.clip();
+    g.translate(0, -top);
+    const Y0 = y0 + top, Y1 = y1 + top, h = Y1 - Y0;
+    g.fillStyle = L.ground[1]; g.fillRect(0, Y0, W.w, h);
+    g.drawImage(W.cv, 0, 0);
+    // glitter on the water and foam along its shores
+    for (const [x, y, p, l] of W.sparks) if (y > Y0 && y < Y1) { const u = Math.sin(s * 1.7 + p); if (u > 0.25) { px(x + Math.round(Math.sin(s * 0.6 + p) * 2), y, L.water[u > 0.75 ? 3 : 2], l + (u > 0.75 ? 1 : 0)); } }
+    g.fillStyle = L.water[3];
+    for (let q = 0; q < W.shore.length; q += 2) { const y = W.shore[q + 1]; if (y < Y0) continue; if (y > Y1) break; const x = W.shore[q]; if (Math.sin(x * 0.42 + y * 0.31 - s * (L.lava ? 1 : 2.1)) > 0.42) g.fillRect(x, y, 1, 1); }
+    // plants, places, people and Pokémon from back to front
+    const list = [];
+    N.forEach((r, i) => { const n = o.node(i); if (n.shown && r.y > Y0 - 20 && r.y < Y1 + 90) list.push({ y: r.y - (n.k === 'trainer' ? 0 : n.k === 'wild' ? 22 : 2), f: () => room(r, i, n, T) }); });
+    for (const c of W.wild) if (c.y > Y0 && c.y < Y1 + 34) list.push({ y: c.y, f: () => { const u = c.jump ? Math.min(1, (T - c.jump) / 420) : 0, hop = c.jump ? Math.sin(u * Math.PI) * 13 : c.go && !c.wet ? Math.abs(Math.sin(((T - c.go.t) / 150) * Math.PI * 0.5)) * 3 : Math.floor(s * 1.9 + c.s * 9) % 2; if (c.wet) { oval(c.x, c.y - 4, 13, 1, L.water[3]); oval(c.x, c.y - 4, 11, 1, L.water[1]); } else oval(c.x, c.y, 9, 2, 'rgba(16,20,44,.26)'); icon(c.pid, c.x, c.y - (c.wet ? 4 : 0) - hop, c.face, c.wet); if (c.jump) { px(c.x - 1, c.y - 40 - hop * 0.3, '#1B1626', 4, 9); px(c.x, c.y - 39 - hop * 0.3, '#FFD24A', 2, 4); px(c.x, c.y - 34 - hop * 0.3, '#FFD24A', 2, 2); } } });
+    list.push({ y: me.y, f: () => { oval(me.x, me.y, 10, 2, 'rgba(16,20,44,.3)'); icon(me.pid, me.x, me.y - me.hop - (me.walk ? 0 : Math.floor(s * 2.1) % 2), me.face); } });
+    list.sort((a, z) => a.y - z.y);
+    let q = 0;
+    for (let k = from(Y0 - 4); k < W.things.length; k++) {
+      const c = W.things[k];
+      if (c.y > Y1 + 36) break;
+      while (q < list.length && list[q].y <= c.y) list[q++].f();
+      if (c.room != null) { const n = o.node(c.room); if (n.done && c.s > 0.35) continue; }
+      // a gust runs over the land; grass also bends around you and rustles where something hides
+      let bend = Math.sin(s * 1.5 - c.x * 0.045 - c.y * 0.028 + c.s) > (c.t ? 0.1 : 0.45) ? 1 : 0;
+      if (c.t && Math.abs(c.x - me.x) < 9 && Math.abs(c.y - me.y) < 7) bend = Math.floor(T / 120 + c.s * 4) % 2;
+      if (c.t && c.room != null && !o.node(c.room).done && o.node(c.room).shown) { const r = N[c.room], u = (s + c.room * 1.3) % 3.4; if (u < 0.7 && Math.hypot(c.x - r.x - Math.sin(c.room) * 9, c.y - r.y - 3) < 9) { bend = Math.floor(T / 70) % 2; } }
+      const im = c.p[calm ? 0 : bend];
+      g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1));
+    }
+    while (q < list.length) list[q++].f();
+    // shadows of clouds pass over the land by day
+    if (lamps < 0.5 && !calm && sky !== 'rain') for (let k = 0; k < 3; k++) { const y = Y0 + ((k * 0.37 + 0.1) % 1) * h, x = ((s * 5 + k * 137) % (W.w + 160)) - 80; g.globalAlpha = 0.1; oval(x, y, 44, 13, '#101C3C'); oval(x + 22, y + 9, 34, 11, '#101C3C'); g.globalAlpha = 1; }
+    if (!calm) { weather(T, Y0, h); if (drops) storm(T, Y0, h); }
+    // clouds
+    const step = S.busy ? Math.min(0.12, (T - (S.pt || T)) / 700) : 1;
+    S.pt = T;
+    const cloud = [];
+    for (const p of W.puffs) {
+      if (p.a !== p.to) p.a = p.to > p.a ? Math.min(p.to, p.a + step) : Math.max(p.to, p.a - step * (0.55 + (p.s % 1) * 0.9));
+      if (p.a <= 0 || p.y < Y0 - 20 || p.y > Y1 + 20) continue;
+      const k = p.a, x = Math.round(p.x - 22 + Math.sin(s * 0.35 + p.s) * 2.4 + (1 - k) * (p.s > 3.14 ? 18 : -18)), y = Math.round(p.y - 18 + Math.cos(s * 0.28 + p.s * 2) * 1.6 - (1 - k) * 8);
+      cloud.push([p, x, y]);
+      if (p.rim) { g.globalAlpha = 0.09 * k; g.drawImage(W.puffPics[p.k].dark, x + 3, y + 13); }
+    }
+    for (const [p, x, y] of cloud) { if (p.a < 1) g.globalAlpha = p.a; else g.globalAlpha = 1; const P = W.puffPics[p.k]; g.drawImage(p.rim || p.a < 1 ? P.rim : p.low ? P.low : P.body, x, y); }
+    for (const [p, x, y] of cloud) if (p.fold && !p.rim && p.a === 1) g.drawImage(W.puffPics[p.k].fold, x, y - 3);
+    g.globalAlpha = 1;
+    // the light of the day, and lamps, windows and fire at night
+    if (['rain', 'blizzard', 'ash'].includes(sky)) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.3; g.fillStyle = sky === 'ash' ? '#8A7F80' : '#7F93B8'; g.fillRect(0, Y0, W.w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (ls) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = ls; g.fillStyle = lc; g.fillRect(0, Y0, W.w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (lamps || L.lava) {
+      g.globalCompositeOperation = 'lighter';
+      const lit = (x, y, r, c, k) => { if (y < Y0 - r || y > Y1 + r) return; g.globalAlpha = Math.min(1, k); g.drawImage(frLampGlow(r, c), Math.round(x - r), Math.round(y - r)); };
+      if (L.lava) for (let q = 0; q < W.sparks.length; q += 3) { const [x, y, p] = W.sparks[q]; lit(x, y, 20, '#FF5A1E', 0.2 + lamps * 0.12 + Math.sin(s * 1.3 + p) * 0.05); }
+      if (lamps) {
+        N.forEach((r, i) => { const n = o.node(i); if (!n.shown) return; if (n.k === 'wild' || n.k === 'trainer' || n.k === 'elite' || n.k === 'start') return; const A = place(i); for (const [x, y, rad, c] of A.lights) lit(r.x + x, r.y - 2 + y, Math.round(rad), c, lamps * (n.done ? 0.2 : i === o.at ? 0.28 : 0.46) * (0.92 + Math.sin(s * 5 + i + x) * 0.05)); });
+        lit(me.x, me.y - 10, 34, '#FFD9A0', lamps * 0.4);
+        if (o.foes) o.foes.forEach(([x, y]) => lit(x, y - 12, 24, '#FFE3C0', lamps * 0.4));
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+    }
+    // where you can go next
+    if (S.busy < 500) N.forEach((r, i) => { const n = o.node(i); if (!n.shown || !n.next || me.walk || r.y < Y0 - 20 || r.y > Y1 + 90) return; if (n.k === 'trainer') bubble(r.x, r.y - 21, '#E5484D', T + i * 90); else arrow(r.x, r.y - n.tall, T + i * 130); });
+    g.restore();
+  };
+  const room = (r, i, n, T) => {
+    if (n.k === 'wild' || n.k === 'elite') return;
+    const A = place(i), x = Math.round(r.x + (n.k === 'trainer' && n.done ? 13 : 0)), y = Math.round(r.y - (n.k === 'trainer' ? 0 : 2)), bob = A.bob && !n.done && Math.floor(T / 520 + i) % 2 ? 1 : 0;
+    if (n.k === 'trainer') oval(x, y, 7, 2, 'rgba(16,20,44,.3)');
+    if (n.done && n.k !== 'start') g.globalAlpha = 1;
+    // breathing: the upper half goes down by one
+    if (bob) { g.drawImage(A.cv, 0, 0, A.w, A.h - 9, x - A.w / 2, y - A.h + 2, A.w, A.h - 9); g.drawImage(A.cv, 0, A.h - 9, A.w, 9, x - A.w / 2, y - 8, A.w, 9); } else g.drawImage(A.cv, x - A.w / 2, y - A.h + 1);
+    if (!n.done || n.k === 'boss') for (const f of A.fx) if (f[0] !== 'window') effect(f, x, y, T, i);
+  };
+
+  // about 14 pictures a second are enough for a world like this; walking and parting clouds get all of them
+  const loop = (T) => {
+    if (!el.isConnected || S.off) return;
+    S.raf = requestAnimationFrame(loop);
+    if (document.hidden) return;
+    if (S.walk) S.walk(T);
+    else if (T - S.last < (S.busy > 0 ? 30 : 70)) return;
+    const dt = Math.min(200, T - S.last);
+    S.last = T;
+    if (S.busy > 0) S.busy = Math.max(0, S.busy - dt);
+    roam(T);
+    draw(T);
+  };
+  // scrolled past what is drawn: draw at once
+  const onScroll = () => { if (!el.isConnected) return; const edge = (sc.getBoundingClientRect().top - el.getBoundingClientRect().top) / FR_PX, end = edge + sc.clientHeight / FR_PX; if (edge < S.a && S.a > 0 || end > S.b && S.b < el.height) draw(calm ? 0 : performance.now()); };
+  sc.addEventListener('scroll', onScroll, { passive: true });
+  // walks along a way: P are its points, pace 1 is a stroll. Three hops a step, dust where the feet come down.
+  S.go = (P, pace, follow) => new Promise((done) => {
+    const len = Math.abs(P[60][2] - P[0][2]) || 1, ms = Math.max(260, len * 13 * pace), hops = Math.max(2, Math.round(len / 15)), t0 = performance.now();
+    me.walk = true;
+    S.walk = (T) => {
+      const u = Math.max(0, Math.min(1, (T - t0) / ms)), k = u * 60, i = Math.min(59, Math.floor(k)), f = k - i, x = P[i][0] + (P[i + 1][0] - P[i][0]) * f, y = P[i][1] + (P[i + 1][1] - P[i][1]) * f + 8;
+      if (Math.abs(x - me.x) > 0.2) me.face = x > me.x ? 1 : -1;
+      Object.assign(me, { x, y, hop: Math.abs(Math.sin(u * Math.PI * hops)) * 6 });
+      follow(y - 8);
+      if (u >= 1) { S.walk = null; me.hop = 0; me.walk = false; done(); }
+    };
+  });
+  S.stop = () => { S.off = true; cancelAnimationFrame(S.raf); sc.removeEventListener('scroll', onScroll); };
+  S.draw = () => draw(calm ? 0 : performance.now());
+  S.start = () => { S.draw(); if (!calm) S.raf = requestAnimationFrame(loop); };
+  // a wild Pokémon under your finger jumps
+  S.poke = (x, y) => { const c = W.wild.map((q) => [Math.hypot(q.x - x, (q.y - 12 - y) * 1.1), q]).filter((q) => q[0] < 19).sort((a, z) => a[0] - z[0])[0]; if (!c || W.puffs.some((p) => p.a > 0.5 && Math.hypot(p.x - c[1].x, p.y - c[1].y + 8) < 11)) return null; c[1].jump = performance.now(); c[1].go = null; return c[1]; };
+  return S;
+}
+/* ---------------- Battle Frontier: the land seen from the ground ----------------
+   The backdrop of everything that happens outdoors, painted with the colours, plants and clouds of the map (world.js):
+   195 x 375 pixels, twice as large on the page. The horizon lies at 188. */
+const FR_AIRS = { day: ['#4FA6EA', '#CDEBFB'], dawn: ['#7C9FDC', '#FFD3BC'], gold: ['#6C9FDB', '#FFDC98'], dusk: ['#3B397F', '#F0918A'], night: ['#0A0F34', '#3C4D94'], blood: ['#24081A', '#B8383A'] };
+const FR_SCENES = new Map();
+const frSceneHour = (M, o) => (o.sign === 'blood' ? 'blood' : o.night && !['dusk', 'night'].includes(M.hour) ? 'night' : M.hour);
+const frSceneKey = (M, o) => [M.seed, M.land, frSceneHour(M, o), M.sky, o.duel, o.bare, o.pool, o.sign].join();
+const frScene = (M, o) => { const key = frSceneKey(M, o); return FR_SCENES.get(key) || frPaint('scene', key, () => frSceneGen(M, o)); };
+const frSceneAhead = (M, o, ok, wait) => { const key = frSceneKey(M, o); if (!FR_SCENES.has(key)) frAhead('scene', key, () => frSceneGen(M, o), ok, wait); };
+function* frSceneGen(M, o) {
+  const hour = frSceneHour(M, o), key = frSceneKey(M, o);
+  const L = FR_LANDS[M.land], w = 195, h = 375, H = 188, rnd = frMul32(M.seed + 11), n1 = frNoise(rnd), n2 = frNoise(rnd), cv = frCanvas(w, h), g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const mix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  const oval = (x, y, a, b, c) => { g.fillStyle = c; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
+  const late = ['dusk', 'night', 'blood'].includes(hour), grim = ['rain', 'blizzard', 'ash'].includes(M.sky), smoke = M.land === 'volcano' ? '#4A3036' : M.land === 'murk' ? '#5A4A86' : null;
+  let [top, low] = FR_AIRS[hour];
+  if (smoke) { top = mix(top, smoke, 0.62); low = mix(low, M.land === 'volcano' ? '#E0683A' : '#A78CD0', 0.5); }
+  if (grim) { top = mix(top, late ? '#1A2036' : '#7788A6', 0.6); low = mix(low, late ? '#3A4668' : '#C3CEDD', 0.55); }
+  // the sky in bands that melt into each other
+  const air = Array.from({ length: 9 }, (_, i) => mix(top, low, i / 8));
+  for (let y = 0; y < H + 8; y++) { if (y % 12 === 0) yield; for (let x = 0; x < w; x++) px(x, y, air[Math.max(0, Math.min(8, Math.floor((y / H) ** 1.15 * 8 + FR_BAYER[(x & 3) + ((y & 3) << 2)])))]); }
+  if (late && !grim) for (let k = 0; k < 60; k++) { const x = rnd() * w, y = rnd() * 120, c = mix('#FFFFFF', top, rnd() * 0.5); px(x, y, c); if (k % 9 === 0) { px(x - 1, y, mix(c, top, 0.5), 3); px(x, y - 1, mix(c, top, 0.5), 1, 3); px(x, y, '#FFFFFF'); } }
+  // sun or moon
+  const sx = 128 + rnd() * 40, sy = hour === 'day' ? 80 + rnd() * 14 : hour === 'night' ? 82 : 112 + rnd() * 24;
+  if (!grim) {
+    if (hour === 'blood') { oval(sx, 66, 23, 23, '#F2684E'); oval(sx - 7, 60, 4, 4, '#D64E3E'); oval(sx + 8, 73, 6, 5, '#D64E3E'); } else if (hour === 'night') { oval(sx, sy, 15, 15, '#FFF6D8'); oval(sx + 6, sy - 3, 13, 13, air[2]); } else { g.globalAlpha = 0.28; oval(sx, sy, 26, 26, '#FFFFFF'); g.globalAlpha = 0.4; oval(sx, sy, 20, 20, '#FFF6D0'); g.globalAlpha = 1; oval(sx, sy, 14, 14, hour === 'dusk' ? '#FFD0A0' : '#FFF9E0'); }
+  }
+  if (o.sign === 'stars') for (let k = 0; k < 6; k++) { const x = 20 + rnd() * 160, y = 14 + rnd() * 90; for (let q = 0; q < 13; q++) px(x - q * 1.6, y + q, mix('#FFFFFF', top, q / 14), 2); }
+  // clouds, tinted by the hour
+  const P = frPuffs(M.land, late), puff = (x, y, n, a) => { g.globalAlpha = a; for (let q = 0; q < n; q++) { const u = q / (n - 1 || 1); g.drawImage(P[(q * 5 + n) % 6].rim, Math.round(x - 22 + (u - 0.5) * n * 15), Math.round(y - 18 - Math.sin(u * Math.PI) * 9)); } g.globalAlpha = 1; };
+  if (grim) for (let k = 0; k < 9; k++) puff(k * 26 - 6, 26 + (k % 3) * 11 + rnd() * 6, 4, 0.92); else { puff(30 + rnd() * 30, 84 + rnd() * 20, 4, 0.95); puff(140 + rnd() * 40, 104 + rnd() * 16, 3, 0.85); if (rnd() > 0.4) puff(rnd() * 190, 138, 3, 0.7); }
+  yield;
+  // far away: mountains, table hills or the sea
+  const ridge = (base, tall, f, c, cap, flat) => { for (let x = 0; x < w; x++) { let t = n1(x * f + base, base * 0.1) * tall; if (flat) t = Math.round(t / flat) * flat; const y = Math.round(base - t); px(x, y, c, 1, H + 12 - y); px(x, y, mix(c, '#FFFFFF', 0.22)); if (cap && t > tall * 0.44) { const d = Math.round((t - tall * 0.4) * 0.7 + n2(x / 3, 4) * 4); px(x, y, cap, 1, d); } else if (x % 5 === 0 && t > 8) px(x, y + 3, mix(c, '#000000', 0.12), 1, 4 + (x % 3) * 2); } };
+  const haze = low;
+  if (M.land === 'coast') {
+    for (let y = 168; y < H + 8; y++) for (let x = 0; x < w; x++) px(x, y, y === 168 ? mix(L.water[2], haze, 0.35) : L.water[(y - 168) / 26 + FR_BAYER[(x & 3) + ((y & 3) << 2)] * 0.5 > 0.62 ? 2 : 1]);
+    for (let k = 0; k < 70; k++) px(rnd() * w, 170 + rnd() * 24, L.water[3], 2 + rnd() * 4);
+    for (const x of [28 + rnd() * 20, 150 + rnd() * 24]) { oval(x, 168, 17, 7, mix(L.tree[1], haze, 0.4)); px(x - 22, 168, mix(L.ground[1], haze, 0.3), 44, 3); }
+  } else {
+    ridge(186, M.land === 'snow' ? 92 : M.land === 'canyon' ? 62 : 52, M.land === 'canyon' ? 0.05 : 0.06, mix(M.land === 'canyon' ? L.ground[0] : M.land === 'volcano' ? '#3A262C' : L.tree[1], haze, 0.62), M.land === 'snow' || (M.high > 0.6 && !['volcano', 'murk', 'canyon'].includes(M.land)) ? mix('#FFFFFF', haze, 0.22) : null, M.land === 'canyon' ? 11 : 0);
+    if (M.land === 'volcano') { const cx = 52 + rnd() * 90; for (let y = 0; y < 74; y++) { const a = 7 + y * 0.86 + (y > 40 ? (y - 40) * 0.5 : 0); px(cx - a, 116 + y, '#33222A', a * 2); px(cx - a, 116 + y, '#4A333B', a * 0.7); } px(cx - 7, 115, '#FF8226', 14, 3); for (let y = 0; y < 50; y++) px(cx - 1 + Math.sin(y / 6) * 3 + y * 0.08, 118 + y, y % 7 ? '#DB3F15' : '#FFB04A', 2); for (let q = 0; q < 5; q++) { g.globalAlpha = 0.85 - q * 0.14; g.drawImage(P[q].rim, Math.round(cx - 22 + q * 9), Math.round(92 - q * 13)); } g.globalAlpha = 1; }
+    ridge(193, 30, 0.045, mix(M.land === 'canyon' ? L.ground[1] : L.tree[2], haze, 0.36), null, M.land === 'canyon' ? 7 : 0);
+  }
+  // the ground: bands of grass that get wider towards you
+  for (let y = H + 6; y < h; y++) { if (y % 8 === 0) yield; const u = (y - H - 6) / (h - H - 6), wave = Math.sin(Math.sqrt(u) * 21) * 0.12; for (let x = 0; x < w; x++) { const v = 0.74 - u * 0.42 + wave + (n1(x / (9 + u * 24), y / (3 + u * 15)) - 0.5) * 0.52 + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.14; px(x, y, L.ground[v > 0.72 ? 3 : v > 0.42 ? 2 : v > 0.2 ? 1 : 0]); } }
+  if (M.land === 'coast') { for (let x = 0; x < w; x++) { const y = H + 5 + Math.sin(x / 11) * 2; px(x, y - 3, L.water[2], 1, 3); px(x, y, '#FFFFFF', 1, 2); px(x, y + 2, mix(L.ground[0], '#6B4A2A', 0.25), 1, 1); } }
+  // plants: a wall of them in the distance, single ones to the sides
+  const tree = (k, x, y, z = 1) => { const im = frPlant(k, L, rnd)[0], a = Math.round(im.width * z), b = Math.round(im.height * z); g.drawImage(im, Math.round(x - a / 2), Math.round(y - b + 1), a, b); };
+  const kinds = L.trees, any = () => kinds[(rnd() * kinds.length) | 0];
+  if (M.land !== 'coast') for (let x = -4; x < w + 8; x += M.land === 'canyon' || M.land === 'volcano' ? 17 + rnd() * 12 : 12 + rnd() * 6) { yield; g.globalAlpha = 0.2; oval(x + 2, H + 12, 9, 2, '#0E1630'); g.globalAlpha = 1; tree(any(), x, H + 9 + rnd() * 5); }
+  for (const [x, y] of [[4 + rnd() * 12, H + 34], [w - 6 - rnd() * 10, H + 27], [22 + rnd() * 14, H + 20], [w - 26 - rnd() * 16, H + 17]]) { g.globalAlpha = 0.22; oval(x + 3, y, 12, 3, '#0E1630'); g.globalAlpha = 1; tree(any(), x, y); }
+  yield;
+  // little things in the grass, larger the nearer they are
+  const tufts = frTuft(L, rnd);
+  for (let k = 0; k < 74; k++) { const u = rnd() ** 0.8, y = H + 26 + u * (h - H - 30), x = rnd() * w, c = L.bloom[(n2(x / 24, y / 24) * 3) | 0]; if (n1(x / 19 + 30, y / 15) > 0.55) { px(x, y - 1, frHex6(c), 2, 1); px(x - 1, y, frHex6(c), 4, 2); px(x, y + 2, frHex6(c), 2, 1); px(x, y, '#FFF3B0', 2, 2); } else { px(x - 2, y - 2, L.ground[0], 1, 2); px(x, y - 1, L.ground[0], 1, 2); px(x + 2, y - 2, L.ground[0], 1, 2); } }
+  if (o.sign === 'drought') { g.globalAlpha = 0.4; px(0, H + 6, '#D9A441', w, h); g.globalAlpha = 1; }
+  if (o.duel) for (const [x, y, a, b] of [[137, 212, 54, 10], [49, 287, 64, 14]]) {
+    g.globalAlpha = 0.22; oval(x + 2, y + 3, a + 2, b + 1, '#0E1630'); g.globalAlpha = 1;
+    oval(x, y, a, b, L.road[0]); oval(x, y - 1, a - 1, b - 1, L.road[1]); oval(x, y - 1, a - 4, b - 2, L.road[2]); oval(x - a * 0.12, y - 2, a * 0.66, b * 0.55, L.road[3]);
+    for (let k = 0; k < 22; k++) { const q = rnd() * 6.3; px(x + Math.cos(q) * a * rnd() * 0.85, y - 1 + Math.sin(q) * b * rnd() * 0.75, L.road[1], 2, 1); }
+    for (const q of [2.6, 2.95, 3.4, 5.9, 6.2, 0.35, 0.8]) g.drawImage(tufts[0], Math.round(x + Math.cos(q) * a - 5), Math.round(y + Math.sin(q) * b - 7));
+  }
+  if (o.pool) {
+    const cx = 98, cy = 330, a = 97, b = 46, W = ['#2F7FB8', '#4BA3D3', '#79C8E8', '#C9F1FB'], T = ['#4B5262', '#6E7787', '#959EAD', '#C2C9D4'];
+    for (let y = -b; y <= b; y++) { const s = Math.round(a * Math.sqrt(1 - (y / (b + 0.5)) ** 2)); for (let x = -s; x <= s; x++) { const q = (x / (a - 9)) ** 2 + (y / (b - 8)) ** 2, d = FR_BAYER[((cx + x) & 3) + (((cy + y) & 3) << 2)] - 0.5; px(cx + x, cy + y, q > 1 ? T[y < -b * 0.3 ? 1 : 2] : q > 0.93 ? W[0] : W[n1((cx + x) / 26, y / 7) + d * 0.3 - y / 190 > 0.56 ? 2 : 1]); } }
+    for (let k = 0; k < 26; k++) { const q = rnd() * 6.3, u = rnd() * 0.75; px(cx + Math.cos(q) * a * u, cy + Math.sin(q) * b * u, W[3], 4 + rnd() * 9); }
+    // stones around it, the near ones last
+    const ring = Array.from({ length: 30 }, (_, k) => (k / 30) * 6.283).sort((p, q) => Math.sin(p) - Math.sin(q));
+    for (const q of ring) { const x = cx + Math.cos(q) * (a - 3), y = cy + Math.sin(q) * (b - 2), r = 7 + rnd() * 6, t = r * (0.6 + rnd() * 0.25); oval(x, y + 2, r + 1, Math.round(t), '#2B3040'); for (let v = -Math.round(t); v <= t; v++) { const s = Math.round(r * Math.sqrt(1 - (v / (t + 0.5)) ** 2)); for (let u = -s; u <= s; u++) { const l = -v / t * 0.6 - u / r * 0.4 + (FR_BAYER[((x + u + 40) & 3) + (((y + v) & 3) << 2)] - 0.5) * 0.4; px(x + u, y + v, l > 0.5 ? T[3] : l > -0.05 ? T[2] : T[1]); } } }
+  }
+  if (!o.bare) for (const [x, y, z] of [[-6, h + 6, 3], [18, h + 10, 3], [w - 34, h + 9, 3], [w - 14, h + 4, 4], [w - 58, h + 14, 3]]) g.drawImage(tufts[0], x, y - 11 * z, 11 * z, 11 * z);
+  // the light, and what falls from the sky
+  const [lc, ls] = hour === 'blood' ? ['#8E1220', 0.42] : FR_HOURS[hour];
+  g.globalCompositeOperation = 'multiply';
+  if (ls) for (let y = 0; y < h; y++) { g.globalAlpha = ls * (0.35 + 0.58 * Math.max(0, Math.min(1, (y - 90) / 90))); px(0, y, lc, w); }
+  if (grim) { g.globalAlpha = 0.24; px(0, 0, M.sky === 'ash' ? '#8A7F80' : '#7F93B8', w, h); }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  if (M.sky === 'rain') { g.globalAlpha = 0.55; for (let k = 0; k < 120; k++) { const x = rnd() * w, y = rnd() * h; px(x, y, '#CFE4FF', 1, 5); px(x + 1, y - 4, '#CFE4FF', 1, 4); } }
+  if (M.land === 'snow' || M.sky === 'blizzard') for (let k = 0; k < (M.sky ? 170 : 70); k++) px(rnd() * w, rnd() * h, '#FFFFFF', M.sky ? 3 : rnd() > 0.6 ? 2 : 1, M.sky ? 1 : rnd() > 0.6 ? 2 : 1);
+  if (M.land === 'blossom') for (let k = 0; k < 40; k++) px(rnd() * w, rnd() * h, ['#FFC1D8', '#FF9CC2', '#FFFFFF'][k % 3], 2, 1 + (k % 2));
+  if (M.land === 'autumn') for (let k = 0; k < 24; k++) px(rnd() * w, 90 + rnd() * h, ['#E0562B', '#F2A33A', '#B44E1D'][k % 3], 2, 1 + (k % 2));
+  if (M.land === 'volcano') for (let k = 0; k < 44; k++) px(rnd() * w, 60 + rnd() * h, ['#FFE680', '#FF8226', '#DB3F15'][k % 3], 1 + (k % 5 === 0), 1);
+  if (M.land === 'murk' || (M.land === 'meadow' && late)) for (let k = 0; k < 18; k++) { const x = rnd() * w, y = H - 20 + rnd() * 170, c = M.land === 'murk' && k % 3 === 0 ? '#C77DFF' : '#CFFF7A'; g.globalAlpha = 0.4; px(x - 1, y - 1, c, 3, 3); g.globalAlpha = 1; px(x, y, '#FBFFE0'); }
+  g.globalAlpha = 1;
+  // mist lies in long bands over the ground and thins out upwards
+  if (M.sky === 'mist' || o.sign === 'fog') {
+    const thick = o.sign === 'fog' ? 0.3 : 0, c = late ? '#8C9AC8' : '#FFFFFF';
+    for (let y = 70; y < h; y++) {
+      if (y % 12 === 0) yield;
+      const near = Math.exp(-(((y - H - 14) / (thick ? 95 : 52)) ** 2));
+      for (let x = 0; x < w; x++) { const v = (n2(x / 34, y / 7 + 60) * 0.75 + n1(x / 12, y / 4) * 0.25 + thick) * near + (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.09; if (v > 0.3) { g.globalAlpha = v > 0.52 ? 0.66 : v > 0.41 ? 0.46 : 0.24; px(x, y, c); } }
+    }
+    g.globalAlpha = 1;
+  }
+  yield;
+  const url = cv.toDataURL();
+  if (FR_SCENES.size > 7) FR_SCENES.delete(FR_SCENES.keys().next().value);
+  FR_SCENES.set(key, url);
+  return url;
+}
 /* ---------------- Battle Frontier: the places ----------------
    Every room of a run is a place that fills the page. The backdrops are drawn here (390 x 750, kept at the bottom edge);
-   what stands in them is placed in the same units with --u in frontier.css. The sky follows the climb: morning on the
-   first floor, night at the League, and an omen can be seen in it. */
+   what stands in them is placed in the same units with --u in frontier.css. Under the open sky you see the land of the
+   floor, at its hour and in its weather. */
 const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 750" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
-// top and bottom of the sky, far hills, hedge, near and far grass; one row for each floor
-const FR_DAY = [
-  ['#A8D8FA', '#FFF0CE', '#B7D9C6', '#6FAE7C', '#B5DC86', '#7FBF63'],
-  ['#8FCBF7', '#E4F4FF', '#A9D3C6', '#5FA573', '#A9D97C', '#72B85B'],
-  ['#74BDF4', '#DCF0FF', '#9CCBC4', '#549A6B', '#A0D474', '#69B055'],
-  ['#66B4F1', '#D6EDFF', '#93C1BF', '#4E9164', '#A6D06C', '#6FAA4E'],
-  ['#74B7E8', '#FBEFCB', '#A7BFAE', '#5B8F5B', '#B9CF6B', '#83A54A'],
-  ['#8CB4DA', '#FFDFA6', '#B9B59B', '#728B53', '#CDC768', '#98994A'],
-  ['#7F8FC4', '#FFBC8A', '#B0929A', '#6B6F5B', '#C9A25F', '#8C7845'],
-  ['#4C4F94', '#F0958A', '#7B6891', '#4B4C64', '#7C7F66', '#4F5B52'],
-  ['#0E1540', '#4A5594', '#38427A', '#222B54', '#41557A', '#283A5C'],
-];
-const frLate = (run) => run.floor >= 7 || run.sign === 'blood';
-// open country; duel: two places to stand, like in a battle
+// how the floor looks: its land, hour and sky; before a run it is a sunny meadow
+const frMoodNow = (run) => (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 };
+const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 'night'].includes(frMoodNow(run).hour);
+// open country, painted like the map (scene.js); duel: two places to stand, like in a battle
+const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
-  const f = Math.min(8, run ? run.floor : 1), s = run ? run.sign : '', blood = s === 'blood', D = blood ? ['#2B0A1E', '#B8383A', '#5A2338', '#37182C', '#6A4A45', '#3E2A33'] : FR_DAY[f], late = f >= 7 || blood, x = (f * 67) % 120;
-  const star = (n, a) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 53 + 17) % 250}" r="${i % 4 ? 1.1 : 1.8}" opacity="${a * (0.5 + ((i * 7) % 5) / 10)}"/>`).join('');
-  const cloud = (cx, cy, k, a) => `<g transform="translate(${cx} ${cy}) scale(${k})" fill="#fff" opacity="${a}"><circle cx="-30" cy="4" r="17"/><circle cx="-6" cy="-9" r="25"/><circle cx="22" cy="-1" r="20"/><rect x="-47" y="3" width="90" height="18" rx="9"/></g>`;
-  const blade = (px, py, k, c) => `<path transform="translate(${px} ${py}) scale(${k})" d="M-30 0C-34-22-38-34-46-46-34-40-26-28-22-14-22-34-20-48-12-64-6-46-4-30-4-14 0-32 6-46 18-58 14-40 12-26 12-12 18-26 26-36 40-42 32-30 28-16 27 0z" fill="${c}"/>`;
-  return frBg(`<defs>${frGrad('frsky', [[0, D[0]], [1, D[1]]])}${frGrad('frgnd', [[0, D[4]], [1, D[5]]])}${frRad('frsun', [[0, '#fff', 0.95], [0.35, '#fff', 0.5], [1, '#fff', 0]])}</defs>
-    <rect width="390" height="400" fill="url(#frsky)"/>
-    ${late ? `<g fill="#fff">${star(34, 0.9)}</g>` : ''}
-    ${blood ? '<circle cx="292" cy="132" r="46" fill="#F2684E"/><circle cx="278" cy="122" r="9" fill="#D64E3E"/><circle cx="306" cy="146" r="12" fill="#D64E3E"/>' : f >= 7 ? '<path d="M300 84a34 34 0 1034 47 30 30 0 01-34-47z" fill="#FFF6D8"/>' : `<circle cx="${312 - f * 4}" cy="${92 + f * 30}" r="86" fill="url(#frsun)"/>`}
-    ${s === 'stars' ? `<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M84 92l-34 20M208 62l-46 27M150 168l-30 18M340 200l-38 22"/></g>` : ''}
-    ${late ? '' : cloud(96 + x, 214, 0.86, 0.85) + cloud(352 - x / 3, 158, 0.56, 0.7)}
-    <path d="M0 ${322 - x / 4}C60 ${262 + x / 5} 118 292 176 276S296 ${238 + x / 4} 390 300V420H0z" fill="${D[2]}"/>
-    <path d="M0 352c14-22 38-24 52-8 12-24 44-26 58-4 14-20 40-18 50 4 16-26 52-24 64 0 12-18 36-18 48 0 14-24 46-24 60-2 14-18 40-16 58 4v62H0z" fill="${D[3]}"/>
-    <rect y="376" width="390" height="374" fill="url(#frgnd)"/>
-    <g fill="#fff" opacity=".1"><rect y="392" width="390" height="13"/><rect y="424" width="390" height="21"/><rect y="474" width="390" height="33"/><rect y="548" width="390" height="50"/><rect y="654" width="390" height="70"/></g>
-    ${s === 'drought' ? '<rect y="376" width="390" height="374" fill="#D9A441" opacity=".45"/>' : ''}
-    ${o.duel ? `<g fill="${D[4]}" stroke="${D[3]}" stroke-opacity=".35" stroke-width="3"><ellipse cx="274" cy="424" rx="108" ry="21"/><ellipse cx="98" cy="574" rx="128" ry="27"/></g>` : ''}
-    ${o.bare ? '' : blade(-2, 758, 1.5, D[3]) + blade(392, 762, 1.7, D[3]) + blade(330, 764, 1, D[3])}
-    ${s === 'fog' ? '<g fill="url(#frsun)"><ellipse cx="60" cy="320" rx="330" ry="120"/><ellipse cx="340" cy="400" rx="340" ry="130"/><ellipse cx="90" cy="520" rx="380" ry="150"/></g><rect width="390" height="750" fill="#fff" opacity=".22"/>' : ''}`);
+  return frBg(`<image href="${frScene(frMoodNow(run), frFieldO(run, o))}" width="390" height="750" style="image-rendering:pixelated"/>`);
 }
 // a Gym: the court of the Leader's type under the lights
 function frArena(ty) {
@@ -7192,8 +7916,8 @@ const frHeaven = () => frBg(`<defs>${frRad('frsol', [[0, '#fff'], [0.45, '#FFF2C
 // a night sky for what is older than the floor
 const frDusk = (extra = '') => frBg(`<defs>${frGrad('frdusk', [[0, '#0C0F2E'], [0.7, '#4B3F8A'], [1, '#8A6BB0']])}${frRad('frhalo', [[0, '#B9A6FF', 0.8], [1, '#B9A6FF', 0]])}</defs><rect width="390" height="560" fill="url(#frdusk)"/><g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 61 + 23) % 330}" r="${i % 5 ? 1 : 1.8}" opacity=".7"/>`).join('')}</g>
     <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/>${extra}`);
-// a pool between the rocks, in front of open country
-const frPool = (run) => frField(run, { bare: 1 }).replace('</svg>', '<path d="M-10 700C-20 600 70 560 200 560s214 40 204 140-90 60-204 60-194-10-200-60z" fill="#6E7683"/><path d="M14 690c-6-70 70-106 184-106s186 34 180 104-90 60-182 60S20 740 14 690z" fill="#6CC3E6"/><path d="M50 668c10-40 70-60 146-60s138 20 146 56c-60-30-230-34-292 4z" fill="#A9E1F5"/><g fill="#8C95A3"><ellipse cx="30" cy="612" rx="40" ry="24"/><ellipse cx="352" cy="604" rx="46" ry="26"/><ellipse cx="96" cy="580" rx="30" ry="16"/></g><g class="frsteam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M116 590c-16-26 14-40 0-70"/><path d="M200 576c-16-26 14-40 0-70"/><path d="M284 588c-16-26 14-40 0-70"/></g></svg>');
+// a hot pool between the rocks, in front of open country
+const frPool = (run) => frField(run, { bare: 1, pool: 1 });
 // an old shrine on a hill at night
 const frShrineBg = () => frDusk('<g transform="translate(150 306)"><path d="M-60 150h180v16H-60zM-46 134h152v18H-46z" fill="#8A90A6"/><path d="M-26 134V62h17v72zM69 134V62h17v72z" fill="#C23B2B"/><path d="M4 134V84h52v50z" fill="#171A2E"/><path d="M-64 66C-30 60 6 34 30 0c24 34 60 60 94 66l-8 18H-56z" fill="#3B4468"/><path d="M-64 66C-30 60 6 34 30 0c6 9 13 17 20 25C20 52-30 72-56 84z" fill="#4F5A86"/><circle cx="30" cy="108" r="9" fill="#FFD66B"/><circle cx="30" cy="108" r="24" fill="#FFD66B" opacity=".25"/></g>');
 // the Hall of Fame: gold on black
@@ -7252,17 +7976,7 @@ const FR_CROWN = frSvg('<path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill
 const FR_LOCK = frSvg('<rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/>', 20);
 const FR_BAG = frSvg('<path d="M9 6V5a3 3 0 016 0v1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12.5A6.5 6.5 0 0110.5 6h3A6.5 6.5 0 0120 12.5V19a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 19z" fill="currentColor"/><path d="M4 12.2h16" stroke="var(--cell)" stroke-width="1.6"/><rect x="7.5" y="14.5" width="9" height="4.5" rx="1.4" fill="none" stroke="var(--cell)" stroke-width="1.6"/><rect x="10.7" y="10.6" width="2.6" height="3.4" rx=".8" fill="var(--cell)"/>');
 const FR_EGG = frSvg('<path d="M12 2.5c3.9 0 7.5 6 7.5 10.8A7.4 7.4 0 0112 21a7.4 7.4 0 01-7.5-7.7C4.5 8.5 8.1 2.5 12 2.5z" fill="#F4EBD3"/><path d="M8 9.2a1.7 2 0 103.3.6A1.7 2 0 008 9.2zM13.5 13.5a2 2.2 0 104 .5 2 2.2 0 00-4-.5zM7 15.5a1.5 1.6 0 103 .3 1.5 1.6 0 00-3-.3z" fill="#6DAA5C"/>');
-const FR_PERSON = frSvg('<path d="M6.5 8.2C6.5 5 9 3 12 3s5.5 2 5.5 5.2z" fill="currentColor"/><path d="M5 9.6h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11.5a4 4 0 008 0z" fill="currentColor"/><path d="M4.5 21c.3-4 3.3-5.5 7.5-5.5s7.2 1.5 7.5 5.5z" fill="currentColor"/>');
-// what stands on the map for each kind of room
-const FR_KIND_IC = {
-  wild: frSvg('<path d="M3 20c.3-5 1-9 2.2-12 1 3 1.6 5.5 1.8 8C8 11.5 9.7 6.5 12 3c2.3 3.5 4 8.5 5 13 .2-2.5.8-5 1.8-8C20 11 20.7 15 21 20z" fill="currentColor"/>'),
-  trainer: FR_PERSON,
-  elite: frSvg('<path d="M12 2.5c1 3.5 5.5 5.5 5.5 11A5.5 5.5 0 0112 21a5.5 5.5 0 01-5.5-7.5c.3-1.5 1.2-2.7 2-3.5.2 1.5.8 2.3 1.5 2.7C9.7 9 10.5 5 12 2.5z" fill="currentColor"/>'),
-  event: frSvg('<path d="M8 8.6a4 4 0 118 0c0 3-4 3.2-4 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/>'),
-  mart: FR_BAG,
-  center: frSvg('<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'),
-};
-const FR_KIND_COL = { wild: '#2F8F3E', trainer: '#2A63C4', elite: '#C23A22', event: '#7A4FC0', mart: '#1B7FA8', center: '#D8436B' };
+const FR_CROSS = frSvg('<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>');
 const frAv = (run, b, size) => trainerAv(b, size, null, frStarterKey(run));
 const frFull = (run, b) => trainerFull(b, frStarterKey(run)) || frAv(run, b, 130);
 // "Route 2 (South, towards Viridian City)" is Route 2 here
@@ -7339,7 +8053,7 @@ function frHomeView(v) {
   // the three starters stand in the grass, the one you chose in front
   const three = [(s + 2) % 3, (s + 1) % 3, s];
   frStage(v, null, {
-    cls: 'home', bg: frField(null), t: t('frTitle'), s: t('frHeroT'),
+    cls: 'home', bg: frField(null), dark: frLate(null), t: t('frTitle'), s: t('frHeroT'),
     in: `<div class="frstarts" role="radiogroup" aria-label="${esc(t('frStarter'))}">${three.map((i, k) => `<button role="radio" class="frst p${k}" data-act="frst" data-i="${i}" aria-checked="${i === s}" aria-label="${esc(monName(st[i]))}" data-haptic>${art(st[i])}</button>`).join('')}<b>${esc(monName(st[s]))}</b></div>`,
     low: `<div class="frregs" role="radiogroup" aria-label="${esc(t('frRegion'))}">${FR_REGIONS.map((x) => { const clear = (meta.clear[x.k] || []).length; return `<button role="radio" class="frreg${x.k === rk ? ' on' : ''}" data-act="frreg" data-k="${x.k}" aria-checked="${x.k === rk}" data-haptic>${spr(x.ace, 46)}<b>${esc(frRegName(x))}</b>${clear ? `<i class="frwon">${FR_CROWN}</i>` : ''}</button>`; }).join('')}</div>
       <div class="frranks" role="radiogroup" aria-label="${esc(t('frRank'))}">${FR_RANK_LV.map((_, k) => `<button role="radio" class="${k === rank ? 'on' : ''}" data-act="frrank" data-r="${k}" aria-checked="${k === rank}"${k > meta.rank ? ' disabled' : ''}>${k > meta.rank ? FR_LOCK : ''}${esc(frRankName(k))}</button>`).join('')}</div><p class="frrs">${esc(t('frRankSub')[rank])}</p>
@@ -7375,7 +8089,7 @@ function frQuit(v) {
 /* ---------------- the gift, and the start of a floor ---------------- */
 function frGiftView(v, run) {
   const m = run.party[0];
-  frStage(v, run, { bg: frField(run), cls: 'gift', t: t('frGiftT'), in: `<span class="frhero">${art(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'gift', t: t('frGiftT'), in: `<span class="frhero">${art(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
   frDeal(v);
   v.acts.frcard = (b) => { const c = run.cards[+b.dataset.i]; if (!c) return; frTakeCard(run, c); sfx('up'); run.phase = 'floor'; frAfterCard(v, run, c); };
 }
@@ -7385,42 +8099,56 @@ function frFloorView(v, run) {
   frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'intro', in: `<span class="frshape">${frFull(run, b)}</span>`,
     low: `<h2>${esc(frFloorName(run))}</h2><p>${esc(frPlaces(R, F))}</p>${o ? `<p class="fromen"><b>${esc(o[0])}</b> ${esc(o[1])}</p>` : ''}`, main: ['frgo', t('frFloorGo')] });
   v.acts.frgo = () => { run.phase = 'map'; sfx('tap'); frGo(v, run); };
+  // the land behind is painted while you look at this
+  requestAnimationFrame(() => frWorldAhead(run, v.el.clientWidth || innerWidth, () => v.el.isConnected && run.phase === 'floor', 500));
 }
 
 /* ---------------- the map ---------------- */
-// the part of the floor you know, from its highest to its lowest room
-function frMapGeo(run) {
-  const N = run.map.nodes, known = frKnown(run), ys = known.map((i) => N[i].py), y0 = Math.min(...ys), tall = Math.max(...ys) - y0, H = Math.max(270, tall + 104), top = (H - tall) / 2;
-  return { H, known, pos: N.map((n) => ({ x: n.px, y: n.py - y0 + top })) };
-}
+// The picture is painted by frWorld() and frLive() (world.js); over it lie buttons nobody sees, one for each room you know.
+// half the width of a room's button, and how far it reaches above and below its middle, in CSS pixels
+const FR_HIT = { boss: [82, 132, 20], center: [54, 98, 20], mart: [54, 94, 20], lab: [54, 98, 20], library: [50, 112, 20], arcade: [58, 100, 20], wild: [50, 44, 44], trainer: [42, 58, 30], elite: [44, 74, 22], fog: [42, 62, 26], treasure: [44, 62, 28], sacrifice: [52, 64, 26], curse: [46, 120, 18], event: [50, 88, 18], dice: [44, 78, 20], secret: [44, 66, 24], alpha: [54, 68, 22] };
+// how high above its foot the arrow over a room floats, in pixels of the picture
+const FR_TALL = { boss: 66, center: 58, mart: 53, lab: 60, library: 64, arcade: 60, wild: 24, elite: 42, fog: 35, treasure: 34, sacrifice: 36, curse: 70, event: 54, dice: 44, secret: 34, alpha: 38 };
 function frMapView(v, run) {
-  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, g = frMapGeo(run), known = new Set(g.known), reach = new Set(frReach(run)), b = frBoss(R, M.boss[M.bi]), shut = frShut(run);
-  // a winding path: bent to one side, the same way every time
-  const line = (i, j, cls) => {
-    const a = g.pos[i], z = g.pos[j], w = (N[i].w || 0) + (N[j].w || 0), dx = ((z.x - a.x) * FR_W) / 100, dy = z.y - a.y, l = Math.hypot(dx, dy) || 1, ox = ((-dy / l) * w * 100) / FR_W, oy = (dx / l) * w;
-    return `<path class="${cls}" d="M${a.x} ${a.y}C${(a.x + (z.x - a.x) * 0.3 + ox).toFixed(1)} ${(a.y + dy * 0.3 + oy).toFixed(1)} ${(a.x + (z.x - a.x) * 0.7 - ox * 0.6).toFixed(1)} ${(a.y + dy * 0.7 - oy * 0.6).toFixed(1)} ${z.x} ${z.y}" vector-effect="non-scaling-stroke"/>`;
+  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, b = frBoss(R, M.boss[M.bi]);
+  // a floor from before the big map gets new places and a land of its own
+  if (M.lay !== 2 || !M.mood) { if (M.lay !== 2) frLay(N); M.lay = 2; M.mood = M.mood || frMood(run, b.t); frSave(run); }
+  const known = frKnown(run), shown = new Set(known), reach = new Set(frReach(run)), shut = frShut(run) && !M.beat, here = M.at;
+  const host = $('#tab-hub'), width = v.el.clientWidth || host.clientWidth || innerWidth, W = frWorld(run, width), rooms = W.rooms;
+  // the part of the floor you know, with land around it, and never less than the screen
+  const ys = known.map((i) => rooms[i].y), least = Math.ceil((v.el.clientHeight || host.clientHeight || innerHeight) / FR_PX);
+  let top = Math.floor(Math.min(...ys)) - 112, h = Math.ceil(Math.max(...ys)) + 122 - top;
+  if (h < least) { top -= (least - h) >> 1; h = least; }
+  const look = (i) => {
+    const n = N[i], fresh = !n.v, hid = run.sign === 'fog' && fresh && n.k !== 'boss', k = hid ? 'fog' : n.k;
+    return { k, shown: shown.has(i), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50 };
   };
-  let lines = '';
-  N.forEach((n, i) => n.to.forEach((j) => { if (j > i && known.has(i) && known.has(j) && (N[i].v || N[j].v || run.sign === 'sight')) lines += line(i, j, N[i].v && N[j].v ? 'was' : i === M.at || j === M.at ? 'now' : N[i].v || N[j].v ? '' : 'off'); }));
+  const info = N.map((n, i) => look(i));
+  const figure = (x) => trainerFull(x, frStarterKey(run), 1) || frAv(run, x, 72);
   const node = (i) => {
-    const n = N[i], here = i === M.at, near = here || n.to.includes(M.at), boss = n.k === 'boss', fresh = !n.v, can = reach.has(i), hid = run.sign === 'fog' && fresh && !boss, eb = n.k === 'elite' ? frBoss(R, n.b) : null, lock = boss && shut && n.to.some((j) => N[j].v);
-    // rooms you left something in stay lit; finished ones fade
-    const open = fresh || (!n.done && n.k !== 'start'), k = hid ? 'event' : boss && M.beat ? 'stairs' : n.k;
-    const name = hid ? t('frHidden') : boss ? foeName(b) + (lock ? `, ${t('frLocked')}` : '') : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
-    const pic = here ? '' : boss && !M.beat ? frAv(run, b, 68) : eb && open && !hid ? frAv(run, eb, 50) : open || boss ? FR_KIND_IC[k] : '';
-    return `<button class="frnode k-${hid ? 'fog' : n.k}${open ? '' : ' done'}${can && fresh && near ? ' can' : ''}${here ? ' here' : ''}${boss && M.beat ? ' way' : ''}${lock ? ' shut' : fresh && !can ? ' far' : ''}" data-act="frnode" data-i="${i}" style="left:${g.pos[i].x}%;top:${g.pos[i].y}px;--kc:${hid ? '#7C8490' : FR_KIND_COL[n.k] || '#7C8490'}" aria-label="${esc(name)}"><span class="frnic">${pic || ''}</span>${lock ? `<i class="frlock">${FR_LOCK}</i>` : ''}</button>`;
+    const n = N[i], o = info[i], boss = n.k === 'boss', eb = n.k === 'elite' ? frBoss(R, n.b) : null, lock = boss && shut, [a, up, dn] = FR_HIT[o.k] || [50, 60, 30];
+    const name = o.k === 'fog' ? t('frHidden') : boss ? foeName(b) + (lock ? `, ${t('frLocked')}` : '') : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
+    // Gym Leader and rival stand there themselves
+    const who = boss && !M.beat ? figure(b) : eb && !o.done && o.k !== 'fog' ? figure(eb) : '';
+    return `<button class="frnode k-${o.k}${o.done ? ' done' : ''}${o.next ? ' can' : ''}${i === here ? ' here' : ''}${o.open ? ' way' : ''}${lock ? ' shut' : ''}" data-act="frnode" data-i="${i}" style="left:${Math.round(rooms[i].x * FR_PX - a)}px;top:${Math.round((rooms[i].y - top) * FR_PX - up)}px;width:${a * 2}px;height:${up + dn}px" aria-label="${esc(name)}">${who ? `<span class="frwho">${who}</span>` : ''}${lock ? `<i class="frlock">${FR_LOCK}</i>` : ''}</button>`;
   };
-  const lead = frAlive(run)[0] || run.party[0], at = g.pos[M.at];
+  const lead = frAlive(run)[0] || run.party[0], night = run.sign === 'blood' || frIsDark() || FR_HOURS[M.mood.hour][2] >= 0.6;
   const next = M.beat ? ['frdown', t('frDownGo', run.floor + 1 >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', run.floor + 2))] : null, o = run.sign && t('frSign')[run.sign];
-  frStage(v, run, { cls: 'map', ty: b.t || 0, t: frFloorName(run), sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
-    in: `<div class="frmap" style="height:${g.H}px"><svg viewBox="0 0 100 ${g.H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${g.known.map(node).join('')}<span class="frwalk" style="left:${at.x}%;top:${at.y}px" aria-hidden="true">${spr(lead.pid, 56, lead.shiny)}</span></div>`,
+  // where on the screen you stand right now, when the map is only drawn again
+  const eye = st.live && st.live.el.isConnected ? (st.live.me.y - 8 - st.mapTop) * FR_PX - v.sc.scrollTop : null;
+  st.mapTop = top;
+  if (st.live) st.live.stop();
+  frStage(v, run, { cls: `map${night ? ' night' : ''}`, dark: true, ty: b.t || 0, sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
+    in: `<div class="frmap" style="height:${h * FR_PX}px"><canvas width="${W.w}" height="${h}" style="width:${W.w * FR_PX}px;height:${h * FR_PX}px" aria-hidden="true"></canvas>${known.map(node).join('')}</div>`,
     low: frOrbRow(run), line: {}, main: next });
   st.walking = false;
-  // rooms you have not seen on the page yet fade in
-  const key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
+  v.title(frFloorName(run));
+  const el = v.sc.querySelector('.frmap canvas'), key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
+  const L = st.live = frLive(v, run, el, W, { top, node: (i) => info[i], at: here, pid: lead.pid, t: b.t || 0, foes: known.filter((i) => N[i].k === 'elite' && !info[i].done).map((i) => [rooms[i].x, rooms[i].y]) });
   st.mapKey = key;
-  st.mapSeen = new Set(g.known);
-  if (motionOK() && old) v.sc.querySelectorAll('.frnode').forEach((el) => { if (!old.has(+el.dataset.i)) el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards' }); });
+  st.mapSeen = new Set(known);
+  // people in rooms you did not know until now step out of the clouds with them
+  if (motionOK()) v.sc.querySelectorAll('.frwho,.frlock').forEach((x) => { if (!old || !old.has(+x.parentNode.dataset.i)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 500, fill: 'backwards' }); });
   // the last rival is beaten: the lock drops off the door
   const door = v.sc.querySelector('.frnode.k-boss'), was = st.locked === key;
   st.locked = v.sc.querySelector('.frnode.shut') ? key : '';
@@ -7430,41 +8158,63 @@ function frMapView(v, run) {
       door.insertAdjacentHTML('beforeend', `<i class="frlock">${FR_LOCK}</i>`);
       const l = door.lastElementChild;
       l.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-9px) rotate(-14deg)', opacity: 1, offset: 0.3, easing: 'ease-in' }, { transform: 'translateY(64px) rotate(38deg)', opacity: 0 }], { duration: 760, delay: 260, fill: 'both' }).finished.catch(() => {}).then(() => l.remove());
-      door.querySelector('.frnic').animate([{ filter: 'brightness(0)', opacity: 0.6 }, { filter: 'brightness(1)', opacity: 1 }], { duration: 500, delay: 420, fill: 'backwards' });
+      const w = door.querySelector('.frwho');
+      if (w) w.animate([{ filter: 'brightness(0)', opacity: 0.75 }, { filter: 'none', opacity: 1 }], { duration: 500, delay: 420, fill: 'backwards' });
     }
   }
-  // a big floor is taller than the screen: start where you stand
-  requestAnimationFrame(() => { const w = v.sc.querySelector('.frwalk'); if (!w || !v.el.isConnected) return; const r = w.getBoundingClientRect(), x = v.sc.getBoundingClientRect(); if (r.top < x.top + 60 || r.bottom > x.bottom - 170) v.sc.scrollTop += r.top - x.top - x.height * 0.42; });
+  // the map is longer than the screen: you stand in the middle of what you see. When it grew, it glides there from where
+  // you just were. The microtask runs after whoever drew this page has set its scroll position.
+  const scrollFor = (y) => Math.max(0, Math.min((y - top) * FR_PX - v.sc.clientHeight * 0.5, v.sc.scrollHeight - v.sc.clientHeight));
+  queueMicrotask(() => {
+    if (!el.isConnected) return;
+    const to = scrollFor(rooms[here].y), was0 = eye == null || !motionOK() ? to : Math.max(0, Math.min((rooms[here].y - top) * FR_PX - eye, v.sc.scrollHeight - v.sc.clientHeight));
+    v.sc.scrollTop = was0;
+    L.start();
+    if (Math.abs(to - was0) < 3) return;
+    let t0 = 0, off = false;
+    ['pointerdown', 'wheel'].forEach((k) => v.sc.addEventListener(k, () => { off = true; }, { once: true, passive: true }));
+    const glide = (T) => { t0 = t0 || T; const k = Math.min(1, (T - t0) / 800), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; if (off || st.walking || !el.isConnected) return; v.sc.scrollTop = was0 + (to - was0) * e; if (k < 1) requestAnimationFrame(glide); };
+    requestAnimationFrame(glide);
+  });
+  // turned the phone: the land is painted for this width
+  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.sc.clientWidth && Math.abs(v.sc.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
+  ro.observe(v.sc);
+  // and the place of the next battle while you look at the map
+  frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);
   if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
-  // the lead Pokémon hops from room to room until it is there
+  // the lead Pokémon hops along the bends of the road until it is there, and the page follows
   const walk = async (to, then) => {
     if (st.walking) return;
     st.walking = true;
     sndInit();
     sfx('tap');
-    const el = v.sc.querySelector('.frwalk'), W = v.sc.querySelector('.frmap').offsetWidth, way = frPath(run, to);
+    const steps = frPath(run, to);
     if (motionOK()) {
-      let from = at;
-      for (const i of way) {
-        const z = g.pos[i], dx = ((from.x - at.x) / 100) * W, dy = from.y - at.y, ex = ((z.x - at.x) / 100) * W, ey = z.y - at.y, mid = (k, up) => `translate(${dx + (ex - dx) * k}px,${dy + (ey - dy) * k - up}px)`;
-        await el.animate([{ transform: mid(0, 0) }, { transform: mid(0.25, 9) }, { transform: mid(0.5, 0) }, { transform: mid(0.75, 9) }, { transform: mid(1, 0) }], { duration: way.length > 3 ? 170 : 260, easing: 'linear', fill: 'forwards' }).finished.catch(() => {});
-        from = z;
+      let from = here;
+      for (const i of steps) {
+        const w = W.ways.find((x) => (x.i === from && x.j === i) || (x.i === i && x.j === from));
+        if (w) await L.go(w.i === from ? w.P : w.P.slice().reverse(), steps.length > 4 ? 0.42 : steps.length > 1 ? 0.65 : 1, (y) => { v.sc.scrollTop = scrollFor(y); });
+        from = i;
       }
     }
     if (!v.el.isConnected || st.phase !== 'setup' || run.phase !== 'map') { st.walking = false; return; }
     then();
   };
+  el.addEventListener('click', (e) => {
+    const r = el.getBoundingClientRect(), c = L.poke((e.clientX - r.left) / FR_PX, (e.clientY - r.top) / FR_PX + top);
+    if (c) { sndInit(); playCry(c.pid); }
+  });
   Object.assign(v.acts, {
     frnode: (x) => {
       const i = +x.dataset.i, n = N[i];
-      if (i === M.at && (n.done || n.k === 'start')) return;
+      if (i === here && (n.done || n.k === 'start')) return;
       if (x.classList.contains('shut')) {
         sfx('miss', { pan: 0 });
         if (motionOK()) x.animate([0, -7, 6, -4, 2, 0].map((d) => ({ translate: `${d}px 0` })), { duration: 320 });
         if (!v.el.querySelector('.frpickup')) frPickup(v, t('frTurn'), t('frShutS'));
         return;
       }
-      if (i !== M.at && !reach.has(i)) return;
+      if (i !== here && !reach.has(i)) return;
       walk(i, () => {
         if (n.k === 'boss' && M.beat) return v.acts.frdown();
         if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; renderInPlace(v); } else frGo(v, run); });
@@ -7485,7 +8235,7 @@ function frFoeView(v, run) {
     bg: foe.legend ? frDusk() : gym ? frArena(b.t || 0) : frField(run, { duel: 1 }), dark: foe.legend || gym || frLate(run), cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper">${FR_PERSON}</i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : gym && !run.map.bi && run.phase === 'foe' ? ['frturn', t('frTurn')] : null,
     mid: wild ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -7562,7 +8312,35 @@ function frCardParts(run, c) {
   if (c.k === 'pal') return [spr(c.pid, 96), monName(c.pid), ''];
   return [frTm(run, c.mv), moveName(c.mv), ''];
 }
-const frTm = (run, mv, cls = '') => `<span class="frtm ${cls}" style="${tvars(frMove(frRegion(run.r), mv).type || 0)}">TM</span>`;
+// a TM is a disc in the colour of its move's type, as in the games: a hole, a clear middle, fine grooves, and light that
+// breaks into colours in two wedges across from each other
+const FR_DISCS = new Map();
+function frDisc(ty, n) {
+  const key = `${ty}.${n}`;
+  if (FR_DISCS.has(key)) return FR_DISCS.get(key);
+  const cv = frCanvas(n, n), g = cv.getContext('2d'), c = frRgb(TCOL[ty] || TCOL[0]), mid = n / 2, to = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), W = [255, 255, 255], K = [22, 18, 40];
+  const RAIN = [[255, 120, 150], [255, 210, 110], [170, 255, 170], [120, 220, 255], [190, 150, 255]];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = x + 0.5 - mid, dy = y + 0.5 - mid, r = Math.sqrt(dx * dx + dy * dy) / mid, dith = (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.12;
+    if (r > 1 || r < 0.14) continue;
+    let o = to(c, K, 0.1 + (dy > 0 ? 0.08 : 0));
+    if (r > 0.36) {
+      // the angle to the light, the same on both sides of the disc
+      const a = Math.abs((((Math.atan2(dy, dx) + 2.2) % Math.PI) + Math.PI) % Math.PI - Math.PI / 2) / (Math.PI / 2), u = 1 - a + dith;
+      if (Math.floor(r * mid) % 3 === 0) o = to(o, K, 0.12);
+      if (u > 0.4) o = to(o, W, 0.2);
+      if (u > 0.6) o = to(o, RAIN[Math.min(4, Math.floor(((r - 0.36) / 0.6) * 5))], 0.5);
+      if (u > 0.82) o = to(o, W, 0.82);
+      if (r > 0.9) o = to(c, W, 0.35);
+    } else o = r > 0.31 ? to(c, K, 0.45) : to(to(c, W, 0.72), W, dy < 0 ? 0.4 : 0);
+    if (r > 1 - 1.7 / mid || r < 0.14 + 1.3 / mid) o = K;
+    g.fillStyle = `rgb(${o.map(Math.round).join()})`;
+    g.fillRect(x, y, 1, 1);
+  }
+  FR_DISCS.set(key, cv.toDataURL());
+  return FR_DISCS.get(key);
+}
+const frTm = (run, mv, cls = '') => `<span class="frtm ${cls}" style="background-image:url(${frDisc(frMove(frRegion(run.r), mv).type || 0, cls === 'big' ? 52 : 36)})"></span>`;
 // every item has a line of its own; what it does shows in battle
 const frItemText = (id) => t('frIt')[id] || '';
 const frCardHtml = (run, c, i) => { const [ic, ti] = frCardParts(run, c); return frThing(`data-act="frcard" data-i="${i}"`, '', ic, ti); };
@@ -8019,20 +8797,7 @@ const FR_BIC = {
   drop: '<path d="M12 2.5c4 5 6.5 8.3 6.5 11.7a6.5 6.5 0 01-13 0c0-3.4 2.5-6.7 6.5-11.7z" fill="currentColor"/>',
   skull: '<path d="M12 3a8.2 8.2 0 00-8.2 8.2c0 2.8 1.3 4.7 3.2 5.8v3.5h10V17c1.9-1.1 3.2-3 3.2-5.8A8.2 8.2 0 0012 3z" fill="currentColor"/><circle cx="8.8" cy="11.5" r="2" fill="var(--bk,#000)"/><circle cx="15.2" cy="11.5" r="2" fill="var(--bk,#000)"/>',
 };
-Object.assign(FR_KIND_COL, { secret: '#4A4F5C', treasure: '#B07A08', curse: '#5B2A86', sacrifice: '#A3232E', dice: '#C2560C', arcade: '#C42F7C', library: '#7A5230', lab: '#1E8A7A', alpha: '#A81F1F' });
-Object.assign(FR_KIND_IC, {
-  secret: frSvg('<path d="M5 21V10a7 7 0 0114 0v11z" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="var(--cell)"/><path d="M12 12.5V17" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/>'),
-  stairs: frSvg('<path d="M4 20h4v-4h4v-4h4V8h4V4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
-  start: frSvg('<path d="M6 21V4.5A1.5 1.5 0 017.5 3h9A1.5 1.5 0 0118 4.5V21" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14.5" cy="12.5" r="1.3" fill="currentColor"/>'),
-  treasure: frSvg('<path d="M3.5 10.5C3.5 7 5.5 5 8.5 5h7c3 0 5 2 5 5.5z" fill="currentColor"/><path d="M3.5 12h6.3v2.5h4.4V12h6.3v7.5h-17z" fill="currentColor"/><rect x="10.7" y="10" width="2.6" height="3.5" rx=".8" fill="currentColor"/>'),
-  curse: frSvg(FR_BIC.skull.replace(/var\(--bk,#000\)/g, 'var(--cell)')),
-  sacrifice: frSvg('<path d="M2.5 20L6 6l3.2 12L12 3l2.8 15L18 6l3.5 14z" fill="currentColor"/>'),
-  dice: frSvg('<rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/><circle cx="8.5" cy="8.5" r="1.7" fill="var(--cell)"/><circle cx="15.5" cy="15.5" r="1.7" fill="var(--cell)"/><circle cx="12" cy="12" r="1.7" fill="var(--cell)"/>'),
-  arcade: frSvg('<rect x="3" y="5" width="15" height="15" rx="3" fill="currentColor"/><path d="M20.5 8v7M19 7.5a1.6 1.6 0 103 0 1.6 1.6 0 00-3 0z" stroke="currentColor" stroke-width="1.6" fill="currentColor"/><path d="M6 9.5h2.5v5H6zM9.3 9.5h2.5v5H9.3zM12.6 9.5h2.5v5h-2.5z" fill="var(--cell)"/>'),
-  library: frSvg(FR_BIC.book.replace(/var\(--bk,#000\)/g, 'var(--cell)')),
-  lab: frSvg('<path d="M9 3h6M10 3v6L4.8 17.8A2.2 2.2 0 006.7 21h10.6a2.2 2.2 0 001.9-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.7 15h8.6l2 3.5a1 1 0 01-.9 1.5H6.6a1 1 0 01-.9-1.5z" fill="currentColor"/>'),
-  alpha: frSvg('<path d="M4 3c1 6 1.5 11 1 18 2-5 3-11 2.5-17zM11 2.5c.8 7 1 12.5.3 19 2.2-6 2.8-13 2-18.5zM18 3.5c.6 6 .5 11-.8 17 3-5 3.8-11 3.3-16.5z" fill="currentColor"/>'),
-});
+const FR_FLASK = frSvg('<path d="M9 3h6M10 3v6L4.8 17.8A2.2 2.2 0 006.7 21h10.6a2.2 2.2 0 001.9-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.7 15h8.6l2 3.5a1 1 0 01-.9 1.5H6.6a1 1 0 01-.9-1.5z" fill="currentColor"/>');
 const frKindName = (k) => t('frSpK')[k] || t('frKinds')[k];
 
 // a boon or a curse as the page shows it
@@ -8110,7 +8875,7 @@ function frSpecialView(v, run) {
   else if (k === 'lab') {
     const m = sp.done ? frMem(run, sp.u) : null, n = m ? monName(m.pid) : '';
     Object.assign(o, { bg: frLabBg(), s: !sp.done ? t('frLabT') : sp.r === 'none' ? t('frLabNone') : sp.r === 'morph' ? t('frLabMorph', n) : `${n}: ${frBoonInfo(run, sp.id).ti}`,
-      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : FR_KIND_IC.lab}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
+      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : FR_FLASK}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
   }
   frStage(v, run, o);
   const again = (snd) => { frSave(run); if (snd) sfx(snd, { pan: 0 }); renderInPlace(v); const p = v.sc.querySelector('.frtop p'); if (motionOK() && p) p.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 }); };
@@ -8183,7 +8948,7 @@ function frDealView(v, run) {
   const d = run.deal, R = frRegion(run.r), dark = d.k === 'dark', who = dark ? (R.gen >= 4 ? 491 : 94) : R.gen >= 4 ? 488 : 385;
   const need = run.party.some((m) => !m.egg && (m.hp < 0.7 || frCursed(m).length));
   const list = d.done ? [] : (dark ? d.offers : d.ids.map((id) => ({ id }))).map((o, i) => { const x = frBoonInfo(run, o.id); return frThing(`data-act="frdeal" data-i="${i}"`, '', frOrb(x), x.ti, o.pay ? t('frPay')[o.pay] : ''); });
-  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', `<span class="fralt">${FR_KIND_IC.center}</span>`, t('frAlt')));
+  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', `<span class="fralt">${FR_CROSS}</span>`, t('frAlt')));
   frStage(v, run, { bg: dark ? frVoid() : frHeaven(), dark, cls: `deal ${dark ? 'dark' : 'light'}`, t: t(dark ? 'frDarkT' : 'frLightT'), s: d.done ? d.lines.join(' ') : '',
     in: `<span class="${dark ? 'frdemon' : 'frangel'}">${art(who)}</span>${list.length ? frThings(list) : ''}`, exit: d.done ? null : t('frNoDeal'), main: d.done ? ['frleave', t('frNext')] : null });
   if (!d.done) frDeal(v);
@@ -9811,10 +10576,10 @@ function trainerAv(b, size, team, starter) {
   const k = size / side, ox = cx + x + w / 2 - side / 2, oy = cy + y;
   return `<span class="${cls}" style="${style}" aria-hidden="true"><i class="tpic" style="background-size:${(TPICS.w * k).toFixed(1)}px ${(TPICS.h * k).toFixed(1)}px;background-position:${(-ox * k).toFixed(1)}px ${(-oy * k).toFixed(1)}px"></i></span>`;
 }
-function trainerFull(b, starter) {
+function trainerFull(b, starter, size) {
   const i = picIndex(b, starter);
   if (i < 0) return '';
-  const [x, y, w, h] = TPICS.s[i], [cx, cy] = picCell(i), k = h <= 64 ? 2 : 1.5;
+  const [x, y, w, h] = TPICS.s[i], [cx, cy] = picCell(i), k = size || (h <= 64 ? 2 : 1.5);
   return `<i class="tfull" style="width:${w * k}px;height:${h * k}px;background-size:${TPICS.w * k}px ${TPICS.h * k}px;background-position:${-(cx + x) * k}px ${-(cy + y) * k}px" aria-hidden="true"></i>`;
 }
 

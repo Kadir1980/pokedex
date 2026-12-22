@@ -27,6 +27,7 @@
 .view.frstg .nav{position:absolute;left:0;right:0;top:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;pointer-events:none}
 .view.frstg .nav-back{pointer-events:auto;color:var(--fg)}
 .view.frstg .nav-t{visibility:hidden}
+.view.frstg:has(.r-map) .nav-t{visibility:visible;opacity:1;color:#fff;text-shadow:0 1px 3px rgba(8,12,30,.6)}
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
 .frbg{position:absolute;z-index:-2;left:0;bottom:0;width:100%;height:100%}
@@ -82,8 +83,7 @@
 .fropp .art,.frhero .art,.frdemon .art,.frangel .art,.frshade .art,.frflask .art,.frevo .art,.frfoeo .art{display:block;width:100%;height:100%}
 .fropp.tr>*{transform:scale(1.35);transform-origin:50% 100%}
 .fropp.tr .tav,.frshape .tav{background:none}
-.frper{display:block;color:var(--fg);transform-origin:50% 100%}
-.frper svg{display:block;width:110px;height:110px}
+.frper{display:block;width:128px;height:128px;background-size:auto 128px;image-rendering:pixelated;transform-origin:50% 100%}
 .frhero{left:calc(50% - 97*var(--u));bottom:calc(166*var(--u));width:calc(186*var(--u));height:calc(186*var(--u));transform:translateX(-50%) scaleX(-1);pointer-events:none}
 .cheer{bottom:calc(330*var(--u))}
 .r-alpha .fropp{bottom:calc(312*var(--u));width:calc(214*var(--u));height:calc(214*var(--u))}
@@ -138,45 +138,26 @@
 .r-intro .fract{margin-top:12px}
 .frlow p.fromen b{display:block;font-weight:850}
 
-/* the map: known land is bright, the rest of the floor lies in the dark. The rooms next to you stand out, others you know
-   of stay pale, and finished ones are only a dot on the way */
-.r-map{overflow:visible;--land:color-mix(in srgb,var(--tc) 12%,var(--cell));--dark:color-mix(in srgb,var(--tc) 34%,var(--bg));background:var(--dark);--fg:var(--ink)}
-.r-map .frin{padding-top:14px;display:flex;flex-direction:column;justify-content:center}
-.r-map::before{content:'';position:sticky;z-index:4;top:0;flex:none;height:calc(var(--st) + 46px);margin-bottom:calc(-46px - var(--st));background:linear-gradient(var(--dark) 72%,color-mix(in srgb,var(--dark) 0%,transparent));pointer-events:none}
-.r-map .frhud{position:sticky;z-index:5;right:auto;align-self:flex-end;margin:0 calc(10px + var(--sr)) -44px 0}
-.r-map .frtop p{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:none}
-.r-map .frlow{position:sticky;bottom:0;padding-top:20px;background:linear-gradient(color-mix(in srgb,var(--dark) 0%,transparent),var(--dark) 24px)}
-.fromen{min-height:28px;font:800 15.5px/1.2 var(--round);color:inherit}
-.frmap{position:relative;isolation:isolate}
-.frmap>svg{position:absolute;inset:0;width:100%;height:100%}
-.frmap path[vector-effect]{fill:none;stroke:color-mix(in srgb,var(--tc) 40%,var(--ink3));stroke-width:3.5;stroke-dasharray:.1 9;stroke-linecap:round}
-.frmap path.off{opacity:.5}
-.frmap path.was{stroke:color-mix(in srgb,var(--tc) 40%,var(--cell));stroke-dasharray:none;stroke-width:5}
-.frnode{position:absolute;display:grid;place-items:center;width:56px;height:56px;margin:-28px 0 0 -28px}
-.frnode::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:136px;height:128px;margin:-64px 0 0 -68px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:var(--land)}
-.frnode:nth-child(3n)::before{border-radius:55% 45% 47% 53%/45% 55% 45% 55%;width:148px;margin-left:-74px}
-.frnode.far::before{display:none}
-.frnic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:color-mix(in srgb,var(--kc) 75%,var(--ink3));transition:transform .2s}
-.frnic svg{width:34px;height:34px}
-.frnode.can .frnic{background:var(--kc);color:#fff;--cell:var(--kc)}
-.frnode.can .frnic svg{width:29px;height:29px}
-.frnode:active .frnic{transform:scale(.88)}
-.frnode .tav{border-radius:0;background:none}
-.frnode.k-elite .frnic{overflow:visible;background:none}
-.frnode.k-elite.can .tav{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.frnode.far .frnic{opacity:.5}
-.frnode.done:not(.way) .frnic{width:14px;height:14px;background:color-mix(in srgb,var(--tc) 52%,var(--ink3))}
-.frnode.here .frnic{opacity:0}
-.frnode.k-boss{z-index:2;width:92px;height:92px;margin:-46px 0 0 -46px}
-.frnode.k-boss .frnic{width:84px;height:84px;background:radial-gradient(closest-side,var(--tc) 62%,transparent)}
-.frnode.shut .frnic{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink3) 55%,var(--land)) 62%,transparent)}
-.frnode.shut .tav{filter:brightness(0);opacity:.6}
-.frlock{position:absolute;right:8px;bottom:4px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--cell)}
-.frlock svg{width:19px;height:19px}
-.frnode.k-boss.way .frnic{width:60px;height:60px;background:#17803D;color:#fff}
-.frwalk{position:absolute;z-index:3;width:56px;height:56px;margin:-36px 0 0 -28px;pointer-events:none}
-.frwalk::before{content:'';position:absolute;left:14%;right:14%;bottom:7px;height:11px;border-radius:50%;background:rgba(20,30,20,.24)}
-.frwalk .spr{position:relative}
+/* the map: a painted world under buttons nobody sees */
+.r-map{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:visible;--fg:#fff}
+.r-map>*{grid-area:1/1}
+/* the land goes from edge to edge; what you carry and how far you are lies over it, on a little shade */
+.r-map .frin{min-width:0}
+.r-map .frtop{position:sticky;z-index:4;top:0;align-self:start;padding-bottom:26px;background:linear-gradient(rgba(10,14,34,.66),rgba(10,14,34,.4) 58%,rgba(10,14,34,0))}
+.r-map .frtop p{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:none;margin:0}
+.r-map .frhud{position:sticky;z-index:5;right:auto;align-self:start;justify-self:end;margin:var(--st) calc(10px + var(--sr)) 0 0;top:var(--st)}
+.r-map .frlow{position:sticky;z-index:4;bottom:0;align-self:end;padding-top:34px;background:linear-gradient(rgba(10,14,34,0),rgba(10,14,34,.46) 40%,rgba(10,14,34,.74))}
+.frmap{position:relative;isolation:isolate;overflow-x:clip}
+.frmap canvas{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.frnode{position:absolute;-webkit-tap-highlight-color:transparent}
+.frwho{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:block;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,20,44,.35))}
+.frwho .tav{border-radius:0;background:none}
+.k-boss .frwho{left:calc(50% + 50px);bottom:2px}
+.frnode.shut .frwho{filter:brightness(0);opacity:.75}
+.frlock{position:absolute;left:50%;bottom:26px;display:grid;place-items:center;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#F2C14A;color:#3A2608;--cell:#F2C14A;box-shadow:0 0 0 2px #1B1626}
+.frlock svg{width:21px;height:21px}
+.r-night .frwho{filter:brightness(.82) saturate(.92)}
+.r-night .shut .frwho{filter:brightness(0)}
 .frorbs{display:flex;align-items:center;gap:10px;min-height:52px;margin-left:var(--gx);font:750 17px/1.2 var(--round);color:var(--fg)}
 .frorbs .grow{flex:none}
 .frorbs svg{width:12px;height:18px}
@@ -212,9 +193,9 @@
 .frmedal .frgem.big{width:112px;height:126px}
 .r-gift .frthings{bottom:calc(74*var(--u))}
 .r-gift .frhero{left:calc(50% + 70*var(--u));bottom:calc(286*var(--u));transform:translateX(-50%)}
-.frtm{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tb);color:var(--tx);font:850 14px/1 var(--round);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-.frthing .frtm{width:72px;height:72px;font-size:21px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
-.frtm.big{width:calc(150*var(--u));height:calc(150*var(--u));font-size:44px;box-shadow:inset 0 -12px 0 rgba(0,0,0,.18)}
+.frtm{display:block;width:44px;height:44px;background:center/36px no-repeat;image-rendering:pixelated}
+.frthing .frtm{width:76px;height:76px;background-size:72px}
+.frtm.big{width:calc(156*var(--u));height:calc(156*var(--u));background-size:100%;filter:drop-shadow(0 6px 0 rgba(16,20,44,.3))}
 .frdisc{bottom:calc(270*var(--u))}
 .frmvn{margin:0 0 6px;padding:0 var(--gx);font:850 27px/1.1 var(--round);text-align:center}
 .frthing.coin{bottom:calc(230*var(--u))}

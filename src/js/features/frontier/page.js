@@ -52,17 +52,7 @@ const FR_CROWN = frSvg('<path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill
 const FR_LOCK = frSvg('<rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/>', 20);
 const FR_BAG = frSvg('<path d="M9 6V5a3 3 0 016 0v1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12.5A6.5 6.5 0 0110.5 6h3A6.5 6.5 0 0120 12.5V19a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 19z" fill="currentColor"/><path d="M4 12.2h16" stroke="var(--cell)" stroke-width="1.6"/><rect x="7.5" y="14.5" width="9" height="4.5" rx="1.4" fill="none" stroke="var(--cell)" stroke-width="1.6"/><rect x="10.7" y="10.6" width="2.6" height="3.4" rx=".8" fill="var(--cell)"/>');
 const FR_EGG = frSvg('<path d="M12 2.5c3.9 0 7.5 6 7.5 10.8A7.4 7.4 0 0112 21a7.4 7.4 0 01-7.5-7.7C4.5 8.5 8.1 2.5 12 2.5z" fill="#F4EBD3"/><path d="M8 9.2a1.7 2 0 103.3.6A1.7 2 0 008 9.2zM13.5 13.5a2 2.2 0 104 .5 2 2.2 0 00-4-.5zM7 15.5a1.5 1.6 0 103 .3 1.5 1.6 0 00-3-.3z" fill="#6DAA5C"/>');
-const FR_PERSON = frSvg('<path d="M6.5 8.2C6.5 5 9 3 12 3s5.5 2 5.5 5.2z" fill="currentColor"/><path d="M5 9.6h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11.5a4 4 0 008 0z" fill="currentColor"/><path d="M4.5 21c.3-4 3.3-5.5 7.5-5.5s7.2 1.5 7.5 5.5z" fill="currentColor"/>');
-// what stands on the map for each kind of room
-const FR_KIND_IC = {
-  wild: frSvg('<path d="M3 20c.3-5 1-9 2.2-12 1 3 1.6 5.5 1.8 8C8 11.5 9.7 6.5 12 3c2.3 3.5 4 8.5 5 13 .2-2.5.8-5 1.8-8C20 11 20.7 15 21 20z" fill="currentColor"/>'),
-  trainer: FR_PERSON,
-  elite: frSvg('<path d="M12 2.5c1 3.5 5.5 5.5 5.5 11A5.5 5.5 0 0112 21a5.5 5.5 0 01-5.5-7.5c.3-1.5 1.2-2.7 2-3.5.2 1.5.8 2.3 1.5 2.7C9.7 9 10.5 5 12 2.5z" fill="currentColor"/>'),
-  event: frSvg('<path d="M8 8.6a4 4 0 118 0c0 3-4 3.2-4 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/>'),
-  mart: FR_BAG,
-  center: frSvg('<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'),
-};
-const FR_KIND_COL = { wild: '#2F8F3E', trainer: '#2A63C4', elite: '#C23A22', event: '#7A4FC0', mart: '#1B7FA8', center: '#D8436B' };
+const FR_CROSS = frSvg('<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>');
 const frAv = (run, b, size) => trainerAv(b, size, null, frStarterKey(run));
 const frFull = (run, b) => trainerFull(b, frStarterKey(run)) || frAv(run, b, 130);
 // "Route 2 (South, towards Viridian City)" is Route 2 here
@@ -139,7 +129,7 @@ function frHomeView(v) {
   // the three starters stand in the grass, the one you chose in front
   const three = [(s + 2) % 3, (s + 1) % 3, s];
   frStage(v, null, {
-    cls: 'home', bg: frField(null), t: t('frTitle'), s: t('frHeroT'),
+    cls: 'home', bg: frField(null), dark: frLate(null), t: t('frTitle'), s: t('frHeroT'),
     in: `<div class="frstarts" role="radiogroup" aria-label="${esc(t('frStarter'))}">${three.map((i, k) => `<button role="radio" class="frst p${k}" data-act="frst" data-i="${i}" aria-checked="${i === s}" aria-label="${esc(monName(st[i]))}" data-haptic>${art(st[i])}</button>`).join('')}<b>${esc(monName(st[s]))}</b></div>`,
     low: `<div class="frregs" role="radiogroup" aria-label="${esc(t('frRegion'))}">${FR_REGIONS.map((x) => { const clear = (meta.clear[x.k] || []).length; return `<button role="radio" class="frreg${x.k === rk ? ' on' : ''}" data-act="frreg" data-k="${x.k}" aria-checked="${x.k === rk}" data-haptic>${spr(x.ace, 46)}<b>${esc(frRegName(x))}</b>${clear ? `<i class="frwon">${FR_CROWN}</i>` : ''}</button>`; }).join('')}</div>
       <div class="frranks" role="radiogroup" aria-label="${esc(t('frRank'))}">${FR_RANK_LV.map((_, k) => `<button role="radio" class="${k === rank ? 'on' : ''}" data-act="frrank" data-r="${k}" aria-checked="${k === rank}"${k > meta.rank ? ' disabled' : ''}>${k > meta.rank ? FR_LOCK : ''}${esc(frRankName(k))}</button>`).join('')}</div><p class="frrs">${esc(t('frRankSub')[rank])}</p>
@@ -175,7 +165,7 @@ function frQuit(v) {
 /* ---------------- the gift, and the start of a floor ---------------- */
 function frGiftView(v, run) {
   const m = run.party[0];
-  frStage(v, run, { bg: frField(run), cls: 'gift', t: t('frGiftT'), in: `<span class="frhero">${art(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'gift', t: t('frGiftT'), in: `<span class="frhero">${art(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
   frDeal(v);
   v.acts.frcard = (b) => { const c = run.cards[+b.dataset.i]; if (!c) return; frTakeCard(run, c); sfx('up'); run.phase = 'floor'; frAfterCard(v, run, c); };
 }
@@ -185,42 +175,56 @@ function frFloorView(v, run) {
   frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'intro', in: `<span class="frshape">${frFull(run, b)}</span>`,
     low: `<h2>${esc(frFloorName(run))}</h2><p>${esc(frPlaces(R, F))}</p>${o ? `<p class="fromen"><b>${esc(o[0])}</b> ${esc(o[1])}</p>` : ''}`, main: ['frgo', t('frFloorGo')] });
   v.acts.frgo = () => { run.phase = 'map'; sfx('tap'); frGo(v, run); };
+  // the land behind is painted while you look at this
+  requestAnimationFrame(() => frWorldAhead(run, v.el.clientWidth || innerWidth, () => v.el.isConnected && run.phase === 'floor', 500));
 }
 
 /* ---------------- the map ---------------- */
-// the part of the floor you know, from its highest to its lowest room
-function frMapGeo(run) {
-  const N = run.map.nodes, known = frKnown(run), ys = known.map((i) => N[i].py), y0 = Math.min(...ys), tall = Math.max(...ys) - y0, H = Math.max(270, tall + 104), top = (H - tall) / 2;
-  return { H, known, pos: N.map((n) => ({ x: n.px, y: n.py - y0 + top })) };
-}
+// The picture is painted by frWorld() and frLive() (world.js); over it lie buttons nobody sees, one for each room you know.
+// half the width of a room's button, and how far it reaches above and below its middle, in CSS pixels
+const FR_HIT = { boss: [82, 132, 20], center: [54, 98, 20], mart: [54, 94, 20], lab: [54, 98, 20], library: [50, 112, 20], arcade: [58, 100, 20], wild: [50, 44, 44], trainer: [42, 58, 30], elite: [44, 74, 22], fog: [42, 62, 26], treasure: [44, 62, 28], sacrifice: [52, 64, 26], curse: [46, 120, 18], event: [50, 88, 18], dice: [44, 78, 20], secret: [44, 66, 24], alpha: [54, 68, 22] };
+// how high above its foot the arrow over a room floats, in pixels of the picture
+const FR_TALL = { boss: 66, center: 58, mart: 53, lab: 60, library: 64, arcade: 60, wild: 24, elite: 42, fog: 35, treasure: 34, sacrifice: 36, curse: 70, event: 54, dice: 44, secret: 34, alpha: 38 };
 function frMapView(v, run) {
-  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, g = frMapGeo(run), known = new Set(g.known), reach = new Set(frReach(run)), b = frBoss(R, M.boss[M.bi]), shut = frShut(run);
-  // a winding path: bent to one side, the same way every time
-  const line = (i, j, cls) => {
-    const a = g.pos[i], z = g.pos[j], w = (N[i].w || 0) + (N[j].w || 0), dx = ((z.x - a.x) * FR_W) / 100, dy = z.y - a.y, l = Math.hypot(dx, dy) || 1, ox = ((-dy / l) * w * 100) / FR_W, oy = (dx / l) * w;
-    return `<path class="${cls}" d="M${a.x} ${a.y}C${(a.x + (z.x - a.x) * 0.3 + ox).toFixed(1)} ${(a.y + dy * 0.3 + oy).toFixed(1)} ${(a.x + (z.x - a.x) * 0.7 - ox * 0.6).toFixed(1)} ${(a.y + dy * 0.7 - oy * 0.6).toFixed(1)} ${z.x} ${z.y}" vector-effect="non-scaling-stroke"/>`;
+  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, b = frBoss(R, M.boss[M.bi]);
+  // a floor from before the big map gets new places and a land of its own
+  if (M.lay !== 2 || !M.mood) { if (M.lay !== 2) frLay(N); M.lay = 2; M.mood = M.mood || frMood(run, b.t); frSave(run); }
+  const known = frKnown(run), shown = new Set(known), reach = new Set(frReach(run)), shut = frShut(run) && !M.beat, here = M.at;
+  const host = $('#tab-hub'), width = v.el.clientWidth || host.clientWidth || innerWidth, W = frWorld(run, width), rooms = W.rooms;
+  // the part of the floor you know, with land around it, and never less than the screen
+  const ys = known.map((i) => rooms[i].y), least = Math.ceil((v.el.clientHeight || host.clientHeight || innerHeight) / FR_PX);
+  let top = Math.floor(Math.min(...ys)) - 112, h = Math.ceil(Math.max(...ys)) + 122 - top;
+  if (h < least) { top -= (least - h) >> 1; h = least; }
+  const look = (i) => {
+    const n = N[i], fresh = !n.v, hid = run.sign === 'fog' && fresh && n.k !== 'boss', k = hid ? 'fog' : n.k;
+    return { k, shown: shown.has(i), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50 };
   };
-  let lines = '';
-  N.forEach((n, i) => n.to.forEach((j) => { if (j > i && known.has(i) && known.has(j) && (N[i].v || N[j].v || run.sign === 'sight')) lines += line(i, j, N[i].v && N[j].v ? 'was' : i === M.at || j === M.at ? 'now' : N[i].v || N[j].v ? '' : 'off'); }));
+  const info = N.map((n, i) => look(i));
+  const figure = (x) => trainerFull(x, frStarterKey(run), 1) || frAv(run, x, 72);
   const node = (i) => {
-    const n = N[i], here = i === M.at, near = here || n.to.includes(M.at), boss = n.k === 'boss', fresh = !n.v, can = reach.has(i), hid = run.sign === 'fog' && fresh && !boss, eb = n.k === 'elite' ? frBoss(R, n.b) : null, lock = boss && shut && n.to.some((j) => N[j].v);
-    // rooms you left something in stay lit; finished ones fade
-    const open = fresh || (!n.done && n.k !== 'start'), k = hid ? 'event' : boss && M.beat ? 'stairs' : n.k;
-    const name = hid ? t('frHidden') : boss ? foeName(b) + (lock ? `, ${t('frLocked')}` : '') : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
-    const pic = here ? '' : boss && !M.beat ? frAv(run, b, 68) : eb && open && !hid ? frAv(run, eb, 50) : open || boss ? FR_KIND_IC[k] : '';
-    return `<button class="frnode k-${hid ? 'fog' : n.k}${open ? '' : ' done'}${can && fresh && near ? ' can' : ''}${here ? ' here' : ''}${boss && M.beat ? ' way' : ''}${lock ? ' shut' : fresh && !can ? ' far' : ''}" data-act="frnode" data-i="${i}" style="left:${g.pos[i].x}%;top:${g.pos[i].y}px;--kc:${hid ? '#7C8490' : FR_KIND_COL[n.k] || '#7C8490'}" aria-label="${esc(name)}"><span class="frnic">${pic || ''}</span>${lock ? `<i class="frlock">${FR_LOCK}</i>` : ''}</button>`;
+    const n = N[i], o = info[i], boss = n.k === 'boss', eb = n.k === 'elite' ? frBoss(R, n.b) : null, lock = boss && shut, [a, up, dn] = FR_HIT[o.k] || [50, 60, 30];
+    const name = o.k === 'fog' ? t('frHidden') : boss ? foeName(b) + (lock ? `, ${t('frLocked')}` : '') : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
+    // Gym Leader and rival stand there themselves
+    const who = boss && !M.beat ? figure(b) : eb && !o.done && o.k !== 'fog' ? figure(eb) : '';
+    return `<button class="frnode k-${o.k}${o.done ? ' done' : ''}${o.next ? ' can' : ''}${i === here ? ' here' : ''}${o.open ? ' way' : ''}${lock ? ' shut' : ''}" data-act="frnode" data-i="${i}" style="left:${Math.round(rooms[i].x * FR_PX - a)}px;top:${Math.round((rooms[i].y - top) * FR_PX - up)}px;width:${a * 2}px;height:${up + dn}px" aria-label="${esc(name)}">${who ? `<span class="frwho">${who}</span>` : ''}${lock ? `<i class="frlock">${FR_LOCK}</i>` : ''}</button>`;
   };
-  const lead = frAlive(run)[0] || run.party[0], at = g.pos[M.at];
+  const lead = frAlive(run)[0] || run.party[0], night = run.sign === 'blood' || frIsDark() || FR_HOURS[M.mood.hour][2] >= 0.6;
   const next = M.beat ? ['frdown', t('frDownGo', run.floor + 1 >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', run.floor + 2))] : null, o = run.sign && t('frSign')[run.sign];
-  frStage(v, run, { cls: 'map', ty: b.t || 0, t: frFloorName(run), sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
-    in: `<div class="frmap" style="height:${g.H}px"><svg viewBox="0 0 100 ${g.H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${g.known.map(node).join('')}<span class="frwalk" style="left:${at.x}%;top:${at.y}px" aria-hidden="true">${spr(lead.pid, 56, lead.shiny)}</span></div>`,
+  // where on the screen you stand right now, when the map is only drawn again
+  const eye = st.live && st.live.el.isConnected ? (st.live.me.y - 8 - st.mapTop) * FR_PX - v.sc.scrollTop : null;
+  st.mapTop = top;
+  if (st.live) st.live.stop();
+  frStage(v, run, { cls: `map${night ? ' night' : ''}`, dark: true, ty: b.t || 0, sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
+    in: `<div class="frmap" style="height:${h * FR_PX}px"><canvas width="${W.w}" height="${h}" style="width:${W.w * FR_PX}px;height:${h * FR_PX}px" aria-hidden="true"></canvas>${known.map(node).join('')}</div>`,
     low: frOrbRow(run), line: {}, main: next });
   st.walking = false;
-  // rooms you have not seen on the page yet fade in
-  const key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
+  v.title(frFloorName(run));
+  const el = v.sc.querySelector('.frmap canvas'), key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
+  const L = st.live = frLive(v, run, el, W, { top, node: (i) => info[i], at: here, pid: lead.pid, t: b.t || 0, foes: known.filter((i) => N[i].k === 'elite' && !info[i].done).map((i) => [rooms[i].x, rooms[i].y]) });
   st.mapKey = key;
-  st.mapSeen = new Set(g.known);
-  if (motionOK() && old) v.sc.querySelectorAll('.frnode').forEach((el) => { if (!old.has(+el.dataset.i)) el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards' }); });
+  st.mapSeen = new Set(known);
+  // people in rooms you did not know until now step out of the clouds with them
+  if (motionOK()) v.sc.querySelectorAll('.frwho,.frlock').forEach((x) => { if (!old || !old.has(+x.parentNode.dataset.i)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 500, fill: 'backwards' }); });
   // the last rival is beaten: the lock drops off the door
   const door = v.sc.querySelector('.frnode.k-boss'), was = st.locked === key;
   st.locked = v.sc.querySelector('.frnode.shut') ? key : '';
@@ -230,41 +234,63 @@ function frMapView(v, run) {
       door.insertAdjacentHTML('beforeend', `<i class="frlock">${FR_LOCK}</i>`);
       const l = door.lastElementChild;
       l.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-9px) rotate(-14deg)', opacity: 1, offset: 0.3, easing: 'ease-in' }, { transform: 'translateY(64px) rotate(38deg)', opacity: 0 }], { duration: 760, delay: 260, fill: 'both' }).finished.catch(() => {}).then(() => l.remove());
-      door.querySelector('.frnic').animate([{ filter: 'brightness(0)', opacity: 0.6 }, { filter: 'brightness(1)', opacity: 1 }], { duration: 500, delay: 420, fill: 'backwards' });
+      const w = door.querySelector('.frwho');
+      if (w) w.animate([{ filter: 'brightness(0)', opacity: 0.75 }, { filter: 'none', opacity: 1 }], { duration: 500, delay: 420, fill: 'backwards' });
     }
   }
-  // a big floor is taller than the screen: start where you stand
-  requestAnimationFrame(() => { const w = v.sc.querySelector('.frwalk'); if (!w || !v.el.isConnected) return; const r = w.getBoundingClientRect(), x = v.sc.getBoundingClientRect(); if (r.top < x.top + 60 || r.bottom > x.bottom - 170) v.sc.scrollTop += r.top - x.top - x.height * 0.42; });
+  // the map is longer than the screen: you stand in the middle of what you see. When it grew, it glides there from where
+  // you just were. The microtask runs after whoever drew this page has set its scroll position.
+  const scrollFor = (y) => Math.max(0, Math.min((y - top) * FR_PX - v.sc.clientHeight * 0.5, v.sc.scrollHeight - v.sc.clientHeight));
+  queueMicrotask(() => {
+    if (!el.isConnected) return;
+    const to = scrollFor(rooms[here].y), was0 = eye == null || !motionOK() ? to : Math.max(0, Math.min((rooms[here].y - top) * FR_PX - eye, v.sc.scrollHeight - v.sc.clientHeight));
+    v.sc.scrollTop = was0;
+    L.start();
+    if (Math.abs(to - was0) < 3) return;
+    let t0 = 0, off = false;
+    ['pointerdown', 'wheel'].forEach((k) => v.sc.addEventListener(k, () => { off = true; }, { once: true, passive: true }));
+    const glide = (T) => { t0 = t0 || T; const k = Math.min(1, (T - t0) / 800), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; if (off || st.walking || !el.isConnected) return; v.sc.scrollTop = was0 + (to - was0) * e; if (k < 1) requestAnimationFrame(glide); };
+    requestAnimationFrame(glide);
+  });
+  // turned the phone: the land is painted for this width
+  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.sc.clientWidth && Math.abs(v.sc.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
+  ro.observe(v.sc);
+  // and the place of the next battle while you look at the map
+  frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);
   if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
-  // the lead Pokémon hops from room to room until it is there
+  // the lead Pokémon hops along the bends of the road until it is there, and the page follows
   const walk = async (to, then) => {
     if (st.walking) return;
     st.walking = true;
     sndInit();
     sfx('tap');
-    const el = v.sc.querySelector('.frwalk'), W = v.sc.querySelector('.frmap').offsetWidth, way = frPath(run, to);
+    const steps = frPath(run, to);
     if (motionOK()) {
-      let from = at;
-      for (const i of way) {
-        const z = g.pos[i], dx = ((from.x - at.x) / 100) * W, dy = from.y - at.y, ex = ((z.x - at.x) / 100) * W, ey = z.y - at.y, mid = (k, up) => `translate(${dx + (ex - dx) * k}px,${dy + (ey - dy) * k - up}px)`;
-        await el.animate([{ transform: mid(0, 0) }, { transform: mid(0.25, 9) }, { transform: mid(0.5, 0) }, { transform: mid(0.75, 9) }, { transform: mid(1, 0) }], { duration: way.length > 3 ? 170 : 260, easing: 'linear', fill: 'forwards' }).finished.catch(() => {});
-        from = z;
+      let from = here;
+      for (const i of steps) {
+        const w = W.ways.find((x) => (x.i === from && x.j === i) || (x.i === i && x.j === from));
+        if (w) await L.go(w.i === from ? w.P : w.P.slice().reverse(), steps.length > 4 ? 0.42 : steps.length > 1 ? 0.65 : 1, (y) => { v.sc.scrollTop = scrollFor(y); });
+        from = i;
       }
     }
     if (!v.el.isConnected || st.phase !== 'setup' || run.phase !== 'map') { st.walking = false; return; }
     then();
   };
+  el.addEventListener('click', (e) => {
+    const r = el.getBoundingClientRect(), c = L.poke((e.clientX - r.left) / FR_PX, (e.clientY - r.top) / FR_PX + top);
+    if (c) { sndInit(); playCry(c.pid); }
+  });
   Object.assign(v.acts, {
     frnode: (x) => {
       const i = +x.dataset.i, n = N[i];
-      if (i === M.at && (n.done || n.k === 'start')) return;
+      if (i === here && (n.done || n.k === 'start')) return;
       if (x.classList.contains('shut')) {
         sfx('miss', { pan: 0 });
         if (motionOK()) x.animate([0, -7, 6, -4, 2, 0].map((d) => ({ translate: `${d}px 0` })), { duration: 320 });
         if (!v.el.querySelector('.frpickup')) frPickup(v, t('frTurn'), t('frShutS'));
         return;
       }
-      if (i !== M.at && !reach.has(i)) return;
+      if (i !== here && !reach.has(i)) return;
       walk(i, () => {
         if (n.k === 'boss' && M.beat) return v.acts.frdown();
         if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; renderInPlace(v); } else frGo(v, run); });
@@ -285,7 +311,7 @@ function frFoeView(v, run) {
     bg: foe.legend ? frDusk() : gym ? frArena(b.t || 0) : frField(run, { duel: 1 }), dark: foe.legend || gym || frLate(run), cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper">${FR_PERSON}</i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : gym && !run.map.bi && run.phase === 'foe' ? ['frturn', t('frTurn')] : null,
     mid: wild ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -362,7 +388,35 @@ function frCardParts(run, c) {
   if (c.k === 'pal') return [spr(c.pid, 96), monName(c.pid), ''];
   return [frTm(run, c.mv), moveName(c.mv), ''];
 }
-const frTm = (run, mv, cls = '') => `<span class="frtm ${cls}" style="${tvars(frMove(frRegion(run.r), mv).type || 0)}">TM</span>`;
+// a TM is a disc in the colour of its move's type, as in the games: a hole, a clear middle, fine grooves, and light that
+// breaks into colours in two wedges across from each other
+const FR_DISCS = new Map();
+function frDisc(ty, n) {
+  const key = `${ty}.${n}`;
+  if (FR_DISCS.has(key)) return FR_DISCS.get(key);
+  const cv = frCanvas(n, n), g = cv.getContext('2d'), c = frRgb(TCOL[ty] || TCOL[0]), mid = n / 2, to = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), W = [255, 255, 255], K = [22, 18, 40];
+  const RAIN = [[255, 120, 150], [255, 210, 110], [170, 255, 170], [120, 220, 255], [190, 150, 255]];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = x + 0.5 - mid, dy = y + 0.5 - mid, r = Math.sqrt(dx * dx + dy * dy) / mid, dith = (FR_BAYER[(x & 3) + ((y & 3) << 2)] - 0.5) * 0.12;
+    if (r > 1 || r < 0.14) continue;
+    let o = to(c, K, 0.1 + (dy > 0 ? 0.08 : 0));
+    if (r > 0.36) {
+      // the angle to the light, the same on both sides of the disc
+      const a = Math.abs((((Math.atan2(dy, dx) + 2.2) % Math.PI) + Math.PI) % Math.PI - Math.PI / 2) / (Math.PI / 2), u = 1 - a + dith;
+      if (Math.floor(r * mid) % 3 === 0) o = to(o, K, 0.12);
+      if (u > 0.4) o = to(o, W, 0.2);
+      if (u > 0.6) o = to(o, RAIN[Math.min(4, Math.floor(((r - 0.36) / 0.6) * 5))], 0.5);
+      if (u > 0.82) o = to(o, W, 0.82);
+      if (r > 0.9) o = to(c, W, 0.35);
+    } else o = r > 0.31 ? to(c, K, 0.45) : to(to(c, W, 0.72), W, dy < 0 ? 0.4 : 0);
+    if (r > 1 - 1.7 / mid || r < 0.14 + 1.3 / mid) o = K;
+    g.fillStyle = `rgb(${o.map(Math.round).join()})`;
+    g.fillRect(x, y, 1, 1);
+  }
+  FR_DISCS.set(key, cv.toDataURL());
+  return FR_DISCS.get(key);
+}
+const frTm = (run, mv, cls = '') => `<span class="frtm ${cls}" style="background-image:url(${frDisc(frMove(frRegion(run.r), mv).type || 0, cls === 'big' ? 52 : 36)})"></span>`;
 // every item has a line of its own; what it does shows in battle
 const frItemText = (id) => t('frIt')[id] || '';
 const frCardHtml = (run, c, i) => { const [ic, ti] = frCardParts(run, c); return frThing(`data-act="frcard" data-i="${i}"`, '', ic, ti); };

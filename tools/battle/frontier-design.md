@@ -13,11 +13,16 @@ overpower you. Code: `src/js/features/frontier/`.
   Floor 9: the way to the League, then four of the Elite Four and the Champion back to back.
 
 ## The map (`map.js`)
-- Rooms are dug on a 5 x 8 grid with doors between neighbours, then moved off their places (`frLay`) and drawn as a
-  trail. The Gym Leader stands at the end of the longest way; treasure, special rooms, the Mart and the Center are in
-  dead ends.
+- Rooms are dug on a grid of 3 lanes and 13 rows with doors between neighbours, then moved off their places (`frLay`).
+  Each floor draws one of four shapes (`FR_SHAPES`): a long trail, a tree of side ways, or ways that meet again.
+  The Gym Leader stands at the end of the longest way; treasure, special rooms, the Mart and the Center are in dead ends.
+- The map is one to three screens tall and scrolls. It is a painted world (`world.js`): every floor rolls a land that fits
+  the Gym's type, an hour of the day, maybe weather, and how much water, forest and rock there is (`frMood`), never the
+  same land twice in a row. Rivers, bridges, cliffs, groves and wild Pokémon grow around the rooms.
+- Rooms are buildings and things in that world. Land nobody has seen lies under clouds that part. Your lead walks along the
+  roads and the page follows. Tap a wild Pokémon and it jumps and cries; nobody tells the player.
 - You see the rooms you have been in and those behind their doors. Known land is bright, the rest of the floor is dark.
-- Floors grow: about 12 rooms on the first, over 20 on the eighth. A run is about 100 rooms and 70 battles.
+- Floors grow: about 12 rooms on the first, 20 on the eighth. A run is about 100 rooms and 70 battles.
 - The Gym Leader's door stays shut until every rival and villain of the floor is beaten (`frShut`). They stand anywhere.
 - After the Gym Leader the stairs are open; the rest of the floor can still be explored. Whoever has seen every room
   finds a secret one.

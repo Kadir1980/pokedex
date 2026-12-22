@@ -16,20 +16,7 @@ const FR_BIC = {
   drop: '<path d="M12 2.5c4 5 6.5 8.3 6.5 11.7a6.5 6.5 0 01-13 0c0-3.4 2.5-6.7 6.5-11.7z" fill="currentColor"/>',
   skull: '<path d="M12 3a8.2 8.2 0 00-8.2 8.2c0 2.8 1.3 4.7 3.2 5.8v3.5h10V17c1.9-1.1 3.2-3 3.2-5.8A8.2 8.2 0 0012 3z" fill="currentColor"/><circle cx="8.8" cy="11.5" r="2" fill="var(--bk,#000)"/><circle cx="15.2" cy="11.5" r="2" fill="var(--bk,#000)"/>',
 };
-Object.assign(FR_KIND_COL, { secret: '#4A4F5C', treasure: '#B07A08', curse: '#5B2A86', sacrifice: '#A3232E', dice: '#C2560C', arcade: '#C42F7C', library: '#7A5230', lab: '#1E8A7A', alpha: '#A81F1F' });
-Object.assign(FR_KIND_IC, {
-  secret: frSvg('<path d="M5 21V10a7 7 0 0114 0v11z" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="var(--cell)"/><path d="M12 12.5V17" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/>'),
-  stairs: frSvg('<path d="M4 20h4v-4h4v-4h4V8h4V4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
-  start: frSvg('<path d="M6 21V4.5A1.5 1.5 0 017.5 3h9A1.5 1.5 0 0118 4.5V21" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14.5" cy="12.5" r="1.3" fill="currentColor"/>'),
-  treasure: frSvg('<path d="M3.5 10.5C3.5 7 5.5 5 8.5 5h7c3 0 5 2 5 5.5z" fill="currentColor"/><path d="M3.5 12h6.3v2.5h4.4V12h6.3v7.5h-17z" fill="currentColor"/><rect x="10.7" y="10" width="2.6" height="3.5" rx=".8" fill="currentColor"/>'),
-  curse: frSvg(FR_BIC.skull.replace(/var\(--bk,#000\)/g, 'var(--cell)')),
-  sacrifice: frSvg('<path d="M2.5 20L6 6l3.2 12L12 3l2.8 15L18 6l3.5 14z" fill="currentColor"/>'),
-  dice: frSvg('<rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/><circle cx="8.5" cy="8.5" r="1.7" fill="var(--cell)"/><circle cx="15.5" cy="15.5" r="1.7" fill="var(--cell)"/><circle cx="12" cy="12" r="1.7" fill="var(--cell)"/>'),
-  arcade: frSvg('<rect x="3" y="5" width="15" height="15" rx="3" fill="currentColor"/><path d="M20.5 8v7M19 7.5a1.6 1.6 0 103 0 1.6 1.6 0 00-3 0z" stroke="currentColor" stroke-width="1.6" fill="currentColor"/><path d="M6 9.5h2.5v5H6zM9.3 9.5h2.5v5H9.3zM12.6 9.5h2.5v5h-2.5z" fill="var(--cell)"/>'),
-  library: frSvg(FR_BIC.book.replace(/var\(--bk,#000\)/g, 'var(--cell)')),
-  lab: frSvg('<path d="M9 3h6M10 3v6L4.8 17.8A2.2 2.2 0 006.7 21h10.6a2.2 2.2 0 001.9-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.7 15h8.6l2 3.5a1 1 0 01-.9 1.5H6.6a1 1 0 01-.9-1.5z" fill="currentColor"/>'),
-  alpha: frSvg('<path d="M4 3c1 6 1.5 11 1 18 2-5 3-11 2.5-17zM11 2.5c.8 7 1 12.5.3 19 2.2-6 2.8-13 2-18.5zM18 3.5c.6 6 .5 11-.8 17 3-5 3.8-11 3.3-16.5z" fill="currentColor"/>'),
-});
+const FR_FLASK = frSvg('<path d="M9 3h6M10 3v6L4.8 17.8A2.2 2.2 0 006.7 21h10.6a2.2 2.2 0 001.9-3.2L14 9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.7 15h8.6l2 3.5a1 1 0 01-.9 1.5H6.6a1 1 0 01-.9-1.5z" fill="currentColor"/>');
 const frKindName = (k) => t('frSpK')[k] || t('frKinds')[k];
 
 // a boon or a curse as the page shows it
@@ -107,7 +94,7 @@ function frSpecialView(v, run) {
   else if (k === 'lab') {
     const m = sp.done ? frMem(run, sp.u) : null, n = m ? monName(m.pid) : '';
     Object.assign(o, { bg: frLabBg(), s: !sp.done ? t('frLabT') : sp.r === 'none' ? t('frLabNone') : sp.r === 'morph' ? t('frLabMorph', n) : `${n}: ${frBoonInfo(run, sp.id).ti}`,
-      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : FR_KIND_IC.lab}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
+      in: sp.id ? orb(sp.id) : `<span class="frflask">${m ? art(m.pid, m.shiny) : FR_FLASK}</span>`, line: { act: sp.done ? 'frmem' : 'frinject' } });
   }
   frStage(v, run, o);
   const again = (snd) => { frSave(run); if (snd) sfx(snd, { pan: 0 }); renderInPlace(v); const p = v.sc.querySelector('.frtop p'); if (motionOK() && p) p.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 }); };
@@ -180,7 +167,7 @@ function frDealView(v, run) {
   const d = run.deal, R = frRegion(run.r), dark = d.k === 'dark', who = dark ? (R.gen >= 4 ? 491 : 94) : R.gen >= 4 ? 488 : 385;
   const need = run.party.some((m) => !m.egg && (m.hp < 0.7 || frCursed(m).length));
   const list = d.done ? [] : (dark ? d.offers : d.ids.map((id) => ({ id }))).map((o, i) => { const x = frBoonInfo(run, o.id); return frThing(`data-act="frdeal" data-i="${i}"`, '', frOrb(x), x.ti, o.pay ? t('frPay')[o.pay] : ''); });
-  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', `<span class="fralt">${FR_KIND_IC.center}</span>`, t('frAlt')));
+  if (!d.done && !dark && need) list.push(frThing('data-act="fralt"', '', `<span class="fralt">${FR_CROSS}</span>`, t('frAlt')));
   frStage(v, run, { bg: dark ? frVoid() : frHeaven(), dark, cls: `deal ${dark ? 'dark' : 'light'}`, t: t(dark ? 'frDarkT' : 'frLightT'), s: d.done ? d.lines.join(' ') : '',
     in: `<span class="${dark ? 'frdemon' : 'frangel'}">${art(who)}</span>${list.length ? frThings(list) : ''}`, exit: d.done ? null : t('frNoDeal'), main: d.done ? ['frleave', t('frNext')] : null });
   if (!d.done) frDeal(v);

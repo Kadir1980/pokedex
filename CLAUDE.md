@@ -52,7 +52,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/boons.js` | Battle Frontier: what boons and curses do, omens, special rooms, deals; no HTML |
 | `features/frontier/run.js` | Battle Frontier: the rules of a run (floors from `prog`, rooms, experience, catching, Marts, rewards, records); no HTML |
 | `features/frontier/map.js` | Battle Frontier: digging a floor, what you can see of it, walking, the secret room |
-| `features/frontier/stage.js` | Battle Frontier: the backdrops of all rooms, drawn as SVG |
+| `features/frontier/world.js` | Battle Frontier: the map as a pixel-art world: `FR_LANDS`, `frMood()` (what a floor looks like), `frWorld()` paints the ground once, `frLive()` everything that moves |
+| `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
+| `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
 | `features/quiz.js` | Who's that Pokémon? |
@@ -98,6 +100,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Trainer pictures: `img/trainers.webp` + `data/trainers.json` (sheet cells, `g`: game -> boss name -> cell).
   Gen 1-5 from Smogon's sprite repo; bosses without one get Pokémon Showdown's avatars via the "Trainer
   pictures" workflow (`src`/`cr`: source file and artist per cell; artists are credited on the About page).
+- `img/mons.webp` (a small icon of every Pokémon) and `img/classes.webp` (ordinary trainers) come from Smogon's sprite repo:
+  `tools/build_icons.py`. Run it again when `data/core.json` gets new Pokémon.
 - `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
   the app loads them from raw.githubusercontent.com.
 - `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.
@@ -116,6 +120,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. Things are touched
   where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
   chance or a price; items and boons have a catchphrase, like in The Binding of Isaac. Players find out by trying.
+- Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
+  painted by code from the floor's `run.map.mood` (rolled in `frMood`), so never store pictures in the run. With reduced
+  motion it stands still. A new kind of room needs a picture in `frPlaceArt`, and a size in `FR_HIT` and `FR_TALL`.
 - `tests/smoke.mjs` clicks through the main screens in Chromium; the "App tests" workflow runs it on every
   pull request. Run it locally with `python3 -m http.server 8765` in the repo root and `node tests/smoke.mjs`.
   When a feature changes, update its test.

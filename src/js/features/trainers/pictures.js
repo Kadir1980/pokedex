@@ -38,10 +38,10 @@ function trainerAv(b, size, team, starter) {
   const k = size / side, ox = cx + x + w / 2 - side / 2, oy = cy + y;
   return `<span class="${cls}" style="${style}" aria-hidden="true"><i class="tpic" style="background-size:${(TPICS.w * k).toFixed(1)}px ${(TPICS.h * k).toFixed(1)}px;background-position:${(-ox * k).toFixed(1)}px ${(-oy * k).toFixed(1)}px"></i></span>`;
 }
-function trainerFull(b, starter) {
+function trainerFull(b, starter, size) {
   const i = picIndex(b, starter);
   if (i < 0) return '';
-  const [x, y, w, h] = TPICS.s[i], [cx, cy] = picCell(i), k = h <= 64 ? 2 : 1.5;
+  const [x, y, w, h] = TPICS.s[i], [cx, cy] = picCell(i), k = size || (h <= 64 ? 2 : 1.5);
   return `<i class="tfull" style="width:${w * k}px;height:${h * k}px;background-size:${TPICS.w * k}px ${TPICS.h * k}px;background-position:${-(cx + x) * k}px ${-(cy + y) * k}px" aria-hidden="true"></i>`;
 }
 
