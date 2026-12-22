@@ -236,6 +236,7 @@ const engineSets = (tm, gid) => tm.mons.map((mb) => ({ ...memberSet(tm.game === 
 const playerName = (n) => String(n || t('bFoeTeam')).replace(/[|\n,]/g, ' ').trim().slice(0, 18) || t('bFoeTeam');
 function battleMsg(v, myTeam) {
   if (v.state.rc) return rcMsg(v.state); // the Red challenge
+  if (v.state.fr) return frMsg(v.state); // the Battle Frontier
   const st = v.state, tm = teamById(myTeam || st.team), b = st.foeB, gd = st.foeD || GD;
   const foeTm = st.foe && st.foe[0] === 'team' ? teamById(st.foe[1]) : null;
   if (tm && foeTm) {

@@ -58,8 +58,8 @@ const rcAttackTypes = (gen) => Array.from({ length: 18 }, (_, k) => k + 1).filte
 // Six different Pokémon, each with one of its sets, picked at random but balanced the way Showdown's random battles
 // are: at most 2 of a type, no type pairing twice (no two plain Normal types), at most 3 weak to the same attacking
 // type and only one 4x weak to it. If the pool runs out first (a small pool with legends off), the rest fill freely.
-function rcRoll(data, f) {
-  const leg = store.get('redch.leg', false), gen = gameById(f.g).gen, atk = rcAttackTypes(gen);
+function rcRoll(data, f, leg = store.get('redch.leg', false), n = 6) {
+  const gen = gameById(f.g).gen, atk = rcAttackTypes(gen);
   const pool = Object.keys(data.p).map(Number).filter((pid) => MON.has(pid) && MON.get(pid).sid <= f.max && (leg || !data.p[pid].l));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const team = [], sids = new Set(), perType = {}, combos = new Set(), weak = {}, weak4 = {};
@@ -79,30 +79,33 @@ function rcRoll(data, f) {
     atk.forEach((t, k) => { if (info.mult[k] > 1) weak[t] = (weak[t] || 0) + 1; if (info.mult[k] >= 4) weak4[t] = 1; });
   };
   for (const pid of pool) {
-    if (team.length >= 6) break;
+    if (team.length >= n) break;
     if (sids.has(MON.get(pid).sid)) continue; // one Rotom, one Landorus
     const sets = data.p[pid].s, set = sets[Math.floor(Math.random() * sets.length)], info = fits(pid, set);
     if (info) add(pid, set, info);
   }
   for (const pid of pool) {
-    if (team.length >= 6) break;
+    if (team.length >= n) break;
     if (!sids.has(MON.get(pid).sid)) add(pid, data.p[pid].s[0], null);
   }
   return { f: f.k, team, tries: 0, won: false };
 }
 const rcCur = (f = rcFight()) => store.get(rcKey(f, 'cur'), null);
 const rcStats = (f = rcFight()) => Object.assign({ w: 0, l: 0, s: 0 }, store.get(rcKey(f, 'stats'), {}));
+// a random-battle set ({m, i, a, v, t}) as the engine wants it; hp: share of max HP to start with (Battle Frontier)
+function rcSetMsg(pid, x, level, gen, hp) {
+  const ivs = six(31), m = MON.get(pid);
+  if (x.v) BSTAT.forEach((k, i) => { ivs[k] = x.v[i]; });
+  const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level, moves: x.m.map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 ? (ABIL.get(x.a) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: 'Hardy', ivs, evs: six(84), tera: gen >= 9 && x.t ? (TYPE.get(x.t) || {}).name : undefined, pid };
+  if (hp != null && hp < 1) o.hp = hp;
+  return o;
+}
 // the battle: your team and the trainer's at level 100, with the rules of the trainer's game
 function rcMsg(st) {
   const f = rcFight(), cur = rcCur(f), b = st.foeB;
   if (!cur || !b || st.foeK !== f.k) return null;
   const gen = gameById(f.g).gen;
-  const p1 = cur.team.map((x) => {
-    const ivs = six(31);
-    if (x.v) BSTAT.forEach((k, i) => { ivs[k] = x.v[i]; });
-    const m = MON.get(x.pid);
-    return { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: 100, moves: x.m.map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 ? (ABIL.get(x.a) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: 'Hardy', ivs, evs: six(84), tera: gen >= 9 && x.t ? (TYPE.get(x.t) || {}).name : undefined, pid: x.pid };
-  });
+  const p1 = cur.team.map((x) => rcSetMsg(x.pid, x, 100, gen));
   // the trainer at full strength too: perfect IVs and the same spread as yours
   const p2 = bossTeam(b).map((p) => ({ ...bossSet([p[0], 100, ...p.slice(2)], b, st.foeD), ivs: six(31), evs: six(84), pid: p[0] }));
   return { format: battleFormat(f.g), p1: { name: BATTLE_ME, team: p1 }, p2: { name: foeName(b), team: p2 } };

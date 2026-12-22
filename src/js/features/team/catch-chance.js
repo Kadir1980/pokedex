@@ -7,11 +7,11 @@ const BALLS = [
   ['dusk', () => (G.gen >= 7 ? 3 : 3.5), 4, 'duskCond'],
   ['timer', () => 4, 3, 'timerCond'],
 ];
-function catchP(rate, hpMax, hpCur, ball, status) {
+function catchP(rate, hpMax, hpCur, ball, status, gen = G.gen) {
   const a = Math.floor(((3 * hpMax - 2 * hpCur) * rate * ball) / (3 * hpMax)) * status;
   if (a >= 255) return 1;
   if (a <= 0) return 0;
-  const b = G.gen >= 5 ? 65536 / Math.pow(255 / a, 3 / 16) : 1048560 / Math.sqrt(Math.sqrt(16711680 / a));
+  const b = gen >= 5 ? 65536 / Math.pow(255 / a, 3 / 16) : 1048560 / Math.sqrt(Math.sqrt(16711680 / a));
   return Math.min(1, Math.pow(b / 65536, 4));
 }
 function openCatch(m) {

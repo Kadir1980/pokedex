@@ -105,6 +105,7 @@ async function bSay(v, lines) {
     if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
     line = de ? battleLineDe(line) : youFix(line);
+    if (st.wild) line = wildLine(line);
     st.log.push(line);
     if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }
     if (/^\(.*\)$/.test(line)) continue;
@@ -112,6 +113,8 @@ async function bSay(v, lines) {
     await bWait(v, readMs(line));
   }
 }
+// a wild Pokémon is not "the opposing" one
+const wildLine = (s) => s.replace(/\b(the) opposing (?!team|side|pokémon)/gi, '$1 wild ').replace(/\b(das|dem|des) gegnerische(n?) (?!Team|Seite|Pokémon)/gi, '$1 wilde$2 ');
 const bPic = (v, spot) => v.sc.querySelector(`.bpic[data-s="${spot}"]`);
 // the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
 // the games, shiny when the team member is; the artwork stays when there is none or no connection
@@ -119,6 +122,7 @@ const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 const bAniUrl = (pid, side, shiny) => `${BANI}${sideOf(side) === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
 const BANI_BAD = new Set();
 function bShiny(v, side, pid) {
+  if (v.state.fr) return frShinyIn(side, pid); // the Battle Frontier keeps its own Pokémon
   if (sideOf(side) !== 'p1') return false;
   const tm = teamById(v.state.team);
   return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));
@@ -273,6 +277,10 @@ async function bSendFx(v, side, pid) {
   bSprite(v, side, pid);
   fieldSubClear(pic);
   pic.classList.remove('out', 'dmax', 'tera');
+  if (v.state.wild && sideOf(side) === 'p2') { // a wild Pokémon walks in by itself
+    bCry(v, pid);
+    return bAnim(v, pic, [{ transform: 'translateX(-120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 620, { easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';

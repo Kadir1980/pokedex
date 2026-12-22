@@ -1,0 +1,785 @@
+/* ---------------- Battle Frontier: the page ----------------
+   One view for the whole run. What it shows follows from the saved run: its phase (gift, floor, map, foe, after,
+   event, mart, center, between, over, won), and before that anything a Pokémon is waiting to have answered (a move to
+   learn, an evolution, a full team). The battle itself is the normal fight view. */
+function viewFrontier() {
+  return View({ title: '', back: true, large: true, render: renderFrontier, route: ['page', 'frontier'], state: { phase: 'setup', fr: true }, guard: frGuard });
+}
+// leaving in the middle of a battle: you run from a wild Pokémon, anything else ends the run, so it asks first
+function frGuard(v) {
+  const st = v.state;
+  if (st.phase !== 'fight' || st.over) return false;
+  if (st.wild) { frRunSheet(v); return true; }
+  openSheet(t('battleQuit'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]')) return;
+    closeSheet();
+    st.over = 'loss';
+    frRecord(st);
+    frBackToPage(v);
+  });
+  return true;
+}
+function frRunSheet(v) {
+  const st = v.state;
+  openSheet(t('frRun'), `<div class="pad"><button class="btn" style="width:100%" data-x="1">${esc(t('frRun'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]') || st.over) return;
+    closeSheet();
+    const gone = frFlee(st)[0];
+    sfx('recall');
+    toast(gone ? t('frFell', monName(gone.pid)) : t('frGotAway'), gone ? 2600 : undefined);
+    frBackToPage(v);
+  });
+}
+function frBackToPage(v) {
+  battleStop(v);
+  v.state.phase = 'setup';
+  frShow(v);
+}
+// draw the next screen of the run from its top
+function frShow(v) { v.render(); v.sc.scrollTop = 0; if (motionOK()) v.sc.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); }
+const frRedraw = (v) => { if (v.el.isConnected && v.state.phase === 'setup') renderInPlace(v); };
+
+/* ---------------- small parts ---------------- */
+const frRegName = (R) => t('frRegions')[R.k] || R.n;
+const frRankName = (r) => t('frRanks')[r];
+const frNum = (n) => Math.round(n).toLocaleString(locale());
+const frCash = (n) => t('frMoney', frNum(n));
+const frName = (m) => (m.egg ? t('frEgg') : monName(m.pid));
+const frHpBar = (hp) => `<span class="frhp" role="img" aria-label="${esc(t('frHpL', pct(Math.round(hp * 100))))}"><i style="width:${Math.max(0, hp * 100).toFixed(1)}%;background:${hpCol(hp * 100)}"></i></span>`;
+const frGem = (x, big) => `<i class="frgem${x ? ' on' : ''}${big ? ' big' : ''}"${x ? ` style="${tvars(x.t || 0)}"` : ''} aria-hidden="true"></i>`;
+const frSvg = (d, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${d}</svg>`;
+const FR_CROWN = frSvg('<path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill="currentColor"/>', 20);
+const FR_LOCK = frSvg('<rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/>', 20);
+const FR_BAG = frSvg('<path d="M9 6V5a3 3 0 016 0v1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12.5A6.5 6.5 0 0110.5 6h3A6.5 6.5 0 0120 12.5V19a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 19z" fill="currentColor"/><path d="M4 12.2h16" stroke="var(--cell)" stroke-width="1.6"/><rect x="7.5" y="14.5" width="9" height="4.5" rx="1.4" fill="none" stroke="var(--cell)" stroke-width="1.6"/><rect x="10.7" y="10.6" width="2.6" height="3.4" rx=".8" fill="var(--cell)"/>');
+const FR_EGG = frSvg('<path d="M12 2.5c3.9 0 7.5 6 7.5 10.8A7.4 7.4 0 0112 21a7.4 7.4 0 01-7.5-7.7C4.5 8.5 8.1 2.5 12 2.5z" fill="#F4EBD3"/><path d="M8 9.2a1.7 2 0 103.3.6A1.7 2 0 008 9.2zM13.5 13.5a2 2.2 0 104 .5 2 2.2 0 00-4-.5zM7 15.5a1.5 1.6 0 103 .3 1.5 1.6 0 00-3-.3z" fill="#6DAA5C"/>');
+const FR_PERSON = frSvg('<path d="M6.5 8.2C6.5 5 9 3 12 3s5.5 2 5.5 5.2z" fill="currentColor"/><path d="M5 9.6h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11.5a4 4 0 008 0z" fill="currentColor"/><path d="M4.5 21c.3-4 3.3-5.5 7.5-5.5s7.2 1.5 7.5 5.5z" fill="currentColor"/>');
+// what stands on the map for each kind of room
+const FR_KIND_IC = {
+  wild: frSvg('<path d="M3 20c.3-5 1-9 2.2-12 1 3 1.6 5.5 1.8 8C8 11.5 9.7 6.5 12 3c2.3 3.5 4 8.5 5 13 .2-2.5.8-5 1.8-8C20 11 20.7 15 21 20z" fill="currentColor"/>'),
+  trainer: FR_PERSON,
+  elite: frSvg('<path d="M12 2.5c1 3.5 5.5 5.5 5.5 11A5.5 5.5 0 0112 21a5.5 5.5 0 01-5.5-7.5c.3-1.5 1.2-2.7 2-3.5.2 1.5.8 2.3 1.5 2.7C9.7 9 10.5 5 12 2.5z" fill="currentColor"/>'),
+  event: frSvg('<path d="M8 8.6a4 4 0 118 0c0 3-4 3.2-4 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/>'),
+  mart: FR_BAG,
+  center: frSvg('<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="currentColor"/>'),
+};
+const FR_KIND_COL = { wild: '#2F8F3E', trainer: '#2A63C4', elite: '#C23A22', event: '#7A4FC0', mart: '#1B7FA8', center: '#D8436B' };
+const frAv = (run, b, size) => trainerAv(b, size, null, frStarterKey(run));
+const frFull = (run, b) => trainerFull(b, frStarterKey(run)) || frAv(run, b, 130);
+// "Route 2 (South, towards Viridian City)" is Route 2 here
+const frPlace = (R, i) => frArea(R, i).replace(/\s*\(.*\)$/, '');
+// the first places of a floor, as its name
+const frPlaces = (R, F) => [...new Set(F.places.map((i) => frPlace(R, i)))].slice(0, 2).join(', ');
+const FR_AGAIN = frSvg('<path d="M19 12a7 7 0 11-2.2-5.1M19 3.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>');
+
+// money and the bag, at the top right of every room
+const frHud = (run) => `<button class="frhud" data-act="frbag" aria-label="${esc(`${t('frBag')}, ${frCash(run.money)}`)}"><b>${esc(frCash(run.money))}</b>${FR_BAG}</button>`;
+// badges and the crown of the League
+const frGems = (run) => `<span class="frgems" role="img" aria-label="${esc(t('frTrackL', run.badges.length))}">${Array.from({ length: 8 }, (_, i) => frGem(run.badges[i])).join('')}<i class="frcrown${run.floor >= FR_FLOORS - 1 ? ' now' : ''}">${FR_CROWN}</i></span>`;
+// the party standing in a row; act: what a tap does, lead: mark who goes first, ups: new levels after a battle, ok: who can be tapped
+function frLine(run, o = {}) {
+  const act = o.act || 'frmem', lead = frAlive(run)[0];
+  return `<div class="frline">${run.party.map((m) => {
+    if (m.egg) return `<button class="frmate egg" data-act="frmem" data-u="${m.u}" aria-label="${esc(t('frEgg'))}">${FR_EGG}</button>`;
+    const up = o.ups && o.ups.get(m.u);
+    return `<button class="frmate${m.hp <= 0 ? ' down' : ''}${o.lead && m === lead ? ' lead' : ''}" data-act="${act}" data-u="${m.u}"${o.ok && !o.ok(m) ? ' disabled' : ''} aria-label="${esc(`${frName(m)}, Lv. ${m.lv}, ${m.hp <= 0 ? t('frDown') : t('frHpL', pct(Math.round(m.hp * 100)))}`)}">${spr(m.pid, 56, m.shiny)}${frHpBar(m.hp)}<small${up ? ` class="up" data-from="${up[0]}" data-to="${up[1]}"` : ''}>${m.lv}</small></button>`;
+  }).join('')}</div>`;
+}
+/* A room of the run: a place that fills the page. bg: the backdrop, dark: light text on it, t: title, s: a line under it,
+   sh: the same as HTML, in: what stands in the room, line: the party (see frLine), and at the bottom, always in the same
+   corners, exit: how to leave (text, or [act, text]), mid: something between, main: [act, text, off]. */
+function frStage(v, run, o) {
+  v.el.classList.add('frstg');
+  v.el.classList.toggle('frdk', !!o.dark);
+  const exit = o.exit && (Array.isArray(o.exit) ? o.exit : ['frleave', o.exit]), foot = exit || o.mid || o.main;
+  v.sc.innerHTML = `<div class="frstage${(o.cls || '').split(' ').filter(Boolean).map((x) => ` r-${x}`).join('')}"${o.ty == null ? '' : ` style="${tvars(o.ty)}"`}>${o.bg || ''}${run ? frHud(run) : ''}
+    <header class="frtop">${o.t ? `<h2>${esc(o.t)}</h2>` : ''}${o.s || o.sh ? `<p aria-live="polite">${o.sh || esc(o.s)}</p>` : ''}</header>
+    <div class="frin">${o.in || ''}</div>
+    <footer class="frlow">${o.low || ''}${o.line ? frLine(run, o.line) : ''}${foot ? `<div class="fract">${exit ? `<button class="frexit" data-act="${exit[0]}">${esc(exit[1])}</button>` : '<span></span>'}${o.mid || ''}${o.main ? `<button class="btn" data-act="${o.main[0]}"${o.main[2] ? ' disabled' : ''}>${esc(o.main[1])}</button>` : ''}</div>` : ''}</footer></div>`;
+}
+// something lying in a room that you can take or use; at: its place (a class), tag: a small line below the name
+const frThing = (attr, at, ic, ti = '', tag = '') => `<button class="frthing ${at}" ${attr} data-haptic><span>${ic}</span>${ti ? `<b>${esc(ti)}</b>` : ''}${tag ? `<small>${esc(tag)}</small>` : ''}</button>`;
+// a few of them next to each other, the middle ones nearer to you
+const frThings = (list) => `<div class="frthings n${list.length}">${list.join('')}</div>`;
+const frBubble = (html, cls = '') => `<div class="frbub ${cls}">${html}</div>`;
+// goods on boards, one board for each kind; x: ic picture, n how many, ti name, p price
+const frBoards = (groups, on) => groups.filter((g) => g.l.length).map((g) => `<div class="frboard"><div>${g.l.map((x) => `<button class="frgood${x.i === on ? ' on' : ''}${x.n ? '' : ' out'}" data-act="frgood" data-i="${x.i}" data-haptic aria-label="${esc([x.ti, x.p, x.n > 1 ? `×${x.n}` : ''].filter(Boolean).join(', '))}"><span>${x.ic}</span>${x.n > 1 ? `<em>${x.n}</em>` : ''}${x.p ? `<b>${esc(x.p)}</b>` : ''}</button>`).join('')}</div><h3>${esc(g.t)}</h3></div>`).join('');
+const frMoveRow = (run, id, attr = '', el = 'div') => { const o = frMove(frRegion(run.r), id); return `<${el} class="lrow frmv" ${attr}>${pill(o.type || 0, 'xs')}<span class="grow">${esc(moveName(id))}<small>${esc([o.power > 1 ? t('frPow', o.power) : '', o.acc ? t('frAcc', o.acc) : ''].filter(Boolean).join(', ') || t('cat')[1])}</small></span>${ICON.cat[o.cat] || ''}</${el}>`; };
+
+function renderFrontier(v) {
+  const st = v.state;
+  v.el.classList.remove('frstg', 'frdk');
+  if (st.phase !== 'setup') return frFight(v);
+  v.el.classList.remove('bfight');
+  v.title(t('frTitle'));
+  needTrainerPics(v);
+  sndLoad();
+  const run = frRun(), R = frRegion(run ? run.r : store.get('fr.region', 'kanto'));
+  v.acts = {};
+  if (run && !frReady(R)) {
+    v.sc.innerHTML = `<div class="lt"><h2>${esc(t('frTitle'))}</h2></div>${st.loadErr ? `<div class="empty"><b>${esc(t('loadFail'))}</b><div style="margin-top:12px"><button class="btn sm" data-act="frretry">${esc(t('retry'))}</button></div></div>` : skeleton(4)}`;
+    v.acts.frretry = () => { st.loadErr = false; renderInPlace(v); };
+    if (!st.loading && !st.loadErr) st.loading = frLoad(R).catch(() => { st.loadErr = true; }).finally(() => { st.loading = null; frRedraw(v); });
+    return;
+  }
+  if (!run) return frHomeView(v);
+  const over = run.phase === 'over' || run.phase === 'won';
+  if (!over && run.queue.length && frQueueView(v, run)) return;
+  const view = { gift: frGiftView, floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
+  view(v, run);
+  // the party and the bag work the same everywhere in a run
+  Object.assign(v.acts, { frmem: (b) => frMemberSheet(v, +b.dataset.u), frbag: () => frBagSheet(v), frquit: () => frQuit(v), frorbs: () => { const r = frRun(); if (r && r.orbs.length) frOrbSheet(v, r.orbs[0], () => frShow(v)); } });
+}
+// save and go on to whatever the run says is next
+function frGo(v, run) { frSave(run); frShow(v); }
+
+/* ---------------- the Frontier: region, rank, starter, Hall of Fame ---------------- */
+function frHomeView(v) {
+  const meta = frMeta(), rk = store.get('fr.region', 'kanto'), R = frRegion(rk), rank = Math.min(store.get('fr.rank', 0), meta.rank), s = store.get('fr.starter', 1), st = STARTERS[R.g];
+  if (!ITEMS && !v.state.itemLoad) v.state.itemLoad = ensureItems().catch(() => {}).finally(() => frRedraw(v));
+  // the three starters stand in the grass, the one you chose in front
+  const three = [(s + 2) % 3, (s + 1) % 3, s];
+  frStage(v, null, {
+    cls: 'home', bg: frField(null), t: t('frTitle'), s: t('frHeroT'),
+    in: `<div class="frstarts" role="radiogroup" aria-label="${esc(t('frStarter'))}">${three.map((i, k) => `<button role="radio" class="frst p${k}" data-act="frst" data-i="${i}" aria-checked="${i === s}" aria-label="${esc(monName(st[i]))}" data-haptic>${art(st[i])}</button>`).join('')}<b>${esc(monName(st[s]))}</b></div>`,
+    low: `<div class="frregs" role="radiogroup" aria-label="${esc(t('frRegion'))}">${FR_REGIONS.map((x) => { const clear = (meta.clear[x.k] || []).length; return `<button role="radio" class="frreg${x.k === rk ? ' on' : ''}" data-act="frreg" data-k="${x.k}" aria-checked="${x.k === rk}" data-haptic>${spr(x.ace, 46)}<b>${esc(frRegName(x))}</b>${clear ? `<i class="frwon">${FR_CROWN}</i>` : ''}</button>`; }).join('')}</div>
+      <div class="frranks" role="radiogroup" aria-label="${esc(t('frRank'))}">${FR_RANK_LV.map((_, k) => `<button role="radio" class="${k === rank ? 'on' : ''}" data-act="frrank" data-r="${k}" aria-checked="${k === rank}"${k > meta.rank ? ' disabled' : ''}>${k > meta.rank ? FR_LOCK : ''}${esc(frRankName(k))}</button>`).join('')}</div><p class="frrs">${esc(t('frRankSub')[rank])}</p>
+      <div class="fract"><button class="btn wide" data-act="frstart">${esc(t('frStart', frRegName(R)))}</button></div>`,
+  });
+  if (meta.hof.length) v.sc.insertAdjacentHTML('beforeend', `<div class="frhofl"><h3>${esc(t('frHof'))}</h3>${meta.hof.map((e) => `<div class="frhofr"><b>${esc(frRegName(frRegion(e.r)))}, ${esc(frRankName(e.rank))}</b><small>${esc(new Date(e.d).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }))}</small><span>${e.team.map(([pid, , sh]) => spr(pid, 50, !!sh)).join('')}</span></div>`).join('')}</div>`);
+  const on = v.sc.querySelector('.frreg.on');
+  if (on) requestAnimationFrame(() => { const box = on.parentElement; box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2; });
+  Object.assign(v.acts, {
+    frreg: (b) => { store.set('fr.region', b.dataset.k); sfx('tap'); renderInPlace(v); },
+    frst: (b) => { store.set('fr.starter', +b.dataset.i); sfx('tap'); renderInPlace(v); const el = v.sc.querySelector('.frst.p2'); if (motionOK() && el) el.animate([{ transform: 'translateX(-50%) translateY(0) scale(.86)' }, { transform: 'translateX(-50%) translateY(-22px)', offset: 0.45 }, { transform: 'translateX(-50%)' }], { duration: 340, easing: 'ease-out' }); },
+    frrank: (b) => { store.set('fr.rank', +b.dataset.r); renderInPlace(v); },
+    frstart: (b) => frBegin(v, b, R, rank, s),
+  });
+}
+function frBegin(v, b, R, rank, starter) {
+  b.disabled = true;
+  sndInit();
+  frLoad(R).then(() => { if (!v.el.isConnected) return; frStart(R.k, Math.min(rank, frMeta().rank), starter); sfx('start'); frShow(v); }).catch(() => { b.disabled = false; toast(t('loadFail')); });
+}
+function frQuit(v) {
+  openSheet(t('frAbandonQ'), `<p class="note bnote">${esc(t('frAbandonSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('frAbandon'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]')) return;
+    closeSheet();
+    const run = frRun();
+    if (!run) return;
+    run.phase = 'over';
+    run.end = { quit: 1, floor: run.floor, best: frMetaEnd(run, false) };
+    frGo(v, run);
+  });
+}
+
+/* ---------------- the gift, and the start of a floor ---------------- */
+function frGiftView(v, run) {
+  const m = run.party[0];
+  frStage(v, run, { bg: frField(run), cls: 'gift', t: t('frGiftT'), in: `<span class="frhero">${art(m.pid, m.shiny)}</span>${frThings(run.cards.map((c, i) => frCardHtml(run, c, i)))}` });
+  frDeal(v);
+  v.acts.frcard = (b) => { const c = run.cards[+b.dataset.i]; if (!c) return; frTakeCard(run, c); sfx('up'); run.phase = 'floor'; frAfterCard(v, run, c); };
+}
+// Who waits at the end is only a shape.
+function frFloorView(v, run) {
+  const R = frRegion(run.r), F = frFloor(run), b = frBoss(R, F.boss), o = run.sign && t('frSign')[run.sign];
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'intro', in: `<span class="frshape">${frFull(run, b)}</span>`,
+    low: `<h2>${esc(frFloorName(run))}</h2><p>${esc(frPlaces(R, F))}</p>${o ? `<p class="fromen"><b>${esc(o[0])}</b> ${esc(o[1])}</p>` : ''}`, main: ['frgo', t('frFloorGo')] });
+  v.acts.frgo = () => { run.phase = 'map'; sfx('tap'); frGo(v, run); };
+}
+
+/* ---------------- the map ---------------- */
+// the part of the floor you know, from its highest to its lowest room
+function frMapGeo(run) {
+  const N = run.map.nodes, known = frKnown(run), ys = known.map((i) => N[i].py), y0 = Math.min(...ys), tall = Math.max(...ys) - y0, H = Math.max(270, tall + 104), top = (H - tall) / 2;
+  return { H, known, pos: N.map((n) => ({ x: n.px, y: n.py - y0 + top })) };
+}
+function frMapView(v, run) {
+  const st = v.state, R = frRegion(run.r), M = run.map, N = M.nodes, g = frMapGeo(run), known = new Set(g.known), reach = new Set(frReach(run)), b = frBoss(R, M.boss[M.bi]);
+  // a winding path: bent to one side, the same way every time
+  const line = (i, j, cls) => {
+    const a = g.pos[i], z = g.pos[j], w = (N[i].w || 0) + (N[j].w || 0), dx = ((z.x - a.x) * FR_W) / 100, dy = z.y - a.y, l = Math.hypot(dx, dy) || 1, ox = ((-dy / l) * w * 100) / FR_W, oy = (dx / l) * w;
+    return `<path class="${cls}" d="M${a.x} ${a.y}C${(a.x + (z.x - a.x) * 0.3 + ox).toFixed(1)} ${(a.y + dy * 0.3 + oy).toFixed(1)} ${(a.x + (z.x - a.x) * 0.7 - ox * 0.6).toFixed(1)} ${(a.y + dy * 0.7 - oy * 0.6).toFixed(1)} ${z.x} ${z.y}" vector-effect="non-scaling-stroke"/>`;
+  };
+  let lines = '';
+  N.forEach((n, i) => n.to.forEach((j) => { if (j > i && known.has(i) && known.has(j) && (N[i].v || N[j].v || run.sign === 'sight')) lines += line(i, j, N[i].v && N[j].v ? 'was' : i === M.at || j === M.at ? 'now' : N[i].v || N[j].v ? '' : 'off'); }));
+  const node = (i) => {
+    const n = N[i], here = i === M.at, near = here || n.to.includes(M.at), boss = n.k === 'boss', fresh = !n.v, can = reach.has(i), hid = run.sign === 'fog' && fresh && !boss, eb = n.k === 'elite' ? frBoss(R, n.b) : null;
+    // rooms you left something in stay lit; finished ones fade
+    const open = fresh || (!n.done && n.k !== 'start'), k = hid ? 'event' : boss && M.beat ? 'stairs' : n.k;
+    const name = hid ? t('frHidden') : boss ? foeName(b) : eb ? `${t('frKinds').elite}, ${foeName(eb)}` : frKindName(n.k);
+    const pic = here ? '' : boss && !M.beat ? frAv(run, b, 68) : eb && open && !hid ? frAv(run, eb, 50) : open || boss ? FR_KIND_IC[k] : '';
+    return `<button class="frnode k-${hid ? 'fog' : n.k}${open ? '' : ' done'}${can && fresh && near ? ' can' : ''}${here ? ' here' : ''}${boss && M.beat ? ' way' : ''}${fresh && !can ? ' far' : ''}" data-act="frnode" data-i="${i}" style="left:${g.pos[i].x}%;top:${g.pos[i].y}px;--kc:${hid ? '#7C8490' : FR_KIND_COL[n.k] || '#7C8490'}" aria-label="${esc(name)}"><span class="frnic">${pic || ''}</span></button>`;
+  };
+  const lead = frAlive(run)[0] || run.party[0], at = g.pos[M.at];
+  const next = M.beat ? ['frdown', t('frDownGo', run.floor + 1 >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', run.floor + 2))] : null, o = run.sign && t('frSign')[run.sign];
+  frStage(v, run, { cls: 'map', ty: b.t || 0, t: frFloorName(run), sh: `${frGems(run)}${o ? `<button class="fromen" data-act="fromen">${esc(o[0])}</button>` : ''}`,
+    in: `<div class="frmap" style="height:${g.H}px"><svg viewBox="0 0 100 ${g.H}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${g.known.map(node).join('')}<span class="frwalk" style="left:${at.x}%;top:${at.y}px" aria-hidden="true">${spr(lead.pid, 56, lead.shiny)}</span></div>`,
+    low: frOrbRow(run), line: {}, main: next });
+  st.walking = false;
+  // rooms you have not seen on the page yet fade in
+  const key = `${run.floor}.${run.t0}`, old = st.mapKey === key ? st.mapSeen : null;
+  st.mapKey = key;
+  st.mapSeen = new Set(g.known);
+  if (motionOK() && old) v.sc.querySelectorAll('.frnode').forEach((el) => { if (!old.has(+el.dataset.i)) el.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'backwards' }); });
+  // a big floor is taller than the screen: start where you stand
+  requestAnimationFrame(() => { const w = v.sc.querySelector('.frwalk'); if (!w || !v.el.isConnected) return; const r = w.getBoundingClientRect(), x = v.sc.getBoundingClientRect(); if (r.top < x.top + 60 || r.bottom > x.bottom - 170) v.sc.scrollTop += r.top - x.top - x.height * 0.42; });
+  if (M.found) { M.found = 0; frSave(run); frPickup(v, t('frSpK').secret, t('frSecretFound')); sfx('up', { pan: 0 }); }
+  // the lead Pokémon hops from room to room until it is there
+  const walk = async (to, then) => {
+    if (st.walking) return;
+    st.walking = true;
+    sndInit();
+    sfx('tap');
+    const el = v.sc.querySelector('.frwalk'), W = v.sc.querySelector('.frmap').offsetWidth, way = frPath(run, to);
+    if (motionOK()) {
+      let from = at;
+      for (const i of way) {
+        const z = g.pos[i], dx = ((from.x - at.x) / 100) * W, dy = from.y - at.y, ex = ((z.x - at.x) / 100) * W, ey = z.y - at.y, mid = (k, up) => `translate(${dx + (ex - dx) * k}px,${dy + (ey - dy) * k - up}px)`;
+        await el.animate([{ transform: mid(0, 0) }, { transform: mid(0.25, 9) }, { transform: mid(0.5, 0) }, { transform: mid(0.75, 9) }, { transform: mid(1, 0) }], { duration: way.length > 3 ? 170 : 260, easing: 'linear', fill: 'forwards' }).finished.catch(() => {});
+        from = z;
+      }
+    }
+    if (!v.el.isConnected || st.phase !== 'setup' || run.phase !== 'map') { st.walking = false; return; }
+    then();
+  };
+  Object.assign(v.acts, {
+    frnode: (x) => {
+      const i = +x.dataset.i, n = N[i];
+      if (i === M.at && (n.done || n.k === 'start')) return;
+      if (i !== M.at && !reach.has(i)) return;
+      walk(i, () => {
+        if (n.k === 'boss' && M.beat) return v.acts.frdown();
+        if (n.k === 'boss') frEnterBoss(run); else frEnter(run, i); if (run.phase === 'map') { frSave(run); st.walking = false; renderInPlace(v); } else frGo(v, run); });
+    },
+    frdown: () => { frDown(run); sfx('start'); frGo(v, run); },
+    fromen: () => frPickup(v, ...t('frSign')[run.sign]),
+  });
+}
+
+/* ---------------- who stands in front of you ---------------- */
+function frFoeView(v, run) {
+  const st = v.state, R = frRegion(run.r), foe = frFoeNow(run), kind = frKindNow(run), b = foe.b ? frBoss(R, foe.b) : null, x = foe.team[0];
+  const lead = frAlive(run)[0], top = Math.max(...foe.team.map((y) => y.lv)), wild = kind === 'wild', gym = b && kind === 'boss', n = run.map.boss.length;
+  const balls = Object.keys(FR_BALL).some((k) => frHas(run, k)), shiny = wild && x.shiny ? `<i class="frshy">${ICON.shiny}</i>` : '';
+  // like in a battle: the foe on the right in the distance, your Pokémon near you on the left. Trainers only show their
+  // Poké Balls; what is in them shows in the battle.
+  frStage(v, run, {
+    bg: foe.legend ? frDusk() : gym ? frArena(b.t || 0) : frField(run, { duel: 1 }), dark: foe.legend || gym || frLate(run), cls: `foe${foe.alpha ? ' alpha' : ''}`,
+    t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
+    sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
+    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? art(x.pid, x.shiny) : b ? frFull(run, b) : `<i class="frper">${FR_PERSON}</i>`}</span>${lead ? `<span class="frhero">${art(lead.pid, lead.shiny)}</span>` : ''}`,
+    low: frOrbRow(run), line: { act: 'frlead', lead: true },
+    exit: wild ? ['frflee', t('frRun')] : gym && !run.map.bi && run.phase === 'foe' ? ['frturn', t('frTurn')] : null,
+    mid: wild ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
+    main: ['frfight', t('frBattle')],
+  });
+  Object.assign(v.acts, {
+    frlead: (y) => {
+      const m = frMem(run, +y.dataset.u);
+      if (!m || m.hp <= 0 || m === frAlive(run)[0]) return frMemberSheet(v, +y.dataset.u);
+      run.party = [m, ...run.party.filter((z) => z !== m)];
+      frSave(run);
+      sfx('tap');
+      renderInPlace(v);
+      const el = v.sc.querySelector('.frhero');
+      if (motionOK() && el) el.animate([{ translate: '-120px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    },
+    frfight: () => {
+      run.phase = 'battle';
+      frSave(run);
+      Object.assign(st, { foeB: b, foeD: FR_GD[R.g], end: null, wild: kind === 'wild' });
+      startFight(v);
+    },
+    frturn: () => { frTurnBack(run); sfx('tap'); frGo(v, run); },
+    frflee: () => { frFled(run); sfx('recall'); toast(t('frGotAway')); frGo(v, run); },
+    frthrow: () => { run.catch = frCatchable(foe, true); run.after = null; run.phase = 'after'; sfx('tap'); frGo(v, run); },
+  });
+  if (kind === 'wild' && run.phase === 'foe' && st.cried !== `${run.floor}.${run.node}`) {
+    st.cried = `${run.floor}.${run.node}`;
+    bCry(v, x.pid);
+    const el = v.sc.querySelector('.fropp');
+    if (motionOK()) el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+}
+// the fight view with what is different here: running from wild Pokémon, and what leaving costs
+function frFight(v) {
+  renderFight(v);
+  const st = v.state;
+  v.acts.bquit = () => (st.wild ? frRunSheet(v) : openSheet(t('battleQuit'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
+    if (!e.target.closest('[data-x]') || st.over) return;
+    closeSheet();
+    st.req = null;
+    bControls(v, true);
+    battleEngine().send({ t: 'forfeit', id: st.id });
+  }));
+  v.acts.frafter = () => frBackToPage(v);
+}
+function frResult(v, el) {
+  const st = v.state;
+  frRecord(st);
+  const run = frRun(), win = st.over === 'win';
+  if (st.over === 'error' || st.over === 'tie') {
+    // the engine failed or the battle was called off: it can start again
+    if (run && run.phase === 'battle') { run.phase = 'foe'; frSave(run); }
+    el.innerHTML = `<div class="brow"><button class="btn" data-act="frafter">${esc(run && run.phase === 'over' ? t('frSeeEnd') : t('frBackPrep'))}</button></div>`;
+  } else {
+    const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
+    el.innerHTML = `<div class="bres ${win ? 'win' : 'loss'}"><b>${esc(win ? t('battleWon') : t('frRunOver'))}</b>
+      <div class="bresl"><span><b>${st.turn || 0}</b>${esc(t('bTurnsL'))}</span><span><b>${left}/${st.pids.p1.length}</b>${esc(t('bLeftL'))}</span></div></div>
+      <div class="brow"><button class="btn" data-act="frafter">${esc(win ? t('frNext') : t('frSeeEnd'))}</button></div>
+      <button class="bmore" data-act="blog">${esc(t('bShowLog'))}</button>`;
+    bAnim(v, el.querySelector('.bres'), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
+  }
+  v.acts.frafter = () => frBackToPage(v);
+}
+
+/* ---------------- after a battle: what you got, catching, the reward ---------------- */
+// what a card looks like: [picture, title, text, colour class]
+function frCardParts(run, c) {
+  if (c.k === 'bag') return [itemIcon(FR_IT[c.it], 78), c.n > 1 ? t('frTimes', c.n, itemName(FR_IT[c.it])) : itemName(FR_IT[c.it]), t('frC')[c.it]];
+  if (c.k === 'money') return ['<b class="fryen">₽</b>', frCash(c.n), ''];
+  if (c.k === 'charm') return [itemIcon(FR_CHARMS[c.c], 78), itemName(FR_CHARMS[c.c]), t('frCharm')[c.c]];
+  if (c.k === 'held') return [itemIcon(c.i, 78), itemName(c.i), frItemText(c.i)];
+  if (c.k === 'boon') { const x = frBoonInfo(run, c.id); return [frOrb(x), x.ti, x.sub]; }
+  if (c.k === 'pal') return [spr(c.pid, 96), monName(c.pid), ''];
+  return [frTm(run, c.mv), moveName(c.mv), ''];
+}
+const frTm = (run, mv, cls = '') => `<span class="frtm ${cls}" style="${tvars(frMove(frRegion(run.r), mv).type || 0)}">TM</span>`;
+// every item has a line of its own; what it does shows in battle
+const frItemText = (id) => t('frIt')[id] || '';
+const frCardHtml = (run, c, i) => { const [ic, ti] = frCardParts(run, c); return frThing(`data-act="frcard" data-i="${i}"`, '', ic, ti); };
+// what you just picked up: its name and its line slide over the page
+function frPickup(v, ti, tx) {
+  const el = document.createElement('div');
+  el.className = 'frpickup';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<b>${esc(ti)}</b>${tx ? `<span>${esc(tx)}</span>` : ''}`;
+  v.el.appendChild(el);
+  const a = motionOK() ? el.animate([{ transform: 'translateX(-105%)' }, { transform: 'none', offset: 0.13, easing: 'linear' }, { transform: 'none', offset: 0.87, easing: 'ease-in' }, { transform: 'translateX(105%)' }], { duration: 2100, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished : new Promise((r) => setTimeout(r, 1900));
+  a.catch(() => {}).then(() => el.remove());
+}
+// cards come in one after the other, and the new levels count up
+function frDeal(v) {
+  if (!motionOK()) return;
+  v.sc.querySelectorAll('.frthings>*, .frhand>*').forEach((el, i) => el.animate([{ translate: '0 -60px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: 0.6 }, { translate: '0 -9px', offset: 0.78 }, { translate: '0 0' }], { duration: 480, delay: 120 + i * 90, easing: 'ease-in', fill: 'backwards' }));
+  v.sc.querySelectorAll('.frmate .up').forEach((el) => {
+    const a = +el.dataset.from, z = +el.dataset.to, t0 = performance.now() + 250;
+    const tick = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 600)); el.textContent = Math.round(a + (z - a) * k); if (k < 1 && el.isConnected) requestAnimationFrame(tick); };
+    el.textContent = a;
+    requestAnimationFrame(tick);
+  });
+  const joy = v.sc.querySelector('.cheer');
+  if (joy) joy.animate([{ translate: '0 0' }, { translate: '0 -30px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 340, iterations: 2, easing: 'ease-out' });
+  const gem = v.sc.querySelector('.frmedal');
+  if (gem) gem.animate([{ transform: 'translateX(-50%) scale(.2) rotate(-50deg)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.2) rotate(8deg)', opacity: 1, offset: 0.7 }, { transform: 'translateX(-50%)' }], { duration: 620, easing: 'ease-out' });
+}
+// after taking a card: a held item or a TM asks at once who gets it; closing that leaves it in the bag
+function frAfterCard(v, run, c) {
+  frGo(v, run);
+  const again = () => frShow(v);
+  if (c.k === 'boon') frFirstOrb(v);
+  else if (c.k === 'held') setTimeout(() => frGiveSheet(v, c.i, again), 260);
+  else if (c.k === 'tm') setTimeout(() => frTeachSheet(v, c.mv, again), 260);
+  else if (c.k === 'pal') toast(t('frJoined', monName(c.pid)));
+  else if (c.k !== 'money') { const p = frCardParts(run, c); frPickup(v, p[1], p[2]); }
+}
+function frAfterView(v, run) {
+  const w = run.after, R = frRegion(run.r), c = run.catch, st = v.state;
+  const fresh = st.shown !== (st.shown = `${run.floor}.${run.node}.${run.map.bi}.${run.phase}.${w ? 1 : 0}`);
+  const mem = (u) => monName(frMem(run, u).pid), b = w && w.badge ? frBoss(R, w.badge.b) : null, foeB = run.node === -2 || (w && w.kind === 'boss') ? frBoss(R, run.map.boss[run.map.bi]) : null;
+  // of all that happened only what changes the team is told; the new levels count up on it
+  const news = w ? [...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
+  const base = { bg: foeB ? frArena(foeB.t || 0) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: !!foeB || (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
+  if (c) {
+    const balls = Object.keys(FR_BALL).filter((k) => frHas(run, k));
+    frStage(v, run, { ...base, cls: 'foe catch', t: monName(c.pid), sh: `Lv. ${c.lv}${c.shiny ? `<i class="frshy">${ICON.shiny}</i>` : ''}${told}`,
+      in: `<span class="fropp" id="frtarget">${art(c.pid, c.shiny)}</span><span class="frsay" aria-live="polite"></span><div class="frballs">${balls.map((k) => `<button data-act="frball" data-k="${k}" data-haptic aria-label="${esc(`${itemName(FR_IT[k])}, ${run.bag[k]}`)}">${itemIcon(FR_IT[k], 64)}<b>${run.bag[k]}</b></button>`).join('') || `<p>${esc(t('frNoBalls'))}</p>`}</div>`,
+      exit: ['frleave', t(w ? 'frLeaveIt' : 'frRun')], main: w ? null : ['frtofight', t('frBattle')] });
+  } else {
+    const cost = frRerollCost(run), blind = run.sign === 'blind';
+    frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
+      in: `${b ? `<span class="frmedal">${frGem(w.badge, true)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${art(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
+      mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
+  }
+  if (fresh) frDeal(v);
+  Object.assign(v.acts, {
+    frcard: (b) => { const x = run.cards && run.cards[+b.dataset.i]; if (!x) return; frTakeCard(run, x); sfx('up'); frAfterNext(run); frAfterCard(v, run, x); },
+    frreroll: () => { if (!frReroll(run)) return; frSave(run); sfx('open'); renderInPlace(v); frDeal(v); },
+    frnext: () => { frAfterNext(run); sfx('tap'); frGo(v, run); },
+    frball: (b) => frThrowFx(v, run, b.dataset.k),
+    frleave: () => { if (st.throwing) return; frAfterNext(run); sfx('tap'); frGo(v, run); },
+    frtofight: () => { if (st.throwing) return; run.catch = null; run.phase = 'foe'; frGo(v, run); },
+  });
+}
+// A throw: the ball flies, the Pokémon goes in, the ball drops and shakes, and then it holds or bursts open.
+async function frThrowFx(v, run, k) {
+  const st = v.state, c = run.catch;
+  if (st.throwing || !c) return;
+  const res = frThrow(run, c, k);
+  if (!res) return;
+  // saved before the show, so closing the app does not give the ball back
+  if (res.ok || res.fled) run.catch = null;
+  frSave(run);
+  st.throwing = true;
+  sndInit();
+  const sc = v.sc.querySelector('.frstage'), mon = v.sc.querySelector('#frtarget'), say = v.sc.querySelector('.frsay'), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  v.sc.querySelectorAll('.frballs button, .fract button').forEach((x) => { x.disabled = true; });
+  if (motionOK() && sc) {
+    const W = sc.offsetWidth, H = sc.offsetHeight, ball = document.createElement('span');
+    ball.className = 'frthrown';
+    ball.innerHTML = itemIcon(FR_IT[k], 40);
+    sc.appendChild(ball);
+    const box = sc.getBoundingClientRect(), at = mon.getBoundingClientRect(), x = at.left - box.left + at.width / 2 - 20, top = at.top - box.top + at.height * 0.3, floor = at.bottom - box.top - 36, an = (el, fr, ms, o) => el.animate(fr, { duration: ms, fill: 'forwards', easing: 'ease-in-out', ...o }).finished.catch(() => {});
+    sfx('throw', { pan: 0 });
+    await an(ball, [{ transform: `translate(${W / 2 - 20}px,${H - 150}px) rotate(0)` }, { transform: `translate(${x * 0.72}px,${top - 70}px) rotate(380deg)`, offset: 0.55 }, { transform: `translate(${x}px,${top}px) rotate(720deg)` }], 520, { easing: 'linear' });
+    sfx('open', { pan: 0 });
+    await an(mon, [{ transform: 'none', filter: 'brightness(1)', opacity: 1 }, { transform: 'scale(.1)', filter: 'brightness(3) saturate(0)', opacity: 0 }], 340);
+    await an(ball, [{ transform: `translate(${x}px,${top}px)` }, { transform: `translate(${x}px,${floor}px)`, offset: 0.55, easing: 'ease-out' }, { transform: `translate(${x}px,${floor - 16}px)`, offset: 0.78, easing: 'ease-in' }, { transform: `translate(${x}px,${floor}px)` }], 460, { easing: 'ease-in' });
+    for (let i = 0; i < res.shakes; i++) {
+      await sleep(260);
+      sfx('tap');
+      await an(ball, [0, -18, 14, -8, 0].map((d) => ({ transform: `translate(${x + d * 0.35}px,${floor}px) rotate(${d}deg)` })), 380);
+    }
+    await sleep(260);
+    if (res.ok) {
+      sfx('up', { pan: 0 });
+      ball.classList.add('held');
+      an(ball, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.7)' }, { filter: 'brightness(.8)' }], 420);
+    } else {
+      sfx('open', { pan: 0 });
+      ball.remove();
+      await an(mon, [{ transform: 'scale(.1)', filter: 'brightness(3) saturate(0)', opacity: 0 }, { transform: 'scale(1.08)', filter: 'brightness(1.3)', opacity: 1, offset: 0.7 }, { transform: 'none', filter: 'brightness(1)', opacity: 1 }], 380);
+      if (res.fled) await an(mon, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(150px)', opacity: 0 }], 420, { easing: 'ease-in' });
+    }
+  }
+  if (say) { say.textContent = res.ok ? t('frGotcha', monName(c.pid)) : res.fled ? t('frRanAway', monName(c.pid)) : t('frMiss')[res.shakes]; say.classList.add('on'); }
+  await sleep(res.ok ? 1500 : res.fled ? 1200 : 900);
+  st.throwing = false;
+  if (!v.el.isConnected || st.phase !== 'setup') return;
+  if (res.ok || res.fled) { frAfterNext(run); frGo(v, run); } else renderInPlace(v);
+}
+
+/* ---------------- questions: a move to learn, an evolution, a full team ---------------- */
+// true while there is something to ask; answered ones leave the list
+function frQueueView(v, run) {
+  while (run.queue.length) {
+    const q = run.queue[0], m = q.u ? frMem(run, q.u) : null;
+    if ((q.k !== 'full' && !m) || (q.k === 'move' && (m.m.includes(q.mv) || !MOVE.has(q.mv)))) { run.queue.shift(); continue; }
+    if (q.k === 'move' && m.m.length < 4) { m.m.push(q.mv); run.queue.shift(); continue; }
+    if (q.k === 'move') frMoveView(v, run, q, m); else if (q.k === 'evo') frEvoView(v, run, q, m); else frFullView(v, run, q);
+    return true;
+  }
+  frSave(run);
+  return false;
+}
+function frMoveView(v, run, q, m) {
+  v.sc.innerHTML = `<div class="lt frmvh"><h2>${esc(monName(m.pid))}</h2>${spr(m.pid, 80, m.shiny)}</div>
+    <h3 class="sh">${esc(t('frMoveNew'))}</h3><div class="list frnew">${frMoveRow(run, q.mv)}</div>
+    <h3 class="sh">${esc(t('frMoveOld'))}</h3><div class="list">${m.m.map((id, i) => frMoveRow(run, id, `data-act="frforget" data-i="${i}"`, 'button')).join('')}</div>
+    <div class="pad frgo"><button class="btn sec" data-act="frnomove">${esc(t('frMoveNo', moveName(q.mv)))}</button></div>`;
+  Object.assign(v.acts, {
+    frforget: (b) => { const old = m.m[+b.dataset.i]; m.m[+b.dataset.i] = q.mv; run.queue.shift(); sfx('up'); toast(t('frLearned', monName(m.pid), moveName(q.mv), moveName(old)), 2400); frGo(v, run); },
+    frnomove: () => { run.queue.shift(); sfx('tap'); frGo(v, run); },
+    frbag: () => frBagSheet(v),
+  });
+}
+function frEvoView(v, run, q, m) {
+  const st = v.state, one = q.to.length === 1, from = m.pid, sure = q.sure;
+  let to = one ? q.to[0] : 0;
+  frStage(v, null, { bg: frDusk(), dark: true, cls: 'evo', t: monName(from), s: t(q.morph ? 'frMorphT' : 'frEvoT', monName(from)),
+    in: `<span class="frevo" id="frevo">${art(from, m.shiny)}</span>`,
+    low: one ? '' : `<div class="frpicks2">${q.to.map((pid) => `<button data-act="frevopick" data-to="${pid}">${spr(pid, 72, m.shiny)}<b>${esc(monName(pid))}</b></button>`).join('')}</div>`,
+    exit: sure ? null : ['frevono', t('frEvoNo')], main: one ? ['frevogo', t(q.morph ? 'frMorphGo' : 'frEvoGo')] : null });
+  const go = async () => {
+    if (st.evolving || !to) return;
+    st.evolving = true;
+    sndInit();
+    run.queue.shift();
+    run.learned = [];
+    if (q.morph) frMorph(run, m, to); else frEvolve(run, m, to);
+    frSave(run); // done before the show, so nothing is lost when the app closes
+    v.sc.querySelectorAll('.fract button, .frpicks2 button').forEach((b) => { b.disabled = true; });
+    const box = v.sc.querySelector('#frevo'), say = v.sc.querySelector('.frtop p');
+    if (motionOK()) {
+      box.insertAdjacentHTML('beforeend', `<span class="frevo2">${art(to, m.shiny)}</span>`);
+      const a = box.firstElementChild, z = box.lastElementChild, white = 'brightness(0) invert(1)';
+      sfx('change', { pan: 0 });
+      await a.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.5) saturate(0)' }], { duration: 600, fill: 'forwards' }).finished.catch(() => {});
+      a.style.filter = z.style.filter = white;
+      a.getAnimations().forEach((x) => x.cancel());
+      // the two shapes take turns, faster and faster
+      for (let i = 0, ms = 260; i < 11; i++, ms = Math.max(60, ms * 0.8)) {
+        const on = i % 2 === 0 ? z : a, off = i % 2 === 0 ? a : z;
+        on.style.opacity = 1; off.style.opacity = 0;
+        await on.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: ms }).finished.catch(() => {});
+      }
+      a.style.opacity = 0; z.style.opacity = 1; z.style.filter = '';
+      sfx('up', { pan: 0 });
+      await z.animate([{ filter: white }, { filter: 'brightness(2.5)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: 700 }).finished.catch(() => {});
+    } else box.innerHTML = art(to, m.shiny);
+    bCry(v, to);
+    if (say) say.textContent = t(q.morph ? 'frMorphDone' : 'frEvoDone', monName(from), monName(to));
+    const name = v.sc.querySelector('.frtop h2');
+    if (name) name.textContent = monName(to);
+    await new Promise((r) => setTimeout(r, 1500));
+    st.evolving = false;
+    if (v.el.isConnected && st.phase === 'setup') frGo(v, frRun() || run);
+  };
+  Object.assign(v.acts, {
+    frevogo: go,
+    frevopick: (b) => { to = +b.dataset.to; go(); },
+    frevono: () => { if (st.evolving) return; run.queue.shift(); m.no = [...new Set([...(m.no || []), ...q.to])]; sfx('tap'); frGo(v, run); },
+  });
+}
+function frFullView(v, run, q) {
+  const n = q.mon;
+  frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'full', t: t('frFullT'), in: `<span class="fropp">${art(n.pid, n.shiny)}</span>`, line: { act: 'frout' }, exit: ['frnofull', t('frLetGo', monName(n.pid))] });
+  Object.assign(v.acts, {
+    frout: (b) => {
+      const at = run.party.findIndex((m) => m.u === +b.dataset.u);
+      if (at < 0) return;
+      if (run.party[at].i) run.held.push(run.party[at].i);
+      run.party[at] = n;
+      run.queue.shift();
+      sfx('open');
+      toast(t('frJoined', monName(n.pid)));
+      frGo(v, run);
+    },
+    frnofull: () => { run.queue.shift(); sfx('tap'); frGo(v, run); },
+  });
+}
+
+/* ---------------- rooms without a battle ---------------- */
+const frRoom = (run) => run.map.nodes[run.node] || {};
+const frLeaveRoom = (v, run) => { frToMap(run); sfx('tap'); frGo(v, run); };
+function frCenterView(v, run) {
+  const n = frRoom(run), was = new Map(run.party.map((m) => [m.u, m.hp]));
+  const draw = (healed) => frStage(v, run, {
+    bg: frHall(), cls: 'hall', t: t('frCenterT'),
+    in: `<span class="frnurse">${art(113)}</span>${frBubble(esc(healed ? t('frHealed') : t('frCenterQ')), 'nurse')}<span class="frtray">${run.party.filter((m) => !m.egg).map(() => itemIcon(FR_IT.ball, 28)).join('')}</span>`,
+    line: {}, exit: t('frLeaveEv'), main: healed ? null : ['frheal', t('frUseCenter')],
+  });
+  draw(!!n.done);
+  Object.assign(v.acts, {
+    frleave: () => frLeaveRoom(v, run),
+    frheal: () => {
+      if (n.done) return;
+      frHeal(run);
+      n.done = 1;
+      frSave(run);
+      draw(true);
+      sndInit();
+      sfx('heal', { pan: 0 });
+      if (!motionOK()) return;
+      v.sc.querySelectorAll('.frtray .iti').forEach((el, i) => el.animate([{ filter: 'brightness(1)', transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.3 }, { filter: 'brightness(1.9)', offset: 0.6 }, { filter: 'brightness(1)' }], { duration: 900, delay: i * 110, fill: 'backwards' }));
+      v.sc.querySelectorAll('.frmate[data-u]').forEach((el) => { const bar = el.querySelector('.frhp i'), hp = was.get(+el.dataset.u); if (bar) bar.animate([{ width: `${hp * 100}%` }, { width: bar.style.width }], { duration: 900, delay: 350, easing: 'ease-out', fill: 'backwards' }); });
+    },
+  });
+}
+function frMartView(v, run) {
+  const shop = frRoom(run).shop || [], st = v.state, key = `${run.floor}.${run.node}`;
+  if (st.martKey !== key) { st.martKey = key; st.good = -1; }
+  const list = shop.map((x, i) => ({
+    i, n: x.n, p: x.n ? frNum(x.p) : '', kind: x.k in FR_BALL ? 0 : x.k === 'tm' ? 2 : x.k === 'held' ? 3 : 1,
+    ic: x.k === 'tm' ? frTm(run, x.mv) : itemIcon(x.k === 'held' ? x.i : FR_IT[x.k], 44), ti: x.k === 'tm' ? moveName(x.mv) : itemName(x.k === 'held' ? x.i : FR_IT[x.k]),
+    tx: x.k === 'tm' ? '' : x.k === 'held' ? frItemText(x.i) : t('frC')[x.k],
+  })), x = list[st.good];
+  // the shopkeeper says what the thing in your hand is
+  frStage(v, run, {
+    bg: frStore(), dark: true, cls: 'mart', t: t('frMartT'),
+    in: frBoards([0, 1, 2, 3].map((k) => ({ t: t('frShelfN')[k], l: list.filter((y) => y.kind === k) })), st.good),
+    low: `<div class="frkeep">${frBubble(x ? `<b>${esc(x.ti)}</b>${x.tx ? `<span>${esc(x.tx)}</span>` : ''}` : esc(t('frMartHi')), 'keep')}<span>${art(352)}</span></div>`,
+    exit: t('frLeaveEv'), main: x ? ['frbuy', x.n ? t('frBuy', frCash(shop[st.good].p)) : t('frSold'), !x.n || run.money < shop[st.good].p] : null,
+  });
+  Object.assign(v.acts, {
+    frgood: (b) => { st.good = +b.dataset.i === st.good ? -1 : +b.dataset.i; sfx('tap'); renderInPlace(v); },
+    frbuy: () => {
+      const y = shop[st.good];
+      if (!y || !frBuy(run, y)) return;
+      frSave(run);
+      sfx('up');
+      renderInPlace(v);
+      const back = () => renderInPlace(v);
+      if (y.k === 'held') frGiveSheet(v, y.i, back); else if (y.k === 'tm') frTeachSheet(v, y.mv, back);
+    },
+    frleave: () => frLeaveRoom(v, run),
+  });
+}
+function frEventView(v, run) {
+  const ev = frRoom(run).ev, k = ev.k, E = t('frEv')[k], X = t('frEvR'), got = k === 'trade' && ev.done ? frMem(run, ev.got) : null;
+  const won = k === 'gamble' && ev.won != null ? (ev.won ? X.win : X.lose)(frCash(ev.bet)) : '';
+  const said = !ev.done ? won || E[1] : k === 'trade' ? (got ? X.trade(monName(ev.gave), monName(got.pid)) : '') : k === 'shrine' ? (ev.good ? X.good : X.bad) : k === 'gamble' ? won : k === 'tutor' ? ev.res || '' : X.spring;
+  const o = { bg: frField(run), dark: frLate(run), t: E[0], s: said, exit: ev.done ? null : t('frLeaveEv'), main: ev.done ? ['frleave', t('frNext')] : ['frdo', E[2]] };
+  // things in the grass are picked up by touching them
+  if (k === 'item') Object.assign(o, { main: null, in: frThing('data-act="frdo"', 'low', itemIcon(FR_IT.ball, 64), '', '') });
+  if (k === 'egg') Object.assign(o, { main: null, in: frThing('data-act="frdo"', 'low egg', FR_EGG) });
+  if (k === 'gamble') Object.assign(o, { main: ev.done ? o.main : null, in: frThing(`data-act="frdo"${ev.done || run.money < ev.bet ? ' disabled' : ''}`, 'coin', '<i class="frcoin">₽</i>', ev.done ? '' : frCash(ev.bet)) });
+  if (k === 'spring') Object.assign(o, { bg: frPool(run), cls: 'pool', line: {} });
+  if (k === 'trade') Object.assign(o, { cls: 'foe', bg: frField(run, { duel: 1 }), in: `<span class="fropp">${got ? art(got.pid, got.shiny) : art(ev.mon.pid)}</span>` });
+  if (k === 'tutor') Object.assign(o, { in: `<span class="frdisc">${frTm(run, ev.mv, 'big')}</span>`, low: ev.done ? '' : `<p class="frmvn">${esc(moveName(ev.mv))}</p>` });
+  if (k === 'shrine') Object.assign(o, { bg: frShrineBg(), dark: true, line: {}, main: ev.done && ev.good && run.cards ? ['frshrine', t('frTakeReward')] : o.main });
+  if (k === 'legend') Object.assign(o, { bg: frDusk(), dark: true, cls: 'legend', in: `<span class="frshade">${art(ev.foe.team[0].pid)}</span>` });
+  frStage(v, run, o);
+  const done = (snd) => { frSave(run); sfx(snd); renderInPlace(v); const p = v.sc.querySelector('.frtop p'); if (motionOK() && p) p.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 }); };
+  Object.assign(v.acts, {
+    frleave: () => { if (!v.state.flip) frLeaveRoom(v, run); },
+    frshrine: () => { run.phase = 'reward'; frGo(v, run); },
+    frdo: async () => {
+      sndInit();
+      if (ev.k === 'legend') { frRoom(run).foe = ev.foe; run.phase = 'foe'; sfx('start'); return frGo(v, run); }
+      if (ev.k === 'tutor') return frTeachSheet(v, ev.mv, (ok, text) => { if (ok) { ev.done = 1; ev.res = text; done('up'); } }, true);
+      if (ev.k === 'trade') return frPickMon(run, t('frGive'), (m) => !m.egg, (m) => { frEventGo(run, ev, m.u); done('open'); });
+      if (ev.k === 'gamble') {
+        if (v.state.flip || run.money < ev.bet) return;
+        v.state.flip = true;
+        const coin = v.sc.querySelector('.frcoin');
+        frEventGo(run, ev);
+        frSave(run);
+        sfx('throw', { pan: 0 });
+        if (motionOK() && coin) await coin.animate([{ transform: 'translateY(0) rotateX(0)' }, { transform: 'translateY(-52px) rotateX(900deg)', offset: 0.5, easing: 'ease-in' }, { transform: 'translateY(0) rotateX(1800deg)' }], { duration: 900, easing: 'ease-out' }).finished.catch(() => {});
+        v.state.flip = false;
+        if (v.el.isConnected && v.state.phase === 'setup') done(ev.won ? 'up' : 'down');
+        return;
+      }
+      frEventGo(run, ev);
+      if (ev.k === 'item' || ev.k === 'egg') { sfx('up'); frLeaveRoom(v, run); return ev.k === 'egg' ? frPickup(v, t('frEgg'), X.egg) : frPickup(v, ev.n > 1 ? t('frTimes', ev.n, itemName(FR_IT[ev.it])) : itemName(FR_IT[ev.it]), t('frC')[ev.it]); }
+      done(ev.k === 'spring' ? 'heal' : ev.k === 'shrine' && !ev.good ? 'down' : 'up');
+    },
+  });
+}
+/* ---------------- the end of a run ---------------- */
+function frEndView(v, run) {
+  const R = frRegion(run.r), won = run.phase === 'won', e = run.end || {}, b = e.b ? frBoss(R, e.b) : null, meta = frMeta(), team = run.party.filter((m) => !m.egg);
+  const who = e.quit ? t('frGaveUp') : e.sac ? t('frSacAll') : won ? '' : t('frBeatenBy', b ? foeName(b) : e.wild ? monName(e.wild) : t('frTrainers')[e.cls]), lost = run.lost || [];
+  if (won) frStage(v, null, { bg: frGold(), dark: true, cls: 'won', t: t('frChampT', frRegName(R)), s: run.rank < FR_RANK_LV.length - 1 ? t('frUnlocked', frRankName(run.rank + 1)) : frRankName(run.rank), in: `<div class="frteamw n${team.length}">${team.map((m) => `<span class="frhofm">${art(m.pid, m.shiny)}</span>`).join('')}</div>`, main: ['fragain', t('frAgain')] });
+  else {
+    // the tower with every floor you beat lit up, and whoever stopped you in front of it
+    const tower = Array.from({ length: FR_FLOORS }, (_, i) => FR_FLOORS - 1 - i).map((i) => `<i class="${i < e.floor ? 'on' : i === e.floor ? 'at' : ''}" style="${run.badges[i] ? tvars(run.badges[i].t || 0) : ''};--w:${100 - i * 7}%">${i === FR_FLOORS - 1 ? FR_CROWN : i + 1}</i>`).join('');
+    frStage(v, null, { bg: frDusk(), dark: true, cls: 'over', t: who, s: `${frFloorName(run, e.floor)}, ${frRegName(R)}${e.best ? `. ${t('frNewBest')}!` : ''}`,
+      in: `<div class="frtower" aria-hidden="true">${tower}</div><span class="frfoeo">${b ? frFull(run, b) : e.wild ? art(e.wild) : ''}</span>`,
+      low: `<div class="frline lost">${[...run.party.filter((m) => !m.egg), ...lost].slice(0, 12).map((m) => `<span class="frmate down">${spr(m.pid, 50, m.shiny)}</span>`).join('')}</div>`, main: ['fragain', t('frAgain')] });
+  }
+  if (won && motionOK()) v.sc.querySelectorAll('.frhofm').forEach((el, i) => el.animate([{ transform: 'translateY(18px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 150 + i * 140, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }));
+  const home = () => { store.set('fr.region', run.r); if (won && run.rank < FR_RANK_LV.length - 1 && meta.rank > run.rank) store.set('fr.rank', run.rank + 1); store.set('fr.run', null); };
+  v.acts.fragain = () => { home(); sfx('tap'); frShow(v); };
+}
+
+/* ---------------- sheets: a Pokémon, the bag, who gets something ---------------- */
+// the party to choose from; ok(m) says who can be chosen, sub(m) an extra line
+function frPickMon(run, title, ok, cb, opt = {}) {
+  openSheet(title, `${opt.top || ''}<div class="list">${run.party.map((m) => frMonRow(run, m, `data-u="${m.u}"${ok(m) ? '' : ' disabled'}`, opt.sub && !m.egg ? opt.sub(m) : '')).join('')}</div>`, (e) => {
+    const b = e.target.closest('[data-u]');
+    if (!b || b.disabled) return;
+    if (!opt.stay) closeSheet();
+    cb(frMem(run, +b.dataset.u));
+  });
+}
+const frMonRow = (run, m, attr, sub = '') => `<button class="lrow frsheetmon" ${attr}>${m.egg ? `<span class="fregg sm">${FR_EGG}</span>` : spr(m.pid, 48, m.shiny)}<span class="grow"><b>${esc(frName(m))}${m.egg ? '' : ` <span class="frl">Lv. ${m.lv}</span>`}</b>${m.egg ? '' : frHpBar(m.hp)}</span>${sub}</button>`;
+// give a held item from the bag; back() redraws the page behind
+function frGiveSheet(v, i, back) {
+  const run = frRun();
+  if (!run || !run.held.includes(i)) return;
+  frPickMon(run, itemName(i), (m) => !m.egg, (m) => { frHold(run, m, i); frSave(run); sfx('up'); toast(t('frGave', monName(m.pid), itemName(i))); back(); }, { top: `<p class="note bnote">${esc(frItemText(i))}</p>`, sub: (m) => (m.i ? itemIcon(m.i, 30) : '') });
+}
+// teach a TM from the bag, or a tutor's move (free); back(true, text) when it was learned
+function frTeachSheet(v, mv, back, tutor) {
+  const run = frRun();
+  if (!run || (!tutor && !run.tms.includes(mv))) return;
+  const done = (m, text) => { if (!tutor) run.tms.splice(run.tms.indexOf(mv), 1); frSave(run); sfx('up'); toast(text, 2200); back(true, text); };
+  frPickMon(run, t('frWho'), (m) => frCanTm(run, m, mv), (m) => {
+    if (m.m.length < 4) { m.m.push(mv); return done(m, t('frLearnedMv', monName(m.pid), moveName(mv))); }
+    setTimeout(() => openSheet(moveName(mv), `<div class="list frnew">${frMoveRow(run, mv)}</div><h3 class="sh">${esc(t('frMoveOld'))}</h3><div class="list">${m.m.map((id, i) => frMoveRow(run, id, `data-i="${i}"`, 'button')).join('')}</div>`, (e) => {
+      const b = e.target.closest('[data-i]');
+      if (!b) return;
+      closeSheet();
+      const old = m.m[+b.dataset.i];
+      m.m[+b.dataset.i] = mv;
+      done(m, t('frLearned', monName(m.pid), moveName(mv), moveName(old)));
+    }), 270);
+  }, { top: `<div class="list frnew">${frMoveRow(run, mv)}</div><p class="frgap"></p>` });
+}
+const FR_MED = ['potion', 'super', 'hyper', 'max', 'revive', 'maxrev', 'candy'];
+// after an item: the page behind shows it; a new move or an evolution takes over the page
+function frUsed(v, run, m, k) {
+  frSave(run);
+  sfx(k === 'candy' ? 'up' : 'heal', { pan: 0 });
+  toast(k === 'candy' ? t('frGrew', monName(m.pid), m.lv) : t('frHealedMon', monName(m.pid)));
+  if (run.queue.length) { closeSheet(); frShow(v); return true; }
+  renderInPlace(v);
+  return false;
+}
+function frBagSheet(v) {
+  const run = frRun();
+  if (!run) return;
+  const back = () => renderInPlace(v), R = frRegion(run.r), X = t('frC');
+  const list = [
+    ...[...new Set(run.orbs)].map((id) => { const x = frBoonInfo(run, id); return { g: 0, ic: frOrb(x, 'sm'), n: run.orbs.filter((y) => y === id).length, ti: x.ti, tx: x.sub, act: t('frGiveIt'), go: () => frOrbSheet(v, id, back) }; }),
+    ...Object.keys(FR_BALL).filter((k) => frHas(run, k)).map((k) => ({ g: 1, ic: itemIcon(FR_IT[k], 44), n: run.bag[k], ti: itemName(FR_IT[k]), tx: X[k] })),
+    ...FR_MED.filter((k) => frHas(run, k)).map((k) => ({ g: 2, ic: itemIcon(FR_IT[k], 44), n: run.bag[k], ti: itemName(FR_IT[k]), tx: X[k], act: t('frUse'), off: !run.party.some((m) => frUsable(m, k)), go: () => frUseSheet(v, k) })),
+    ...run.tms.map((id) => ({ g: 3, ic: frTm(run, id), n: 1, ti: moveName(id), act: t('frTeach'), go: () => frTeachSheet(v, id, back) })),
+    ...run.held.map((id) => ({ g: 4, ic: itemIcon(id, 44), n: 1, ti: itemName(id), tx: frItemText(id), act: t('frGiveIt'), go: () => frGiveSheet(v, id, back) })),
+    ...run.charms.map((c) => ({ g: 5, ic: itemIcon(FR_CHARMS[c], 44), n: 1, ti: itemName(FR_CHARMS[c]), tx: t('frCharm')[c] })),
+  ].map((x, i) => ({ ...x, i }));
+  const names = [t('frOrbsN'), ...t('frShelfN'), t('frCharmsN')], info = (x) => `<div class="frgoodi"><span><b>${esc(x.ti)}</b>${x.tx ? `<small>${esc(x.tx)}</small>` : ''}</span>${x.act ? `<button class="btn" data-go="1"${x.off ? ' disabled' : ''}>${esc(x.act)}</button>` : ''}</div>`;
+  let on = -1;
+  openSheet(t('frBag'), `<div class="frbagin">${list.length ? frBoards(names.map((n, g) => ({ t: n, l: list.filter((x) => x.g === g) }))) : `<p class="note bnote">${esc(t('frBagEmpty'))}</p>`}</div><div class="frpicked"></div>${run.phase === 'map' ? `<button class="linkbtn frquit" data-quit="1">${esc(t('frAbandon'))}</button>` : ''}`, (e) => {
+    const g = e.target.closest('.frgood'), b = e.target.closest('[data-go]');
+    if (e.target.closest('[data-quit]')) return frQuit(v);
+    if (g) {
+      on = +g.dataset.i;
+      $('#sheetBody').querySelectorAll('.frgood').forEach((x) => x.classList.toggle('on', x === g));
+      $('#sheetBody .frpicked').innerHTML = info(list[on]);
+    } else if (b && !b.disabled) list[on].go();
+  });
+}
+// use one kind of medicine, again and again while there is some left and someone who needs it
+function frUseSheet(v, k) {
+  const run = frRun();
+  frPickMon(run, `${itemName(FR_IT[k])} ×${run.bag[k] || 0}`, (m) => frUsable(m, k), (m) => {
+    if (!frUse(run, m, k)) return;
+    if (frUsed(v, run, m, k)) return;
+    if (frHas(run, k) && run.party.some((x) => frUsable(x, k))) frUseSheet(v, k); else closeSheet();
+  }, { stay: true, sub: (m) => `<span class="frl">${Math.ceil(m.hp * frMaxHp(run, m))}/${frMaxHp(run, m)}</span>` });
+}
+// the stats of a Pokémon at its level, as the battle engine works them out
+function frStats(run, m) {
+  const s = MON.get(m.pid).stats, nat = INF.natures[m.nat] || [], hp = frMaxHp(run, m);
+  const mul = frMul(m);
+  return [hp, ...[1, 2, 3, 4, 5].map((i) => { const x = Math.floor(((2 * s[i] + (m.iv ? m.iv[i] : 15) + FR_EV / 4) * m.lv) / 100) + 5; return Math.floor(x * (nat[1] === i + 1 && nat[1] !== nat[2] ? 1.1 : nat[2] === i + 1 && nat[1] !== nat[2] ? 0.9 : 1) * (mul[BSTAT[i]] || 1)); })];
+}
+function frMemberSheet(v, u) {
+  const run = frRun(), m = run && frMem(run, u);
+  if (!m) return;
+  const R = frRegion(run.r), over = run.phase === 'over' || run.phase === 'won', alive = frAlive(run), busy = run.phase === 'battle';
+  if (m.egg) return openSheet(t('frEgg'), `<div class="frask"><span class="frbigegg">${FR_EGG}</span></div><p class="frsayp">${esc(t('frEggS'))}</p>`);
+  const g = frGrowth(m.pid), lo = frExpAt(g, m.lv), hi = frExpAt(g, m.lv + 1), mx = frMaxHp(run, m), st = frStats(run, m);
+  const med = over ? [] : FR_MED.filter((k) => frHas(run, k) && frUsable(m, k));
+  const html = `<div class="frms">${spr(m.pid, 96, m.shiny)}<span class="grow"><span class="frl">Lv. ${m.lv}${m.shiny ? ` <i class="frshy">${ICON.shiny}</i>` : ''}</span>${frPillsOf(run, m)}<span class="frhl">${frHpBar(m.hp)}<small>${m.hp <= 0 ? 0 : Math.max(1, Math.ceil(m.hp * mx))}/${mx}</small></span><i class="frxp"><i style="width:${m.lv >= 100 ? 100 : Math.round(((m.exp - lo) / Math.max(1, hi - lo)) * 100)}%"></i></i></span></div>
+    ${med.length ? `<div class="frquick">${med.map((k) => `<button data-use="${k}" data-haptic aria-label="${esc(itemName(FR_IT[k]))}">${itemIcon(FR_IT[k], 30)}<b>${run.bag[k]}</b></button>`).join('')}</div>` : ''}
+    <div class="frmvs">${m.m.map((id) => `<span style="${tvars(frMove(R, id).type || 0)}">${esc(moveName(id))}</span>`).join('')}</div>
+    <div class="frstat6">${st.map((x, i) => `<span><small>${esc(t('statsShort')[i])}</small><b>${x}</b></span>`).join('')}</div>
+    <div class="list frtopgap">${(m.b || []).map((id) => { const x = frBoonInfo(run, id); return `<div class="lrow">${frOrb(x, 'sm')}<span class="grow">${esc(x.ti)}<small>${esc(x.sub)}</small></span></div>`; }).join('')}${frAbOf(m) && !(m.b || []).includes(`a${frAbOf(m)}`) ? `<div class="lrow"><span class="grow">${esc(abilName(frAbOf(m)))}</span></div>` : ''}${m.i ? `<div class="lrow">${itemIcon(m.i, 32)}<span class="grow">${esc(itemName(m.i))}</span>${over || busy ? '' : `<button class="fruse" data-off="1">${esc(t('frTakeOff'))}</button>`}</div>` : ''}</div>
+    ${over || busy ? '' : `<div class="pad frgo">${m.hp > 0 && alive[0] !== m ? `<button class="btn sec" data-front="1">${esc(t('frFirst'))}</button>` : ''}${(m.hp <= 0 || alive.length > 1) && run.party.length > 1 ? `<button class="linkbtn frquit frrel" data-rel="1">${esc(t('frRelease'))}</button>` : ''}</div>`}`;
+  let sure = false;
+  openSheet(monName(m.pid), html, (e) => {
+    const b = e.target.closest('[data-use],[data-front],[data-rel],[data-off]');
+    if (!b) return;
+    if (b.dataset.use) { const k = b.dataset.use; if (frUse(run, m, k) && !frUsed(v, run, m, k)) { const y = $('#sheetBody').scrollTop; frMemberSheet(v, u); $('#sheetBody').scrollTop = y; } return; }
+    if (b.dataset.off) { run.held.push(m.i); m.i = 0; frSave(run); sfx('tap'); renderInPlace(v); frMemberSheet(v, u); return; }
+    if (b.dataset.rel && !sure) { sure = true; b.classList.add('danger'); b.textContent = t('frReleaseSure', monName(m.pid)); return; }
+    closeSheet();
+    if (b.dataset.rel) { if (m.i) run.held.push(m.i); run.party = run.party.filter((x) => x.u !== u); }
+    else run.party = [m, ...run.party.filter((x) => x !== m)];
+    frSave(run);
+    sfx('tap');
+    renderInPlace(v);
+  });
+}
+
+/* ---------------- the banner on the start page ---------------- */
+// a run in progress shows its floor and its party; otherwise three starters set out
+function frBanner() {
+  const run = frRun(), on = run && run.phase !== 'over' && run.phase !== 'won';
+  const team = on ? run.party.filter((m) => !m.egg).slice(0, 4).map((m) => [m.pid, m.shiny]) : STARTERS[frRegion(store.get('fr.region', 'kanto')).g].map((p) => [p, false]);
+  return `<button class="frban" data-go="frontier"><span class="grow"><b>${esc(t('frTitle'))}</b><small>${esc(on ? t('frResume', frFloorName(run), frRegName(frRegion(run.r))) : t('frSub'))}</small>${on ? `<span class="frgems">${Array.from({ length: 8 }, (_, i) => frGem(run.badges[i])).join('')}</span>` : ''}</span><span class="frbant" aria-hidden="true">${team.map(([p, s]) => spr(p, 50, s)).join('')}</span></button>`;
+}

@@ -47,6 +47,14 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/battle/playback.js` | plays the Showdown log back: text and animations |
 | `features/battle/fight.js` | HP boxes, starting the fight, stepping through the turns |
 | `features/battle/controls.js` | move buttons, end of battle, what is known about a Pokémon |
+| `features/frontier/strings.js` | Battle Frontier: its text, English and German |
+| `features/frontier/boons-text.js` | Battle Frontier: names and one-line hints of boons, curses, omens, items and special rooms |
+| `features/frontier/boons.js` | Battle Frontier: what boons and curses do, omens, special rooms, deals; no HTML |
+| `features/frontier/run.js` | Battle Frontier: the rules of a run (floors from `prog`, rooms, experience, catching, Marts, rewards, records); no HTML |
+| `features/frontier/map.js` | Battle Frontier: digging a floor, what you can see of it, walking, the secret room |
+| `features/frontier/stage.js` | Battle Frontier: the backdrops of all rooms, drawn as SVG |
+| `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
+| `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
 | `features/quiz.js` | Who's that Pokémon? |
 | `features/pokedex/list.js` | Pokédex list and search |
 | `features/pokedex/detail.js` | Pokémon page |
@@ -101,6 +109,13 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Motion lives in `src/styles/motion.css` (page depth, press feedback, sheets, fades, `skeleton()`
   placeholders). When data arrives late, redraw with `refresh(v)`, not `v.render()`.
 - Test on a phone-sized screen (390×844) in light and dark mode.
+- Battle Frontier: the design is in `tools/battle/frontier-design.md`. After changing a number, run
+  `node tools/battle/frontier_sim.mjs`: a simple bot should win about 15-25% of its runs on Normal, a few percent on
+  Hard, and get past floor 1 in more than 9 of 10. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame
+  in `fr.meta`.
+- Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. Things are touched
+  where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
+  chance or a price; items and boons have a catchphrase, like in The Binding of Isaac. Players find out by trying.
 - `tests/smoke.mjs` clicks through the main screens in Chromium; the "App tests" workflow runs it on every
   pull request. Run it locally with `python3 -m http.server 8765` in the repo root and `node tests/smoke.mjs`.
   When a feature changes, update its test.
