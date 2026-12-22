@@ -864,13 +864,16 @@ const tests = [
     await v.locator('.frmap').waitFor({ timeout: 10000 });
     r = await run();
     expect(us(r.party) === '1,2' && us(r.box) === '3', 'the third one did not go into the box: ' + us(r.box));
-    // out on the road the box only fills empty places
+    // out on the road everybody can change places, the small PC on the map leads to the box
     await again(`${three} r.box = [third]; r.phase = 'map'; const a = N[0].to[0]; N[a].v = N[a].done = 1; N[a].k = 'event'; r.map.at = r.map.prev = r.node = a;`);
     await v.locator('[data-act=frbox]').click();
     await v.locator('[data-act=frboxm][data-u="3"]').click();
     await v.locator('[data-act=frboxt][data-u="2"]').click();
     await p.waitForTimeout(400);
-    expect(us((await run()).party) === '1,2', 'the team can be changed in the middle of nowhere');
+    r = await run();
+    expect(us(r.party) === '1,3' && us(r.box) === '2', 'no swap on the road: team ' + us(r.party) + ', box ' + us(r.box));
+    await v.locator('[data-act=frboxout]').click();
+    await v.locator('.frmap').waitFor({ timeout: 5000 });
     await again(`${three} r.party.pop(); r.box = [third]; r.phase = 'map'; const a = N[0].to[0]; N[a].v = N[a].done = 1; N[a].k = 'event'; r.map.at = r.map.prev = r.node = a;`);
     await v.locator('[data-act=frbox]').click();
     await v.locator('[data-act=frboxm][data-u="3"]').click();

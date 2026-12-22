@@ -17,9 +17,8 @@ overpower you. Code: `src/js/features/frontier/`.
 
 ## The box (`box.js`)
 - Somebody new with a full team: touch who makes room, or send the new one into the box. Nobody is ever let go.
-- The team changes in a Pokémon Center (the PC) and at the start of a floor before the first step. On the road the box
-  only fills an empty place (the small PC on the map; empty places are dashed rings in the row). Without this rule the
-  box would be a second health bar.
+- The team can be changed between any two rooms (the small PC on the map) and in a Pokémon Center (the big one). It was
+  tried with a rule, Centers only: players did not understand it, and the bot got exactly as far without it.
 - A floor with a smaller team at its end asks before you set off. In the box nobody learns; everybody gets half of their
   HP back between two floors.
 
