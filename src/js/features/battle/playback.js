@@ -317,21 +317,21 @@ function bWeather(v, w, quiet) {
   if (f) f.dataset.w = wx;
 }
 function bTrainerEl(v) {
-  const b = v.state.foeB;
-  if (!b || !TPICS || picIndex(b) < 0) return null;
+  const b = v.state.foeB, own = v.state.foePic; // the Battle Frontier brings its own picture
+  if (!own && (!b || !TPICS || picIndex(b) < 0)) return null;
   let el = v.sc.querySelector('.btrainer');
   if (!el) {
     el = document.createElement('div');
     el.className = 'btrainer';
     el.hidden = true;
-    el.innerHTML = trainerFull(b);
+    el.innerHTML = own || trainerFull(b);
     v.sc.querySelector('.bfield').appendChild(el);
   }
   return el;
 }
 async function bTrainerIn(v) {
   const el = bTrainerEl(v);
-  if (!el) return;
+  if (!el || !el.hidden) return;
   el.hidden = false;
   await bAnim(v, el, [{ transform: 'translateX(130%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 520, { easing: 'cubic-bezier(.2,.8,.3,1)' });
 }

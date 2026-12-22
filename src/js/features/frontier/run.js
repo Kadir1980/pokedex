@@ -23,7 +23,7 @@ const frRegion = (k) => FR_REGIONS.find((r) => r.k === k) || FR_REGIONS[0];
 const frPerma = (run) => run.rank > 0;
 const FR_RANK_LV = [0, 1, 2, 4], FR_HEAL = [1, 1, 0.5, 0.25];
 const frSmart = (run, kind) => (kind === 'boss' ? run.rank > 0 || run.floor >= 4 : kind === 'elite' ? run.rank > 0 : kind === 'trainer' && run.rank > 1);
-const FR_FLOORS = 9, FR_PARTY = 6, FR_EXP = 3, FR_BEHIND = 8, FR_START_LV = 5, FR_FLEE = 0.25, FR_SHINY = 1 / 64;
+const FR_FLOORS = 9, FR_PARTY = 6, FR_EXP = 3, FR_BEHIND = 8, FR_START_LV = 5, FR_FLEE = 0.35, FR_WEAK = 35, FR_SHINY = 1 / 64;
 // the ways of meeting wild Pokémon that are open from the start (no Surf, no Good Rod, no gifts or legends)
 const FR_WILD = new Set([1, 2, 8, 9, 10, 14, 15, 16, 17, 38, 44, 56, 57, 63, 64, 65, 66, 900]);
 // items: ids in the items list
@@ -33,9 +33,9 @@ const FR_BALL = { ball: 1, great: 1.5, ultra: 2, master: 255 };
 const FR_PRICE = { ball: 200, great: 600, ultra: 1000, potion: 300, super: 700, hyper: 1200, max: 2500, revive: 1500 };
 // how many of each a Poké Mart has, floor by floor: few at the start, full shelves before the League
 const FR_STOCK = {
-  ball: [5, 5, 4, 3, 0, 0, 0, 0, 0], great: [0, 0, 3, 4, 5, 4, 3, 3, 0], ultra: [0, 0, 0, 0, 3, 4, 5, 6, 4],
+  ball: [1, 1, 1, 0, 0, 0, 0, 0, 0], great: [0, 0, 0, 1, 1, 1, 1, 0, 0], ultra: [0, 0, 0, 0, 0, 1, 1, 2, 3],
   potion: [4, 3, 0, 0, 0, 0, 0, 0, 0], super: [0, 3, 5, 6, 5, 4, 3, 0, 0], hyper: [0, 0, 0, 0, 2, 4, 5, 7, 8], max: [0, 0, 0, 0, 0, 0, 1, 2, 4],
-  revive: [1, 1, 1, 2, 2, 2, 3, 3, 5], candy: [1, 1, 2, 2, 3, 3, 4, 4, 5], tm: [1, 1, 1, 2, 2, 2, 2, 3, 3], held: [1, 1, 1, 2, 2, 2, 3, 3, 3],
+  revive: [1, 1, 1, 2, 2, 2, 3, 3, 5], candy: [1, 1, 1, 1, 1, 1, 2, 2, 3], tm: [1, 1, 1, 2, 2, 2, 2, 3, 3], held: [1, 1, 1, 2, 2, 2, 3, 3, 3],
 };
 // run-long charms: the relics of this roguelike, each at most once
 const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94 };
@@ -156,12 +156,18 @@ function frGrown(R, pid, lv) {
 }
 // Give experience to everyone who can still fight; level-ups queue their new moves and evolutions.
 // Returns [[u, from, to]] for the levels gained.
-// The floor's Gym Leader pulls everyone towards their level: behind it you learn faster, so a floor of shops, events
-// and Centers does not leave you too weak; past it you learn slower, so nobody outgrows the rest of the run.
+// How far the floor has made you by now: from the last Gym Leader's level to this one's, room by room. Everyone is
+// pulled to that level: behind it you learn much faster, so a floor of shops, events and Centers does not leave you too
+// weak; past it hardly at all. Whoever clears a whole floor is ready for its Gym Leader, not stronger than them.
+function frGoal(run) {
+  const top = frFloor(run).top, from = run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top : FR_START_LV, N = run.map ? run.map.nodes : [];
+  const k = Math.min(1, N.filter((n) => n.v).length / Math.max(1, N.length - 2));
+  return from + (top - from) * k + (run.floor ? 0.7 : 2) + frLvAdd(run) / 2; // a lone starter gets a little room
+}
 function frPace(run, lv, m) {
-  const top = frFloor(run).top, from = run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top : FR_START_LV, d = top + Math.max(-2, 2 - run.floor) - lv; // the first Gyms leave a small team a little room
+  const top = frFloor(run).top, from = run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top : FR_START_LV, d = frGoal(run) - lv;
   if (m && frB(m, 'limitless') && d < 0) return 1;
-  return d >= 0 ? 1 + FR_BEHIND * (d / top) * Math.max(1, (top - from) / 9) : Math.max(0.05, 0.6 ** -d);
+  return d >= 0 ? 1 + FR_BEHIND * (d / top) * Math.max(1, (top - from) / 9) : Math.max(0.01, 0.2 ** -d);
 }
 function frGrant(run, foes, trainer) {
   const boost = run.charms && run.charms.includes('egg') ? 1.5 : 1, lv = [];
@@ -270,8 +276,15 @@ function frTrainer(run, i) {
 // the rival knows which starter you took, like in the games
 const frStarterKey = (run) => ['grass', 'fire', 'water'][run.starter] || 'grass';
 // a boss's real team at its real levels (plus the rank), with the moves the game gives it
+// Rivals and villains have been out there as long as you: whoever meets them late finds them stronger, up to just below
+// the Gym Leader. Weaker than in their story they never are.
+function frLift(run, team, b) {
+  if (b.c === 'gym' || b.c === 'e4' || b.c === 'champ') return 0;
+  const best = frAlive(run).map((m) => m.lv).sort((a, z) => z - a).slice(0, 3), mine = best.length ? best.reduce((a, x) => a + x, 0) / best.length : 0, top = Math.max(...team.map((p) => p[1]));
+  return Math.max(0, Math.min(Math.round(mine) - (run.floor ? 0 : 1), frFloor(run).top - 1) - top); // the first one goes easy on you
+}
 function frBossTeam(run, b) {
-  const team = bossTeam(b, frStarterKey(run)).map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + frLvAdd(run))), raw: p }));
+  const story = bossTeam(b, frStarterKey(run)), up = frLift(run, story, b), team = story.map((p) => ({ pid: p[0], lv: Math.max(2, Math.min(100, p[1] + up + frLvAdd(run))), raw: p }));
   for (const [i, id] of frAura(run, b, team)) if (team[i]) (team[i].b = team[i].b || []).push(id);
   return team;
 }
@@ -300,7 +313,7 @@ function frEnter(run, i) {
   else if (n.k === 'wild') n.foe = n.foe || frWildFoe(run, frWildMon(run, frRowPool(run, i), frRoomLv(run, i)));
   else if (FR_SPECIAL.includes(n.k)) n.sp = n.sp || frSpecial(run, n.k, i);
   else if (n.k === 'trainer') n.foe = n.foe || frTrainer(run, i);
-  else if (n.k === 'elite') n.foe = n.foe || { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
+  else if (n.k === 'elite') n.foe = n.done ? n.foe : { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
   else if (n.k === 'event') n.ev = n.ev || frEvent(run);
   else if (n.k === 'mart') n.shop = n.shop || frShop(run);
   if (i !== run.map.at) run.map.prev = run.map.at;
@@ -329,8 +342,13 @@ function frKindNow(run) {
   return !n ? '' : n.foe && n.foe.wild ? 'wild' : n.k;
 }
 const frFled = (run) => { run.catch = null; run.after = null; frToMap(run); };
-// you can turn round at the Gym Leader's door
-function frTurnBack(run) { run.map.at = run.map.prev; run.node = run.map.prev; run.phase = 'map'; }
+// You can turn round at the Gym Leader's door and in front of any trainer: they wait, and you have not been past them.
+function frTurnBack(run) {
+  const n = run.map.nodes[run.map.at];
+  if (n && n.foe && !n.done) n.v = 0;
+  run.map.at = run.map.prev; run.node = run.map.prev;
+  run.phase = 'map';
+}
 
 /* ---------------- events ---------------- */
 // mystery rooms: a find, a risk or a deal. Which one it is stays hidden until you step in.
@@ -342,7 +360,7 @@ function frEvent(run) {
   const ev = { k };
   if (k === 'item') {
     ev.it = frWeighted([['ball', f < 4 ? 3 : 0], ['great', f >= 2 ? 3 : 0], ['ultra', f >= 4 ? 3 : 0], ['potion', f < 3 ? 3 : 0], ['super', f >= 2 ? 3 : 0], ['hyper', f >= 5 ? 2 : 0], ['revive', frPerma(run) ? 0 : 2], ['candy', 2]].filter((x) => x[1] > 0));
-    ev.n = { ball: 3, great: 3, ultra: 2, potion: 2, super: 2, hyper: 2 }[ev.it] || 1;
+    ev.n = { ball: 1, great: 1, ultra: 1, potion: 2, super: 2, hyper: 2 }[ev.it] || 1;
   }
   if (k === 'gamble') Object.assign(ev, { bet: 200 + 150 * f, n: 3 });
   if (k === 'tutor') { const tm = frTmFor(run); if (!tm) return frEvent(run); ev.mv = tm; }
@@ -482,7 +500,7 @@ function frCards(run, big) {
   const pool = big ? [
     ['held', 4], ['tm', frTmFor(run) ? 3 : 0], ['candy3', 3], ['maxrev', frPerma(run) ? 0 : down ? 2 : 0.7], ['charm', charms.length ? 2.5 : 0], ['boon', 2.5], ['money', 1], ['master', f >= 3 ? 0.35 : 0],
   ] : [
-    ['balls', run.party.length < FR_PARTY ? 4 : 2], ['potions', hurt ? 4 : 2], ['revive', frPerma(run) ? 0 : down ? 4 : 1], ['candy', 2], ['money', 2], ['type', ti ? 1.5 : 0],
+    ['balls', run.party.length < FR_PARTY ? 2 : 1], ['potions', hurt ? 4 : 2], ['revive', frPerma(run) ? 0 : down ? 4 : 1], ['candy', 2], ['money', 2], ['type', ti ? 1.5 : 0],
   ];
   const out = [], used = new Set();
   const n = 3 + (frAny(run, 'lucky') ? 1 : 0) + (['plenty', 'blind', 'blood'].includes(run.sign) ? 1 : 0);
@@ -494,10 +512,10 @@ function frCards(run, big) {
     else if (k === 'type') out.push({ k: 'held', i: ti });
     else if (k === 'tm') out.push({ k, mv: frTmFor(run) });
     else if (k === 'charm') out.push({ k, c: frRand(charms) });
-    else if (k === 'balls') out.push({ k: 'bag', it: f >= 4 ? 'ultra' : f >= 2 ? 'great' : 'ball', n: 3 });
+    else if (k === 'balls') out.push({ k: 'bag', it: f >= 4 ? 'ultra' : f >= 2 ? 'great' : 'ball', n: 1 });
     else if (k === 'potions') out.push({ k: 'bag', it: f >= 5 ? 'hyper' : f >= 1 ? 'super' : 'potion', n: 2 });
     else if (k === 'money') out.push({ k, n: Math.round(((big ? 1500 : 500) + (big ? 400 : 200) * f) / 50) * 50 });
-    else if (k === 'candy3') out.push({ k: 'bag', it: 'candy', n: 3 });
+    else if (k === 'candy3') out.push({ k: 'bag', it: 'candy', n: 2 });
     else out.push({ k: 'bag', it: k, n: 1 });
   }
   return out;
@@ -541,7 +559,7 @@ function frTakeCard(run, c) {
 function frCatchP(run, c, ball) {
   const rate = SP[MON.get(c.pid).sid].capture || 45, max = 100;
   if (ball === 'master') return 1;
-  return Math.min(1, catchP(rate, max, c.full ? max : 15, FR_BALL[ball], 1, frRegion(run.r).gen) * (run.charms.includes('honey') ? 1.25 : 1) * (run.sign === 'stars' ? 1.3 : 1) * (frAny(run, 'magnet') ? 1.35 : 1));
+  return Math.min(1, catchP(rate, max, c.full ? max : FR_WEAK, FR_BALL[ball], 1, frRegion(run.r).gen) * (run.charms.includes('honey') ? 1.25 : 1) * (run.sign === 'stars' ? 1.3 : 1) * (frAny(run, 'magnet') ? 1.35 : 1));
 }
 // one throw: how often the ball shakes, whether it holds, and whether a missed Pokémon runs (legendaries stay)
 function frThrow(run, c, ball) {
@@ -670,7 +688,7 @@ function frHatch(run, m) {
 }
 function frStart(rk, rank, starter) {
   const R = frRegion(rk), pid = (STARTERS[R.g] || STARTERS.frlg)[starter];
-  const run = { v: 2, r: rk, rank, floor: 0, phase: 'gift', party: [], money: 3000, bag: { ball: 5, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
+  const run = { v: 2, r: rk, rank, floor: 0, phase: 'gift', party: [], money: 3000, bag: { ball: 2, potion: 3 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
   const first = frMon(run, pid, FR_START_LV, 'starter');
   first.iv = first.iv.map((x) => Math.max(x, 20));
   run.party.push(first);

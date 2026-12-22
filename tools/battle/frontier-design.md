@@ -7,7 +7,7 @@ overpower you. Code: `src/js/features/frontier/`.
 ## A run
 - Region (8), starter (`STARTERS[g]`, Lv. 5, IVs of at least 20) and rank. Then one of three gifts: a second Pokémon,
   a boon, Rare Candies, a held item, a charm, Great Balls or money.
-- Bag: 5 Poké Balls, 2 Potions, ₽3000. Items are used outside battle only.
+- Bag: 2 Poké Balls, 3 Potions, ₽3000. Items are used outside battle only.
 - All Pokémon that can fight battle in party order; damage stays. All fainted = the run is over.
 - Floors 1-8: the story between two Gym Leaders (`GD.prog.s[0]` gives the order, `prog.a[i]` the step of each area).
   Floor 9: the way to the League, then four of the Elite Four and the Champion back to back.
@@ -30,10 +30,11 @@ overpower you. Code: `src/js/features/frontier/`.
   been in, but never far above your best Pokémon.
 
 ## Rooms
-- Wild: battle, throw a ball right away (full HP) or run. After a win throw balls with `catchP` (15% HP); a miss
-  scares it away 1 time in 4. Running during a wild battle always works and keeps the damage.
+- Wild: battle, throw a ball right away (full HP) or run. After a win throw balls with `catchP` (35% HP); a miss
+  scares it away 1 time in 3. Running during a wild battle always works and keeps the damage.
 - Trainer: 2-3 Pokémon by trainer class; small reward (1 of 3). Rival or villain: the real team; big reward.
-  Before a battle you see the trainer, their top level and their Poké Balls, never the team.
+  Before a battle you see the trainer, their top level and their Poké Balls, never the team, and you can turn back; they
+  wait, and the way past them stays closed.
 - Events: item, hot spring, gambler, move tutor, trade, egg (3 battles), shrine (60% big reward, 40% lose 30% HP),
   legendary (rare, from floor 3, never runs away).
 - Pokémon Center: one per floor, asks first, works once. Poké Mart: a few of everything (`FR_STOCK`), more on every
@@ -58,9 +59,13 @@ overpower you. Code: `src/js/features/frontier/`.
 - Nothing is explained. Names, a picture and at most a catchphrase; numbers only where the games show them too.
 
 ## Experience
-- Generation 5 formula x 3 for everyone still standing. On top, the Gym Leader pulls everyone to their level
-  (`frPace`): faster behind it, slower past it, or a way with few battles would be far too weak for the boss and one
-  with many would outgrow the rest of the run.
+- Generation 5 formula x 3 for everyone still standing, pulled to a goal (`frGoal`) that climbs from the last Gym
+  Leader's level to this one's with every room you have been in: much faster below it, hardly anything above it
+  (`frPace`). Whoever clears a whole floor is ready for its Gym Leader, not stronger than them.
+- Rivals and villains have trained too (`frLift`): met late they are as strong as your best three, up to just below the
+  Gym Leader, never weaker than in their story.
+- Balls are rare: two at the start, one in the early Marts, one as a small reward. A beaten Pokémon counts as having 35%
+  HP and a missed one runs away 1 time in 3, so a ball is a decision.
 - Evolutions without a level (stones, trades, friendship) happen at Lv. 32; branched ones ask.
 
 ## Ranks

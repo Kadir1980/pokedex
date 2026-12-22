@@ -1,8 +1,9 @@
 /* ---------------- Battle Frontier: the places ----------------
-   Every room of a run is a place that fills the page. The backdrops are drawn here (390 x 750, kept at the bottom edge);
+   Every room of a run is a place that fills the page. The backdrops are drawn here (390 x 750, kept at the bottom edge;
+   the arena and the night sky go on to 900, because a battle looks further down);
    what stands in them is placed in the same units with --u in frontier.css. Under the open sky you see the land of the
    floor, at its hour and in its weather. */
-const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 750" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+const frBg = (s) => `<svg class="frbg" viewBox="0 0 390 900" aria-hidden="true">${s}</svg>`;
 const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
 // how the floor looks: its land, hour and sky; before a run it is a sunny meadow
@@ -11,7 +12,8 @@ const frLate = (run) => (run && run.sign === 'blood') || frIsDark() || ['dusk', 
 // open country, painted like the map (scene.js); duel: two places to stand, like in a battle
 const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, sign: run ? run.sign : '', night: frIsDark() });
 function frField(run, o = {}) {
-  return frBg(`<image href="${frScene(frMoodNow(run), frFieldO(run, o))}" width="390" height="750" style="image-rendering:pixelated"/>`);
+  const S = frScene(frMoodNow(run), frFieldO(run, o));
+  return `<canvas class="frbg" width="${FR_SW}" height="${FR_SH}" data-k="${S.key}" aria-hidden="true"></canvas>`;
 }
 // a Gym: the court of the Leader's type under the lights
 function frArena(ty) {
@@ -20,8 +22,8 @@ function frArena(ty) {
     <rect width="390" height="400" fill="url(#frwall)"/>
     <g fill="#fff" opacity=".07"><rect x="22" y="60" width="10" height="330"/><rect x="94" y="60" width="10" height="330"/><rect x="166" y="60" width="10" height="330"/><rect x="238" y="60" width="10" height="330"/><rect x="310" y="60" width="10" height="330"/></g>
     <path d="M0 330c60-14 330-14 390 0v66H0z" fill="#090B16" opacity=".55"/><g fill="#fff" opacity=".2">${Array.from({ length: 26 }, (_, i) => `<circle cx="${8 + i * 15}" cy="${341 - Math.sin((i / 25) * Math.PI) * 7 + (i % 3) * 4}" r="4.6"/>`).join('')}</g>
-    <rect y="372" width="390" height="378" fill="url(#frcourt)"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"><path d="M44 392H346L470 760M44 392L-80 760"/><path d="M-12 492H402"/><ellipse cx="195" cy="492" rx="76" ry="25"/></g><ellipse cx="195" cy="492" rx="25" ry="8.5" fill="#fff" opacity=".7"/>
+    <rect y="372" width="390" height="528" fill="url(#frcourt)"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"><path d="M44 392H346L521 910M44 392L-131 910"/><path d="M-12 492H402"/><ellipse cx="195" cy="492" rx="76" ry="25"/></g><ellipse cx="195" cy="492" rx="25" ry="8.5" fill="#fff" opacity=".7"/>
     <path d="M250 0h46l92 430H172z" fill="url(#frbeam)" opacity=".55"/><path d="M60 0h34l70 600H-46z" fill="url(#frbeam)" opacity=".3"/>
     <ellipse cx="274" cy="424" rx="106" ry="20" fill="#fff" opacity=".26"/><ellipse cx="98" cy="574" rx="126" ry="26" fill="#fff" opacity=".2"/>`);
 }
@@ -73,7 +75,7 @@ const frHeaven = () => frBg(`<defs>${frRad('frsol', [[0, '#fff'], [0.45, '#FFF2C
     <g fill="#fff" opacity=".9"><ellipse cx="60" cy="640" rx="150" ry="60"/><ellipse cx="250" cy="664" rx="190" ry="66"/><ellipse cx="380" cy="620" rx="120" ry="56"/><rect y="660" width="390" height="90"/></g>`);
 // a night sky for what is older than the floor
 const frDusk = (extra = '') => frBg(`<defs>${frGrad('frdusk', [[0, '#0C0F2E'], [0.7, '#4B3F8A'], [1, '#8A6BB0']])}${frRad('frhalo', [[0, '#B9A6FF', 0.8], [1, '#B9A6FF', 0]])}</defs><rect width="390" height="560" fill="url(#frdusk)"/><g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 61 + 23) % 330}" r="${i % 5 ? 1 : 1.8}" opacity=".7"/>`).join('')}</g>
-    <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/>${extra}`);
+    <circle cx="216" cy="370" r="210" fill="url(#frhalo)"/><path d="M0 470C70 420 130 450 196 440s130-30 194 10v300H0z" fill="#1C1B42"/><path d="M0 560c90-34 280-34 390 0v190H0z" fill="#12122E"/><rect y="740" width="390" height="160" fill="#12122E"/>${extra}`);
 // a hot pool between the rocks, in front of open country
 const frPool = (run) => frField(run, { bare: 1, pool: 1 });
 // an old shrine on a hill at night

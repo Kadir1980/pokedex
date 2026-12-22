@@ -54,7 +54,7 @@ function frOrbSheet(v, id, back) {
     frGiveBoon(run, m, id);
     frSave(run);
     sfx(x.tier > 1 ? 'change' : 'up', { pan: 0 });
-    toast(t('frGotBoon', monName(m.pid), x.ti), 2200);
+    frPickup(v, '', t('frGotBoon', monName(m.pid), x.ti));
     if (run.queue.length) frShow(v); else back();
     frGlow(v, x.tier);
   }, { top: `<div class="frask">${frOrb(x, 'xl')}</div><p class="frsayp">${esc(x.sub)}</p>` });
@@ -76,7 +76,7 @@ function frSpecialView(v, run) {
   const o = { dark: true, cls: k, t: t('frSpK')[k], exit: sp.done ? null : go, main: sp.done ? ['frleave', go] : null };
   if (k === 'treasure') {
     const x = frBoonInfo(run, sp.id);
-    Object.assign(o, { bg: frVault(), exit: null, in: `<button class="frprize" data-act="frtake" aria-label="${esc(x.ti)}" data-haptic>${frOrb(x, 'xl')}</button>` });
+    Object.assign(o, { bg: frVault(), in: `<button class="frprize" data-act="frtake" aria-label="${esc(x.ti)}" data-haptic>${frOrb(x, 'xl')}</button>` });
   } else if (k === 'library') Object.assign(o, { bg: frShelves(), in: frThings(sp.ids.map((id, i) => { const x = frBoonInfo(run, id); return frThing(`data-act="frtake" data-i="${i}"`, '', frOrb(x), x.ti); })) });
   else if (k === 'curse') {
     o.bg = frThorns(sp.in);
