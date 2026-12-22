@@ -792,12 +792,13 @@ const tests = [
     };
     const pieces = (l) => l.reduce((a, x) => a + x.n, 0), heal = (l) => l.filter((x) => ['potion', 'super', 'hyper', 'max'].includes(x.k)).reduce((a, x) => a + x.n, 0);
     const low = await shop(0), good = v.locator('.frboard [data-act=frgood]').first(), n = low[0].n;
+    const had = (await run()).bag[low[0].k] || 0;
     expect(n > 0 && low.every((x) => x.n > 0 && x.n < 10), 'the stock is not limited: ' + JSON.stringify(low));
     await good.click();
     expect((await run()).money === 99999, 'looking at something already buys it');
     for (let i = 0; i < n; i++) await v.locator('[data-act=frbuy]').click();
     expect(await v.locator('[data-act=frbuy]').isDisabled(), 'the shelf never gets empty');
-    expect((await run()).bag[low[0].k] === 5 + n, 'not everything arrived in the bag');
+    expect((await run()).bag[low[0].k] === had + n, 'not everything arrived in the bag');
     const mid = await shop(4), high = await shop(8);
     expect(pieces(low) < pieces(mid) && pieces(mid) < pieces(high), `the stock does not grow: ${[low, mid, high].map(pieces)}`);
     expect(heal(high) >= 8, `only ${heal(high)} healing items before the Elite Four`);
