@@ -936,6 +936,8 @@ const tests = [
     const one = await shot();
     await p.waitForTimeout(700);
     expect(one !== await shot(), 'nothing moves behind the battle');
+    return p;
+  }],
   ['Battle Frontier: the secret cave gives its reward once', async (b) => {
     const { p, v, run, again } = await frontierRun(b);
     await again("door('secret'); r.map.secret = 1; r.orbs = []; r.held = []; r.tms = []; r.charms = [];");

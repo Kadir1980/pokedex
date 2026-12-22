@@ -1,4 +1,6 @@
 // The bot of frontier_sim.mjs: picks rooms, moves, rewards and items by simple rules. Runs inside the app's own script.
+// o.careful: it clears the whole floor before it meets the rival, catches whatever it can and heals up first, the way a
+// person plays who wants to be safe.
 (() => {
 
 const eng = battleEngine();
@@ -102,7 +104,7 @@ function cards(run) { const w = { boon: 8.5, pal: 8, charm: 7, held: 6, tm: 5, m
 window.playRun = async (rk, rank, starter, o = {}) => {
   await frLoad(frRegion(rk));
   store.set('fr.meta', { rank: 3 });
-  let run = frStart(rk, rank, starter), log = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
+  let run = frStart(rk, rank, starter), log = [], fights = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
   while (guard++ < 1500) {
     if (o.hook) o.hook(run);
     doQueue(run);
@@ -115,8 +117,8 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       const open = frReach(run).filter((i) => !N[i].done && N[i].k !== 'boss' && !left.has(i)), center = open.find((i) => N[i].k === 'center'), boss = frReach(run).includes(frBossNode(run));
       // explores the whole floor while it is healthy, keeps the Center for when it hurts, then takes the boss
       const sc = (i) => { const k = N[i].k; return Math.random() + ({ wild: run.party.length < 5 ? 5 : 3, trainer: 4, elite: hp > 0.75 ? 4.5 : 0.5, event: 4, treasure: 8, secret: 9, library: 5, alpha: hp > 0.6 ? 4.5 : 1, curse: hp > 0.75 ? 4 : 1, sacrifice: hp > 0.75 ? 4 : 1, dice: 3.5, arcade: 3.5, lab: 4, mart: run.money > 1500 ? 4 : 2, center: hp < 0.6 ? 9 : -5 }[k] || 0); };
-      const fights = ['wild', 'trainer', 'elite', 'alpha'], go = open.filter((i) => i !== center && !(fights.includes(N[i].k) && hp < 0.45 && boss)).sort((a, b) => sc(b) - sc(a))[0];
-      if (center != null && (hp < 0.55 || (go == null && hp < 0.9))) { rooms++; frEnter(run, center); }
+      const fightK = ['wild', 'trainer', 'elite', 'alpha'], last = (i) => (o.careful && N[i].k === 'elite' ? -50 : 0), go = open.filter((i) => i !== center && !(fightK.includes(N[i].k) && hp < 0.45 && boss)).sort((a, b) => sc(b) + last(b) - sc(a) - last(a))[0];
+      if (center != null && (hp < 0.55 || (go == null && hp < 0.9) || (o.careful && go != null && N[go].k === 'elite' && hp < 0.85))) { rooms++; frEnter(run, center); }
       else if (go != null) { if (N[go].v) left.add(go); rooms++; frEnter(run, go); if (N[go].k === 'mart' || N[go].k === 'event' || N[go].sp) left.add(go); }
       else { frEnterBoss(run); const b = frFoeNow(run); log.push({ f: run.floor, boss: b.b, lvs: b.team.map((x) => x.lv).join('/'), you: run.party.map((m) => m.lv + (m.hp < 1 ? '(' + Math.round(m.hp * 100) + ')' : '')).join(' '), money: run.money, bag: JSON.stringify(run.bag), rooms }); }
     }
@@ -128,10 +130,11 @@ window.playRun = async (rk, rank, starter, o = {}) => {
     if (run.phase === 'foe') {
       const kind = frKindNow(run); useStuff(run, kind === 'boss' || kind === 'elite');
       frSave(run);
-      const f = frFoeNow(run);
+      const f = frFoeNow(run), team = () => run.party.filter((m) => !m.egg), sum = () => team().reduce((a, m) => a + m.hp, 0), was = { hp: sum(), n: team().filter((m) => m.hp > 0).length, lv: team().map((m) => m.lv).sort((a, b) => b - a).slice(0, 3) };
       const st = await battle(run, o.skill !== 0); battles++;
       frRecord(st);
       run = frRun();
+      if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0 });
       wl[kind] = (wl[kind] || 0) + 1;
       if (run.phase === 'foe') continue;
       if (run.phase === 'over') { log.push({ lost: kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: st.turn, you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
@@ -143,6 +146,6 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       frSave(run);
     }
   }
-  return { rooms, rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', battles, wl, caught: run.st.caught, money: run.money, log };
+  return { rooms, fights, rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', battles, wl, caught: run.st.caught, money: run.money, log };
 };
 })();

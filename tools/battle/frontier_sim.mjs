@@ -4,6 +4,7 @@
 //   python3 tools/build_app.py && python3 -m http.server 8765 &        (in the repo root)
 //   node tools/battle/frontier_sim.mjs [regions] [rank 0-3] [runs per starter]
 //   node tools/battle/frontier_sim.mjs kanto,sinnoh 1 12
+//   node tools/battle/frontier_sim.mjs kanto,sinnoh 0 12 careful      (clears every floor before the rival, catches all)
 //
 // Needs playwright, like tests/smoke.mjs. The bot reads no Gym Leader's type before it picks a room and knows little
 // about held items, so a person who plans ahead does clearly better than it.
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import playwright from 'playwright';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..', '..');
-const [,, regions = 'kanto,johto,hoenn,sinnoh,unova,kalos,galar,paldea', rank = '0', n = '4'] = process.argv;
+const [,, regions = 'kanto,johto,hoenn,sinnoh,unova,kalos,galar,paldea', rank = '0', n = '4', how = ''] = process.argv;
 const URL = 'http://localhost:8765/frontier-sim.html';
 // the app with a door into its one script, so the bot can call the run's own functions
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), end = html.lastIndexOf('}', html.lastIndexOf('</script>'));
@@ -30,7 +31,7 @@ await Promise.all([0, 1].map(async () => {
   await p.evaluate((c) => window.__ev(c), bot);
   while (jobs.length) {
     const [r, s] = jobs.shift();
-    try { runs.push(await p.evaluate(([a, b, c]) => window.playRun(a, b, c), [r, +rank, s])); } catch (e) { console.log('failed', r, s, String(e.message).slice(0, 300)); }
+    try { runs.push(await p.evaluate(([a, b, c, h]) => window.playRun(a, b, c, { careful: h === 'careful' }), [r, +rank, s, how])); } catch (e) { console.log('failed', r, s, String(e.message).slice(0, 300)); }
   }
 }));
 await browser.close();
@@ -38,3 +39,10 @@ const pc = (a, b) => (b ? `${Math.round((a / b) * 100)}%`.padStart(4) : '   -');
 const row = (name, X) => console.log(name.padEnd(8), 'won', pc(X.filter((x) => x.won).length, X.length), ' got past floor 1-8:', Array.from({ length: 8 }, (_, k) => pc(X.filter((x) => x.floor > k || x.won).length, X.filter((x) => x.floor >= k).length)).join(' '), ' battles', Math.round(X.reduce((a, x) => a + x.battles, 0) / Math.max(1, X.length)), ' rooms', Math.round(X.reduce((a, x) => a + x.rooms, 0) / Math.max(1, X.length)));
 for (const r of regions.split(',')) row(r, runs.filter((x) => x.rk === r));
 row('all', runs);
+// how hard the big fights are: levels above the foe, how many you have against how many, HP a fight costs the team
+const avg = (l, f) => (l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : 0);
+for (const k of ['elite', 'boss']) {
+  console.log(`\n${k === 'elite' ? 'Rivals and villains' : 'Gym Leaders'}, floor by floor`);
+  for (let f = 0; f < 9; f++) { const l = runs.flatMap((r) => r.fights).filter((x) => x.k === k && x.f === f); if (l.length) console.log(`  ${f + 1}  levels ahead ${avg(l, (x) => x.me - x.foe).toFixed(1).padStart(5)}   ${avg(l, (x) => x.n).toFixed(1)} against ${avg(l, (x) => x.foes).toFixed(1)}   costs ${String(Math.round(avg(l, (x) => x.cost) * 100)).padStart(3)}% HP   won ${pc(l.filter((x) => x.won).length, l.length)}  (${l.length})`); }
+}
+console.log(`\ncaught per run ${avg(runs, (x) => x.caught).toFixed(1)}`);
