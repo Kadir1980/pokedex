@@ -24,6 +24,7 @@ function faUnit(F, side, q, i) {
     max: s.hp, hp: q.hp == null ? s.hp : q.hp <= 0 ? 0 : Math.max(1, Math.round(s.hp * q.hp)), s: { atk: s.atk, def: s.def, spa: s.spa, spd: s.spd, spe: s.spe }, spe: s.spe,
     m: q.moves.map((m) => ({ ...m, cd: Math.random() * 1.2 + (m.p > 85 ? 1 : 0), n: 0 })), b: {}, vol: {}, st: '', stT: 0, tick: 0, turn: 3, x: 0, y: 0, vx: 0, vy: 0, dir: side ? 0 : 4, where: 'bench', gcd: 0.4 + Math.random() * 0.6, think: Math.random() * 0.3, target: null, cast: null, stun: 0, flash: 0, walk: Math.random() * 3, hitAt: -9, took: 0, inAt: -9, ko: 0, dealt: 0, out: 0, back: -9 };
   if (!u.m.some((m) => m.p > 1)) u.m.push({ ...FA_FALLBACK, cd: 0, n: 0 });
+  u.mega = q.mega || null;
   u.r = (6 + u.wd * 0.17) * Math.sqrt(u.big);
   faSig(F, u);
   return u;
@@ -42,7 +43,7 @@ function faSig(F, u) {
 /* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
    sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
 function faMake(o) {
-  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], memo: [], used: new Set(), eaten: [] };
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
   for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
   const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
   F.mid = spe[spe.length >> 1] || 50;
@@ -488,13 +489,24 @@ function faFill(F) {
     F.fillAt[side] = F.t + 0.35;
   }
 }
+// Mega Evolution: whoever holds the stone changes when it matters, once per side
+function faMega(F, u) {
+  const q = u.mega;
+  if (!q || F.megaed[u.side]) return;
+  F.megaed[u.side] = 1; u.mega = null;
+  Object.assign(u, { pid: q.pid, t: q.t.slice(), ab: q.ab, abName: q.abName, wd: q.wd, ht: q.ht, kg: q.kg, st: '', stT: 0 });
+  for (const k in u.s) u.s[k] = q.s[k];
+  u.spe = q.s.spe; u.r = (6 + u.wd * 0.17) * Math.sqrt(u.big); F.memo = [];
+  faSig(F, u);
+  faSay(F, 'mega', u);
+}
 // the only one left does not give up
 function faLast(F) {
   for (const side of [0, 1]) {
     // the one before has to be down for a moment, and nobody may be in the middle of something big
     if (F.lone[side] || F.big || F.t < F.fillAt[side] - 0.15) continue;
     const all = F.units.filter((u) => u.side === side), l = all.filter((u) => u.hp > 0);
-    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] > 1 && F.max[side] < 5) { F.lone[side] = l[0]; faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
+    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] > 1 && F.max[side] < 5) { F.lone[side] = l[0]; faMega(F, l[0]); faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
   }
 }
 // a trainer who thinks calls back who is in trouble, now and then
@@ -521,6 +533,7 @@ function faStep(F, dt) {
   const H = FA_HALL[F.hall];
   if (H && H.step) H.step(F, dt);
   faCoach(F); faFill(F); faSee(F); faLast(F);
+  for (const u of F.live[1]) if (u.mega && !F.big && u.hp < u.max * 0.6 && F.t - u.inAt > 1.5) faMega(F, u);
   for (const u of F.units) { if (u.hp > 0 && u.where !== 'bench') faLive(F, u, dt, H); else if (u.where === 'gone') u.flash = 0; }
   faShots(F, dt);
   const left = [0, 1].map((s) => F.units.some((u) => u.side === s && u.hp > 0));

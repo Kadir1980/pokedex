@@ -105,7 +105,6 @@ async function bSay(v, lines, own) {
     if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
     line = own ? line : de ? battleLineDe(line) : youFix(line);
-    if (st.wild) line = wildLine(line);
     st.log.push(line);
     if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }
     if (/^\(.*\)$/.test(line)) continue;
@@ -113,8 +112,6 @@ async function bSay(v, lines, own) {
     await bWait(v, readMs(line));
   }
 }
-// a wild Pokémon is not "the opposing" one
-const wildLine = (s) => s.replace(/\b(the) opposing (?!team|side|pokémon)/gi, '$1 wild ').replace(/\b(das|dem|des) gegnerische(n?) (?!Team|Seite|Pokémon)/gi, '$1 wilde$2 ');
 const bPic = (v, spot) => v.sc.querySelector(`.bpic[data-s="${spot}"]`);
 // the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
 // the games, shiny when the team member is; the artwork stays when there is none or no connection
@@ -276,10 +273,6 @@ async function bSendFx(v, side, pid) {
   bSprite(v, side, pid);
   fieldSubClear(pic);
   pic.classList.remove('out', 'dmax', 'tera');
-  if (v.state.wild && sideOf(side) === 'p2') { // a wild Pokémon walks in by itself
-    bCry(v, pid);
-    return bAnim(v, pic, [{ transform: 'translateX(-120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 620, { easing: 'cubic-bezier(.2,.8,.3,1)' });
-  }
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
@@ -316,14 +309,14 @@ function bWeather(v, w, quiet) {
   if (f) f.dataset.w = wx;
 }
 function bTrainerEl(v) {
-  const b = v.state.foeB, own = v.state.foePic; // the Battle Frontier brings its own picture
-  if (!own && (!b || !TPICS || picIndex(b) < 0)) return null;
+  const b = v.state.foeB;
+  if (!b || !TPICS || picIndex(b) < 0) return null;
   let el = v.sc.querySelector('.btrainer');
   if (!el) {
     el = document.createElement('div');
     el.className = 'btrainer';
     el.hidden = true;
-    el.innerHTML = own || trainerFull(b);
+    el.innerHTML = trainerFull(b);
     v.sc.querySelector('.bfield').appendChild(el);
   }
   return el;

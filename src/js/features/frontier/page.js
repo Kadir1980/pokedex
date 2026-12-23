@@ -104,7 +104,7 @@ function frStage(v, run, o) {
   v.el.classList.toggle('frdk', !!o.dark);
   const exit = o.exit && (Array.isArray(o.exit) ? o.exit : ['frleave', o.exit]), foot = exit || o.mid || o.main;
   // where Back leads: out through the exit, on when everything is done, nowhere while you have to choose
-  const on = o.main && ['frleave', 'frnext', 'frafter'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
+  const on = o.main && ['frleave', 'frnext'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
   v.el.classList.toggle('frstay', back === 'none');
   const bl = v.el.querySelector('.nav-back span');
   if (bl) bl.textContent = t(run && back && back !== 'none' && !(back === 'frboxout' && run.phase === 'center') ? 'frToMap' : 'back');
@@ -394,9 +394,9 @@ function frFoeView(v, run) {
   // Poké Balls; what is in them shows in the battle.
   frStage(v, run, {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
-    t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
+    t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : foe.swarm ? 'frSwarmT' : foe.team.length > 1 ? 'frPackT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : gym && frRuleOf(b) ? `<br>${esc(t('frHall')[frRuleOf(b)].s)}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `${wild ? foe.team.slice(1, 3).map((y, i) => `<span class="fropp b${i}">${frArt(y.pid)}</span>`).join('') : ''}<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -425,8 +425,7 @@ function frFoeView(v, run) {
   if (kind === 'wild' && run.phase === 'foe' && st.cried !== `${run.floor}.${run.node}`) {
     st.cried = `${run.floor}.${run.node}`;
     bCry(v, x.pid);
-    const el = v.sc.querySelector('.fropp');
-    if (motionOK()) el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (motionOK()) v.sc.querySelectorAll('.fropp').forEach((el, i, l) => el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: (l.length - 1 - i) * 110, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
   }
 }
 /* ---------------- after a battle: what you got, catching, the reward ---------------- */

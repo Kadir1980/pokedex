@@ -27,7 +27,7 @@ async function faSheetOf(pid, shiny) {
   return out;
 }
 // everything a fight needs to be drawn: the sheets of both teams, and the small icons for those without one
-const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
+const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); if (u.mega) await faSheetOf(u.mega.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
 
 /* ---- setting it up ---- */
 function faOpenView(v, F, run) {

@@ -72,7 +72,6 @@ function startFight(v, replay, simMsg) {
       return;
     }
     if (m.t !== 'log') return;
-    if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
     // like the games, the opponent sends out first
     if (!st.lead) {
@@ -130,7 +129,7 @@ async function bStep(v, it) {
       return;
     case 'start': {
       bSfx(v, 'start');
-      const say = bSay(v, [st.sayStart || t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
+      const say = bSay(v, [t('bChallenge', st.last.p2.name)]);
       await bTrainerIn(v);
       return say;
     }
@@ -143,7 +142,7 @@ async function bStep(v, it) {
       return;
     case 'switch': case 'drag': case 'replace': {
       const pid = bPid(st, side, String(a[1]).split(',')[0]);
-      let rest = st.wild && sideOf(side) === 'p2' ? [] : lines;
+      let rest = lines;
       if (st.out[side] && !bPic(v, side).classList.contains('out')) {
         if (lines.length > 1) { await bSay(v, [lines[0]]); rest = lines.slice(1); }
         if (gone()) return;

@@ -1562,6 +1562,9 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .fropp{left:calc(50% + 79*var(--u));bottom:calc(318*var(--u));width:calc(172*var(--u));height:calc(172*var(--u));display:grid;place-items:end center}
 .frdemon .art,.frangel .art,.frflask .art,.frfoeo .art{display:block;width:100%;height:100%}
 /* --z: how large it is in life (frSize) */
+/* the others of a pack, further back */
+.fropp.b0,.fropp.b1{width:calc(112*var(--u));height:calc(112*var(--u));left:calc(50% + 6*var(--u));bottom:calc(350*var(--u));filter:brightness(.86)}
+.fropp.b1{left:calc(50% + 148*var(--u));bottom:calc(358*var(--u))}
 .fropp .art,.frhero .art,.frshade .art,.frevo .art{display:block;width:calc(100%*var(--z,1));height:calc(100%*var(--z,1))}
 .frhero,.frshade,.frevo{display:grid;place-items:end center}
 .fropp.tr>*{transform:scale(1.35);transform-origin:50% 100%}
@@ -1931,68 +1934,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frtop h2{font-size:31px}
 }
 
-/* ---- the battle itself, in the same place: the camera (.frcam) looks further down, --pan, so both Pokémon stand above
-   your moves. Everything on the field is placed from --foe and --me, the ground under their feet, measured from the
-   field's lower edge. ---- */
-.view.frfight .nav-t{visibility:visible;color:var(--fg)}
-.view.frwild .nav-t{visibility:hidden}
-.frfight .bt{--u:max(100cqw / 390,100cqh / 750);--ctl:300px;--pan:clamp(0px,var(--ctl) + 12px - 162*var(--u),149*var(--u));--foe:calc(326*var(--u) + var(--pan) - var(--ctl));--me:calc(176*var(--u) + var(--pan) - var(--ctl));position:relative;isolation:isolate;height:100cqh;padding:0;justify-content:flex-end;overflow:hidden;color:#fff}
-.frcam{position:absolute;z-index:-1;inset:0;translate:0 calc(-1*var(--pan))}
-/* what lies in front of both Pokémon in a Gym: water, darkness, lightning */
-.frcam.frfront{z-index:2;bottom:calc(-1*var(--ctl));pointer-events:none}
-.frfront .frbg{z-index:auto}
-.frfight .bboost span:not(.up,.down){background:#E6DEC9;color:#5A5468}
-/* where nobody can see how anybody is doing */
-.frfight .nohp .bhp i{visibility:hidden}
-.frfight .nohp .hpt{font-size:0!important}
-.frfight .nohp .hpt::after{content:'???';font-size:13px}
-.view.frfight .bt .bfield{position:absolute;inset:0 0 var(--ctl);display:block;height:auto;margin:0;padding:0;border-radius:0;background:none;overflow:visible}
-.view.frfight .bt .bfield:not([data-w]):after,.view.frfight .bt .bfield[data-w=""]::after{background:none}
-.frfight .bfield.bw::after,.frfight .bfield .bwx,.frfight .bfield.bw::before{inset:0 0 calc(-1*var(--ctl));height:auto}
-.frfight .bfield.bw::before{top:auto;height:calc(var(--ctl) + 60%)}
-.frfight .bfield.bw.room{box-shadow:none}
-.frfight .bfoe,.frfight .bme{display:contents}
-.frfight .bspot,.frfight .bme .bspot{position:absolute;z-index:1;width:calc(130*var(--u));height:calc(130*var(--u));max-width:none;aspect-ratio:auto;left:calc(50% + 14*var(--u));bottom:calc(var(--foe) - 9*var(--u))}
-.frfight .bme .bspot{z-index:2;width:calc(146*var(--u));height:calc(146*var(--u));left:calc(50% - 171*var(--u));bottom:calc(var(--me) - 13*var(--u))}
-.frfight .bfield.bw .bspot::before{display:none}
-.frfight .btrainer{top:auto;right:auto;left:calc(50% + 79*var(--u));bottom:calc(var(--foe) - 8*var(--u));width:auto;max-width:none;height:auto;transform-origin:50% 100%;margin-left:calc(-90*var(--u));min-width:calc(180*var(--u))}
-.frfight .btrainer>*{scale:1.35;transform-origin:50% 100%}
-.frfight .btrainer .tav{background:none}
-.frfight .bground.p2{right:auto;left:calc(50% - 26*var(--u));top:auto;bottom:calc(var(--foe) - 20*var(--u));width:calc(210*var(--u));height:calc(64*var(--u))}
-.frfight .bground.p1{left:calc(50% - 216*var(--u));bottom:calc(var(--me) - 26*var(--u));width:calc(240*var(--u));height:calc(76*var(--u))}
-.frfight .binfo{position:absolute;z-index:3;max-width:none;margin:0;color:#23202E}
-.frfight .bfoe .binfo{left:calc(12px + var(--sl,0px));top:calc(var(--st) + 50px);width:min(53%,220px)}
-.frfight .bme .binfo{right:12px;bottom:8px;width:min(51%,214px)}
-/* the name plates look like those in the games: cream with a dark rim, cut at one corner */
-.frfight .bbox{--good:#1B7F3B;--warn:#A86A00;--bad:#B3261E;--accent:#C0280F;--ink:#23202E;--ink2:#5B5668;--ink3:#8F8A9C;--fill:#3A3548;--cell:#FBF6E8;padding:7px 11px 8px;border-radius:3px 3px 14px 3px;background:#FBF6E8;box-shadow:0 0 0 2px #23202E,0 5px 0 rgba(16,20,44,.32)}
-.frfight .bme .bbox{border-radius:3px 3px 3px 14px}
-.frfight .bhp{height:8px;padding:1px;border-radius:2px;background:#3A3548}
-.frfight .bhp i{border-radius:1px}
-.frfight .btext{z-index:2;align-items:center;min-height:76px;margin:0;padding:18px calc(14px + var(--sr)) 6px calc(18px + var(--sl,0px));border-radius:0;background:linear-gradient(rgba(10,14,34,0),rgba(10,14,34,.62) 34px)}
-.frfight .btext p{font:650 17.5px/1.32 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(8,12,30,.5)}
-.frfight .bturn{color:rgba(255,255,255,.75)}
-.frfight .bspeed,.frfight .bsnd{background:rgba(255,255,255,.17);color:#fff}
-.frfight .bspeed.on{background:#fff;color:#14182A}
-.frfight .bctl{z-index:2;box-sizing:border-box;height:calc(var(--ctl) - 76px);margin:0;padding:6px calc(var(--gy) + var(--sr,0px)) 0 var(--gx);background:linear-gradient(rgba(10,14,34,.62),rgba(10,14,34,.86))}
-/* Dynamax, Terastal and the like: one more row in the same height, so the camera never has to jump */
-.frfight .bctl:has(.bgim){--pad:0}
-.frfight .bgim{min-height:36px;margin-bottom:7px;border-radius:5px;background:rgba(255,255,255,.12);color:#fff}
-.frfight .bgim.on{background:var(--gc);color:var(--gt,#fff)}
-.frfight .bgim ~ .bmoves{gap:7px 8px}
-.frfight .bgim ~ .bmoves button{min-height:56px;padding-top:6px;padding-bottom:7px}
-.frfight .bgim ~ .brow{margin-top:7px}
-.frfight .bgim ~ .brow .btn{min-height:40px;padding-top:0;padding-bottom:0}
-.frfight .bmoves button{border-radius:5px 5px 14px 5px;box-shadow:0 0 0 2px rgba(20,18,34,.85),inset 0 -4px 0 rgba(0,0,0,.14);transition:translate .12s}
-.frfight .bmoves button:nth-child(odd){border-radius:5px 5px 5px 14px}
-.frfight .bmoves button:active{translate:0 3px;filter:none}
-.frfight .brow .btn.sec,.frfight .brow .btn.bq{background:rgba(255,255,255,.17);color:#fff}
-.frfight .bres>b{color:#fff}
-.frfight .bresl span{--cell:rgba(255,255,255,.13);--ink:#fff;--ink2:rgba(255,255,255,.78)}
-.frfight .bmore{color:#fff}
-.frfight .bmon{color:var(--ink)}
-.frwon{position:absolute;inset:0;width:100%;height:100%}
-.frfight .bctl{position:relative}
-@container (max-height:640px){.frdots{display:none}.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bgim{min-height:32px;margin-bottom:5px}.frfight .bgim ~ .bmoves{gap:5px 7px}.frfight .bgim ~ .bmoves button{min-height:50px;padding:4px 10px}.frfight .bgim ~ .brow{margin-top:5px}.frfight .bgim ~ .brow .btn{min-height:36px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}
+@container (max-height:640px){.frdots{display:none}}
 /* Battle Frontier, the fights: what lies over the picture (the picture itself is one canvas, see fight/view.js) */
 .view.frfight2 .nav-t{visibility:hidden}
 .view.frfight2 .nav-back{color:#fff;text-shadow:0 1px 3px rgba(8,12,30,.75)}
@@ -2261,7 +2203,7 @@ const T = {
     copy: 'Copy', copied: 'Copied', copyManual: 'Text selected: copy it from the menu.', exportHint: 'Works with Pokémon Showdown and most team tools (English names).',
     importBtn: 'Import', importHint: 'Paste one or more Pokémon in Pokémon Showdown format (English names).', importFail: 'No Pokémon recognized.',
     imported: (n) => `${n} Pokémon imported`, importedName: 'Imported team', importSkipped: (n) => `${n} not in this game`,
-    updTitle: 'Update installed', updText: (size) => `New: battles against any trainer on Pokémon Showdown’s engine, with classic fights like Red on Mt. Silver. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
+    updTitle: 'Update installed', updText: (size) => `New: the Battle Frontier fights in real time. Save again to keep everything offline (${size}).`, updSave: 'Save', updLater: 'Later',
     counters: 'Counters', recCounters: 'Good counters at this point', beats: 'beats', starterTag: 'Starter', tradeNeeded: 'Needs a trade',
     evoFrom: (n, how) => `Evolve ${n}${how ? ' · ' + how : ''}`, noCounters: 'No clear counter found among the Pokémon you can have by now.',
     counterNote: (lv) => `Estimated from 1-on-1 fights at Lv. ${lv}: Pokémon you can catch before this battle, the moves they learn by level-up and the opponent's moves. TMs and held items aren't counted.`,
@@ -2274,8 +2216,9 @@ const T = {
     backupDone: 'Backup saved', backupEmpty: 'There are no teams to back up yet.', restoreBad: "That file isn't a team backup.", restoreNone: 'All teams in the backup are already here.',
     restoreDone: (n) => (n === 1 ? '1 team added' : `${n} teams added`),
     aboutTrainerPics: (who) => `Trainer pictures: the in-game sprites of Generations 1–5 come from the <a href="https://github.com/smogon/sprites">Smogon sprite repository</a>; from Generation 6 on they are <a href="https://play.pokemonshowdown.com/sprites/trainers/">Pokémon Showdown's trainer sprites</a>${who ? `, drawn by ${who}` : ''}. Trainers without a picture show their strongest Pokémon. The small Pokémon icons and ordinary trainers of the Battle Frontier also come from the Smogon repository.`,
+    aboutWalkers: (who) => `The Pokémon that walk and fight in the Battle Frontier come from <a href="https://sprites.pmdcollab.org">PMD SpriteCollab</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>), packed smaller for this app. They are from Pokémon Mystery Dungeon by CHUNSOFT${who ? ` and drawn by ${who}` : ''}.`,
     game: 'Game', about: 'About this app', aboutSub: 'Data sources and credits', language: 'Language', settings: 'Settings', liveDex: 'Living Dex', liveDexSub: 'Tick off the Pokémon you own and see what is missing', battle: 'Battle', battleSub: 'Test your team against any trainer', battleYou: 'Your team', battleFoe: 'Opponent', battleNoTeam: 'Build a team first', battleNoTeamSub: 'The Team tab is where your teams live', battleStart: 'Start battle', battleSim: (n) => `Simulate ${n} battles`, battleSimming: (a, n) => `Simulating ${n} battles…`, battleSimProg: (a, n) => `${a} of ${n} battles played`, battleSimRes: (w, n) => `Your team won ${w} of ${n} battles`, battleSimTurns: (n) => `About ${n} turns per battle.`, battleSimTop: (m, n) => `Top scorer: ${m} with ${n} knock-out${n === 1 ? '' : 's'}.`, battleNoteShort: 'Runs on Pokémon Showdown’s battle engine.', battleNote: 'The battles run on the battle engine of Pokémon Showdown, so the rules of the opponent’s game apply. Set to “Like the games”, trainers pick their moves the way they do in the games and only switch when a Pokémon faints; set to “Smart”, they play like a good player. Items from the bag are not used, and the IVs and natures of their Pokémon are estimated. The simulation lets the same AI play your team. During a battle, tap the field or the text to jump to the next message; the arrow button makes all text faster.', battleClassics: 'Classic battles', battleThisGame: (g) => `Trainers in ${g}`, battleNoEngine: 'The battle engine could not start.', battleLoading: 'Loading…', battleFainted: 'Fainted', battleActive: 'In battle', battlePickNext: 'Choose your next Pokémon.', battleWhat: (n) => `What will ${n} do?`, battleSwitch: 'Pokémon', battleLog: 'Log', battleQuit: 'Give up', battleQuitYes: 'Give up this battle', battleTurn: (n) => `Turn ${n}`, battleWon: 'You won!', battleLost: 'You lost', battleTie: 'Draw', battleTurns: (n) => `${n} turns`, battleAgain: 'Rematch', battleOther: 'New battle', battlePP: 'PP', bLeaveQ: 'Leave the battle?', bLeaveSub: 'The battle ends here. Nothing is saved.', bLeave: 'Leave battle', bPickFoe: 'Choose opponent', bAi: 'How the opponent plays', bAiSmart: 'Smart', bAiGame: 'Like the games', bAiSmartNote: 'Switches out of bad matchups, sends in the best answer, sets up and heals when it is safe, and uses status on what it cannot beat.', bAiGameNote: 'Like the trainers in the games: picks the strongest move and only switches when a Pokémon faints.', bPickFor: (n) => `Who comes in for ${n}?`, bTargetQ: (m) => `Use ${m} on which Pokémon?`, bFoeL: 'Opponent', bAllyL: 'Partner', bFmt: 'Battle style', bFmtNote1: 'One Pokémon on each side, like the main games.', bFmtNote2: 'Two Pokémon on each side, like VGC and Pokémon Champions. Moves like Earthquake hit everyone next to the user, your partner included.', chartCorner: 'Attacking type down, defending type across', lvUp: (n) => `Level up ${n}`, lvDown: (n) => `Level down ${n}`, lvMoveTitle: (m) => `New move: ${m}`, lvMoveQ: (n, m) => `${n} can learn ${m}.`, lvMoveFull: (n, m) => `${n} wants to learn ${m}, but already knows 4 moves. Forget one for it?`, lvForget: 'Forget', lvLearn: 'Learn', lvSkip: 'Skip', lvDont: (m) => `Don't learn ${m}`, lvLearned: (n, m) => `${n} learned ${m}`, lvLearnedFor: (n, m, o) => `${n} forgot ${o} and learned ${m}`, lvEvoTitle: (n) => `${n} can evolve`, lvEvoQ: (n, to) => `Evolve ${n} into ${to}?`, lvEvoHow: (h) => `Needs: ${h}`, lvEvoYes: 'Evolve', lvEvoNo: 'Not now', sortBy: 'Sort by', sortNum: 'Pokédex number', sortBst: 'Base stat total', sortedBy: (x) => `Sorted by ${x}`, shOdds: 'Odds', plusCharm: (k) => `${k} + Shiny Charm`, huntStart: 'Start a shiny hunt', huntEnc: 'encounters', huntLess: 'One less', huntMore: 'One more encounter', huntChance: (p) => `${p} chance of a shiny by now`, huntPast: 'past the odds', huntMethod: 'Method', huntFound: 'Found it!', huntStop: 'Stop', huntStopSure: 'Delete the count?', huntYay: (n, c) => `Shiny ${n} after ${c} encounters!`, huntDone: (c) => `Found shiny after ${c} encounters`, huntsTitle: 'Shiny hunts', huntOn: (n) => `Hunting, ${n} encounters so far`, huntShort: (p) => `${p} chance so far`, vsTitle: 'Compare', vsWith: 'Compare with another Pokémon', vsWithSub: 'Stats, speed and type matchups side by side', vsChange: (n) => `Change ${n}`, vsTapChange: 'Tap to change', vsSpeed: 'Top speed at Lv. 50', vsTie: (s) => `Speed tie: both reach ${s}.`, vsFaster: (n, a, b) => `${n} is faster: ${a} against ${b}.`, vsTypes: 'Same-type moves', vsHits: (a, ty, b) => `${a}’s ${ty} moves on ${b}`, vsWeak: 'Weak to', vsSwap: 'Swap sides', recentTitle: 'Recently viewed', recentClear: 'Clear', dailyTitle: 'Daily Pokémon', dailySub: 'A new Pokémon to guess every day', dailySolved: (n) => `Solved in ${n}`, dailyMissed: 'Not solved today', dailyGoing: (n, m) => `${n} of ${m} guesses used`, dailyStreakN: (n) => `${n}-day streak`, dailyStreak: 'Streak', dailyTry: 'Guess', dailyIntro: (n) => `Same Pokémon for everyone today, from every generation. You have ${n} guesses: each wrong one shows how close it was (types, generation, height, weight) and opens a hint.`, dailyGuesses: 'Your guesses', dailyHints: 'Hints', dailyGen: (g) => `Gen ${g}`, dailyYes: 'shared', dailyNo: 'not shared', dailySame: 'same', dailyHigher: 'the answer is higher', dailyLower: 'the answer is lower', dailyWon: (n) => `Got it in ${n}!`, dailyShare: 'Share result', dailyShareText: (d, n, m, l) => `Daily Pokémon ${d}: ${n}/${m}\n${l}`, dailyCopied: 'Result copied', dailyNext: (h, m) => `Next Pokémon in ${h} h ${m} min`, dailyAgain: (n) => `You already guessed ${n}`, bLevels: 'Levels', bLvOwn: 'Your levels', bLvMatch: (n) => `All at Lv. ${n}`, bLvMatch0: 'Opponent’s level', bFind: 'Search trainers or places', bNoFoe: 'No trainer found.', bChallenge: (n) => `You are challenged by ${n}!`, bWonVs: (n) => `You defeated ${n}!`, bLostVs: (n) => `${n} won the battle!`, bDraw: 'The battle ended in a draw.', bTurnsL: 'turns', bLeftL: 'Pokémon left', bMvp: (n) => (n === 1 ? '1 knock-out' : `${n} knock-outs`), bShowLog: 'Show battle log', bMega: 'Mega Evolve', bUltra: 'Ultra Burst', bZ: 'Z-Power', bDmax: 'Dynamax', bTera: (x) => `Terastallize · ${x}`, bEff0: 'No effect', bEff2: 'Super effective', bEffH: 'Not very effective', bHp: 'HP', bStats: 'Stats', bBoosts: 'Stat changes', bEffects: 'Effects', bMoves: 'Moves', bSeen: 'Moves seen so far', bTeraOn: 'Terastallized', bInfo: 'Details', bSpeed: 'Faster text', bQuitSub: 'Your opponent wins this battle.', bFailed: 'The battle engine stopped with an error.', bSound: 'Battle sounds', bSoundSub: 'Sound effects in battles. Your iPhone’s silent switch mutes them.', bSoundBtn: 'Sound', bVol_substitute: 'Substitute', bVol_confusion: 'Confused', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Leech Seed', bVol_taunt: 'Taunt', bVol_encore: 'Encore', bVol_perishsong: 'Perish Song', bVol_yawn: 'Drowsy', bVol_curse: 'Cursed', bVol_attract: 'In love', bAcc: 'Acc', bEva: 'Eva', bBestWin: 'Watch the best win', bBestWinSub: (l, n, x) => `${l} of ${n} Pokémon left after ${x} turns`, bBestTry: 'Watch the closest battle', bBestTrySub: (l, x) => `The opponent had ${l} Pokémon left, ${x} turns`, bReplay: 'Replay', bReplayEnd: 'End replay', bReplayAgain: 'Watch again', quiz: 'Who’s that Pokémon?', quizSub: '30 seconds, a hint every 5', quizIntro: 'Guess the Pokémon from its silhouette. Every 5 seconds a hint appears: type, generation, category, the letters of the name and finally its Pokédex entry. The faster you are, the more points you get.', quizPool: 'Pokémon from', quizPoolGame: (g) => `Pokédex of ${g}`, quizPoolAll: 'All Pokémon', quizStart: 'Start', quizBestNote: (n) => `Your best streak: ${n} in a row.`, quizScore: 'Points', quizStreak: 'Streak', quizBest: 'Best', quizHidden: 'Unknown Pokémon', quizType: 'Type', quizGen: 'Generation', quizCat: 'Category', quizName: 'Name', quizLetters: (n) => `${n} letters`, quizEntry: 'Pokédex', quizGuess: 'Who is it?', quizLeft: (n) => `${n} seconds left`, quizHintIn: (n) => `Next hint in ${n} s`, quizFirstHint: 'The first hint comes after 5 seconds.', quizGiveUp: 'Give up', quizNext: 'Next Pokémon', quizRight: 'Right!', quizTimeUp: 'Time’s up! It was', quizWas: 'It was', quizPts: (n) => `+${n} points`, quizNot: (n) => `Not ${n}`, quizOpen: 'Pokédex entry', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Next battle on the start page, level cap and Nuzlocke', runOff: 'My run is turned off', runOffTip: 'Your progress stays saved. Turn it on here or in the settings.', turnOn: 'Turn on', hubItems: 'Items & TMs', hubDone: 'Story finished', nBattles: (n) => `${n} battles`, nMoves: (n) => `${n} moves`, nPlaces: (n) => `${n} places`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} dead`, cmpSub: 'Two teams side by side',
-    offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 26 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
+    offline: 'Save for offline use', offlineSub: 'Downloads every game, all artwork and the German text (about 60 MB)', offlineDone: 'Everything is saved on this phone', offlineSaved: 'Saved, works offline',
     offlineProg: (a, b) => `Saving… ${a} of ${b}`, offlineFail: 'Saving stopped. Try again with a connection.', offlineUpdate: 'New data: save again',
     install: 'Add to Home Screen', installSub: 'In Safari, tap Share, then “Add to Home Screen”.',
     areasIn: (n) => `${n} areas in`, searchAreas: 'Search areas', noAreas: 'No areas found', locationsIn: 'Locations in',
@@ -2431,7 +2374,7 @@ const T = {
     copy: 'Kopieren', copied: 'Kopiert', copyManual: 'Text markiert: über das Menü kopieren.', exportHint: 'Funktioniert mit Pokémon Showdown und den meisten Team-Tools (englische Namen).',
     importBtn: 'Importieren', importHint: 'Füge ein oder mehrere Pokémon im Pokémon-Showdown-Format ein (englische Namen).', importFail: 'Kein Pokémon erkannt.',
     imported: (n) => `${n} Pokémon importiert`, importedName: 'Importiertes Team', importSkipped: (n) => `${n} nicht in diesem Spiel`,
-    updTitle: 'Update installiert', updText: (size) => `Neu: Kämpfe gegen jeden Trainer mit der Engine von Pokémon Showdown, dazu legendäre Kämpfe wie Rot auf dem Silberberg. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
+    updTitle: 'Update installiert', updText: (size) => `Neu: In der Kampfzone wird in Echtzeit gekämpft. Speichere erneut, damit alles offline bleibt (${size}).`, updSave: 'Speichern', updLater: 'Später',
     counters: 'Konter', recCounters: 'Gute Konter bis hierhin', beats: 'schlägt', starterTag: 'Starter', tradeNeeded: 'Tausch nötig',
     evoFrom: (n, how) => `Entwickle ${n}${how ? ' · ' + how : ''}`, noCounters: 'Unter den Pokémon, die du bis hierhin haben kannst, gibt es keinen klaren Konter.',
     counterNote: (lv) => `Geschätzt aus 1-gegen-1-Kämpfen auf Lv. ${lv}: Pokémon, die du vor diesem Kampf fangen kannst, ihre Level-Attacken und die Attacken des Gegners. TMs und Items zählen nicht.`,
@@ -2445,8 +2388,9 @@ const T = {
     restoreDone: (n) => (n === 1 ? '1 Team hinzugefügt' : `${n} Teams hinzugefügt`),
     bChallenge: (n) => `${n} fordert dich zum Kampf heraus!`, bWonVs: (n) => `Du hast ${n} besiegt!`, bLostVs: (n) => `${n} hat den Kampf gewonnen!`, bDraw: 'Unentschieden!',
     aboutTrainerPics: (who) => `Trainerbilder: Die Sprites aus den Spielen der Generationen 1–5 stammen aus dem <a href="https://github.com/smogon/sprites">Sprite-Archiv von Smogon</a>, ab Generation 6 sind es die <a href="https://play.pokemonshowdown.com/sprites/trainers/">Trainer-Sprites von Pokémon Showdown</a>${who ? `, gezeichnet von ${who}` : ''}. Trainer ohne Bild zeigen ihr stärkstes Pokémon. Die kleinen Pokémon-Icons und die gewöhnlichen Trainer der Kampfzone kommen ebenfalls aus dem Archiv von Smogon.`,
+    aboutWalkers: (who) => `Die Pokémon, die in der Kampfzone laufen und kämpfen, stammen aus <a href="https://sprites.pmdcollab.org">PMD SpriteCollab</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de">CC BY-NC 4.0</a>), für diese App kleiner gepackt. Sie kommen aus Pokémon Mystery Dungeon von CHUNSOFT${who ? ` und wurden gezeichnet von ${who}` : ''}.`,
     game: 'Spiel', about: 'Über diese App', aboutSub: 'Datenquellen und Credits', language: 'Sprache', settings: 'Einstellungen', liveDex: 'Living Dex', liveDexSub: 'Hake ab, welche Pokémon du hast, und sieh, was fehlt', battle: 'Kampf', battleSub: 'Teste dein Team gegen jeden Trainer', battleYou: 'Dein Team', battleFoe: 'Gegner', battleNoTeam: 'Stell zuerst ein Team zusammen', battleNoTeamSub: 'Deine Teams findest du im Tab Team', battleStart: 'Kampf starten', battleSim: (n) => `${n} Kämpfe simulieren`, battleSimming: (a, n) => `${n} Kämpfe werden simuliert…`, battleSimProg: (a, n) => `${a} von ${n} Kämpfen gespielt`, battleSimRes: (w, n) => `Dein Team gewinnt ${w} von ${n} Kämpfen`, battleSimTurns: (n) => `Etwa ${n} Runden pro Kampf.`, battleSimTop: (m, n) => `Bester Angreifer: ${m} mit ${n} K.O..`, battleNoteShort: 'Läuft mit der Kampf-Engine von Pokémon Showdown.', battleNote: 'Die Kämpfe laufen mit der Kampf-Engine von Pokémon Showdown, es gelten also die Regeln aus dem Spiel des Gegners. Mit „Wie im Spiel“ wählen Trainer ihre Attacken wie in den Spielen und wechseln nur, wenn ein Pokémon besiegt ist; mit „Clever“ spielen sie wie ein guter Spieler. Items aus dem Beutel werden nicht benutzt, DVs/IVs und Wesen ihrer Pokémon sind geschätzt. Bei der Simulation spielt dieselbe KI dein Team. Im Kampf springst du mit einem Tipp auf das Feld oder den Text zur nächsten Meldung; die Pfeiltaste macht alle Texte schneller.', battleClassics: 'Legendäre Kämpfe', battleThisGame: (g) => `Trainer in ${g}`, battleNoEngine: 'Die Kampf-Engine konnte nicht starten.', battleLoading: 'Wird geladen…', battleFainted: 'Besiegt', battleActive: 'Im Kampf', battlePickNext: 'Wähle dein nächstes Pokémon.', battleWhat: (n) => `Was soll ${n} tun?`, battleSwitch: 'Pokémon', battleLog: 'Verlauf', battleQuit: 'Aufgeben', battleQuitYes: 'Diesen Kampf aufgeben', battleTurn: (n) => `Runde ${n}`, battleWon: 'Gewonnen!', battleLost: 'Verloren', battleTie: 'Unentschieden', battleTurns: (n) => `${n} Runden`, battleAgain: 'Revanche', battleOther: 'Neuer Kampf', battlePP: 'AP', bLeaveQ: 'Kampf verlassen?', bLeaveSub: 'Der Kampf endet hier. Es wird nichts gespeichert.', bLeave: 'Kampf verlassen', bPickFoe: 'Gegner wählen', bAi: 'Spielweise des Gegners', bAiSmart: 'Clever', bAiGame: 'Wie im Spiel', bAiSmartNote: 'Wechselt aus schlechten Duellen, schickt die beste Antwort, stärkt und heilt sich, wenn es sicher ist, und setzt Statusprobleme gegen das, was es nicht besiegen kann.', bAiGameNote: 'Wie die Trainer in den Spielen: nimmt die stärkste Attacke und wechselt nur, wenn ein Pokémon besiegt ist.', bPickFor: (n) => `Wer kommt für ${n}?`, bTargetQ: (m) => `${m} gegen welches Pokémon?`, bFoeL: 'Gegner', bAllyL: 'Partner', bFmt: 'Kampfart', bFmtNote1: 'Ein Pokémon auf jeder Seite, wie in den Hauptspielen.', bFmtNote2: 'Zwei Pokémon auf jeder Seite, wie bei VGC und in Pokémon Champions. Attacken wie Erdbeben treffen alle daneben, auch deinen Partner.', chartCorner: 'Angreifender Typ nach unten, verteidigender nach rechts', lvUp: (n) => `${n} ein Level hoch`, lvDown: (n) => `${n} ein Level runter`, lvMoveTitle: (m) => `Neue Attacke: ${m}`, lvMoveQ: (n, m) => `${n} kann ${m} lernen.`, lvMoveFull: (n, m) => `${n} möchte ${m} lernen, kennt aber schon 4 Attacken. Eine dafür vergessen?`, lvForget: 'Vergessen', lvLearn: 'Lernen', lvSkip: 'Überspringen', lvDont: (m) => `${m} nicht lernen`, lvLearned: (n, m) => `${n} hat ${m} gelernt`, lvLearnedFor: (n, m, o) => `${n} hat ${o} vergessen und ${m} gelernt`, lvEvoTitle: (n) => `${n} kann sich entwickeln`, lvEvoQ: (n, to) => `${n} zu ${to} entwickeln?`, lvEvoHow: (h) => `Braucht: ${h}`, lvEvoYes: 'Entwickeln', lvEvoNo: 'Jetzt nicht', sortBy: 'Sortieren nach', sortNum: 'Pokédex-Nummer', sortBst: 'Basiswertsumme', sortedBy: (x) => `Sortiert nach ${x}`, shOdds: 'Chancen', plusCharm: (k) => `${k} + Schillerpin`, huntStart: 'Shiny-Jagd starten', huntEnc: 'Begegnungen', huntLess: 'Eine weniger', huntMore: 'Eine Begegnung mehr', huntChance: (p) => `${p} Chance auf ein Shiny bis jetzt`, huntPast: 'über der Chance', huntMethod: 'Methode', huntFound: 'Gefunden!', huntStop: 'Beenden', huntStopSure: 'Zähler löschen?', huntYay: (n, c) => `Schillerndes ${n} nach ${c} Begegnungen!`, huntDone: (c) => `Shiny gefunden nach ${c} Begegnungen`, huntsTitle: 'Shiny-Jagden', huntOn: (n) => `Jagd läuft, bisher ${n} Begegnungen`, huntShort: (p) => `${p} Chance bis jetzt`, vsTitle: 'Vergleich', vsWith: 'Mit anderem Pokémon vergleichen', vsWithSub: 'Werte, Initiative und Typen nebeneinander', vsChange: (n) => `${n} ändern`, vsTapChange: 'Tippen zum Ändern', vsSpeed: 'Höchste Initiative auf Lv. 50', vsTie: (s) => `Gleichstand: beide erreichen ${s}.`, vsFaster: (n, a, b) => `${n} ist schneller: ${a} gegen ${b}.`, vsTypes: 'Attacken vom eigenen Typ', vsHits: (a, ty, b) => `${ty}-Attacken von ${a} gegen ${b}`, vsWeak: 'Schwach gegen', vsSwap: 'Seiten tauschen', recentTitle: 'Zuletzt angesehen', recentClear: 'Löschen', dailyTitle: 'Tages-Pokémon', dailySub: 'Jeden Tag ein neues Pokémon zum Raten', dailySolved: (n) => `Gelöst mit ${n}`, dailyMissed: 'Heute nicht gelöst', dailyGoing: (n, m) => `${n} von ${m} Versuchen`, dailyStreakN: (n) => `${n} Tage in Folge`, dailyStreak: 'Serie', dailyTry: 'Versuch', dailyIntro: (n) => `Heute für alle dasselbe Pokémon, aus allen Generationen. Du hast ${n} Versuche: Jeder falsche zeigt, wie nah er war (Typen, Generation, Größe, Gewicht), und deckt einen Hinweis auf.`, dailyGuesses: 'Deine Versuche', dailyHints: 'Hinweise', dailyGen: (g) => `Gen ${g}`, dailyYes: 'gleich', dailyNo: 'nicht gleich', dailySame: 'gleich', dailyHigher: 'die Lösung ist höher', dailyLower: 'die Lösung ist niedriger', dailyWon: (n) => `Mit ${n} Versuchen gelöst!`, dailyShare: 'Ergebnis teilen', dailyShareText: (d, n, m, l) => `Tages-Pokémon ${d}: ${n}/${m}\n${l}`, dailyCopied: 'Ergebnis kopiert', dailyNext: (h, m) => `Nächstes Pokémon in ${h} Std. ${m} Min.`, dailyAgain: (n) => `${n} hast du schon geraten`, bLevels: 'Level', bLvOwn: 'Eigene Level', bLvMatch: (n) => `Alle auf Lv. ${n}`, bLvMatch0: 'Level des Gegners', bFind: 'Trainer oder Orte suchen', bNoFoe: 'Kein Trainer gefunden.', bTurnsL: 'Runden', bLeftL: 'Pokémon übrig', bMvp: (n) => `${n} K.O.`, bShowLog: 'Kampfverlauf zeigen', bMega: 'Mega-Entwicklung', bUltra: 'Ultra-Rakete', bZ: 'Z-Kraft', bDmax: 'Dynamaximieren', bTera: (x) => `Terakristallisieren · ${x}`, bEff0: 'Keine Wirkung', bEff2: 'Sehr effektiv', bEffH: 'Nicht sehr effektiv', bHp: 'KP', bStats: 'Werte', bBoosts: 'Statusänderungen', bEffects: 'Effekte', bMoves: 'Attacken', bSeen: 'Bisher gesehene Attacken', bTeraOn: 'Terakristallisiert', bInfo: 'Details', bSpeed: 'Schnellerer Text', bQuitSub: 'Dein Gegner gewinnt diesen Kampf.', bFailed: 'Die Kampf-Engine wurde mit einem Fehler beendet.', bSound: 'Kampfsounds', bSoundSub: 'Soundeffekte im Kampf. Der Lautlos-Schalter deines iPhones stellt sie stumm.', bSoundBtn: 'Ton', bVol_substitute: 'Delegator', bVol_confusion: 'Verwirrt', bVol_dynamax: 'Dynamax', bVol_leechseed: 'Egelsamen', bVol_taunt: 'Verhöhner', bVol_encore: 'Zugabe', bVol_perishsong: 'Abgesang', bVol_yawn: 'Schläfrig', bVol_curse: 'Verflucht', bVol_attract: 'Verliebt', bAcc: 'Gen', bEva: 'Flu', bBestWin: 'Besten Sieg ansehen', bBestWinSub: (l, n, x) => `${l} von ${n} Pokémon übrig nach ${x} Runden`, bBestTry: 'Knappsten Kampf ansehen', bBestTrySub: (l, x) => `Dem Gegner blieb${l === 1 ? '' : 'en'} ${l} Pokémon, ${x} Runden`, bReplay: 'Wiederholung', bReplayEnd: 'Wiederholung beenden', bReplayAgain: 'Nochmal ansehen', quiz: 'Wer ist das Pokémon?', quizSub: '30 Sekunden, alle 5 ein Hinweis', quizIntro: 'Errate das Pokémon an seinem Schatten. Alle 5 Sekunden kommt ein Hinweis: Typ, Generation, Kategorie, die Buchstaben des Namens und zuletzt der Pokédex-Eintrag. Je schneller du bist, desto mehr Punkte gibt es.', quizPool: 'Pokémon aus', quizPoolGame: (g) => `Pokédex von ${g}`, quizPoolAll: 'Alle Pokémon', quizStart: 'Los geht’s', quizBestNote: (n) => `Deine beste Serie: ${n} richtig hintereinander.`, quizScore: 'Punkte', quizStreak: 'Serie', quizBest: 'Rekord', quizHidden: 'Unbekanntes Pokémon', quizType: 'Typ', quizGen: 'Generation', quizCat: 'Kategorie', quizName: 'Name', quizLetters: (n) => `${n} Buchstaben`, quizEntry: 'Pokédex', quizGuess: 'Wer ist es?', quizLeft: (n) => `Noch ${n} Sekunden`, quizHintIn: (n) => `Nächster Hinweis in ${n} s`, quizFirstHint: 'Der erste Hinweis kommt nach 5 Sekunden.', quizGiveUp: 'Aufgeben', quizNext: 'Nächstes Pokémon', quizRight: 'Richtig!', quizTimeUp: 'Zeit abgelaufen! Es war', quizWas: 'Es war', quizPts: (n) => `+${n} Punkte`, quizNot: (n) => `Nicht ${n}`, quizOpen: 'Pokédex-Eintrag', regions: ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Einall', 'Kalos', 'Alola', 'Galar', 'Paldea'], runOnSub: 'Nächster Kampf auf der Startseite, Level-Grenze und Nuzlocke', runOff: 'Mein Durchlauf ist ausgeschaltet', runOffTip: 'Dein Fortschritt bleibt gespeichert. Schalte ihn hier oder in den Einstellungen ein.', turnOn: 'Einschalten', hubItems: 'Items & TMs', hubDone: 'Story geschafft', nBattles: (n) => `${n} Kämpfe`, nMoves: (n) => `${n} Attacken`, nPlaces: (n) => `${n} Orte`, genN: (n) => `Generation ${n}`, nDead: (n) => `${n} gestorben`, cmpSub: 'Zwei Teams nebeneinander',
-    offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 26 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
+    offline: 'Für offline speichern', offlineSub: 'Lädt alle Spiele, Bilder und deutschen Texte (ca. 60 MB)', offlineDone: 'Alles ist auf diesem Gerät gespeichert', offlineSaved: 'Gespeichert, funktioniert offline',
     offlineProg: (a, b) => `Speichere… ${a} von ${b}`, offlineFail: 'Speichern abgebrochen. Versuch es mit Internet erneut.', offlineUpdate: 'Neue Daten: erneut speichern',
     install: 'Zum Home-Bildschirm', installSub: 'In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.',
     areasIn: (n) => `${n} Gebiete in`, searchAreas: 'Gebiete suchen', noAreas: 'Keine Gebiete gefunden', locationsIn: 'Fundorte in',
@@ -4736,7 +4680,6 @@ async function bSay(v, lines, own) {
     if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
     line = own ? line : de ? battleLineDe(line) : youFix(line);
-    if (st.wild) line = wildLine(line);
     st.log.push(line);
     if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }
     if (/^\(.*\)$/.test(line)) continue;
@@ -4744,8 +4687,6 @@ async function bSay(v, lines, own) {
     await bWait(v, readMs(line));
   }
 }
-// a wild Pokémon is not "the opposing" one
-const wildLine = (s) => s.replace(/\b(the) opposing (?!team|side|pokémon)/gi, '$1 wild ').replace(/\b(das|dem|des) gegnerische(n?) (?!Team|Seite|Pokémon)/gi, '$1 wilde$2 ');
 const bPic = (v, spot) => v.sc.querySelector(`.bpic[data-s="${spot}"]`);
 // the Pokémon on the field: Showdown's animated sprites from PokéAPI, from behind for your own side like in
 // the games, shiny when the team member is; the artwork stays when there is none or no connection
@@ -4907,10 +4848,6 @@ async function bSendFx(v, side, pid) {
   bSprite(v, side, pid);
   fieldSubClear(pic);
   pic.classList.remove('out', 'dmax', 'tera');
-  if (v.state.wild && sideOf(side) === 'p2') { // a wild Pokémon walks in by itself
-    bCry(v, pid);
-    return bAnim(v, pic, [{ transform: 'translateX(-120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 620, { easing: 'cubic-bezier(.2,.8,.3,1)' });
-  }
   if (!motionOK()) { bSfx(v, 'open', { pan: sidePan(side) }); bCry(v, pid); return; }
   bSfx(v, 'throw', { pan: sidePan(side) });
   pic.style.opacity = '0';
@@ -4947,14 +4884,14 @@ function bWeather(v, w, quiet) {
   if (f) f.dataset.w = wx;
 }
 function bTrainerEl(v) {
-  const b = v.state.foeB, own = v.state.foePic; // the Battle Frontier brings its own picture
-  if (!own && (!b || !TPICS || picIndex(b) < 0)) return null;
+  const b = v.state.foeB;
+  if (!b || !TPICS || picIndex(b) < 0) return null;
   let el = v.sc.querySelector('.btrainer');
   if (!el) {
     el = document.createElement('div');
     el.className = 'btrainer';
     el.hidden = true;
-    el.innerHTML = own || trainerFull(b);
+    el.innerHTML = trainerFull(b);
     v.sc.querySelector('.bfield').appendChild(el);
   }
   return el;
@@ -5347,7 +5284,6 @@ function startFight(v, replay, simMsg) {
       return;
     }
     if (m.t !== 'log') return;
-    if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
     // like the games, the opponent sends out first
     if (!st.lead) {
@@ -5405,7 +5341,7 @@ async function bStep(v, it) {
       return;
     case 'start': {
       bSfx(v, 'start');
-      const say = bSay(v, [st.sayStart || t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
+      const say = bSay(v, [t('bChallenge', st.last.p2.name)]);
       await bTrainerIn(v);
       return say;
     }
@@ -5418,7 +5354,7 @@ async function bStep(v, it) {
       return;
     case 'switch': case 'drag': case 'replace': {
       const pid = bPid(st, side, String(a[1]).split(',')[0]);
-      let rest = st.wild && sideOf(side) === 'p2' ? [] : lines;
+      let rest = lines;
       if (st.out[side] && !bPic(v, side).classList.contains('out')) {
         if (lines.length > 1) { await bSay(v, [lines[0]]); rest = lines.slice(1); }
         if (gone()) return;
@@ -5538,15 +5474,15 @@ async function bFinish(v) {
   if (st.outro) { if (st.outro === 'done') bResult(v); return; }
   st.outro = 'playing';
   for (const s of bSpots(st).filter((x) => sideOf(x) === 'p2')) {
-    if (!st.out[s] || st.wild || bPic(v, s).classList.contains('out')) continue;
+    if (!st.out[s] || bPic(v, s).classList.contains('out')) continue;
     await bRecallFx(v, s);
     if (st.id !== id) return;
     st.out[s] = '';
   }
   bSync(v);
   const name = st.last.p2.name;
-  const say = bSay(v, [st.over === 'win' ? st.sayWon || t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
-  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose', { wild: st.wild });
+  const say = bSay(v, [st.over === 'win' ? t('bWonVs', name) : st.over === 'loss' ? t('bLostVs', name) : t('bDraw')]);
+  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose');
   await bTrainerIn(v);
   await say;
   if (st.id !== id) return;
@@ -5609,7 +5545,7 @@ function bControls(v, wait) {
   bSayNow(v, t('battleWhat', cur ? spName(MON.get(bPid(st, 'p1', cur.details.split(',')[0])).sid) : ''));
   const canSwitch = !a.trapped && mons.some((p) => !p.active && !p.condition.endsWith(' fnt'));
   el.innerHTML = `${bMoveBtns(st, a, foe, true)}
-    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t(st.wild ? 'frRun' : 'battleQuit'))}</button></div>`;
+    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
 }
 // the move buttons of one Pokémon, with Mega, Z, Dynamax or Tera above them when it can (and its side still may)
 function bMoveBtns(st, a, foe, gimOk) {
@@ -6008,15 +5944,15 @@ Object.assign(T.en, {
   frTitle: 'Battle Frontier', frSub: 'A roguelike run through a whole region', frResume: (s, r) => `${s} in ${r}`,
   frHeroT: 'One region, nine floors, one life',
   frRegion: 'Region', frRegions: {}, frRank: 'Rank', frRanks: ['Normal', 'Hard', 'Expert', 'Master'],
-  frRankSub: ['Whoever falls is gone for good.', 'They have been training.', 'Stronger foes, less sleep.', 'Good luck.'],
+  frRankSub: ['Whoever falls sits out until the next Center.', 'Whoever falls is gone for good.', 'Stronger foes, less sleep.', 'Good luck.'],
   frStarter: 'Your starter', frStart: (r) => `Start in ${r}`, frHof: 'Hall of Fame',
   frMoney: (n) => `₽${n}`, frBag: 'Bag', frFloorN: (n) => `Floor ${n}`, frLeague: 'The League', frTrackL: (n) => `${n} of 8 badges`,
   frFloorGo: 'Set off', frDownGo: (s) => `On to ${s}`, frTurn: 'Not yet', frToMap: 'Map', frLocked: 'locked', frShutS: 'Somebody is still waiting for you', frLeaveEv: 'Walk on', frNext: 'Continue',
   frKinds: { wild: 'Wild Pokémon', trainer: 'Trainer', elite: 'Rival', event: 'Mystery', meet: 'Somebody', mart: 'Poké Mart', center: 'Pokémon Center', start: 'Entrance', boss: 'Boss' },
-  frWildApp: (n) => `A wild ${n} appeared!`, frWildBeat: (n) => `You beat the wild ${n}!`, frWildLost: (n) => `The wild ${n} won!`, frWildT: (n) => `A wild ${n}!`,
+  frWildT: (n) => `A wild ${n}!`, frPackT: (n) => `A wild ${n}, and it is not alone!`, frSwarmT: (n) => `A swarm of ${n}!`,
   frBattle: 'Battle', frThrowNow: 'Throw a ball', frRun: 'Run', frGotAway: 'Got away safely!',
   frDown: 'Fainted', frHpL: (p) => `${p} HP`, frEgg: 'Egg', frEggS: 'It moves a little.',
-  frInterrupted: 'The battle was interrupted and starts again.',
+  frInterrupted: 'You left in the middle of it.',
   frLeaveSub: 'This ends your run.', frRunOver: 'The run is over', frSeeEnd: 'See how far you got', frBackPrep: 'Back',
   frVictory: 'Victory!', frBadgeGot: (n) => `Badge from ${n}`, frPickReward: 'Take one', frReroll: (n) => `Other rewards for ${n}`, frTimes: (n, k) => `${k} ×${n}`,
   frLearnedMv: (n, m) => `${n} learned ${m}.`, frHatched: (n) => `${n} hatched from the egg!`, frFell: (n) => `${n} is gone for good.`,
@@ -6042,15 +5978,15 @@ Object.assign(T.de, {
   frTitle: 'Kampfzone', frSub: 'Ein Roguelike durch eine ganze Region', frResume: (s, r) => `${s} in ${r}`,
   frHeroT: 'Eine Region, neun Etagen, ein Leben',
   frRegion: 'Region', frRegions: { unova: 'Einall' }, frRank: 'Rang', frRanks: ['Normal', 'Schwer', 'Experte', 'Meister'],
-  frRankSub: ['Wer fällt, kommt nicht zurück.', 'Sie haben trainiert.', 'Stärkere Gegner, weniger Schlaf.', 'Viel Glück.'],
+  frRankSub: ['Wer fällt, setzt bis zum nächsten Center aus.', 'Wer fällt, kommt nicht zurück.', 'Stärkere Gegner, weniger Schlaf.', 'Viel Glück.'],
   frStarter: 'Dein Starter', frStart: (r) => `In ${r} starten`, frHof: 'Ruhmeshalle',
   frMoney: (n) => `${n} ₽`, frBag: 'Beutel', frFloorN: (n) => `Etage ${n}`, frLeague: 'Die Liga', frTrackL: (n) => `${n} von 8 Orden`,
   frFloorGo: 'Losgehen', frDownGo: (s) => `Weiter: ${s}`, frTurn: 'Noch nicht', frToMap: 'Karte', frLocked: 'verschlossen', frShutS: 'Jemand wartet noch auf dich', frLeaveEv: 'Weitergehen', frNext: 'Weiter',
   frKinds: { wild: 'Wildes Pokémon', trainer: 'Trainer', elite: 'Rivale', event: 'Ereignis', meet: 'Jemand', mart: 'Pokémon-Markt', center: 'Pokémon-Center', start: 'Eingang', boss: 'Boss' },
-  frWildApp: (n) => `Ein wildes ${n} erscheint!`, frWildBeat: (n) => `Du hast das wilde ${n} besiegt!`, frWildLost: (n) => `Das wilde ${n} hat gewonnen!`, frWildT: (n) => `Ein wildes ${n}!`,
+  frWildT: (n) => `Ein wildes ${n}!`, frPackT: (n) => `Ein wildes ${n}, und es ist nicht allein!`, frSwarmT: (n) => `Ein Schwarm ${n}!`,
   frBattle: 'Kämpfen', frThrowNow: 'Ball werfen', frRun: 'Fliehen', frGotAway: 'Du bist entkommen!',
   frDown: 'Besiegt', frHpL: (p) => `${p} KP`, frEgg: 'Ei', frEggS: 'Es bewegt sich ein bisschen.',
-  frInterrupted: 'Der Kampf wurde unterbrochen und beginnt noch einmal.',
+  frInterrupted: 'Du warst mittendrin.',
   frLeaveSub: 'Damit endet dein Lauf.', frRunOver: 'Der Lauf ist vorbei', frSeeEnd: 'Sieh, wie weit du kamst', frBackPrep: 'Zurück',
   frVictory: 'Sieg!', frBadgeGot: (n) => `Orden von ${n}`, frPickReward: 'Nimm eins', frReroll: (n) => `Andere Belohnungen für ${n}`, frTimes: (n, k) => `${n}× ${k}`,
   frLearnedMv: (n, m) => `${n} hat ${m} gelernt.`, frHatched: (n) => `Aus dem Ei ist ${n} geschlüpft!`, frFell: (n) => `${n} ist für immer verloren.`,
@@ -6192,7 +6128,7 @@ const FR_LOCKS = [
 // partners: what they bring along; no: regions whose games do not know them
 const FR_PARTNERS = {
   pika: { pid: 25, m: [84, 45], i: 213 }, karp: { pid: 129, m: [150, 33], b: ['scholar'] }, eevee: { pid: 133, m: [33, 45], b: ['whole'] }, togepi: { pid: 175, m: [118, 45], b: ['lucky'], no: ['paldea'] },
-  gastly: { pid: 92, m: [122, 123, 95], b: ['leech'] }, larvi: { pid: 246, m: [44, 43] }, ditto: { pid: 132, m: [144], b: ['giant'] }, shed: { pid: 292, m: [10, 106], no: ['paldea'] },
+  gastly: { pid: 92, m: [122, 123, 95], b: ['leech'] }, larvi: { pid: 246, m: [44, 43] }, ditto: { pid: 132, m: [144], b: ['giant'] }, shed: { pid: 292, m: [10, 106], i: 252, no: ['paldea'] },
 };
 const frOpened = () => frMeta().open || [];
 // something made for this that nobody has opened yet
@@ -9842,6 +9778,7 @@ function faUnit(F, side, q, i) {
     max: s.hp, hp: q.hp == null ? s.hp : q.hp <= 0 ? 0 : Math.max(1, Math.round(s.hp * q.hp)), s: { atk: s.atk, def: s.def, spa: s.spa, spd: s.spd, spe: s.spe }, spe: s.spe,
     m: q.moves.map((m) => ({ ...m, cd: Math.random() * 1.2 + (m.p > 85 ? 1 : 0), n: 0 })), b: {}, vol: {}, st: '', stT: 0, tick: 0, turn: 3, x: 0, y: 0, vx: 0, vy: 0, dir: side ? 0 : 4, where: 'bench', gcd: 0.4 + Math.random() * 0.6, think: Math.random() * 0.3, target: null, cast: null, stun: 0, flash: 0, walk: Math.random() * 3, hitAt: -9, took: 0, inAt: -9, ko: 0, dealt: 0, out: 0, back: -9 };
   if (!u.m.some((m) => m.p > 1)) u.m.push({ ...FA_FALLBACK, cd: 0, n: 0 });
+  u.mega = q.mega || null;
   u.r = (6 + u.wd * 0.17) * Math.sqrt(u.big);
   faSig(F, u);
   return u;
@@ -9860,7 +9797,7 @@ function faSig(F, u) {
 /* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
    sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
 function faMake(o) {
-  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], memo: [], used: new Set(), eaten: [] };
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
   for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
   const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
   F.mid = spe[spe.length >> 1] || 50;
@@ -10306,13 +10243,24 @@ function faFill(F) {
     F.fillAt[side] = F.t + 0.35;
   }
 }
+// Mega Evolution: whoever holds the stone changes when it matters, once per side
+function faMega(F, u) {
+  const q = u.mega;
+  if (!q || F.megaed[u.side]) return;
+  F.megaed[u.side] = 1; u.mega = null;
+  Object.assign(u, { pid: q.pid, t: q.t.slice(), ab: q.ab, abName: q.abName, wd: q.wd, ht: q.ht, kg: q.kg, st: '', stT: 0 });
+  for (const k in u.s) u.s[k] = q.s[k];
+  u.spe = q.s.spe; u.r = (6 + u.wd * 0.17) * Math.sqrt(u.big); F.memo = [];
+  faSig(F, u);
+  faSay(F, 'mega', u);
+}
 // the only one left does not give up
 function faLast(F) {
   for (const side of [0, 1]) {
     // the one before has to be down for a moment, and nobody may be in the middle of something big
     if (F.lone[side] || F.big || F.t < F.fillAt[side] - 0.15) continue;
     const all = F.units.filter((u) => u.side === side), l = all.filter((u) => u.hp > 0);
-    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] > 1 && F.max[side] < 5) { F.lone[side] = l[0]; faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
+    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] > 1 && F.max[side] < 5) { F.lone[side] = l[0]; faMega(F, l[0]); faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
   }
 }
 // a trainer who thinks calls back who is in trouble, now and then
@@ -10339,6 +10287,7 @@ function faStep(F, dt) {
   const H = FA_HALL[F.hall];
   if (H && H.step) H.step(F, dt);
   faCoach(F); faFill(F); faSee(F); faLast(F);
+  for (const u of F.live[1]) if (u.mega && !F.big && u.hp < u.max * 0.6 && F.t - u.inAt > 1.5) faMega(F, u);
   for (const u of F.units) { if (u.hp > 0 && u.where !== 'bench') faLive(F, u, dt, H); else if (u.where === 'gone') u.flash = 0; }
   faShots(F, dt);
   const left = [0, 1].map((s) => F.units.some((u) => u.side === s && u.hp > 0));
@@ -10810,6 +10759,8 @@ function faLook(pid) {
 }
 
 const FA_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+// Mega Stones some of the final trainers bring along: item -> the form (its sprites are in img/walk, see MEGAS in build_walk.py)
+const FA_MEGA = { gardevoirite: 10051, lucarionite: 10059, galladite: 10068 };
 // x: a Pokémon of the run or of a foe's team. set: iv, ev (numbers or lists), mul: more factors, hpx: more HP
 function faSpec(run, x, o = {}) {
   const R = frRegion(run.r), m = MON.get(x.pid), raw = o.raw, nat = INF.natures[x.nat] || INF.natures[1], mul = { ...frMul(x, x.u ? run : null) }, ab = raw ? raw[3] : frAbOf(x), it = raw ? raw[4] : x.i;
@@ -10823,7 +10774,9 @@ function faSpec(run, x, o = {}) {
   const L = faLook(x.pid), b = x.b || [], a = ab ? ABIL.get(ab) : null;
   // what a boon does to the body
   const big = (b.includes('colossus') ? 1.4 : b.includes('giant') ? 1.28 : b.includes('turtle') ? 1.12 : 1) * (o.big || 1);
-  return { key: x.u || 0, pid: x.pid, lv: x.lv, t: x.u ? frTypesOf(run, x) : rcTypes(x.pid, R.gen), ab: R.gen >= 3 && a ? bid(a.name) : '', abName: ab || 0, it: it ? bid((INF.items[it] || ITEM_EN(it)) || '') : '', moves: ids.map((id) => faMove(R, id)).filter(Boolean), s, hp: x.u ? x.hp : o.hp == null ? 1 : o.hp, kg: m.w / 10, wd: L.wd, ht: L.ht, shiny: !!x.shiny, big, look: b.includes('glass') ? 'glass' : b.includes('berserk') ? 'rage' : '', stomach: frB(x, 'xstomach') ? 0.5 : 1 };
+  const item = it ? bid((INF.items[it] || ITEM_EN(it)) || '') : '', M = !o.mega && FA_MEGA[item];
+  const mega = M && MON.has(M) && FA_WALK.mon[M] ? faSpec(run, { ...x, pid: M, raw: null, m: ids, i: 0, b }, { ...o, raw: [0, 0, ids, (MON.get(M).ab || [[0]])[0][0], 0], mega: 1 }) : null;
+  return { mega, key: x.u || 0, pid: x.pid, lv: x.lv, t: x.u ? frTypesOf(run, x) : rcTypes(x.pid, R.gen), ab: R.gen >= 3 && a ? bid(a.name) : '', abName: ab || 0, it: item, moves: ids.map((id) => faMove(R, id)).filter(Boolean), s, hp: x.u ? x.hp : o.hp == null ? 1 : o.hp, kg: m.w / 10, wd: L.wd, ht: L.ht, shiny: !!x.shiny, big, look: b.includes('glass') ? 'glass' : b.includes('berserk') ? 'rage' : '', stomach: frB(x, 'xstomach') ? 0.5 : 1 };
 }
 // one alone against several needs more to be worth it
 const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7, 1.15, 1.1] };
@@ -11551,7 +11504,7 @@ async function faSheetOf(pid, shiny) {
   return out;
 }
 // everything a fight needs to be drawn: the sheets of both teams, and the small icons for those without one
-const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
+const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); if (u.mega) await faSheetOf(u.mega.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
 
 /* ---- setting it up ---- */
 function faOpenView(v, F, run) {
@@ -11841,7 +11794,7 @@ function faScreen(v) {
     <p class="fasay" aria-live="polite"></p>
     <div class="fabig" aria-hidden="true"></div>
     <div class="fatray" role="group" aria-label="${esc(t('faBag'))}"><p></p><div></div></div>
-    <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `<p>${esc(t('faDrag'))}</p><button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
+    <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `${store.get('fr.drag', 0) < 3 ? `<p>${esc(t('faDrag'))}</p>` : ''}<button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
     <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}</button></div></div>`;
   A.el = v.sc.querySelector('.fa'); A.cv = A.el.querySelector('.fac'); A.g = A.cv.getContext('2d'); A.sayEl = A.el.querySelector('.fasay'); A.cards = [...A.el.querySelectorAll('.facard')]; A.bagEl = A.el.querySelector('.fabagb'); A.trEl = A.el.querySelector('.fatr'); A.state = '';
   faSize(A, A.el);
@@ -11863,6 +11816,7 @@ function faGo2(v) {
   const A = v.state.fa, F = A.F;
   if (A.phase !== 'start') return;
   sndInit();
+  if (!A.foe.wild || A.foe.meet) { const n = store.get('fr.drag', 0); if (n < 3) store.set('fr.drag', n + 1); } // said three times, or until you have done it once
   A.phase = 'fight'; A.drag = null;
   A.el.classList.remove('pre');
   A.sayEl.classList.remove('on');
@@ -11950,6 +11904,13 @@ function faEvents(v, A) {
     else if (k === 'splash') { faPop(A, u, t('faSplash'), '#BFE6FF', 1); u.popT = 1; faPuff(A, u.x, u.y - 2, 11, 14, -40, 50); }
     else if (k === 'name') faPop(A, u, moveName(x.id), faCol(A, x.t)[1], 1.1);
     else if (k === 'morph') { faSheetOf(u.pid, u.shiny).then((im) => { u.im = im; u.L = faLook(u.pid); }); u.L = null; faPuff(A, u.x, u.y - 8, 14, 30, -10, 70, 3); faPlay(A, 'change', 0.4, u.x); }
+    else if (k === 'mega') {
+      faSheetOf(u.pid, u.shiny).then((im) => { u.im = im; u.L = faLook(u.pid); });
+      u.L = null; u.lit = u.popT = 1; A.shake = 5; A.cheer = 1; if (!A.calm) A.stop = 0.12;
+      faDiscs(A, u); faPuff(A, u.x, u.y - 12, 14, 46, -30, 130, 3.4, ['#FF8AB0', '#FFE08A', '#8BE2C0', '#8AC6FF', '#FFFFFF']);
+      faPlay(A, 'change', 0.7, u.x, 0.8); faPlay(A, 'boom', 0.4, u.x); bCry(v, u.pid);
+      if (F.lone[u.side] !== u) faNamed(A, u);
+    }
     else if (k === 'shield' || k === 'shielded') { if (k === 'shielded') { faPlay(A, 'metal', 0.3, u.x, 1.3); faPuff(A, u.x, u.y - 10, 12, 8, 0, 60, 2, ['#D6FFE6', '#FFFFFF']); } }
     else if (k === 'charm' || k === 'conf' || k === 'taunt') faPlay(A, k === 'charm' ? 'fairy' : 'psychic', 0.24, u.x);
     else if (k === 'sky' && x) { const w = { rain: 'rain', sun: 'sun', sand: 'sand', hail: 'snow' }[x], s = WEATHER_SND[w]; faPlay(A, s[0], 0.3, 97, s[1]); }
@@ -12086,7 +12047,7 @@ function faInput(v, A) {
     if (b) { F.focus = F.focus === b[0] ? null : b[0]; sfx('tap'); for (const u of faOn(F, 0)) u.think = 0; }
   };
   cv.onpointermove = (e) => { if (!A.drag) return; const [x, y] = at(e), u = A.drag.u; u.x = faClamp(x + A.drag.dx, 18, 177); u.y = faClamp(y + A.drag.dy, F.h * 0.5, F.h * 0.8); };
-  cv.onpointerup = cv.onpointercancel = () => { A.drag = null; };
+  cv.onpointerup = cv.onpointercancel = () => { if (A.drag) store.set('fr.drag', 3); A.drag = null; };
 }
 
 /* ---- the end ---- */
@@ -12227,7 +12188,7 @@ function frStage(v, run, o) {
   v.el.classList.toggle('frdk', !!o.dark);
   const exit = o.exit && (Array.isArray(o.exit) ? o.exit : ['frleave', o.exit]), foot = exit || o.mid || o.main;
   // where Back leads: out through the exit, on when everything is done, nowhere while you have to choose
-  const on = o.main && ['frleave', 'frnext', 'frafter'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
+  const on = o.main && ['frleave', 'frnext'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
   v.el.classList.toggle('frstay', back === 'none');
   const bl = v.el.querySelector('.nav-back span');
   if (bl) bl.textContent = t(run && back && back !== 'none' && !(back === 'frboxout' && run.phase === 'center') ? 'frToMap' : 'back');
@@ -12517,9 +12478,9 @@ function frFoeView(v, run) {
   // Poké Balls; what is in them shows in the battle.
   frStage(v, run, {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
-    t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
+    t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : foe.swarm ? 'frSwarmT' : foe.team.length > 1 ? 'frPackT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
     sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : gym && frRuleOf(b) ? `<br>${esc(t('frHall')[frRuleOf(b)].s)}` : ''}`,
-    in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
+    in: `${wild ? foe.team.slice(1, 3).map((y, i) => `<span class="fropp b${i}">${frArt(y.pid)}</span>`).join('') : ''}<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
@@ -12548,8 +12509,7 @@ function frFoeView(v, run) {
   if (kind === 'wild' && run.phase === 'foe' && st.cried !== `${run.floor}.${run.node}`) {
     st.cried = `${run.floor}.${run.node}`;
     bCry(v, x.pid);
-    const el = v.sc.querySelector('.fropp');
-    if (motionOK()) el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (motionOK()) v.sc.querySelectorAll('.fropp').forEach((el, i, l) => el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: (l.length - 1 - i) * 110, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
   }
 }
 /* ---------------- after a battle: what you got, catching, the reward ---------------- */
@@ -19005,7 +18965,9 @@ function viewAbout() {
     needTrainerPics(v);
     // the Showdown artists whose trainer sprites the app uses (data/trainers.json "cr")
     const artists = TPICS && TPICS.cr ? [...new Set(Object.values(TPICS.cr))].sort((a, b) => a.localeCompare(b)) : [];
-    const pics = `<p>${t('aboutTrainerPics', artists.map(esc).join(', '))}</p>`;
+    // everybody who drew the walking sprites (written by tools/walk/build_walk.py)
+    if (!v.state.walk) { v.state.walk = []; getJSON(vq('data/walk-credits.json')).then((l) => { v.state.walk = l; refresh(v); }).catch(() => { v.state.walk = null; }); }
+    const pics = `<p>${t('aboutTrainerPics', artists.map(esc).join(', '))}</p><p>${t('aboutWalkers', (v.state.walk || []).map(esc).join(', '))}</p>`;
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}${pics}</div>`;
   } });
 }

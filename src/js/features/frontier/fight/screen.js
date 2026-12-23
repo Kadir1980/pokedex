@@ -48,7 +48,7 @@ function faScreen(v) {
     <p class="fasay" aria-live="polite"></p>
     <div class="fabig" aria-hidden="true"></div>
     <div class="fatray" role="group" aria-label="${esc(t('faBag'))}"><p></p><div></div></div>
-    <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `<p>${esc(t('faDrag'))}</p><button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
+    <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `${store.get('fr.drag', 0) < 3 ? `<p>${esc(t('faDrag'))}</p>` : ''}<button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
     <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}</button></div></div>`;
   A.el = v.sc.querySelector('.fa'); A.cv = A.el.querySelector('.fac'); A.g = A.cv.getContext('2d'); A.sayEl = A.el.querySelector('.fasay'); A.cards = [...A.el.querySelectorAll('.facard')]; A.bagEl = A.el.querySelector('.fabagb'); A.trEl = A.el.querySelector('.fatr'); A.state = '';
   faSize(A, A.el);
@@ -70,6 +70,7 @@ function faGo2(v) {
   const A = v.state.fa, F = A.F;
   if (A.phase !== 'start') return;
   sndInit();
+  if (!A.foe.wild || A.foe.meet) { const n = store.get('fr.drag', 0); if (n < 3) store.set('fr.drag', n + 1); } // said three times, or until you have done it once
   A.phase = 'fight'; A.drag = null;
   A.el.classList.remove('pre');
   A.sayEl.classList.remove('on');
@@ -157,6 +158,13 @@ function faEvents(v, A) {
     else if (k === 'splash') { faPop(A, u, t('faSplash'), '#BFE6FF', 1); u.popT = 1; faPuff(A, u.x, u.y - 2, 11, 14, -40, 50); }
     else if (k === 'name') faPop(A, u, moveName(x.id), faCol(A, x.t)[1], 1.1);
     else if (k === 'morph') { faSheetOf(u.pid, u.shiny).then((im) => { u.im = im; u.L = faLook(u.pid); }); u.L = null; faPuff(A, u.x, u.y - 8, 14, 30, -10, 70, 3); faPlay(A, 'change', 0.4, u.x); }
+    else if (k === 'mega') {
+      faSheetOf(u.pid, u.shiny).then((im) => { u.im = im; u.L = faLook(u.pid); });
+      u.L = null; u.lit = u.popT = 1; A.shake = 5; A.cheer = 1; if (!A.calm) A.stop = 0.12;
+      faDiscs(A, u); faPuff(A, u.x, u.y - 12, 14, 46, -30, 130, 3.4, ['#FF8AB0', '#FFE08A', '#8BE2C0', '#8AC6FF', '#FFFFFF']);
+      faPlay(A, 'change', 0.7, u.x, 0.8); faPlay(A, 'boom', 0.4, u.x); bCry(v, u.pid);
+      if (F.lone[u.side] !== u) faNamed(A, u);
+    }
     else if (k === 'shield' || k === 'shielded') { if (k === 'shielded') { faPlay(A, 'metal', 0.3, u.x, 1.3); faPuff(A, u.x, u.y - 10, 12, 8, 0, 60, 2, ['#D6FFE6', '#FFFFFF']); } }
     else if (k === 'charm' || k === 'conf' || k === 'taunt') faPlay(A, k === 'charm' ? 'fairy' : 'psychic', 0.24, u.x);
     else if (k === 'sky' && x) { const w = { rain: 'rain', sun: 'sun', sand: 'sand', hail: 'snow' }[x], s = WEATHER_SND[w]; faPlay(A, s[0], 0.3, 97, s[1]); }
@@ -293,7 +301,7 @@ function faInput(v, A) {
     if (b) { F.focus = F.focus === b[0] ? null : b[0]; sfx('tap'); for (const u of faOn(F, 0)) u.think = 0; }
   };
   cv.onpointermove = (e) => { if (!A.drag) return; const [x, y] = at(e), u = A.drag.u; u.x = faClamp(x + A.drag.dx, 18, 177); u.y = faClamp(y + A.drag.dy, F.h * 0.5, F.h * 0.8); };
-  cv.onpointerup = cv.onpointercancel = () => { A.drag = null; };
+  cv.onpointerup = cv.onpointercancel = () => { if (A.drag) store.set('fr.drag', 3); A.drag = null; };
 }
 
 /* ---- the end ---- */

@@ -25,6 +25,8 @@ function faLook(pid) {
 }
 
 const FA_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+// Mega Stones some of the final trainers bring along: item -> the form (its sprites are in img/walk, see MEGAS in build_walk.py)
+const FA_MEGA = { gardevoirite: 10051, lucarionite: 10059, galladite: 10068 };
 // x: a Pokémon of the run or of a foe's team. set: iv, ev (numbers or lists), mul: more factors, hpx: more HP
 function faSpec(run, x, o = {}) {
   const R = frRegion(run.r), m = MON.get(x.pid), raw = o.raw, nat = INF.natures[x.nat] || INF.natures[1], mul = { ...frMul(x, x.u ? run : null) }, ab = raw ? raw[3] : frAbOf(x), it = raw ? raw[4] : x.i;
@@ -38,7 +40,9 @@ function faSpec(run, x, o = {}) {
   const L = faLook(x.pid), b = x.b || [], a = ab ? ABIL.get(ab) : null;
   // what a boon does to the body
   const big = (b.includes('colossus') ? 1.4 : b.includes('giant') ? 1.28 : b.includes('turtle') ? 1.12 : 1) * (o.big || 1);
-  return { key: x.u || 0, pid: x.pid, lv: x.lv, t: x.u ? frTypesOf(run, x) : rcTypes(x.pid, R.gen), ab: R.gen >= 3 && a ? bid(a.name) : '', abName: ab || 0, it: it ? bid((INF.items[it] || ITEM_EN(it)) || '') : '', moves: ids.map((id) => faMove(R, id)).filter(Boolean), s, hp: x.u ? x.hp : o.hp == null ? 1 : o.hp, kg: m.w / 10, wd: L.wd, ht: L.ht, shiny: !!x.shiny, big, look: b.includes('glass') ? 'glass' : b.includes('berserk') ? 'rage' : '', stomach: frB(x, 'xstomach') ? 0.5 : 1 };
+  const item = it ? bid((INF.items[it] || ITEM_EN(it)) || '') : '', M = !o.mega && FA_MEGA[item];
+  const mega = M && MON.has(M) && FA_WALK.mon[M] ? faSpec(run, { ...x, pid: M, raw: null, m: ids, i: 0, b }, { ...o, raw: [0, 0, ids, (MON.get(M).ab || [[0]])[0][0], 0], mega: 1 }) : null;
+  return { mega, key: x.u || 0, pid: x.pid, lv: x.lv, t: x.u ? frTypesOf(run, x) : rcTypes(x.pid, R.gen), ab: R.gen >= 3 && a ? bid(a.name) : '', abName: ab || 0, it: item, moves: ids.map((id) => faMove(R, id)).filter(Boolean), s, hp: x.u ? x.hp : o.hp == null ? 1 : o.hp, kg: m.w / 10, wd: L.wd, ht: L.ht, shiny: !!x.shiny, big, look: b.includes('glass') ? 'glass' : b.includes('berserk') ? 'rage' : '', stomach: frB(x, 'xstomach') ? 0.5 : 1 };
 }
 // one alone against several needs more to be worth it
 const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7, 1.15, 1.1] };

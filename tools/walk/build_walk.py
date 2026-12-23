@@ -1,11 +1,11 @@
 """Packs the walking sprites of the Battle Frontier's fights: img/walk/<pokemon id>.webp and data/walk.json.
 
 They come from PMDCollab/SpriteCollab (https://github.com/PMDCollab/SpriteCollab, CC BY-NC 4.0; every artist is listed in
-data/walk.json and named on the About page). Changed here: trimmed, packed into one sheet per Pokémon.
+data/walk-credits.json and named on the About page). Changed here: trimmed, packed into one sheet per Pokémon.
 
   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/PMDCollab/SpriteCollab.git SC
   (check out sprite/*/ and portrait/*/)
-  python3 tools/walk/build_walk.py SC
+  python3 tools/walk/build_walk.py SC [new]        (new: only those that are not in data/walk.json yet; all of them take 20 minutes)
 
 A sheet starts with the 40 x 40 portrait, below it the animations: one column per frame, one row per direction (from
 down against the clock; a single row where all look the same). data/walk.json:
@@ -13,7 +13,7 @@ down against the clock; a single row where all look the same). data/walk.json:
            that one) or 'y,cell width,cell height,columns,rows,frame that hits,durations(.),feet x.y of each row(.)';
            durations are in 60ths of a second
   shiny    id -> 'from>to from>to ...' colours of the shiny form
-  artists  everybody who drew them
+data/walk-credits.json is the list of everybody who drew them.
 """
 import io, json, os, re, sys, xml.etree.ElementTree as ET
 from multiprocessing import Pool
@@ -26,6 +26,8 @@ ANIMS = [('idle', ['Idle', 'Walk']), ('walk', ['Walk']), ('hit', ['Attack', 'Str
 CORE = json.load(open(os.path.join(ROOT, 'data', 'core.json'), encoding='utf-8'))
 TRACK = json.load(open(os.path.join(SC, 'tracker.json'), encoding='utf-8'))
 # the names of forms: the app's -> the collection's
+# Mega Evolutions only for those a trainer of the Battle Frontier brings along
+MEGAS = {448, 282, 475}
 WORD = {'alolan': 'alola', 'galarian': 'galar', 'hisuian': 'hisui', 'paldean': 'paldea'}
 
 
@@ -33,7 +35,7 @@ def folder(pid, sid, label):
     if pid < 10000:
         return '%04d' % pid
     t = TRACK.get('%04d' % sid)
-    if not t or re.match(r'(mega|primal|stellar)', label, re.I):
+    if not t or (re.match(r'(mega|primal|stellar)', label, re.I) and not (label == 'Mega' and sid in MEGAS)):
         return None
     want = [WORD.get(w, w) for w in re.split(r'[^a-z]+', label.lower()) if w]
     for k, v in t['subgroups'].items():
@@ -129,7 +131,9 @@ def build(job):
         a, b = Image.open(d + 'Walk-Anim.png').convert('RGBA'), Image.open(q).convert('RGBA')
         if a.size == b.size:
             m, bad, n = {}, 0, 0
-            for u, v in zip(a.getdata(), b.getdata()):
+            A8, B8 = a.tobytes(), b.tobytes()
+            for i in range(0, len(A8), 4):
+                u, v = tuple(A8[i:i + 4]), tuple(B8[i:i + 4])
                 if u[3] and v[3]:
                     n += 1
                     k = m.setdefault(u[:3], {})
@@ -153,6 +157,13 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     jobs = [(m[0], f) for m in CORE['mon'] for f in [folder(m[0], m[1], str(m[3]))] if f]
     mon, shiny, ids, miss = {}, {}, set(), []
+    old, known = {}, []
+    if 'new' in sys.argv[2:]:
+        old = json.load(open(os.path.join(ROOT, 'data', 'walk.json'), encoding='utf-8'))
+        known = json.load(open(os.path.join(ROOT, 'data', 'walk-credits.json'), encoding='utf-8'))
+        mon.update({int(k): v for k, v in old['mon'].items()})
+        shiny.update({int(k): v for k, v in old['shiny'].items()})
+        jobs = [j for j in jobs if j[0] not in mon]
     with Pool() as p:
         for pid, spec, sh, who in p.imap_unordered(build, jobs, 8):
             if not spec:
@@ -167,7 +178,8 @@ if __name__ == '__main__':
         c = l.split('\t')
         if len(c) > 1:
             names[c[1]] = c[0]
-    artists = sorted({names.get(i) or ('' if i.startswith('<@') else i) for i in ids} - {'', 'CHUNSOFT'}, key=str.lower)
-    out = {'mon': dict(sorted(mon.items())), 'shiny': dict(sorted(shiny.items())), 'artists': artists}
+    artists = sorted(({names.get(i) or ('' if i.startswith('<@') else i) for i in ids} | set(known)) - {'', 'CHUNSOFT'}, key=str.lower)
+    out = {'mon': dict(sorted(mon.items())), 'shiny': dict(sorted(shiny.items()))}
+    json.dump(artists, open(os.path.join(ROOT, 'data', 'walk-credits.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     json.dump(out, open(os.path.join(ROOT, 'data', 'walk.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(len(mon), 'packed,', len(shiny), 'shiny,', len(artists), 'artists, missing', sorted(miss))

@@ -4,15 +4,15 @@ async function bFinish(v) {
   if (st.outro) { if (st.outro === 'done') bResult(v); return; }
   st.outro = 'playing';
   for (const s of bSpots(st).filter((x) => sideOf(x) === 'p2')) {
-    if (!st.out[s] || st.wild || bPic(v, s).classList.contains('out')) continue;
+    if (!st.out[s] || bPic(v, s).classList.contains('out')) continue;
     await bRecallFx(v, s);
     if (st.id !== id) return;
     st.out[s] = '';
   }
   bSync(v);
   const name = st.last.p2.name;
-  const say = bSay(v, [st.over === 'win' ? st.sayWon || t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
-  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose', { wild: st.wild });
+  const say = bSay(v, [st.over === 'win' ? t('bWonVs', name) : st.over === 'loss' ? t('bLostVs', name) : t('bDraw')]);
+  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose');
   await bTrainerIn(v);
   await say;
   if (st.id !== id) return;
@@ -75,7 +75,7 @@ function bControls(v, wait) {
   bSayNow(v, t('battleWhat', cur ? spName(MON.get(bPid(st, 'p1', cur.details.split(',')[0])).sid) : ''));
   const canSwitch = !a.trapped && mons.some((p) => !p.active && !p.condition.endsWith(' fnt'));
   el.innerHTML = `${bMoveBtns(st, a, foe, true)}
-    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t(st.wild ? 'frRun' : 'battleQuit'))}</button></div>`;
+    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
 }
 // the move buttons of one Pokémon, with Mega, Z, Dynamax or Tera above them when it can (and its side still may)
 function bMoveBtns(st, a, foe, gimOk) {

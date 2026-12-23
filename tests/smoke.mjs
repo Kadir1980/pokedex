@@ -13,9 +13,11 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
 const results = [];
 let failed = 0;
 
-async function page(browser, { game = 'sv', lang = 'de', nav = null, teams = null, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: dark ? 'dark' : 'light', hasTouch: true });
+// inside: p.evaluate can look at what the app keeps to itself, through window.inside(code)
+async function page(browser, { game = 'sv', lang = 'de', nav = null, teams = null, dark = false, inside = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: dark ? 'dark' : 'light', hasTouch: true, serviceWorkers: inside ? 'block' : 'allow' });
   const p = await ctx.newPage();
+  if (inside) await p.route(/\/(index\.html)?(\?[^/]*)?$/, async (route) => { const a = await route.fetch(), h = await a.text(), i = h.lastIndexOf('}', h.lastIndexOf('</script>')); await route.fulfill({ response: a, body: `${h.slice(0, i)}\nwindow.inside = (c) => eval(c);\n${h.slice(i)}` }); });
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) p.errors.push(m.text()); });
@@ -64,8 +66,8 @@ const TEAM = [{ id: 'tA', name: 'Test', game: 'sv', mons: [
 
 // Battle Frontier: a started run in Kanto; again(code) changes the saved run `r` and opens the app on it.
 // `door(kind)` in that code turns a room next door into one of that kind.
-async function frontierRun(b, rank = 0) {
-  const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
+async function frontierRun(b, rank = 0, more = {}) {
+  const p = await page(b, { ...more, game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
   await p.evaluate((k) => { localStorage.setItem('pdx.fr.meta', '{"rank":3}'); localStorage.setItem('pdx.fr.rank', k); }, String(rank));
   await p.reload();
   await p.waitForSelector('#splash', { state: 'detached' });
@@ -85,12 +87,29 @@ async function frontierRun(b, rank = 0) {
   return { p, v, run, again };
 }
 
-// use one move again and again until the battle is over
-async function frontierFight(p, v, run, move) {
+// start the fight on the page and wait: it runs by itself, and the page after it comes by itself
+async function frontierFight(p, v, run) {
   await v.locator('[data-act=frfight], [data-act=frmeet]').first().click();
-  const b = v.locator('.bmoves button:not([disabled])', { hasText: move });
-  await b.first().waitFor({ timeout: 30000 });
-  for (let i = 0; i < 60 && (await run()).phase === 'battle'; i++) { if (await b.count()) await b.first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); }
+  await v.locator('.fa').waitFor({ timeout: 30000 });
+  const go = v.locator('[data-act=fago]');
+  if (await go.count()) await go.click();
+  for (let i = 0; i < 400 && (await run()).phase === 'battle'; i++) await p.waitForTimeout(250);
+  await v.locator('.fa').waitFor({ state: 'detached', timeout: 15000 });
+}
+
+// the rules of these fights without the pictures. The code gets who(pid, level, moves), make(mine, foes, more), which returns a
+// fight F, and go(F, seconds, each), which lets it run and returns everything that happened
+async function frontierRules(b, code) {
+  const p = await page(b, { game: 'rb', lang: 'en', inside: true });
+  return [p, await p.evaluate((src) => window.inside(`(async () => {
+    await Promise.all([ensureItems(), faNeed()]);
+    await frLoad(frRegion('paldea'));
+    const run = { r: 'paldea', party: [], rank: 0, floor: 3, bag: {}, charms: [], sign: '', st: { w: 0 }, lost: [] };
+    const who = (pid, lv, m, more = {}) => ({ ...faSpec(run, { pid, lv, m, nat: 1, b: [] }, { iv: 15 }), ab: '', ...more });
+    const make = (mine, foes, more = {}) => faMake({ mine, foes, h: 300, gen: 9, max: [3, 3], ...more });
+    const go = (F, sec, each) => { const all = F.ev.splice(0); if (!F.open) faOpen(F); for (let i = 0; i < sec * 60 && !F.over; i++) { faStep(F, 1 / 60); all.push(...F.ev.splice(0)); if (each) each(F); } return all; };
+    ${src}
+  })()`), code)];
 }
 
 const tests = [
@@ -812,21 +831,36 @@ const tests = [
     expect(heal(high) >= 5 && heal(low) < 5, `${heal(low)} healing items on the first floor, ${heal(high)} before the Elite Four`);
     return p;
   }],
-  ...[[0, 'a fainted Pokémon is gone for good, on Normal too'], [1, 'a fainted Pokémon is gone for good on Hard']].map(([rank, name]) => [`Battle Frontier: ${name}`, async (b) => {
+  ...[[0, 'on Normal whoever faints sits out until a Center'], [1, 'a fainted Pokémon is gone for good on Hard']].map(([rank, name]) => [`Battle Frontier: ${name}`, async (b) => {
     const { p, v, run, again } = await frontierRun(b, rank);
-    // the first one knocks itself out with Memento, the second one wins
-    await again("door('wild'); r.cards = null; const m = r.party[0]; r.party = [{ ...m, u: 91, pid: 92, lv: 20, m: [262], i: 211, b: [] }, { ...m, u: 92, pid: 9, lv: 70, m: [57], b: [] }]; r.n = 92;");
+    // Shuckle washes the small one away and falls to the big one
+    await again("const w = door('wild'), m = r.party[0]; r.cards = null; w.foe = { wild: 1, team: [{ pid: 213, lv: 40, m: [57], iv: 10, nat: 1, ab: 0 }] }; r.party = [{ ...m, u: 91, pid: 92, lv: 5, hp: 0.02, m: [122], i: 211, b: [] }, { ...m, u: 92, pid: 9, lv: 70, m: [55], b: [] }]; r.n = 92;");
     await v.locator('.frnode.k-wild').first().click();
-    await v.locator('[data-act=frfight]').click();
-    await v.locator('.bmoves button').first().click({ timeout: 30000 });
-    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { const m = v.locator('.bmoves button:not([disabled])', { hasText: 'Surfer' }); if (await m.count()) await m.first().click().catch(() => {}); await p.waitForTimeout(500); }
+    await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+    await frontierFight(p, v, run);
     const r = await run();
-    expect(r.phase === 'after', 'the battle was not won: ' + r.phase);
-    expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
-    expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
-    await v.locator('.frtop', { hasText: 'verloren' }).waitFor();
-    expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
-    // and nothing brings it back, on no floor
+    expect(r.phase !== 'over', 'the battle was not won: ' + r.phase);
+    if (rank) {
+      expect(r.party.length === 1 && r.party[0].u === 92, 'the fainted Pokémon is still in the team');
+      expect(r.lost.length === 1 && r.lost[0].pid === 92 && r.held.includes(211), 'it is not remembered, or its item is gone: ' + JSON.stringify([r.lost, r.held]));
+      await v.locator('.frtop', { hasText: 'verloren' }).waitFor();
+      expect(/Nebulak ist für immer verloren/.test(await v.innerText()), 'nobody says that it is gone');
+    } else {
+      const f = r.party.find((m) => m.u === 91);
+      expect(r.party.length === 2 && f && f.hp === 0 && !(r.lost || []).length, 'it did not faint, or it is gone: ' + JSON.stringify([r.party.map((m) => [m.u, m.hp]), r.lost]));
+      // the next fight is without it
+      await again("const w = door('wild'); w.foe = { wild: 1, team: [{ pid: 16, lv: 3, m: [33], iv: 1, nat: 8, ab: 0 }] };");
+      await v.locator('.frnode.k-wild').first().click();
+      await v.locator('[data-act=frfight]').click();
+      await v.locator('.fa').waitFor({ timeout: 30000 });
+      expect(await v.locator('.facard').count() === 1, 'a fainted Pokémon fights');
+      // a Center brings it back
+      await again("door('center');");
+      await v.locator('.frnode.k-center').click();
+      await v.locator('[data-act=frheal]').click();
+      expect((await run()).party.every((m) => m.hp === 1), 'the Center does not bring it back');
+    }
+    // no Mart does
     for (const f of [0, 4, 8]) {
       await again(`r.floor = ${f}; door('mart');`);
       await v.locator('.frnode.k-mart').first().click();
@@ -906,15 +940,15 @@ const tests = [
     return p;
   }],
   ['Battle Frontier: whoever only watches learns less, and near the level of the Gym Leader nobody learns much', async (b) => {
-    const { p, v, run, again } = await frontierRun(b), fine = (m) => Math.cbrt(m.exp); // both grow with the cube of their level
+    const { p, v, run, again } = await frontierRun(b), fine = (m) => Math.cbrt(m.exp); // all of them grow with the cube of their level, more or less
     const win = async (lv) => {
-      await again(`r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 3, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [[1, 26, 85], [2, 12, 94]].map(([u, pid, mv]) => ({ ...m, u, pid, lv: ${lv}, exp: ${lv} ** 3, hp: 1, m: [mv], b: [], egg: 0 }));`);
+      await again(`r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 3, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [[1, 26, 85], [2, 9, 57], [3, 65, 94], [4, 12, 94]].map(([u, pid, mv]) => ({ ...m, u, pid, lv: ${lv}, exp: ${lv} ** 3, hp: 1, m: [mv], b: [], egg: 0 }));`);
       await v.locator('.frnode.k-wild').first().click();
       await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
-      await frontierFight(p, v, run, 'Donnerblitz');
+      await frontierFight(p, v, run);
       const r = await run();
       expect(r.phase !== 'over', 'lost against a Pidgey');
-      return [1, 2].map((u) => fine(r.party.find((m) => m.u === u)) - lv);
+      return [1, 4].map((u) => fine(r.party.find((m) => m.u === u)) - lv); // the fourth one waits on the bench
     };
     const [did, saw] = await win(7), [late] = await win(14);
     expect(did > 0.3 && saw > 0 && saw < did * 0.7, `who fought learned ${did.toFixed(2)} levels, who watched ${saw.toFixed(2)}`);
@@ -956,7 +990,7 @@ const tests = [
       await again("r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 4, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [{ ...m, u: 1, pid: 26, lv: 5, exp: 125, hp: 1, m: [85], b: [] }];");
       await v.locator('.frnode.k-wild').first().click();
       await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
-      await frontierFight(p, v, run, 'Donnerblitz');
+      await frontierFight(p, v, run);
       await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
       expect((await run()).party[0].lv > 5, 'no new level');
       await p.waitForTimeout(3500);
@@ -980,9 +1014,10 @@ const tests = [
     await p.mouse.click(195, 330); // the first touch wakes the sound up
     await p.waitForTimeout(1200);
     expect(got.includes('air/waves.mp3'), 'no waves at the coast: ' + got.filter((x) => x.startsWith('air')).join());
-    await frontierFight(p, v, run, 'Donnerblitz');
+    await frontierFight(p, v, run);
     await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
-    for (const k of ['ko', 'won', 'levelup', 'found', 'hit1']) expect(got.includes(`${k}.mp3`), `the sound ${k} is never loaded`);
+    for (const k of ['ko', 'won', 'levelup', 'found', 'pop']) expect(got.includes(`${k}.mp3`), `the sound ${k} is never loaded`);
+    expect(got.some((x) => /^hith?\d\.mp3$/.test(x)), 'no hit is heard');
     expect(got.some((x) => x.startsWith('cry/')) && !got.some((x) => x.startsWith('cryo/')), 'an old 8-bit cry: ' + got.filter((x) => x.startsWith('cry')).join());
     expect(await p.evaluate(() => window.beeps) === 0, 'the browser makes sounds of its own');
     return p;
@@ -1077,26 +1112,123 @@ const tests = [
     }
     return p;
   }],
-  ['Battle Frontier: a battle takes place in the land of the floor, on one screen, and the place is alive', async (b) => {
-    const { p, v, again } = await frontierRun(b);
-    await again("door('wild'); r.map.at = r.node = N[0].to[0]; N[r.node].foe = { team: [{ pid: 16, lv: 4, m: [33], iv: 10, ab: 0 }] }; r.phase = 'foe'; r.map.mood.sky = '';");
-    await v.locator('[data-act=frfight]').waitFor();
-    const land = () => v.locator('canvas.frbg').getAttribute('data-k');
-    const before = await land();
-    expect(before, 'the encounter has no land behind it');
-    await v.locator('[data-act=frfight]').click();
-    await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
-    expect(await land() === before, 'the battle is somewhere else than the encounter');
+  ['Battle Frontier: a fight takes place in the land of the floor, on one screen, and the place is alive', async (b) => {
+    const { p, v, again } = await frontierRun(b), light = {};
+    const shot = () => p.evaluate(() => [...document.querySelectorAll('.fac')].pop().toDataURL());
+    for (const land of ['snow', 'volcano']) {
+      await again(`door('trainer').foe = { cls: 0, team: [{ pid: 213, lv: 4, m: [150], iv: 10, ab: 0 }] }; r.cards = null; Object.assign(r.map.mood, { land: '${land}', sky: '', hour: 'day' }); r.map.at = r.node = N[0].to[0]; r.phase = 'foe';`);
+      await v.locator('[data-act=frfight]').click();
+      await v.locator('[data-act=fago]').waitFor({ timeout: 30000 });
+      await p.waitForTimeout(900);
+      light[land] = await p.evaluate(() => { const c = [...document.querySelectorAll('.fac')].pop(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2]; return n / (d.length / 4) / 3; });
+    }
+    expect(light.snow > light.volcano + 60, 'snow and a volcano look alike: ' + JSON.stringify(light));
     const m = await p.evaluate(() => {
-      const V = [...document.querySelectorAll('#tab-hub .view')].pop(), sc = V.querySelector('.scroller'), r = (s) => V.querySelector(s).getBoundingClientRect(), S = sc.getBoundingClientRect(), f = r('.bfield'), me = r('.bpic[data-s=p1]'), foe = r('.bpic[data-s=p2]'), moves = r('.bmoves');
-      return { wide: Math.round(f.width - S.width), more: sc.scrollHeight - sc.clientHeight, low: Math.round(moves.bottom - S.bottom), apart: me.top > foe.top && foe.left > me.left, free: Math.round(moves.top - me.bottom), top: Math.round(foe.top - S.top) };
+      const V = [...document.querySelectorAll('#tab-hub .view')].pop(), sc = V.querySelector('.scroller'), r = (s) => V.querySelector(s).getBoundingClientRect(), S = sc.getBoundingClientRect(), f = r('.fac'), bar = r('.fabar'), go = r('[data-act=fago]');
+      return { wide: Math.round(f.width - S.width), more: sc.scrollHeight - sc.clientHeight, low: Math.round(bar.bottom - S.bottom), above: Math.round(bar.top - go.bottom), card: Math.round(r('.facard').width) };
     });
-    expect(m.wide === 0 && m.more <= 0 && m.low < 0, 'the battle does not fill one screen: ' + JSON.stringify(m));
-    expect(m.apart && m.free >= -4 && m.top >= 0, 'the Pokémon do not stand where they should: ' + JSON.stringify(m));
-    const shot = () => p.evaluate(() => { const c = [...document.querySelectorAll('canvas.frbg')].pop(); return c.toDataURL(); });
+    expect(m.wide === 0 && m.more <= 0 && m.low <= 0 && m.above >= 0 && m.card >= 44, 'the fight does not fill one screen: ' + JSON.stringify(m));
     const one = await shot();
     await p.waitForTimeout(700);
-    expect(one !== await shot(), 'nothing moves behind the battle');
+    expect(one !== await shot(), 'nothing moves');
+    return p;
+  }],
+  ['Battle Frontier: they fight by themselves, three at a time; you drag, point, call back, send in and heal', async (b) => {
+    const { p, v, run, again } = await frontierRun(b, 0, { inside: true }), A = 'STACKS.hub[STACKS.hub.length - 1].state.fa', F = (c) => p.evaluate((x) => window.inside(x), `(() => { const A = ${A}, F = A.F, U = F.units, mine = U.filter((u) => !u.side); return ${c}; })()`);
+    const at = (c) => F(`(() => { const u = ${c}, r = A.cv.getBoundingClientRect(); return { x: r.left + A.sx(u.x), y: r.top + A.sy(u.y) - 8, n: u.n, ux: u.x, uy: u.y }; })()`);
+    await again("const n = door('trainer'), m = r.party[0]; r.cards = null; r.bag = { potion: 2 }; n.foe = { cls: 0, team: [213, 213, 213, 213].map((pid) => ({ pid, lv: 12, m: [33], iv: 10, nat: 1, ab: 0 })) }; r.party = [[6, 53], [9, 57], [3, 22], [26, 85], [65, 94]].map(([pid, mv], i) => ({ ...m, u: i + 1, pid, lv: 16, exp: 4096, hp: i ? 1 : 0.5, m: [mv], b: [] })); r.n = 9;");
+    await v.locator('.frnode.k-trainer').first().click();
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('[data-act=fago]').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(800);
+    expect(await v.locator('.facard').count() === 5 && await v.locator('.facard.field').count() === 3 && await v.locator('.faballs i').count() === 4, 'not three of five on the field, or not four balls');
+    // before it starts: drag one, and swap one for somebody on the bench
+    const a = await at('mine[0]');
+    await p.mouse.move(a.x, a.y); await p.mouse.down(); await p.mouse.move(a.x + 40, a.y + 50, { steps: 4 }); await p.mouse.up();
+    const z = await at('mine[0]');
+    expect(z.ux > a.ux + 10 && z.uy > a.uy + 10, 'dragging does not move it: ' + JSON.stringify([a, z]));
+    await v.locator('.facard').nth(3).click();
+    expect(await F("mine.map((u) => (u.where === 'field' ? 1 : 0)).join('')") === '11010', 'no swap before the start');
+    await v.locator('[data-act=fago]').click();
+    await p.waitForFunction((x) => window.inside(x), `(() => { const F = ${A}.F; return F.live[1].length === 3; })()`, { timeout: 8000 });
+    expect(await F('F.live[0].length') === 3, 'not three against three');
+    // the bag: time nearly stands still, a potion goes to whoever you touch
+    await v.locator('[data-act=fabag]').click();
+    await p.waitForTimeout(500);
+    const t0 = await F('F.t'); await p.waitForTimeout(1000); const t1 = await F('F.t');
+    expect(t1 - t0 < 0.3 && t1 > t0, `time runs on while the bag is open: ${t1 - t0}`);
+    await v.locator('[data-act=faitem]').first().click();
+    const hp = await F('mine[0].hp');
+    await v.locator('.facard').first().click();
+    expect(await F('mine[0].hp') > hp && (await run()).bag.potion === 1 && !(await v.locator('.fatray.on').count()), 'the potion did not arrive: ' + JSON.stringify([hp, await F('mine[0].hp'), (await run()).bag]));
+    // pointing at a foe is a wish, touching it again takes it back
+    const foe = await at('F.live[1][0]');
+    await p.touchscreen.tap(foe.x, foe.y);
+    expect(await F('F.focus && F.focus.n') === foe.n, 'touching a foe does not point at it');
+    // calling back by touching it, sending in with the picture below
+    const who = await at("F.live[0].find((u) => !(F.big && F.big.u === u))");
+    await v.locator(`.facard[data-n="${who.n}"]`).click();
+    expect(['leaving', 'bench'].includes(await F(`U[${who.n}].where`)), 'calling back does nothing: ' + await F(`U[${who.n}].where`));
+    const rest = await F("mine.filter((u) => u.where === 'bench' && u.hp > 0 && F.next !== u).map((u) => u.n)[0]");
+    await v.locator(`.facard[data-n="${rest}"]`).click();
+    await p.waitForFunction((x) => window.inside(x), `['ball', 'field'].includes((${A} || { F: { units: [] } }).F.units[${rest}].where)`, { timeout: 5000 });
+    // and without a hand on it, it comes to an end
+    for (let i = 0; i < 200 && (await run()).phase === 'battle'; i++) await p.waitForTimeout(250);
+    expect(['after', 'map', 'evo', 'learn'].includes((await run()).phase), 'the fight was not won: ' + (await run()).phase);
+    return p;
+  }],
+  ['Battle Frontier: closing the app in the middle of a fight does not undo it, and you can run from a wild one', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("const w = door('wild'), m = r.party[0]; r.cards = null; w.foe = { wild: 1, team: [{ pid: 213, lv: 50, m: [150], iv: 10, nat: 1, ab: 0 }] }; r.party = [{ ...m, u: 1, pid: 9, lv: 40, exp: 64000, hp: 1, m: [55], b: [] }];");
+    await v.locator('.frnode.k-wild').first().click();
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.fa').waitFor({ timeout: 30000 });
+    for (let i = 0; i < 60 && !((await run()).live && (await run()).live.f[0] < 0.9); i++) await p.waitForTimeout(250);
+    const hurt = (await run()).live.f[0];
+    expect(hurt < 0.9 && hurt > 0, 'nothing is kept while they fight: ' + hurt);
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    await v.locator('[data-act=frfight]').waitFor({ timeout: 20000 });
+    expect(/mittendrin/.test(await v.innerText()), 'nothing says that you were in the middle of it');
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.fa').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(3600);
+    const now = (await run()).live;
+    expect(!now || now.f[0] <= hurt + 0.001, `closing the app healed it: ${hurt} before, ${now && now.f[0]} after`);
+    if ((await run()).phase === 'battle') {
+      await v.locator('.nav-back').click();
+      await p.locator('#sheetBody [data-x]').click();
+      await v.locator('.frmap').waitFor({ timeout: 10000 });
+      const r = await run();
+      expect(r.phase === 'map' && !r.live && r.party.length === 1, 'running away went wrong: ' + JSON.stringify([r.phase, r.live, r.party.length]));
+    }
+    return p;
+  }],
+  ['Battle Frontier: everybody can fight everybody in every hall', async (b) => {
+    const [p, bad] = await frontierRules(b, `
+      const R = frRegion('paldea'), pids = [...MON.keys()].filter((x) => x <= R.max && frLearn(R, x).length), any = (l) => l[Math.floor(Math.random() * l.length)], out = [], mv = [...MOVE.values()].filter((m) => m.gen <= 9 && FA_MV[m.id] && m.id < 10000).map((m) => m.id), ABS = [...ABIL.values()].map((a) => bid(a.name));
+      for (const hall of ['', ...Object.keys(FA_HALL)]) for (let k = 0; k < 6; k++) {
+        const team = () => Array.from({ length: 4 }, () => who(any(pids), 40, k % 2 ? [any(mv), any(mv), any(mv), any(mv)] : null, { ab: any(ABS) })), a = team(), c = team();
+        try { const F = make(a, c, { hall, pool: FA_METRO(R) }); go(F, 200, () => { for (const u of F.units) if (!(u.hp >= 0) || !isFinite(u.x + u.y)) throw new Error('not a number: ' + MON.get(u.pid).name + ' ' + u.m.map((m) => m.id)); }); if (!F.over) out.push(hall + ' never ends'); } catch (e) { out.push(hall + ': ' + e.message); }
+      }
+      return out;`);
+    expect(!bad.length, bad.slice(0, 4).join(' | '));
+    return p;
+  }],
+  ['Battle Frontier: they go for whom they are good against, and the last one does not give up', async (b) => {
+    const [p, o] = await frontierRules(b, `
+      const o = {};
+      // Charizard between Vaporeon and Venusaur, Blastoise between Arcanine and Venusaur
+      const aim = (pid, mv, l) => { let n = 0; for (let k = 0; k < 10; k++) { const F = make([who(pid, 40, [mv])], l.map((x) => who(x, 40, [150])), { max: [1, 2] }); go(F, 0.8); if (F.units[0].target === F.units[2]) n++; } return n; };
+      o.fire = aim(6, 53, [134, 3]); o.water = aim(9, 57, [3, 59]);
+      // of a team of four three are out there, and the last one hits harder
+      const F = make([who(143, 60, [34]), who(143, 60, [34]), who(143, 60, [34])], [who(129, 20, [33]), who(129, 20, [33]), who(129, 20, [33]), who(282, 60, [94], { it: 'gardevoirite', mega: who(10051, 60, [94]) })], { sigs: [1, 1] });
+      let most = 0;
+      const ev = go(F, 60, () => { most = Math.max(most, F.live[1].length); }), l = ev.findIndex((e) => e.k === 'lone'), g = ev.findIndex((e) => e.k === 'mega');
+      o.most = most; o.lone = l >= 0 && ev[l].u.i === 3; o.mega = g >= 0 && g < l && F.units[6].pid === 10051; o.over = F.over;
+      return o;`);
+    expect(o.fire >= 8 && o.water >= 8, 'they do not care about types: ' + JSON.stringify(o));
+    expect(o.most === 3 && o.lone && o.mega, 'more than three at once, or nothing happens when only one is left: ' + JSON.stringify(o));
     return p;
   }],
   ['Battle Frontier: the secret cave gives its reward once', async (b) => {
@@ -1193,10 +1325,7 @@ const tests = [
     await v.locator('[data-act=frmeet]').waitFor({ timeout: 10000 });
     await again('r.party[0] = { ...r.party[0], pid: 9, lv: 70, m: [57], b: [] };');
     const before = await run();
-    await v.locator('[data-act=frmeet]').click();
-    const surf = v.locator('.bmoves button:not([disabled])', { hasText: 'Surfer' });
-    await surf.first().waitFor({ timeout: 30000 });
-    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { if (await surf.count()) await surf.first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); }
+    await frontierFight(p, v, run);
     // its ball is free, nearly always holds, and it never runs away
     const ball = v.locator('[data-act=frball][data-k=friend]:not([disabled])');
     for (let i = 0; i < 12 && (await run()).party.length === before.party.length; i++) { await ball.waitFor({ timeout: 15000 }); await ball.dispatchEvent('click'); await p.waitForTimeout(3000); }
@@ -1249,37 +1378,52 @@ const tests = [
     expect(c === await look(), 'it moves although motion is reduced');
     return p;
   }],
-  ['Battle Frontier: every Gym has a hall and a rule of its own', async (b) => {
-    const { p, v, again } = await frontierRun(b);
+  ['Battle Frontier: every Gym has a hall of its own, seen from above, that hints at its rule', async (b) => {
+    const { p, v, again } = await frontierRun(b), seen = {};
     const boss = (g, name) => p.evaluate(async ([x, n]) => (await (await fetch(`data/game-${x}.json`)).json()).boss.find((q) => q.n === n).id, [g, name]);
     // in front of a Leader whose only Pokémon can do nothing but splash
-    const meet = async (r, g, name, foe) => {
-      await again(`r.r = '${r}'; r.node = -2; r.phase = 'foe'; r.map.boss = [${JSON.stringify(await boss(g, name))}]; r.map.bi = 0; r.party[0].m = [45, 52]; r.bossFoe = { b: r.map.boss[0], team: [{ pid: ${foe}, lv: 9, m: [150], iv: 10, ab: 0 }] };`);
+    for (const [r, g, name, word] of [['kanto', 'frlg', 'Misty', /Leck/], ['johto', 'hgss', 'Karen', /./], ['kanto', 'frlg', 'Blue', null]]) {
+      await again(`r.r = '${r}'; r.node = -2; r.phase = 'foe'; r.map.boss = [${JSON.stringify(await boss(g, name))}]; r.map.bi = 0; r.bossFoe = { b: r.map.boss[0], team: [{ pid: 129, lv: 9, m: [150], iv: 10, ab: 0 }] };`);
       await v.locator('[data-act=frfight]').waitFor({ timeout: 20000 });
-      const door = await v.innerText();
+      if (word) expect(word.test(await v.innerText()), `nothing at ${name}'s door hints at the hall`);
       await v.locator('[data-act=frfight]').click();
-      await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
-      return door;
-    };
-    const turn = async (n) => { await v.locator('.bmoves button').first().click(); await v.locator('.bturn', { hasText: `Runde ${n}` }).waitFor({ timeout: 30000 }); await v.locator('.bmoves button').first().waitFor({ timeout: 30000 }); };
-    const hp = async () => parseInt(await v.locator('.bme .hpt').first().innerText(), 10);
-    // Misty: the water rises, and whoever cannot breathe gets hurt
-    expect(/Leck/.test(await meet('kanto', 'frlg', 'Misty', 129)), 'nothing at the door hints at the hall');
-    expect(await v.locator('canvas[data-front=water]').count() === 1 && await v.locator('canvas.frbg[data-r=hall-water]').count() === 1, 'Misty has no hall of water');
-    const full = await hp();
-    await turn(2); await turn(3); await turn(4);
-    expect(await hp() === full, 'the water hurts at once');
-    await turn(5);
-    expect(await hp() < full, 'the water does nothing');
-    // Whitney: everything hits the same, and the moves say so
-    await meet('johto', 'hgss', 'Whitney', 129);
-    expect(!/½×/.test(await v.locator('.bmoves').innerText()), 'a move is said to be weak where everything hits the same');
-    // Karen: too dark to see how anybody is doing
-    await meet('johto', 'hgss', 'Karen', 129);
-    expect(await v.locator('.bfield.nohp').count() === 1 && await v.locator('.bme .bhp i').first().evaluate((e) => getComputedStyle(e).visibility) === 'hidden', 'you can see the HP in the dark');
-    // the Champion needs no tricks
-    await meet('kanto', 'frlg', 'Blue', 129);
-    expect(await v.locator('canvas.frbg[data-r=hall-champ]').count() === 1 && await v.locator('canvas[data-front]').count() === 0, 'the Champion has a rule too');
+      await v.locator('[data-act=fago]').waitFor({ timeout: 30000 });
+      await p.waitForTimeout(700);
+      expect(!!(await v.locator('.fasay.on').count()) === !!word, `${name}: a hall says something when you come in, the Champion's does not`);
+      seen[name] = await p.evaluate(() => { const c = [...document.querySelectorAll('.fac')].pop(), d = c.getContext('2d').getImageData(0, c.height * 0.4, c.width, c.height * 0.2).data; const n = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (const k of [0, 1, 2]) n[k] += d[i + k]; return n.map((x) => Math.round(x / (d.length / 4))); });
+    }
+    const far = (a, z) => Math.hypot(...seen[a].map((x, i) => x - seen[z][i]));
+    expect(far('Misty', 'Karen') > 25 && far('Misty', 'Blue') > 25 && far('Karen', 'Blue') > 12, 'the halls look alike: ' + JSON.stringify(seen));
+    return p;
+  }],
+  ['Battle Frontier: the rule of every hall works', async (b) => {
+    const [p, o] = await frontierRules(b, `
+      const o = {}, calm = { force: 0 };
+      // two who can hardly hurt each other, held where the test wants them
+      const pair = (hall, a = [143, 40, [45]], c = [143, 40, [45]], more = {}) => make([who(...a)], [who(...c)], { hall, max: [1, 1], ...more });
+      const hold = (F, x, y, X = 97, Y = 100) => { const [u, v] = F.units; u.x = x; u.y = y; u.vx = u.vy = 0; v.x = X; v.y = Y; v.vx = v.vy = 0; };
+      const stung = (ev, u, ty) => ev.filter((e) => e.k === 'hurt' && e.u === u && e.x.hall && (!ty || e.x.m.t === ty)).length;
+      { const F = pair('normal', [26, 40, [85]], [50, 40, [45]]), G = pair('', [26, 40, [85]], [50, 40, [45]]); o.normal = faEff(F, F.units[0], F.units[0].m[0], F.units[1]) === 1 && faEff(G, G.units[0], G.units[0].m[0], G.units[1]) === 0; }
+      { const F = pair('fighting'); go(F, 1, () => hold(F, 97, 162)); o.fighting = F.belt.on === F.units[0] && FA_HALL.fighting.force(F, F.units[0]) > 1.2 && FA_HALL.fighting.force(F, F.units[1]) === 1; }
+      { const F = pair('flying', [16, 40, [45]]); go(F, 4, () => hold(F, 40, 220)); o.flying = FA_HALL.flying.quick(F, F.units[0]) > 1.15 && Math.abs(F.wind) > 0.8; }
+      { const F = pair('poison'); go(F, 12, () => hold(F, F.pools[0] ? F.pools[0].x : 40, F.pools[0] ? F.pools[0].y : 220)); o.poison = F.units[0].st === 'psn'; }
+      { const F = pair('ground'), ev = go(F, 9, () => hold(F, F.pit ? F.pit.x : 97, F.pit ? F.pit.y : 200)); o.ground = stung(ev, F.units[0], 5) > 1; }
+      { const F = pair('rock'), ev = go(F, 40, () => { const q = F.rocks.find((x) => x.fall > 0); hold(F, q ? q.x : 40, q ? q.y : 220); }); o.rock = stung(ev, F.units[0], 6) > 1 && ev.some((e) => e.k === 'rock'); }
+      { const F = pair('bug', [6, 40, [45]], [213, 40, [45]]), ev = go(F, 6, () => { F.swarm.on = F.units[0]; hold(F, F.swarm.x, F.swarm.y + 8); }); o.bug = stung(ev, F.units[0], 7) > 2 && !stung(ev, F.units[1]); }
+      { const F = make([who(143, 70, [34])], [who(129, 5, [33]), who(213, 60, [45])], { hall: 'ghost', max: [1, 3] }), ev = go(F, 14); o.ghost = stung(ev, F.units[0], 8) > 1; }
+      { const F = pair('steel', [143, 40, [34]], [143, 40, [34]]); let first = 0; go(F, 12, () => { const u = F.units[1]; if (!first && u.arm < u.armMax) first = u.arm > 0 ? (u.hp === u.max ? 1 : -1) : 0; }); o.steel = first === 1; }
+      { const F = pair('fire'), ev = go(F, 12, () => hold(F, F.wall ? F.wall.x : 97, F.wall ? F.wall.y : 200)); o.fire = stung(ev, F.units[0], 10) > 1; }
+      { const F = pair('water', [143, 40, [45]], [9, 40, [45]]), ev = go(F, 28, () => hold(F, 97, 230)); o.water = stung(ev, F.units[0], 11) > 1 && !stung(ev, F.units[1]); }
+      { const F = pair('grass'); let up = 0; F.units[0].hp = F.units[0].max * 0.4; const ev = go(F, 8, () => { const f = F.flowers[0]; hold(F, f ? f.x : 40, f ? f.y : 220); }); o.grass = ev.some((e) => e.k === 'pick' && e.u === F.units[0]) && F.units[0].hp > F.units[0].max * 0.5; }
+      { const F = pair('electric'), ev = go(F, 10, () => hold(F, 40, 230, 150, 100)); o.electric = ev.some((e) => e.k === 'zap') && F.units.some((u) => u.st === 'par') ; }
+      { const F = pair('psychic', [143, 40, [45]], [101, 40, [45]]), q = (u) => { u.qAt = -9; return faQuick(F, u, FA_HALL.psychic); }; go(F, 1, () => hold(F, 40, 230)); const a = q(F.units[0]) < q(F.units[1]); go(F, 5, () => hold(F, 40, 230)); o.psychic = a && q(F.units[0]) > q(F.units[1]); }
+      { const F = pair('ice'), ev = go(F, 3, () => { const u = F.units[0]; hold(F, u.x, 200); u.vx = 160; }); o.ice = stung(ev, F.units[0], 15) > 0 && FA_HALL.ice.grip(F, F.units[0]) < 2; }
+      { const F = pair('dragon'); const a = FA_HALL.dragon.force(F); go(F, 21, () => hold(F, 40, 230)); o.dragon = a === 1 && FA_HALL.dragon.force(F) > 1.3; }
+      { const F = pair('dark'), [u, v] = F.units; hold(F, 97, 200, 97, 100); v.dir = 0; const front = FA_HALL.dark.crit(F, u, v); v.dir = 4; o.dark = front !== FA_HALL.dark.crit(F, u, v); }
+      { const F = pair('fairy'), u = F.units[0]; u.hp = u.max * 0.2; const ev = go(F, 7, () => hold(F, 40, 230)); o.fairy = ev.some((e) => e.k === 'hall' && e.x === 'wish' && e.u === u) && u.hp > u.max * 0.4; }
+      return o;`);
+    const bad = Object.keys(o).filter((k) => !o[k]);
+    expect(Object.keys(o).length === 18 && !bad.length, 'these halls do nothing: ' + bad.join());
     return p;
   }],
   ['Battle Frontier: a lost run unlocks something, and you can start with it', async (b) => {
@@ -1288,11 +1432,8 @@ const tests = [
     expect(!(await meta()).open || !(await meta()).open.length, 'something is open before anything has happened');
     // lose on the first floor
     await again("r.node = 0; const n = door('trainer'); n.foe = { cls: 0, team: [{ pid: 150, lv: 90, m: [94], iv: 31, ab: 0 }] }; r.map.at = r.node = N[0].to[0]; r.phase = 'foe'; r.party.length = 1;");
-    await v.locator('[data-act=frfight]').click();
-    const move = v.locator('.bmoves button:not([disabled])').first();
-    await move.waitFor({ timeout: 30000 });
-    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { if (await move.count()) await move.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(300); }
-    await v.locator('[data-act=frafter]').click();
+    await frontierFight(p, v, run);
+    expect((await run()).phase === 'over', 'a beginner beats Mewtwo');
     await v.locator('[data-act=fragain]').waitFor({ timeout: 20000 });
     expect((await meta()).open.includes('karp'), 'losing on the first floor opens nothing: ' + JSON.stringify((await meta()).open));
     expect(/Karpador/.test(await v.locator('.frnews2').innerText()), 'the end of the run does not show what is new');
@@ -1371,10 +1512,7 @@ const tests = [
     await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
     await again('const f = r.map.nodes[r.map.at].foe; f.team[0].shiny = 0; delete f.alpha;');
     const was = await run();
-    await v.locator('[data-act=frfight]').click();
-    const surf = v.locator('.bmoves button:not([disabled])', { hasText: 'Surfer' });
-    await surf.first().waitFor({ timeout: 30000 });
-    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { if (await surf.count()) await surf.first().click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400); }
+    await frontierFight(p, v, run);
     await v.locator('.frmap').waitFor({ timeout: 15000 });
     const r = await run();
     expect(r.party.length === was.party.length, 'an ordinary wild Pokémon joined');
@@ -1416,17 +1554,13 @@ const tests = [
     await v.locator('.frmap').waitFor({ timeout: 10000 });
     const r1 = await run();
     expect(r1.party.length === n0 + 1 && !r1.bag.master && r1.st.caught === 1, 'not caught with a Master Ball: ' + JSON.stringify([r1.party.length, r1.bag, r1.st]));
-    // a wild battle: its own text, and running keeps the run alive
+    // running keeps the run alive
     await again("const n = r.map.nodes[r.map.at]; r.phase = 'foe'; n.done = 0;");
     await v.locator('[data-act=frfight]').click();
-    await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
-    await v.locator('[data-act=blog]').click();
-    expect(/Ein wildes .+ erscheint!/.test(await p.locator('#sheetBody').innerText()), 'a wild Pokémon is announced like a trainer');
-    await p.locator('#sheetDone').click();
-    await p.waitForTimeout(400);
-    await v.locator('[data-act=bquit]').click();
+    await v.locator('.fa').waitFor({ timeout: 30000 });
+    await v.locator('.nav-back').click();
     await p.locator('#sheetBody [data-x]').click();
-    await v.locator('.frmap').waitFor({ timeout: 5000 });
+    await v.locator('.frmap').waitFor({ timeout: 10000 });
     // a treasure room: Wonder Guard goes to the lead, which then has it in battle
     await again("const n = r.map.nodes[r.map.at]; n.k = 'treasure'; n.sp = { k: 'treasure', id: 'a25' }; n.foe = null; n.done = 0; r.orbs = []; r.phase = 'special'; r.queue = [];");
     expect(await v.locator('[data-act=frtake]').getAttribute('aria-label') === 'Wunderwache', 'the treasure does not show its boon');
@@ -1448,15 +1582,9 @@ const tests = [
     await v.locator('.frnode.k-boss').click();
     await v.locator('[data-act=frturn]').click();
     await v.locator('.frnode.k-boss').click();
-    await v.locator('[data-act=frfight]').click();
     // a win goes on to the loot by itself, without another tap
-    for (let i = 0; i < 90 && (await run()).phase === 'battle'; i++) {
-      const mv = v.locator('.bmoves button:not([disabled])');
-      if (await mv.count()) await mv.first().click({ timeout: 1000 }).catch(() => {});
-      else await v.locator('.btext').click({ timeout: 1000 }).catch(() => {});
-      await p.waitForTimeout(250);
-    }
-    await p.locator('#tab-hub .view:not(.bfight) .frstage').last().waitFor({ timeout: 10000 });
+    await frontierFight(p, v, run);
+    await v.locator('.frstage').last().waitFor({ timeout: 10000 });
     for (let i = 0; i < 6 && !(await v.locator('[data-act=frcard]').count()); i++) { // evolutions and moves come first
       await v.locator('[data-act=frevono], [data-act=frnomove]').first().click({ timeout: 1000 }).catch(() => {});
       await p.waitForTimeout(400);
@@ -1473,6 +1601,14 @@ const tests = [
     await v.locator('.nav button').first().click();
     await p.waitForTimeout(500);
     expect(/Etage 2 in Kanto/.test(await textOf(p, 'hub')), 'the start page does not show the run');
+    return p;
+  }],
+  ['About names everybody who drew the walking Pokémon', async (b) => {
+    const p = await page(b, { lang: 'en', nav: { tab: 'hub', st: { hub: [['page', 'about']] } } }), v = top(p, 'hub');
+    const all = await p.evaluate(async () => (await fetch('data/walk-credits.json')).json());
+    await v.locator('.about', { hasText: all[all.length - 1] }).waitFor({ timeout: 10000 });
+    const said = await v.innerText();
+    expect(all.length > 100 && all.every((x) => said.includes(x)) && await v.locator('a[href*="by-nc/4.0"]').count() === 1, 'somebody is missing, or the licence');
     return p;
   }],
   ['shiny artwork sits exactly where the normal artwork does', async (b) => {

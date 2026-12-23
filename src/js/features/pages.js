@@ -11,7 +11,9 @@ function viewAbout() {
     needTrainerPics(v);
     // the Showdown artists whose trainer sprites the app uses (data/trainers.json "cr")
     const artists = TPICS && TPICS.cr ? [...new Set(Object.values(TPICS.cr))].sort((a, b) => a.localeCompare(b)) : [];
-    const pics = `<p>${t('aboutTrainerPics', artists.map(esc).join(', '))}</p>`;
+    // everybody who drew the walking sprites (written by tools/walk/build_walk.py)
+    if (!v.state.walk) { v.state.walk = []; getJSON(vq('data/walk-credits.json')).then((l) => { v.state.walk = l; refresh(v); }).catch(() => { v.state.walk = null; }); }
+    const pics = `<p>${t('aboutTrainerPics', artists.map(esc).join(', '))}</p><p>${t('aboutWalkers', (v.state.walk || []).map(esc).join(', '))}</p>`;
     v.sc.innerHTML = `<div class="lt"><h2>${esc(t('about'))}</h2></div><div class="card about">${t('aboutText').map((p) => `<p>${p}</p>`).join('')}${pics}</div>`;
   } });
 }
