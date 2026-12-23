@@ -37,7 +37,8 @@ const FR_STOCK = {
   tm: [1, 1, 1, 1, 1, 1, 2, 2, 2], held: [0, 0, 1, 1, 1, 1, 1, 2, 2],
 };
 // run-long charms: the relics of this roguelike, each at most once
-const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94 };
+// (the picture is an item, or painted by pics.js: 0). What the last four do: map.js, page.js (Center) and frShop.
+const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94, atlas: 0, card: 0, ticket: 0, flute: 0 };
 // held items a reward can bring: [item id, first generation]
 const FR_HELD = [[211, 2], [197, 3], [274, 4], [264, 4], [247, 4], [252, 4], [135, 3], [134, 3], [245, 4], [683, 6], [583, 5], [230, 3], [209, 2], [194, 2], [244, 4], [243, 4], [682, 6], [1178, 8], [584, 5], [180, 3], [178, 3], [181, 3], [191, 3], [1698, 9], [1701, 9], [1702, 9], [1176, 8], [190, 2]];
 
@@ -45,7 +46,8 @@ const FR_HELD = [[211, 2], [197, 3], [274, 4], [264, 4], [247, 4], [252, 4], [13
 const FR_TYPE_IT = { 1: 228, 2: 218, 3: 221, 4: 222, 5: 214, 6: 215, 7: 199, 8: 224, 9: 210, 10: 226, 11: 220, 12: 216, 13: 219, 14: 225, 15: 223, 16: 227, 17: 217 };
 
 const frRun = () => { const r = store.get('fr.run', null); return r && r.v === 2 ? r : null; };
-const frSave = (run) => store.set('fr.run', run);
+// every step of a run is saved, and with it whatever it has opened
+const frSave = (run) => { const neu = frDeeds(run); if (neu.length) { run.opened = [...(run.opened || []), ...neu]; run.tell = [...(run.tell || []), ...neu]; } store.set('fr.run', run); };
 const frMeta = () => Object.assign({ rank: 0, best: {}, clear: {}, hof: [], runs: 0, wins: 0 }, store.get('fr.meta', {}));
 const frMem = (run, u) => run.party.find((m) => m.u === u) || frBoxed(run).find((m) => m.u === u);
 const frAlive = (run) => run.party.filter((m) => m.hp > 0 && !m.egg);
@@ -212,6 +214,7 @@ function frLearnMove(run, m, id) {
   else run.queue.push({ k: 'move', u: m.u, mv: id });
 }
 function frEvolve(run, m, to) {
+  frCount('evo');
   const R = frRegion(run.r), had = frAbils(R, m.pid).indexOf(m.ab), abs = frAbils(R, to);
   m.pid = to;
   m.ab = abs[had] || abs[0] || 0;
@@ -348,7 +351,7 @@ function frEnter(run, i) {
   // a room where nothing is left to do
   if ((n.done && !(n.k === 'center' && frBoxed(run).length)) || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
   n.v = 1;
-  if (n.k === 'secret') { n.done = 1; run.big = 2; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
+  if (n.k === 'secret') { frCount('cave'); n.done = 1; run.big = 2; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
   run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.k === 'meet' ? 'meet' : n.sp ? 'special' : 'foe';
 }
 function frEnterBoss(run) {
@@ -416,7 +419,8 @@ function frEventGo(run, ev, arg) {
     ev.won = Math.random() < 0.5;
     ev.sum = (ev.sum || 0) + (ev.won ? ev.bet : -ev.bet);
     run.money += ev.won ? ev.bet : -ev.bet;
-    if (!--ev.n) ev.done = 1;
+    ev.up = (ev.up || 0) + (ev.won ? 1 : 0);
+    if (!--ev.n) { ev.done = 1; if (ev.up === 3) frCount('luck'); }
   }
   if (ev.k === 'egg') { run.party.push({ u: ++run.n, egg: 3, pid: 0, hp: 0, lv: 0, m: [], i: 0, ko: 0, f: 0 }); ev.done = 1; }
   if (ev.k === 'trade') {
@@ -491,6 +495,7 @@ function frBury(run) {
   const gone = run.party.filter((m) => !m.egg && m.hp <= 0);
   if (!gone.length) return gone;
   gone.forEach((m) => { if (m.i) run.held.push(m.i); });
+  frCount('fell', gone.length);
   run.party = run.party.filter((m) => !gone.includes(m));
   run.queue = (run.queue || []).filter((q) => !gone.some((m) => m.u === q.u));
   run.lost = [...(run.lost || []), ...gone.map((m) => ({ pid: m.pid, lv: m.lv, shiny: m.shiny, ko: m.ko, i: m.i }))];
@@ -505,12 +510,17 @@ function frShop(run) {
   for (let i = 0; i < S('held'); i++) { const l = frHeldPool(run).filter((x) => !held.includes(x)); if (!l.length) break; const id = frRand(l); held.push(id); out.push({ k: 'held', i: id, n: 1, p: 2500 + 300 * f }); }
   if (Math.random() < 0.08) out.push({ k: 'candy', n: 1, p: 2500 + 800 * f }); // hardly ever
   const k = (run.sign === 'greed' ? 2 : run.sign === 'sale' ? 0.5 : 1) * (frAny(run, 'merchant') ? 0.75 : 1);
-  return out.map((x) => ({ ...x, p: Math.round(((x.p || FR_PRICE[x.k]) * k) / 10) * 10 }));
+  const l = out.map((x) => ({ ...x, p: Math.round(((x.p || FR_PRICE[x.k]) * k) / 10) * 10 }));
+  if (run.charms.includes('ticket') && l.length) frRand(l).free = 1; // one of these is on the house
+  return l;
 }
+const frCost = (x) => (x.free ? 0 : x.p);
 function frBuy(run, x) {
-  if (!x.n || run.money < x.p) return false;
-  run.money -= x.p;
+  if (!x.n || run.money < frCost(x)) return false;
+  run.money -= frCost(x);
+  x.free = 0;
   x.n--;
+  frCount('buy');
   if (x.k === 'tm') run.tms.push(x.mv); else if (x.k === 'held') run.held.push(x.i); else frGain(run, x.k);
   return true;
 }
@@ -529,7 +539,7 @@ function frTypeItem(run) {
 // One of three: small things after a rival or villain (1), something that lasts after a Gym Leader (2). Trainers only pay.
 function frCards(run, big) {
   const f = run.floor, hurt = frAlive(run).some((m) => m.hp < 0.7);
-  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k)), ti = frTypeItem(run), tm = frTmFor(run);
+  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k) && !frLocked('c', k)), ti = frTypeItem(run), tm = frTmFor(run);
   const pool = big > 1 ? [
     ['held', 3], ['tm', tm ? 3 : 0], ['charm', charms.length ? 1.5 : 0], ['boon', 2], ['money', 1.5], ['potions', 1.5], ['candy', 0.12], ['master', f >= 3 ? 0.2 : 0],
   ] : [
@@ -600,6 +610,7 @@ function frThrow(run, c, ball) {
   const ok = shakes === 4, fled = !ok && !c.legend && !c.friend && Math.random() < FR_FLEE;
   if (ok) {
     run.st.caught++;
+    if (c.friend) frCount('friend');
     const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.hp || (c.full || c.friend ? 1 : 0.5) }), join = (x) => frJoin(run, x);
     if (c.b) m.b = c.b.slice();
     if (c.i) m.i = c.i;
@@ -613,7 +624,7 @@ const frCatchable = (foe, full) => { const x = foe.team[0]; return { pid: x.pid,
 /* ---------------- the battle ---------------- */
 // a Pokémon as the engine wants it
 function frSetMsg(run, x, hp) {
-  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), ab = frAbOf(x), mul = frMul(x), nat = (INF.natures[x.nat] || INF.natures[8])[0];
+  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), ab = frAbOf(x), mul = frMul(x, x.u ? run : null), nat = (INF.natures[x.nat] || INF.natures[8])[0];
   const iv = Array.isArray(x.iv) ? x.iv : Array(6).fill(x.iv == null ? 15 : x.iv);
   const ev = x.u ? FR_EV : 0;
   const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: x.lv, moves: (x.m || frMovesAt(R, x.pid, x.lv)).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 && ab ? (ABIL.get(ab) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: x.nat != null ? nat : 'Hardy', ivs: Object.fromEntries(BSTAT.map((k, i) => [k, iv[i]])), evs: six(ev), pid: x.pid };
@@ -628,7 +639,7 @@ function frMsg(st) {
   const R = frRegion(run.r), kind = frKindNow(run);
   const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
   const p2 = foe.team.map((x) => {
-    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)]) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
+    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)] - (kind === 'boss' && run.floor < 8 ? 0.06 : 0)) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
     if (k !== 1) for (const s of ['atk', 'spa']) mul[s] = (mul[s] || 1) * k;
     if (kind !== 'wild') { o.evs = six(frFoeEv(run, kind)); o.ivs = six(frFoeIv(run)); }
     if (Object.keys(mul).length) o.mul = mul;
@@ -678,6 +689,7 @@ function frRecord(st) {
   // both sides down at once and still a win: whoever struck last stays on their feet
   if (!frAlive(run).length) { const l = fought.filter((m) => used.has(m.u)), m = l[l.length - 1] || fought[0]; m.hp = 0.05; }
   const fell = frBury(run).map((m) => [m.pid, m.shiny, m.i]);
+  frDeedsWon(run, foe, kind, used, fought, fell.length);
   // eggs hatch after three battles
   for (const m of run.party) if (m.egg && --m.egg <= 0) frHatch(run, m);
   run.after = { kind, lv, money, fell, learned: run.learned, badge: kind === 'boss' && !frFloor(run).league ? { b: foe.b, t: b && b.t } : null, hatched: run.hatched || [] };
@@ -712,6 +724,7 @@ function frAfterNext(run) {
   frToMap(run);
 }
 function frHatch(run, m) {
+  frCount('hatch');
   const R = frRegion(run.r), pool = [];
   for (let sid = 1; sid <= R.max; sid++) { const p = SP[sid] && SP[sid].forms[0]; if (p && MON.has(p) && !EVO_TO.has(p) && !(SP[sid].flags & 3) && frLearn(R, p).length) pool.push(p); }
   const team = run.party.filter((x) => !x.egg), avg = team.reduce((a, x) => a + x.lv, 0) / Math.max(1, team.length);
@@ -723,20 +736,22 @@ function frHatch(run, m) {
   (run.hatched = run.hatched || []).push(m.u);
 }
 function frStart(rk, rank, starter) {
-  const R = frRegion(rk), pid = (STARTERS[R.g] || STARTERS.frlg)[starter];
-  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], box: [], money: 3000, bag: { ball: 1, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
+  const R = frRegion(rk), P = FR_PARTNERS[starter], pid = frFirstPid(R, starter);
+  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], box: [], money: 3000, bag: { ball: 1, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter: P ? frInt(0, 2) : starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
   const first = frMon(run, pid, FR_START_LV, 'starter');
   first.iv = first.iv.map((x) => Math.max(x, 20));
+  if (P) { first.m = P.m.slice(); if (P.i) first.i = P.i; if (P.b) first.b = P.b.slice(); }
   run.party.push(first);
   frMakeMap(run);
   frSave(run);
+  frNumbers(() => {});
   const meta = frMeta();
   meta.runs++;
   store.set('fr.meta', meta);
   return run;
 }
 // records, ranks and the Hall of Fame; true when the run went further than any before in this region
-function frMetaEnd(run, won) {
+function frMetaEnd(run, won, quit) {
   const meta = frMeta(), reach = won ? FR_FLOORS + 1 : run.floor + 1, prev = meta.best[run.r] || 0, best = reach > prev;
   if (best) meta.best[run.r] = reach;
   if (won) {
@@ -749,6 +764,7 @@ function frMetaEnd(run, won) {
     meta.hof = meta.hof.slice(0, 30);
   }
   store.set('fr.meta', meta);
+  if (!won && !quit) frNumbers((n) => { n.lost = (n.lost || 0) + 1; if (!run.floor) n.first = (n.first || 0) + 1; n.fell = (n.fell || 0) + run.party.filter((m) => !m.egg).length; });
   return best;
 }
 const frFloorName = (run, f = run.floor) => (f >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', f + 1));

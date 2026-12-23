@@ -17,6 +17,13 @@ const FR_POWERS = {
   magnet: { t: 1 }, merchant: { t: 1 }, spurt: { t: 1, now: 1 }, star: { t: 1, now: 1 },
   phoenix: { t: 2 }, scholar: { t: 2 }, limitless: { t: 2 }, lucky: { t: 2 }, bloom: { t: 2, now: 1 }, morph: { t: 2, now: 1 }, twin: { t: 2, now: 1 },
   miracle: { t: 3, now: 1 }, apex: { t: 3, now: 1 }, immortal: { t: 3 },
+  // these have to be opened first (unlocks.js); live: factors that depend on how the run is going
+  avenger: { t: 1, live: (run) => { const k = 1 + Math.min(0.6, 0.12 * (run.lost || []).length); return { atk: k, spa: k }; } },
+  loner: { t: 2, live: (run) => { const k = 1 + 0.08 * (6 - run.party.length); return { atk: k, spa: k }; } },
+  tycoon: { t: 2, live: (run) => { const k = 1 + Math.min(0.4, run.money / 25000); return { atk: k, spa: k }; } },
+  nightowl: { t: 1, live: (run) => (frLate(run) ? { atk: 1.25, spa: 1.25, spe: 1.25 } : {}) },
+  veteran: { t: 1, live: (run, m) => { const k = 1 + Math.min(0.45, 0.02 * (m.ko || 0)); return { atk: k, spa: k, def: 1 + (k - 1) / 2, spd: 1 + (k - 1) / 2 }; } },
+  joker: { t: 1, live: (run, m) => { const rnd = frMul32(run.st.w * 131 + m.u * 7 + run.floor); return Object.fromEntries(['atk', 'def', 'spa', 'spd', 'spe'].map((s) => [s, 0.8 + rnd() * 0.75])); } },
 };
 const FR_CURSES = {
   xheart: { mul: { hp: 0.7 } }, xfrail: { mul: { def: 0.65 } }, xthin: { mul: { spd: 0.65 } }, xlead: { mul: { spe: 0.5 } },
@@ -45,15 +52,16 @@ const frBoonDef = (id) => FR_POWERS[id] || FR_CURSES[id] || {};
 const FR_BOON_LISTS = {};
 // every boon of a region, by tier and kind
 function frBoonLists(R) {
-  if (FR_BOON_LISTS[R.k]) return FR_BOON_LISTS[R.k];
+  const key = R.k + frOpened().length;
+  if (FR_BOON_LISTS[key]) return FR_BOON_LISTS[key];
   const out = {};
   for (const t of [1, 2, 3]) out[t] = {
-    power: Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].t === t),
+    power: Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].t === t && !frLocked('b', k)),
     ab: FR_AB_T[t].split(',').map(abilIdOf).filter((id) => id && ABIL.get(id).gen <= R.gen).map((id) => 'a' + id),
     mv: FR_MV_T[t].split(',').map(moveOf).filter((o) => o && o.gen <= R.gen).map((o) => 'm' + o.id),
     type: t === 1 ? Array.from({ length: R.gen >= 6 ? 18 : 17 }, (_, i) => 't' + (i + 1)) : [],
   };
-  return (FR_BOON_LISTS[R.k] = out);
+  return (FR_BOON_LISTS[key] = out);
 }
 function frBoonTier(R, id) { for (const t of [3, 2, 1]) if (Object.values(frBoonLists(R)[t]).some((l) => l.includes(id))) return t; return 1; }
 // one boon at random; tiers: weights of common, rare and mythic; ones already met in this run come up again only late
@@ -82,10 +90,10 @@ const frAny = (run, id) => run.party.some((m) => !m.egg && m.hp > 0 && frB(m, id
 const frCursed = (m) => (m.b || []).filter((id) => id[0] === 'x');
 
 /* what boons change about a Pokémon; worked out from its list each time, so taking one away undoes it */
-function frMul(m) {
+function frMul(m, run) {
   const f = {};
   for (const id of m.b || []) {
-    const d = frBoonDef(id).mul || (/^t\d+$/.test(id) && m.pid && MON.get(m.pid).types.includes(+id.slice(1)) ? { atk: 1.15, spa: 1.15 } : null);
+    const q = frBoonDef(id), d = q.mul || (q.live && run ? q.live(run, m) : null) || (/^t\d+$/.test(id) && m.pid && MON.get(m.pid).types.includes(+id.slice(1)) ? { atk: 1.15, spa: 1.15 } : null);
     for (const k in d) f[k] = (f[k] || 1) * d[k];
   }
   return f;
@@ -117,6 +125,7 @@ function frMorphTo(run, m, miracle) {
   return l.length ? frRand(l) : 0;
 }
 function frMorph(run, m, to) {
+  frCount('fool');
   const R = frRegion(run.r), abs = frAbils(R, to);
   m.pid = to;
   m.exp = frExpAt(frGrowth(to), m.lv);
@@ -263,6 +272,7 @@ function frSpin(run, sp) {
   const S = ['ball', 'med', 'coin', 'candy', 'star', 'seven'], sym = { balls: 'ball', med: 'med', cash: 'coin', candy: 'candy', boon: 'star', jack: 'seven' }[k];
   sp.reels = sym ? [sym, sym, sym] : (() => { const a = frShuffle(S.slice()).slice(0, 3); if (Math.random() < 0.5) a[1] = a[0]; return a; })();
   if (k === 'balls') { const it = f >= 4 ? 'ultra' : f >= 1 ? 'great' : 'ball'; frGain(run, it, 1); sp.won = { k: 'bag', it, n: 1 }; } else if (k === 'med') { const it = f >= 4 ? 'hyper' : 'super'; frGain(run, it, 1); sp.won = { k: 'bag', it, n: 1 }; } else if (k === 'cash') { run.money += sp.price * 4; sp.won = { k: 'money', n: sp.price * 4 }; } else if (k === 'candy') { frGain(run, 'candy', 1); sp.won = { k: 'bag', it: 'candy', n: 1 }; } else if (k === 'boon' || k === 'jack') { const id = frRollBoon(run, k === 'jack' ? [0, 70, 30] : [75, 23, 2]); run.orbs.push(id); sp.won = { k: 'boon', id }; } else sp.won = null;
+  if (k === 'jack') frCount('luck');
   if (sp.n >= 3 && Math.random() < 0.22) sp.done = 1;
   return sp.won;
 }

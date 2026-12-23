@@ -157,7 +157,7 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frreg b{font:700 14.5px/1.1 var(--round)}
 .frreg.on{opacity:1}
 .frreg.on b{box-shadow:0 5px 0 -2px var(--accent)}
-.frwon{position:absolute;right:10px;top:4px;width:15px;height:15px;color:#E2A21B}
+.frreg .frwon{position:absolute;inset:auto;right:8px;top:2px;width:17px;height:17px;color:#F2B92C;filter:drop-shadow(0 1px 1px rgba(20,24,42,.6))}
 .frwon svg,.frcrown svg{display:block;width:100%;height:100%}
 .frranks{display:flex;justify-content:space-between;padding:8px var(--gy) 0 var(--gx)}
 .frranks button{display:inline-flex;align-items:center;gap:4px;min-height:40px;font:650 16.5px/1 var(--sans);color:var(--fg);opacity:.7}
@@ -165,6 +165,47 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frranks button svg{width:13px;height:13px}
 .frranks button:disabled{opacity:.45}
 .frrs{margin:8px 0 0;padding:0 var(--gy) 0 var(--gx);font:600 15px/1.3 var(--sans)}
+/* ---- the trophy room: boards along a dark wall ---- */
+.frtrob{color:var(--fg)}
+.frtrob .frpic{width:30px!important;height:30px!important}
+.frtrob em{position:absolute;right:2px;top:4px;width:9px;height:9px;border-radius:50%;background:#FF4B33;box-shadow:0 0 0 2px rgba(20,24,42,.55)}
+.frdots{position:absolute;left:0;right:0;bottom:calc(224*var(--u));display:flex;justify-content:center;gap:6px}
+.frdots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.32}
+.frdots i.on{opacity:1}
+.r-troph{height:100cqh}
+.r-troph .frtop{display:flex;align-items:baseline;gap:12px;padding-bottom:12px}
+.r-troph .frtop p{font:800 19px/1 var(--round);opacity:.8}
+.r-troph .frin{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 26px;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 14px calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 14px calc(100% - 26px),transparent)}
+.r-troph .frin::-webkit-scrollbar{display:none}
+.frtroh{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;margin:0 var(--gy) 14px var(--gx);padding:0 4px;border-bottom:9px solid #8A5A36;box-shadow:inset 0 -3px 0 #C98F58,0 7px 0 -2px #4A2C1C,0 14px 12px -4px rgba(0,0,0,.55)}
+.frtro,.frcup{position:relative;display:grid;place-items:end center;height:84px}
+.frtroh.cups .frcup{height:48px}
+.frtroh.cups .frpic{width:40px;height:40px}
+.frtro>span,.frcup>span{display:grid;place-items:end center;margin-bottom:2px}
+.frtro .art{width:74px;height:74px}
+.frtro img{image-rendering:pixelated}
+.frtro.shut>span,.frcup.shut>span{filter:brightness(0);opacity:.72}
+.frtro.on>span,.frcup.on>span{translate:0 -4px}
+.frtro.on::after,.frcup.on::after{content:'';position:absolute;left:50%;bottom:-8px;width:34px;height:5px;margin-left:-17px;border-radius:2px;background:#FFD873}
+.frtro.new>span{animation:frglint 1.7s ease-in-out infinite}
+@keyframes frglint{0%,100%{filter:drop-shadow(0 0 0 rgba(255,216,115,0))}50%{filter:drop-shadow(0 0 9px rgba(255,216,115,.95))}}
+.r-troph .frlow{padding-top:8px;background:linear-gradient(rgba(23,14,28,.0),rgba(23,14,28,.6) 40%)}
+.frtrot{min-height:58px;padding:0 var(--gy) 0 var(--gx);text-align:center}
+.frtrot b{display:block;font:800 20px/1.2 var(--round)}
+.frtrot span{display:block;font:600 16.5px/1.35 var(--sans);text-wrap:balance}
+.r-troph .frhofl{margin-top:26px;background:none}
+/* what a run has opened, at its end */
+.frnews2{position:relative;z-index:2;display:flex;gap:8px;margin:14px var(--gy) 0 var(--gx)}
+.r-won .frnews2{justify-content:center;margin-top:26px}
+.frnew2{display:grid;justify-items:center;gap:5px;width:86px;text-align:center}
+.frnew2>i{display:grid;place-items:end center;height:62px}
+.frnew2 .art{width:66px;height:66px}
+.frnew2 img{image-rendering:pixelated}
+.frnew2 b{font:750 14.5px/1.15 var(--round);text-wrap:balance;text-shadow:0 1px 3px rgba(10,14,34,.8)}
+@media (prefers-reduced-motion:no-preference){.frnew2>i{animation:frlit .8s calc(.5s + var(--i)*.45s) both}.frnew2 b{animation:frfadein .4s calc(.95s + var(--i)*.45s) both}}
+@keyframes frlit{0%{filter:brightness(0);scale:.86}45%{filter:brightness(2.6);scale:1.14}100%{filter:brightness(1);scale:1}}
+@keyframes frfadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.frtro.new>span{animation:none;filter:drop-shadow(0 0 7px rgba(255,216,115,.9))}}
 .frhofl{padding:22px var(--gy) 30px var(--gx);background:#17120A;color:#fff}
 .frhofl h3{margin:0 0 14px;font:850 25px/1.1 var(--round);color:#F3C64A}
 .frhofr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:0 0 16px}
@@ -510,4 +551,4 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frfight .bmon{color:var(--ink)}
 .frwon{position:absolute;inset:0;width:100%;height:100%}
 .frfight .bctl{position:relative}
-@container (max-height:640px){.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bgim{min-height:32px;margin-bottom:5px}.frfight .bgim ~ .bmoves{gap:5px 7px}.frfight .bgim ~ .bmoves button{min-height:50px;padding:4px 10px}.frfight .bgim ~ .brow{margin-top:5px}.frfight .bgim ~ .brow .btn{min-height:36px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}
+@container (max-height:640px){.frdots{display:none}.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bgim{min-height:32px;margin-bottom:5px}.frfight .bgim ~ .bmoves{gap:5px 7px}.frfight .bgim ~ .bmoves button{min-height:50px;padding:4px 10px}.frfight .bgim ~ .brow{margin-top:5px}.frfight .bgim ~ .brow .btn{min-height:36px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}

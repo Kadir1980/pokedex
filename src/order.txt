@@ -55,10 +55,12 @@ js/features/battle/controls.js
 js/features/battle/random-challenge.js
 js/features/frontier/strings.js
 js/features/frontier/boons-text.js
+js/features/frontier/unlocks.js
 js/features/frontier/boons.js
 js/features/frontier/run.js
 js/features/frontier/meet-text.js
 js/features/frontier/arenas-text.js
+js/features/frontier/unlocks-text.js
 js/features/frontier/meet.js
 js/features/frontier/map.js
 js/features/frontier/world.js
@@ -74,6 +76,7 @@ js/features/frontier/doors.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js
 js/features/frontier/box.js
+js/features/frontier/trophies.js
 js/features/quiz.js
 js/features/daily.js
 js/features/pokedex/list.js

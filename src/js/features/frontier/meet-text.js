@@ -34,6 +34,12 @@ T.en.frMeets = {
   nest: (n) => `A nest, much too big. The ${n} in it is much too small.`,
   scarecrow: (n) => `The scarecrow has eyes. Under the hat sits ${frAn(n)}.`,
   leaf: (n) => `It has rained for days. ${frAn(n, 1)} sits under a leaf that is far too small.`,
+  road: (n) => `The road has been closed for a week. ${frAn(n, 1)} is asleep on it. It opens one eye.`,
+  tv: (n) => `A television by the road, without a cable. It is on anyway. ${frAn(n, 1)} looks out of it.`,
+  song: (n) => `Every night somebody sings on the lake. Tonight you see who it is: ${frAn(n)}.`,
+  mirror: (n) => `A mirror stands by the road. You are not in it. ${frAn(n, 1)} is.`,
+  train: (n) => `The last train left years ago. ${frAn(n, 1)} is still waiting on the platform.`,
+  crater: (n) => `Something came down last night. The hole is still warm. ${frAn(n, 1)} climbs out of it.`,
 };
 T.de.frMeets = {
   bins: (n) => `Zwischen den Mülltonnen schläft ein ${n}. Jemand hat es hiergelassen.`,
@@ -66,6 +72,12 @@ T.de.frMeets = {
   nest: (n) => `Ein Nest, viel zu groß. Das ${n} darin ist viel zu klein.`,
   scarecrow: (n) => `Die Vogelscheuche hat Augen. Unter dem Hut sitzt ein ${n}.`,
   leaf: (n) => `Es regnet seit Tagen. Ein ${n} sitzt unter einem Blatt, das viel zu klein ist.`,
+  road: (n) => `Die Straße ist seit einer Woche gesperrt. Ein ${n} schläft darauf. Es macht ein Auge auf.`,
+  tv: (n) => `Ein Fernseher am Weg, ohne Kabel. Er läuft trotzdem. Ein ${n} schaut heraus.`,
+  song: (n) => `Jede Nacht singt jemand auf dem See. Heute siehst du, wer es ist: ein ${n}.`,
+  mirror: (n) => `Am Weg steht ein Spiegel. Du bist nicht darin zu sehen. Ein ${n} schon.`,
+  train: (n) => `Der letzte Zug ist vor Jahren gefahren. Ein ${n} wartet immer noch am Bahnsteig.`,
+  crater: (n) => `Letzte Nacht ist etwas heruntergekommen. Das Loch ist noch warm. Ein ${n} klettert heraus.`,
 };
 Object.assign(T.en, {
   frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.', frMeetIn: (n) => `${n} comes along!`,

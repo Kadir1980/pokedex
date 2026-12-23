@@ -5,7 +5,7 @@
 // normal    every type hits every type the same            bug       the swarm bites whoever was hit
 // fighting  a knock-out lifts Attack and Special Attack     ghost     whoever knocks one out is cursed
 // flying    the wind doubles the Speed of one side, two     steel     the first hit on whoever comes in does half
-//           turns each                                      fire      whoever stays for three turns is burned
+//           turns each                                      fire      whoever stays for four turns is burned
 // poison    whoever is switched in gets poisoned            water     the water rises, then drains
 // ground    whoever stands on the sand gets slower          grass     everybody heals a little, for six turns
 // rock      the sandstorm never ends                        electric  every third turn lightning strikes both
@@ -48,12 +48,12 @@ export function setArena(b, kind) {
     fire: () => active().forEach((p) => {
       const n = b.turn - A.came.get(p) - (A.came.get(p) ? 0 : 1) + 1;
       if (is(p, 'Fire') || p.status) return;
-      if (n >= 3) { say('burn', p); p.trySetStatus('brn', p, HURT); } else if (n === 2) say('hot', p);
+      if (n >= 4) { say('burn', p); p.trySetStatus('brn', p, HURT); } else if (n === 3) say('hot', p);
     }),
     water: () => {
       A.n = (A.n + 1) % 6;
       say('level', A.n);
-      const part = [0, 0, 0, 1 / 16, 1 / 10, 1 / 6][A.n];
+      const part = [0, 0, 0, 0, 1 / 12, 1 / 7][A.n];
       if (part) active().forEach((p) => { if (!is(p, 'Water') && p.isGrounded()) hurt(p, part); });
     },
     grass: () => {
@@ -65,7 +65,7 @@ export function setArena(b, kind) {
       A.n = b.turn % 3;
       if (A.n) return say('load', A.n);
       say('bolt');
-      active().forEach((p) => { if (!is(p, 'Electric', 'Ground')) hurt(p, 1 / 5); });
+      active().forEach((p) => { if (!is(p, 'Electric', 'Ground')) hurt(p, 1 / 7); });
     },
     psychic: () => {
       if (b.turn % 2) return;
