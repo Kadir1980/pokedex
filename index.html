@@ -7952,7 +7952,7 @@ function frTuft(L, rnd) {
 
 /* ---- the ground ---- */
 // what stands where people walk: how far the forest keeps away from it, and what the floor around it is made of
-const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''] };
+const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''], fight: [80, ''] };
 const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
 let FRW = null; // the world of the floor you are on
 
@@ -7981,12 +7981,13 @@ function frAhead(slot, key, make, ok, wait) {
 const frWorldKey = (run, W) => [run.t0, run.floor, run.map.nodes.length, W, run.map.mood.land].join();
 const frWorld = (run, W) => { const key = frWorldKey(run, W); return FRW && FRW.key === key ? FRW : frPaint('world', key, () => frWorldGen(run, W)); };
 const frWorldAhead = (run, W, ok, wait) => { const key = frWorldKey(run, W); if (!FRW || FRW.key !== key) frAhead('world', key, () => frWorldGen(run, W), ok, wait); };
-function* frWorldGen(run, W) {
-  const M = run.map.mood, land = M.land, N = run.map.nodes, key = frWorldKey(run, W);
+// field: a place to fight instead of a map: { seed, h (in the picture's pixels), nodes }, one big clearing with a way through it
+function* frWorldGen(run, W, field) {
+  const M = run.map.mood, land = M.land, N = field ? field.nodes : run.map.nodes, key = frWorldKey(run, W);
   // every floor of a land has a character of its own: drier or wetter, open or overgrown, flat or steep
   const base = FR_LANDS[land], L = { ...base, wet: base.wet + 0.09 - M.wet * 0.17, dense: Math.min(1.12, base.dense * (0.62 + M.dense * 0.62)), high: base.high + 0.1 - M.high * 0.22 }, old = FRW && FRW.base === key.replace(/^([^,]*,[^,]*),.*$/, '$1') ? FRW : null;
-  const rnd = frMul32(M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
-  const y0 = Math.min(...N.map((n) => n.py)) - FR_PAD, w = Math.ceil(W / FR_PX), h = Math.ceil((Math.max(...N.map((n) => n.py)) + FR_PAD - y0) / FR_PX);
+  const rnd = frMul32(field ? field.seed : M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
+  const y0 = field ? 0 : Math.min(...N.map((n) => n.py)) - FR_PAD, w = Math.ceil(W / FR_PX), h = field ? field.h : Math.ceil((Math.max(...N.map((n) => n.py)) + FR_PAD - y0) / FR_PX);
   const X = (p) => (W >= FR_W ? (W - FR_W) / 2 + (p / 100) * FR_W : (p / 100) * W) / FR_PX, Y = (p) => (p - y0) / FR_PX;
   const rooms = N.map((n) => { const [r, floor] = frRoomArea(n.k); return { x: X(n.px), y: Y(n.py), r, floor, k: n.k }; });
   // how far every spot is from the next way and the next room
@@ -8024,7 +8025,7 @@ function* frWorldGen(run, W) {
     for (const r of rivers) if (Math.abs(y - r.line[x]) < r.hw + (b - 0.5) * 3) wet = true;
     if (d < road) kind[q] = wet && m > 0 ? BRIDGE : ROAD;
     else if (wet && m > -2) kind[q] = WATER;
-    else if (m < -7 + b * 5) kind[q] = ROAD;
+    else if (field ? m < -12 && n3(x / 21 + 7, y / 15) > 0.6 : m < -7 + b * 5) kind[q] = ROAD;
     else if (d > 15 && m > 8 && n3(x / 27, y / 21) > L.high) kind[q] = HIGH;
   } }
   yield;
@@ -8118,7 +8119,8 @@ function* frWorldGen(run, W) {
   const tufts = Array.from({ length: 3 }, () => frTuft(L, rnd)), patch = (cx, cy, r, room) => { for (let y = cy - r * 0.62; y < cy + r * 0.62; y += 4.4) for (let x = cx - r; x < cx + r; x += 6) { const X1 = x + (rnd() - 0.5) * 2.4 + ((y / 4.4) | 0) % 2 * 3, d = Math.hypot((X1 - cx) / r, (y - cy) / (r * 0.62)) + (n2(X1 / 6, y / 6) - 0.5) * 0.5; if (d < 0.92 && at(X1, y) !== WATER && at(X1, y) < 9 && (room != null || (rd[(y | 0) * w + (X1 | 0)] > 8 && rm[(y | 0) * w + (X1 | 0)] > 2 && dry(X1, y)))) things.push({ x: X1, y: y + 3, p: tufts[(rnd() * 3) | 0], s: rnd(), t: 1, room }); } };
   rooms.forEach((r, i) => { if (r.k === 'wild') patch(r.x, r.y + 2, 23, i); });
   for (let k = 0; k < h / 70; k++) patch(rnd() * w, rnd() * h, 9 + rnd() * 9);
-  rooms.forEach((r) => { if (!['wild', 'trainer', 'elite'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
+  if (field) for (const [x, y, r] of field.grass) patch(x, y, r, 0);
+  rooms.forEach((r) => { if (!['wild', 'trainer', 'elite', 'fight'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
   things.sort((a, z) => a.y - z.y);
 
   yield;
@@ -8130,6 +8132,7 @@ function* frWorldGen(run, W) {
     const pid = list.map((o) => [wild.filter((c) => c.pid === o).length + rnd(), o]).sort((a, z) => a[0] - z[0])[0][1];
     wild.push({ x, y, hx: x, hy: y, pid, wet, face: rnd() > 0.5 ? 1 : -1, next: rnd() * 4000, s: rnd() });
   }
+  if (field) return { w, h, land, L, cv, things, wild, sparks, shore, at, dry };
   // what covers the land you have not seen
   const puffs = [];
   for (let y = -150; y < h + 150; y += 9) for (let x = -6; x < w + 12; x += 12) puffs.push({ x: x + (rnd() - 0.5) * 8 + ((y / 9) | 0) % 2 * 6, y: y + (rnd() - 0.5) * 5, k: (rnd() * 6) | 0, s: rnd() * 6.3, a: 1, to: 1, low: n3(x / 34 + 90, y / 24 + 200) < 0.46, fold: n1(x / 21 + 90, y / 15 + 200) > 0.6 && rnd() > 0.45 });
@@ -9498,6 +9501,1749 @@ async function frClose(v, kind, i) {
   sfx(kind === 'fight' ? 'throw' : 'tap', { pan: 0 });
   await frDoor2(v, kind, 1, frDoorAt(v, i));
   v.state.door = kind;
+}
+/* ---------------- Battle Frontier, the fights: moves ----------------
+   What every move does in a real-time fight. Type, power, accuracy and category are those of the region's game (frMove);
+   the effects, and how a move travels, come from data/arena-moves.json (tools/battle/arena_moves.mjs, where the letters
+   are explained). Moves with a rule of their own are in FA_POW (how strong it is right now), FA_DO (what it does) and
+   FA_WANT (how much its user wants it). The design of the fights is in tools/battle/frontier-fights.md. */
+let FA_MV = null, FA_MVP = null;
+const faNeedMoves = () => FA_MVP || (FA_MVP = getJSON(vq('data/arena-moves.json')).then((d) => { FA_MV = d; }, (e) => { FA_MVP = null; throw e; }));
+// how far each shape reaches, in field units (the field is 195 wide)
+const FA_REACH = { t: 15, d: 64, b: 98, m: 110, j: 86, l: 100, k: 94, e: 94, r: 112, g: 80, y: 94, f: 94, p: 86, v: 86, w: 54, q: 60, n: 64, c: 90, u: 58, a: 88, o: 999, i: 999 };
+// moves whose power the games work out on the spot: what they are worth when nothing is known
+const FA_GUESS = { flail: 60, full: 150, light: 60, heavy: 60, slow: 60, fast: 60, boost: 20, luck: 71, back: 1, half: 1, level: 1, equal: 1, gambit: 1, wring: 60, beat: 60 };
+const FA_GUESS_ID = { 216: 80, 218: 80, 255: 80, 363: 70, 374: 60, 376: 60, 386: 60, 12: 1, 32: 1, 90: 1, 329: 1, 49: 1, 82: 1, 117: 1 };
+const FA_FALLBACK = { id: 165, t: 0, c: 2, p: 40, ac: 0, s: 't', f: 'c', rc: 0.25, reach: 15, wait: 2.2, cd: 0 }; // Struggle
+
+// a move ready for a fight, or null when it has nothing to do there
+function faMove(R, id) {
+  const o = frMove(R, id), d = FA_MV && FA_MV[id];
+  if (!d || !o) return null;
+  const m = { ...d, id, t: o.type > 18 ? 1 : o.type || 1, c: o.cat || 1, ac: o.acc || 0, ail: d.a, cd2: d.cd, f: d.f || '' };
+  delete m.a;
+  m.p = m.c === 1 ? 0 : o.power > 1 ? o.power : FA_GUESS_ID[id] || FA_GUESS[d.x] || 60;
+  m.reach = FA_REACH[m.s] || 90;
+  // stronger ones need longer before they can be used again
+  const worth = m.p * (m.h ? (m.h[0] + m.h[1]) / 2 : 1);
+  m.wait = m.c === 1 ? (m.hl ? 14 : m.x === 'shield' ? 7 : 8) : (1.5 + Math.min(worth, 160) / 34) * (m.pr ? 0.72 : 1);
+  m.cd = 0; m.n = 0;
+  return m;
+}
+const faIs = (m, f) => m.f.includes(f); // flags: c contact, s sound, p punch, b bite, u pulse, l slicing, w wind, o bullet, d powder, n dance, h healing
+
+/* how strong it is right now; k is the power of the games */
+const FA_POW = {
+  flail: (F, u) => { const k = u.hp / u.max; return k < 0.05 ? 200 : k < 0.1 ? 150 : k < 0.2 ? 100 : k < 0.35 ? 80 : k < 0.7 ? 40 : 20; },
+  full: (F, u) => Math.max(10, (150 * u.hp) / u.max),
+  light: (F, u, m, v) => (v.kg >= 200 ? 120 : v.kg >= 100 ? 100 : v.kg >= 50 ? 80 : v.kg >= 25 ? 60 : v.kg >= 10 ? 40 : 20),
+  heavy: (F, u, m, v) => { const k = u.kg / Math.max(1, v.kg); return k >= 5 ? 120 : k >= 4 ? 100 : k >= 3 ? 80 : k >= 2 ? 60 : 40; },
+  slow: (F, u, m, v) => Math.min(150, 25 * (faStat(F, v, 'spe') / Math.max(1, faStat(F, u, 'spe')))),
+  fast: (F, u, m, v) => { const k = faStat(F, u, 'spe') / Math.max(1, faStat(F, v, 'spe')); return k >= 4 ? 150 : k >= 3 ? 120 : k >= 2 ? 80 : k >= 1 ? 60 : 40; },
+  boost: (F, u) => 20 + 20 * Object.values(u.b).reduce((a, x) => a + Math.max(0, x), 0),
+  facade: (F, u, m) => m.p * (u.st ? 2 : 1), hex: (F, u, m, v) => m.p * (v.st ? 2 : 1), venom: (F, u, m, v) => m.p * (v.st === 'psn' ? 2 : 1), brine: (F, u, m, v) => m.p * (v.hp < v.max / 2 ? 2 : 1),
+  acro: (F, u, m) => m.p * (u.it ? 1 : 2), wake: (F, u, m, v) => m.p * (v.st === 'slp' || v.st === 'par' ? 2 : 1), revenge: (F, u, m) => m.p * (F.t - u.hitAt < 1.6 ? 2 : 1),
+  pursuit: (F, u, m, v) => m.p * (v.where === 'leaving' ? 2 : 1), knock: (F, u, m, v) => m.p * (v.it && F.gen >= 6 ? 1.5 : 1), wring: (F, u, m, v) => Math.max(20, (110 * v.hp) / v.max),
+  roll: (F, u, m) => Math.min(m.p * 4, m.p * (1 + 0.5 * m.n)), fallen: (F, u, m) => Math.min(150, m.p * (1 + (m.p === 50 ? 1 : 0.4) * F.units.filter((q) => q.side === u.side && q.hp <= 0).length)),
+  weather: (F, u, m) => m.p * (F.sky ? 2 : 1), snore: (F, u, m) => (u.st === 'slp' ? m.p : 0), dream: (F, u, m, v) => (v.st === 'slp' ? m.p : 0), first: (F, u, m) => (F.t - u.inAt < 3.5 ? m.p : 0), caught: (F, u, m, v) => (v.cast ? m.p : m.p * 0.7),
+  rampage: (F, u, m) => m.p * 0.5, luck: () => 71,
+};
+// damage that asks for no stats at all, in HP
+const FA_FLAT = {
+  level: (F, u) => u.lv * 1.15, half: (F, u, m, v) => v.hp * 0.62, equal: (F, u, m, v) => Math.max(0, v.hp - u.hp) * 0.7, gambit: (F, u) => u.hp * 2,
+  back: (F, u) => (F.t - u.hitAt < 2.4 ? u.took * 1.6 : 0),
+};
+
+/* what the others do. u uses m, v is whom it is meant for (or nobody) */
+const FA_DO = {
+  clear: (F, u, m, v) => { if (m.c === 1) for (const w of [...faOn(F, 0), ...faOn(F, 1)]) w.b = {}; else if (v) v.b = {}; },
+  spin: (F, u) => { const s = F.sc[u.side]; for (const k of ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb']) delete s[k]; u.vol.seed = u.vol.root = null; },
+  metronome: (F, u) => { const l = F.pool.length ? F.pool : [FA_FALLBACK]; const m = { ...l[Math.floor(Math.random() * l.length)], cd: 0, n: 0 }; faSay(F, 'name', u, m); faGo(F, u, m, faNear(F, u)); },
+  copy: (F, u, m, v) => { const l = v && v.m.filter((x) => x.p > 1); if (l && l.length) { const c = { ...l[Math.floor(Math.random() * l.length)], cd: 0 }; faGo(F, u, c, v); } },
+  transform: (F, u, m, v) => { if (!v || u.was) return; u.was = { pid: u.pid, t: u.t }; u.pid = v.pid; u.t = v.t; u.shiny = v.shiny; u.wd = v.wd; u.ht = v.ht; u.kg = v.kg; for (const k of ['atk', 'def', 'spa', 'spd', 'spe']) u.s[k] = Math.round((v.s[k] * (u.lv + 8)) / (v.lv + 8)); u.m = v.m.map((x) => ({ ...x, cd: 0.6, n: 0 })); u.ab = v.ab; faSig(F, u); faSay(F, 'morph', u); },
+  splash: (F, u) => faSay(F, 'splash', u),
+  rest: (F, u) => { if (u.st === 'slp') return; u.st = ''; faHeal(F, u, u.max * 0.8, 1); faAil(F, u, 'slp', u, 1); },
+  sub: (F, u) => { const n = u.max * 0.22; if (u.vol.sub || u.hp <= n + 1) return; faHurt(F, u, n, null, { q: 1 }); u.vol.sub = n * 1.1; faSay(F, 'sub', u); },
+  root: (F, u, m, v) => { if (v) v.vol.root = Math.max(v.vol.root || 0, 3.2); },
+  curse: (F, u, m, v) => { if (!u.t.includes(8)) faBoost(F, u, { atk: 1, def: 1, spe: -1 }, u); else if (v && !v.vol.curse) { faHurt(F, u, u.max * 0.2, null, { q: 1 }); v.vol.curse = 8; faSay(F, 'curse', v); } },
+  nightmare: (F, u, m, v) => { if (v && v.st === 'slp') v.vol.curse = 5; },
+  shield: (F, u, m) => { u.vol.shield = 1.5; u.spiky = m.id === 596 ? 'hurt' : m.id === 661 ? 'psn' : m.id === 908 ? 'brn' : m.id === 588 ? 'atk' : ''; faSay(F, 'shield', u); },
+  drum: (F, u) => { if (u.hp > u.max * 0.55) { faHurt(F, u, u.max * 0.4, null, { q: 1 }); faBoost(F, u, { atk: 6 }, u); } },
+  bond: (F, u) => { u.vol.bond = 4; faSay(F, 'curse', u); },
+  perish: (F, u) => { for (const w of [...faOn(F, 0), ...faOn(F, 1)]) if (w.ab !== 'soundproof') w.vol.perish = 9; },
+  aim: (F, u) => { u.vol.aim = 8; faSay(F, 'boost', u, 1); },
+  charm: (F, u, m, v) => { if (v && !['oblivious', 'aromaveil'].includes(v.ab)) { v.vol.charm = 4; faSay(F, 'charm', v); } },
+  talk: (F, u) => { if (u.st !== 'slp') return; const l = u.m.filter((x) => x.p > 1); if (l.length) faGo(F, u, l[Math.floor(Math.random() * l.length)], faNear(F, u)); },
+  cure: (F, u) => { for (const w of faOn(F, u.side)) if (w.st) { w.st = ''; faSay(F, 'fresh', w); } },
+  split: (F, u, m, v) => { if (!v) return; const n = (u.hp + v.hp) / 2, d = v.hp - Math.min(v.hp, n); if (n > u.hp) { faHeal(F, u, Math.min(n, u.max) - u.hp, 1); faHurt(F, v, d * 0.7, u, { q: 1 }); } },
+  away: (F, u) => faBackOff(F, u),
+  slowdown: (F, u, m, v) => { if (v) { for (const x of v.m) x.cd += 2.6; faSay(F, 'boost', v, -1); } },
+  taunt: (F, u, m, v) => { if (v) { v.target = u; v.vol.taunt = 4; v.lure = u; faSay(F, 'taunt', v); } },
+  follow: (F, u) => { for (const w of faOn(F, 1 - u.side)) { w.vol.taunt = 4; w.lure = u; w.target = u; } faSay(F, 'taunt', u); },
+  charge: (F, u) => { u.vol.volt = 8; }, help: (F, u) => { const w = faFriend(F, u, (q) => faStat(F, q, 'atk') + faStat(F, q, 'spa')); if (w) { w.vol.help = 6; faSay(F, 'boost', w, 1); } },
+  swapitem: (F, u, m, v) => { if (v && v.it && !u.it) { u.it = v.it; v.it = ''; } else if (v) v.it = ''; },
+  wish: (F, u) => { const w = faFriend(F, u, (q) => -q.hp / q.max, 1) || u; w.vol.wish = 3; faSay(F, 'wish', w); },
+  ring: (F, u) => { u.vol.ring = 16; }, yawn: (F, u, m, v) => { if (v && !v.st) v.vol.yawn = 2.6; }, gravity: (F) => { F.grav = 10; },
+  wishlast: (F, u) => { const l = F.units.filter((q) => q.side === u.side && q !== u && q.hp > 0).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (l) { faHeal(F, l, l.max * 0.7, 1); l.st = ''; } faHurt(F, u, u.hp, null, {}); },
+  acupressure: (F, u) => faBoost(F, u, { [['atk', 'def', 'spa', 'spd', 'spe'][Math.floor(Math.random() * 5)]]: 2 }, u),
+  shift: (F, u, m, v) => { if (v && u.st && !v.st) { faAil(F, v, u.st, u, 1); u.st = ''; } }, rise: (F, u) => { u.vol.rise = 12; }, trick: (F) => { F.trick = F.trick ? 0 : 11; faSay(F, 'trick', null, !!F.trick); },
+  psychup: (F, u, m, v) => { if (v) u.b = { ...v.b }; }, flip: (F, u, m, v) => { if (v) for (const k in v.b) v.b[k] = -v.b[k]; }, heart: (F, u, m, v) => { if (v) [u.b, v.b] = [v.b, u.b]; },
+  heal: (F, u) => { const w = faFriend(F, u, (q) => -q.hp / q.max, 1); if (w) faHeal(F, w, w.max * 0.32); },
+  sapheal: (F, u, m, v) => { if (v) { faHeal(F, u, Math.min(u.max * 0.4, faStat(F, v, 'atk'))); faBoost(F, v, { atk: -1 }, u); } },
+  soak: (F, u, m, v) => { if (v) v.t = [11]; }, magic: (F, u, m, v) => { if (v) v.t = [14]; }, convert: (F, u) => { const x = u.m.find((q) => q.p > 1); if (x) u.t = [x.t]; },
+  leech: (F, u, m, v) => { if (v && !v.t.includes(12) && !v.vol.seed) { v.vol.seed = 9; v.sower = u; faSay(F, 'seed', v); } },
+  noretreat: (F, u) => faBoost(F, u, { atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }, u),
+  knock: (F, u, m, v) => { if (v.it && v.ab !== 'stickyhold') v.it = ''; }, thief: (F, u, m, v) => { if (v.it && !u.it && v.ab !== 'stickyhold') { u.it = v.it; v.it = ''; } },
+};
+/* how much somebody wants to use a move that does no damage: 0 never, 0.3 now and then, 1 before anything else */
+const FA_WANT = {
+  metronome: () => 0.5, copy: (F, u, m, v) => (v.m.some((x) => x.p > 1) ? 0.4 : 0), transform: (F, u) => (u.was ? 0 : 3), splash: (F, u, m) => (u.m.some((x) => x.p > 1) ? 0.12 : 0.3),
+  rest: (F, u) => (u.hp < u.max * 0.35 && u.st !== 'slp' ? 1.2 : 0), sub: (F, u) => (!u.vol.sub && u.hp > u.max * 0.6 ? 0.35 : 0), root: (F, u, m, v) => (v.vol.root ? 0 : 0.2),
+  curse: (F, u, m, v) => (u.t.includes(8) ? (v.vol.curse || u.hp < u.max * 0.5 ? 0 : 0.4) : m.n < 2 ? 0.35 : 0), nightmare: (F, u, m, v) => (v.st === 'slp' && !v.vol.curse ? 0.8 : 0),
+  // holding something up only makes sense when something is coming
+  shield: (F, u) => (faOn(F, 1 - u.side).some((w) => w.cast && w.cast.v === u && !w.cast.done && w.cast.m.p > 60 && faMean(F, w, w.cast.m, u) > u.max * 0.16) ? 4 : 0),
+  drum: (F, u) => (u.hp > u.max * 0.8 && !(u.b.atk > 2) ? 0.5 : 0), bond: (F, u) => (u.hp < u.max * 0.25 ? 1 : 0), perish: (F, u, m) => (m.n ? 0 : 0.2), aim: (F, u) => (u.vol.aim ? 0 : 0.3), charm: (F, u, m, v) => (v.vol.charm ? 0 : 0.4),
+  talk: (F, u) => (u.st === 'slp' ? 3 : 0), cure: (F, u) => (faOn(F, u.side).some((w) => w.st) ? 0.8 : 0), split: (F, u, m, v) => (v.hp > u.hp * 1.6 ? 0.9 : 0), away: (F, u) => (faNear(F, u, 34) && u.hp < u.max * 0.5 ? 0.8 : 0),
+  slowdown: () => 0.22, taunt: (F, u, m, v) => (v.vol.taunt || u.hp < u.max * 0.5 ? 0 : 0.3), follow: (F, u) => (u.hp > u.max * 0.6 ? 0.35 : 0), charge: (F, u) => (u.vol.volt ? 0 : 0.35), help: (F, u) => (faOn(F, u.side).length > 1 ? 0.4 : 0),
+  swapitem: (F, u, m, v) => (v.it ? 0.3 : 0), wish: (F, u) => (faOn(F, u.side).some((w) => w.hp < w.max * 0.6) ? 0.8 : 0), ring: (F, u) => (u.vol.ring ? 0 : 0.35), yawn: (F, u, m, v) => (v.st || v.vol.yawn ? 0 : 0.45), gravity: (F, u, m) => (F.grav || m.n ? 0 : 0.2),
+  wishlast: (F, u) => (u.hp < u.max * 0.2 && F.units.some((q) => q.side === u.side && q !== u && q.hp > 0 && q.hp < q.max * 0.6) ? 1 : 0), acupressure: (F, u, m) => (m.n < 3 ? 0.35 : 0), shift: (F, u, m, v) => (u.st && !v.st ? 0.9 : 0),
+  rise: (F, u, m) => (m.n || u.t.includes(3) ? 0 : 0.2), trick: (F, u, m) => (!F.trick && !m.n && faStat(F, u, 'spe') < F.mid ? 0.6 : 0), psychup: (F, u, m, v) => (Object.values(v.b).some((x) => x > 1) ? 0.6 : 0), flip: (F, u, m, v) => (Object.values(v.b).some((x) => x > 1) ? 0.7 : 0),
+  heart: (F, u, m, v) => (Object.values(v.b).some((x) => x > 1) ? 0.6 : 0), heal: (F, u) => (faOn(F, u.side).some((w) => w !== u && w.hp < w.max * 0.55) ? 1 : 0), sapheal: (F, u) => (u.hp < u.max * 0.6 ? 1 : 0.2), soak: (F, u, m) => (m.n ? 0 : 0.15), magic: (F, u, m) => (m.n ? 0 : 0.15), convert: () => 0,
+  leech: (F, u, m, v) => (v.vol.seed || v.t.includes(12) ? 0 : 0.6), clear: (F, u) => (faOn(F, 1 - u.side).some((w) => Object.values(w.b).some((x) => x > 1)) ? 0.8 : 0), spin: (F, u) => (Object.keys(F.sc[u.side]).some((k) => /spike|rock|web/.test(k)) ? 0.6 : 0), noretreat: (F, u, m) => (m.n ? 0 : 0.8),
+};
+/* ---------------- Battle Frontier, the fights: abilities and held items ----------------
+   By their English names without spaces. Every list is one question the rules ask: how hard does it hit, how much does it
+   shrug off, what happens on a touch, on arrival, over time. An ability that has nothing to do in a real-time fight is
+   simply not here. Teravolt and the like switch off what defends (faGuard). */
+const FA_BREAK = new Set(['moldbreaker', 'teravolt', 'turboblaze']);
+const faAb = (F, u) => (F.gas && u.ab !== 'neutralizinggas' ? '' : u.ab);
+const faGuard = (F, v, u) => (u && FA_BREAK.has(faAb(F, u)) ? '' : faAb(F, v));
+const faItem = (F, u) => (faAb(F, u) === 'klutz' ? '' : u.it);
+
+// types it does not even feel, and what it gets out of them
+const FA_DRINK = { levitate: [5], voltabsorb: [13, 'hp'], motordrive: [13, { spe: 1 }], lightningrod: [13, { spa: 1 }], waterabsorb: [11, 'hp'], dryskin: [11, 'hp'], stormdrain: [11, { spa: 1 }], flashfire: [10, 'fire'], wellbakedbody: [10, { def: 2 }], sapsipper: [12, { atk: 1 }], eartheater: [5, 'hp'] };
+function faDrink(F, v, m, u) {
+  const ab = faGuard(F, v, u), d = FA_DRINK[ab];
+  if (d && d[0] === m.t && !(ab === 'levitate' && (F.grav || m.id === 614)) && !((ab === 'lightningrod' || ab === 'stormdrain') && F.gen < 5)) return d[1] || 'no';
+  if (v.it === 'airballoon' && m.t === 5) return 'no';
+  if (v.vol.rise && m.t === 5) return 'no';
+  if ((ab === 'soundproof' && faIs(m, 's')) || (ab === 'bulletproof' && faIs(m, 'o')) || ((ab === 'overcoat' || v.t.includes(12)) && F.gen >= 6 && faIs(m, 'd'))) return 'no';
+  if (ab === 'windrider' && faIs(m, 'w')) return { atk: 1 };
+  if (m.pr && ['queenlymajesty', 'dazzling', 'armortail'].some((x) => faOn(F, v.side).some((w) => faGuard(F, w, u) === x))) return 'no';
+  if (ab === 'goodasgold' && m.c === 1) return 'no';
+  return '';
+}
+// what type a move becomes in these hands, and the push that comes with it
+const FA_TURN = { aerilate: 3, pixilate: 18, refrigerate: 15, galvanize: 13 };
+const faTypeOf = (F, u, m) => { const ab = faAb(F, u); return ab === 'normalize' && m.t ? 1 : m.t === 1 && FA_TURN[ab] ? FA_TURN[ab] : ab === 'liquidvoice' && faIs(m, 's') ? 11 : m.x === 'weather' && F.sky ? { sun: 10, rain: 11, sand: 6, hail: 15 }[F.sky] : m.t; };
+
+/* how hard: a factor on the damage of u's move m (type ty, effectiveness k) against v */
+const FA_PINCH = { overgrow: 12, blaze: 10, torrent: 11, swarm: 7 };
+const FA_FAVOUR = { steelworker: 9, steelyspirit: 9, transistor: 13, dragonsmaw: 16, rockypayload: 6, waterbubble: 11 };
+const FA_FLAGGED = { ironfist: ['p', 1.2], strongjaw: ['b', 1.5], megalauncher: ['u', 1.5], sharpness: ['l', 1.5], toughclaws: ['c', 1.3], punkrock: ['s', 1.3] };
+const FA_TYPED = { silkscarf: 1, blackbelt: 2, sharpbeak: 3, poisonbarb: 4, softsand: 5, hardstone: 6, silverpowder: 7, spelltag: 8, metalcoat: 9, charcoal: 10, mysticwater: 11, miracleseed: 12, magnet: 13, twistedspoon: 14, nevermeltice: 15, dragonfang: 16, blackglasses: 17, normalgem: 1, flyinggem: 3 };
+const faExtra = (m) => m.ail || (m.b && m.c !== 1) || m.fl || (m.cf && m.c !== 1) || m.u; // has more to it than damage
+function faForce(F, u, m, v, ty, k) {
+  const ab = faAb(F, u), it = faItem(F, u), phys = m.c === 2;
+  let x = 1;
+  if (FA_FLAGGED[ab] && faIs(m, FA_FLAGGED[ab][0])) x *= FA_FLAGGED[ab][1];
+  if (FA_PINCH[ab] === ty && u.hp < u.max / 3) x *= 1.5;
+  if (FA_FAVOUR[ab] === ty) x *= ab === 'waterbubble' ? 2 : 1.5;
+  if (FA_TURN[ab] && m.t === 1) x *= 1.2;
+  if (ab === 'normalize') x *= 1.2;
+  switch (ab) {
+    case 'hugepower': case 'purepower': if (phys) x *= 2; break;
+    case 'gorillatactics': case 'hustle': if (phys) x *= 1.5; break;
+    case 'guts': if (phys && u.st) x *= 1.5; break;
+    case 'toxicboost': if (phys && u.st === 'psn') x *= 1.5; break;
+    case 'flareboost': if (!phys && u.st === 'brn') x *= 1.5; break;
+    case 'technician': if (m.p <= 60) x *= 1.5; break;
+    case 'reckless': if (m.rc || m.cd2) x *= 1.2; break;
+    case 'sheerforce': if (faExtra(m)) x *= 1.3; break;
+    case 'analytic': if (u.spe < v.spe) x *= 1.3; break;
+    case 'stakeout': if (F.t - v.inAt < 3) x *= 2; break;
+    case 'tintedlens': if (k < 1) x *= 2; break;
+    case 'neuroforce': if (k > 1) x *= 1.25; break;
+    case 'solarpower': if (!phys && F.sky === 'sun') x *= 1.5; break;
+    case 'sandforce': if (F.sky === 'sand' && [5, 6, 9].includes(ty)) x *= 1.3; break;
+    case 'parentalbond': x *= 1.25; break;
+    case 'defeatist': if (u.hp < u.max / 2) x *= 0.5; break;
+    case 'slowstart': if (phys && F.t - u.inAt < 14) x *= 0.5; break;
+    case 'supremeoverlord': x *= 1 + 0.1 * F.units.filter((w) => w.side === u.side && w.hp <= 0).length; break;
+    case 'orichalcumpulse': if (phys && F.sky === 'sun') x *= 1.33; break;
+    case 'hadronengine': if (!phys && F.turf === 'electric') x *= 1.33; break;
+    case 'protosynthesis': if (F.sky === 'sun') x *= 1.25; break;
+    case 'quarkdrive': if (F.turf === 'electric') x *= 1.25; break;
+    case 'plus': case 'minus': if (!phys && faOn(F, u.side).some((w) => w !== u && /^(plus|minus)$/.test(w.ab))) x *= 1.5; break;
+    case 'rivalry': x *= 1.1; break;
+    case 'flowergift': if (phys && F.sky === 'sun') x *= 1.5; break;
+    default:
+  }
+  if (u.fire && ty === 10) x *= 1.5;
+  for (const w of faOn(F, u.side)) if (w !== u) { if (w.ab === 'battery' && !phys) x *= 1.3; if (w.ab === 'powerspot') x *= 1.3; if (w.ab === 'steelyspirit' && ty === 9) x *= 1.5; }
+  if (F.aura === 17 && ty === 17) x *= 1.33;
+  if (F.aura === 18 && ty === 18) x *= 1.33;
+  if (F.ruin) for (const w of F.ruin) if (w !== v && w.hp > 0 && w.where === 'field') { if (w.ab === 'swordofruin' && phys) x *= 1.25; if (w.ab === 'beadsofruin' && !phys) x *= 1.25; }
+  // what it carries
+  if (FA_TYPED[it] === ty) x *= it.endsWith('gem') ? 1.3 : 1.2;
+  if (it === 'choiceband' && phys) x *= 1.5;
+  if (it === 'choicespecs' && !phys) x *= 1.5;
+  if (it === 'lifeorb') x *= 1.3;
+  if (it === 'expertbelt' && k > 1) x *= 1.2;
+  if (it === 'muscleband' && phys) x *= 1.1;
+  if (it === 'wiseglasses' && !phys) x *= 1.1;
+  if (it === 'lightball' && [25, 10080].includes(u.pid)) x *= 2;
+  if (it === 'thickclub' && phys && [104, 105].includes(u.pid)) x *= 2;
+  return x;
+}
+/* how much of it v shrugs off */
+function faShrug(F, u, m, v, ty, k) {
+  const ab = faGuard(F, v, u), it = faItem(F, v), phys = m.c === 2;
+  let x = 1;
+  switch (ab) {
+    case 'thickfat': if (ty === 10 || ty === 15) x *= 0.5; break;
+    case 'heatproof': case 'waterbubble': if (ty === 10) x *= 0.5; break;
+    case 'dryskin': if (ty === 10) x *= 1.25; break;
+    case 'purifyingsalt': if (ty === 8) x *= 0.5; break;
+    case 'filter': case 'solidrock': case 'prismarmor': if (k > 1) x *= 0.75; break;
+    case 'multiscale': case 'shadowshield': if (v.hp >= v.max) x *= 0.5; break;
+    case 'terashell': if (v.hp >= v.max && k >= 1) x *= 0.5 / k; break;
+    case 'furcoat': if (phys) x *= 0.5; break;
+    case 'icescales': if (!phys) x *= 0.5; break;
+    case 'marvelscale': if (phys && v.st) x *= 0.67; break;
+    case 'fluffy': if (faIs(m, 'c')) x *= 0.5; if (ty === 10) x *= 2; break;
+    case 'punkrock': if (faIs(m, 's')) x *= 0.5; break;
+    case 'wonderguard': if (k <= 1 && m.t) x = 0; break;
+    case 'grasspelt': if (phys && F.turf === 'grassy') x *= 0.67; break;
+    case 'tabletsofruin': if (phys) x *= 0.75; break;
+    case 'vesselofruin': if (!phys) x *= 0.75; break;
+    default:
+  }
+  if (faOn(F, v.side).some((w) => w !== v && w.ab === 'friendguard')) x *= 0.75;
+  if (it === 'assaultvest' && !phys) x *= 0.67;
+  if (it === 'eviolite' && (EVO_FROM.get(v.pid) || []).length) x *= 0.67;
+  return x;
+}
+// speed, for walking and for how often somebody can act
+function faHaste(F, u) {
+  const ab = faAb(F, u), it = faItem(F, u);
+  let x = 1;
+  if ({ chlorophyll: 'sun', swiftswim: 'rain', sandrush: 'sand', slushrush: 'hail' }[ab] === F.sky && F.sky) x *= 2;
+  if (ab === 'surgesurfer' && F.turf === 'electric') x *= 2;
+  if (ab === 'quickfeet' && u.st) x *= 1.5;
+  if (ab === 'unburden' && u.had && !u.it) x *= 2;
+  if (ab === 'slowstart' && F.t - u.inAt < 14) x *= 0.5;
+  if (it === 'choicescarf') x *= 1.5;
+  if (it === 'ironball') x *= 0.5;
+  if (u.st === 'par' && ab !== 'quickfeet') x *= F.gen < 7 ? 0.35 : 0.5;
+  if (F.sc[u.side].tailwind) x *= 1.8;
+  return x;
+}
+// what no illness gets past
+function faHealthy(F, v, st, u) {
+  const ab = faGuard(F, v, u), T = v.t;
+  if (v.st || (F.sc[v.side].safeguard && u && u.side !== v.side)) return true;
+  if ((st === 'brn' && T.includes(10)) || (st === 'frz' && T.includes(15)) || (st === 'par' && T.includes(13) && F.gen >= 6) || (st === 'psn' && (T.includes(4) || T.includes(9)) && !(u && u.ab === 'corrosion'))) return true;
+  if (F.turf === 'misty' && !faAir(F, v)) return true;
+  if (['comatose', 'purifyingsalt', 'goodasgold'].includes(ab) || (ab === 'leafguard' && F.sky === 'sun') || (ab === 'shieldsdown' && v.hp > v.max / 2)) return true;
+  if (faOn(F, v.side).some((w) => (w.ab === 'flowerveil' && T.includes(12)) || (st === 'slp' && w.ab === 'sweetveil') || (st === 'psn' && w.ab === 'pastelveil'))) return true;
+  return { slp: ['insomnia', 'vitalspirit'], par: ['limber'], psn: ['immunity'], brn: ['waterveil', 'waterbubble', 'thermalexchange'], frz: ['magmaarmor'] }[st].includes(ab) || (st === 'slp' && F.turf === 'electric');
+}
+
+/* somebody arrives */
+const FA_SKY = { drizzle: 'rain', primordialsea: 'rain', drought: 'sun', desolateland: 'sun', orichalcumpulse: 'sun', sandstream: 'sand', snowwarning: 'hail' };
+const FA_TURF = { electricsurge: 'electric', hadronengine: 'electric', psychicsurge: 'psychic', grassysurge: 'grassy', mistysurge: 'misty' };
+function faArrive(F, u) {
+  const ab = faAb(F, u), foes = faOn(F, 1 - u.side), show = () => faSay(F, 'abil', u);
+  if (FA_SKY[ab]) { show(); faSky(F, FA_SKY[ab], u, 24); }
+  if (FA_TURF[ab]) { show(); faTurf(F, FA_TURF[ab], u, 24); }
+  if (ab === 'intimidate' && foes.length) { show(); for (const w of foes) if (!['innerfocus', 'oblivious', 'owntempo', 'scrappy'].includes(w.ab) || F.gen < 8) faBoost(F, w, { atk: -1 }, u); }
+  if (ab === 'download' && foes.length) { const d = foes.reduce((a, w) => a + w.s.def - w.s.spd, 0); show(); faBoost(F, u, d < 0 ? { atk: 1 } : { spa: 1 }, u); }
+  if (ab === 'intrepidsword') { show(); faBoost(F, u, { atk: 1 }, u); }
+  if (ab === 'dauntlessshield') { show(); faBoost(F, u, { def: 1 }, u); }
+  if (ab === 'trace' && foes.length) { const w = foes[Math.floor(Math.random() * foes.length)]; if (w.ab && !['trace', 'multitype', 'illusion', 'wonderguard'].includes(w.ab)) { u.ab = w.ab; u.abName = w.abName; show(); if (u.ab !== 'trace') faArrive(F, u); } return; }
+  if (ab === 'imposter' && foes.length && !u.was) FA_DO.transform(F, u, null, faNear(F, u));
+  if (ab === 'supersweetsyrup') { show(); for (const w of foes) faBoost(F, w, { eva: -1 }, u); }
+  if (ab === 'hospitality') { const w = faFriend(F, u, (q) => -q.hp / q.max, 1); if (w && w.hp < w.max) { show(); faHeal(F, w, w.max * 0.18); } }
+  if (ab === 'screencleaner') for (const s of F.sc) for (const k of ['reflect', 'lightscreen', 'auroraveil']) delete s[k];
+  if (ab === 'neutralizinggas') { show(); F.gas = 1; }
+  if (ab === 'darkaura' || ab === 'fairyaura') { show(); F.aura = ab === 'darkaura' ? 17 : 18; }
+  if (/ofruin$/.test(ab)) { show(); (F.ruin = F.ruin || []).push(u); }
+  if (ab === 'dragonize' || ab === 'megasol') show();
+}
+/* somebody leaves the field on their own feet */
+function faDepart(F, u) {
+  if (u.ab === 'regenerator') faHeal(F, u, u.max * 0.25, 1);
+  if (u.ab === 'naturalcure') u.st = '';
+  if (u.ab === 'neutralizinggas') F.gas = 0;
+}
+/* a touch: m was a move with contact from u, d the damage it did to v */
+function faTouch(F, u, m, v, d) {
+  const ab = faGuard(F, v, u), can = u.ab !== 'longreach' && !(u.it === 'protectivepads') && u.ab !== 'magicguard', luck = (n) => Math.random() * 100 < n;
+  if (u.hp > 0 && u.ab !== 'longreach' && u.it !== 'protectivepads') {
+    if (ab === 'static' && luck(25)) faAil(F, u, 'par', v);
+    if (ab === 'flamebody' && luck(25)) faAil(F, u, 'brn', v);
+    if (ab === 'poisonpoint' && luck(25)) faAil(F, u, 'psn', v);
+    if (ab === 'effectspore' && !u.t.includes(12) && luck(22)) faAil(F, u, ['psn', 'par', 'slp'][Math.floor(Math.random() * 3)], v);
+    if (ab === 'cutecharm' && luck(20)) FA_DO.charm(F, v, null, u);
+    if (ab === 'gooey' || ab === 'tanglinghair') faBoost(F, u, { spe: -1 }, v);
+    if (can && (ab === 'roughskin' || ab === 'ironbarbs')) faHurt(F, u, u.max / 14, null, { m: { t: ab === 'ironbarbs' ? 9 : 16 }, q: 1 });
+    if (can && faItem(F, v) === 'rockyhelmet') faHurt(F, u, u.max / 12, null, { m: { t: 6 }, q: 1 });
+    if (v.spiky && v.vol.shield) { if (v.spiky === 'hurt') faHurt(F, u, u.max / 10, null, { q: 1 }); else if (v.spiky === 'atk') faBoost(F, u, { atk: -1 }, v); else faAil(F, u, v.spiky, v); }
+    if (v.hp <= 0 && ab === 'aftermath' && can) faHurt(F, u, u.max / 5, null, { m: { t: 10 } });
+  }
+  if (v.hp > 0 && u.ab === 'poisontouch' && luck(25)) faAil(F, v, 'psn', u);
+}
+/* v was hit by a move and is still standing */
+function faStruck(F, u, m, v, d, k, crit, ty) {
+  const ab = faAb(F, v), it = faItem(F, v), up = (b) => faBoost(F, v, b, v), half = v.hp < v.max / 2 && v.hp + d >= v.max / 2;
+  if (ab === 'stamina') up({ def: 1 });
+  if (ab === 'weakarmor' && m.c === 2) up({ def: -1, spe: 2 });
+  if (ab === 'justified' && ty === 17) up({ atk: 1 });
+  if (ab === 'rattled' && [7, 8, 17].includes(ty)) up({ spe: 1 });
+  if (ab === 'watercompaction' && ty === 11) up({ def: 2 });
+  if (ab === 'steamengine' && (ty === 10 || ty === 11)) up({ spe: 6 });
+  if (ab === 'thermalexchange' && ty === 10) up({ atk: 1 });
+  if (ab === 'angerpoint' && crit) up({ atk: 6 });
+  if (ab === 'berserk' && half) up({ spa: 1 });
+  if (ab === 'angershell' && half) up({ atk: 1, spa: 1, spe: 1, def: -1, spd: -1 });
+  if (ab === 'cottondown') for (const w of faOn(F, u.side)) faBoost(F, w, { spe: -1 }, v);
+  if (ab === 'toxicdebris' && m.c === 2) F.sc[u.side].toxicspikes = 1;
+  if (ab === 'seedsower') faTurf(F, 'grassy', v);
+  if (ab === 'sandspit') faSky(F, 'sand', v);
+  if (ab === 'electromorphosis' || (ab === 'windpower' && faIs(m, 'w'))) v.vol.volt = 8;
+  if (ab === 'cursedbody' && Math.random() < 0.3) { const x = u.m.find((q) => q.id === m.id); if (x) x.cd += 5; }
+  if (ab === 'colorchange' && ty) v.t = [ty];
+  if (it === 'weaknesspolicy' && k > 1) { faEat(F, v); up({ atk: 2, spa: 2 }); }
+  if (it === 'airballoon') faEat(F, v);
+}
+// one-way items and berries: eaten when they are needed
+const faEat = (F, u) => { const it = u.it; u.had = 1; u.it = ''; faSay(F, 'eat', u, it); if (u.ab === 'cheekpouch') faHeal(F, u, u.max * 0.25, 1); };
+const FA_BERRY = { sitrusberry: [0.5, (F, u) => faHeal(F, u, u.max * 0.25, 1)], oranberry: [0.5, (F, u) => faHeal(F, u, 10, 1)], berryjuice: [0.5, (F, u) => faHeal(F, u, 20, 1)], liechiberry: [0.27, (F, u) => faBoost(F, u, { atk: 1 }, u)], petayaberry: [0.27, (F, u) => faBoost(F, u, { spa: 1 }, u)], salacberry: [0.27, (F, u) => faBoost(F, u, { spe: 1 }, u)], ganlonberry: [0.27, (F, u) => faBoost(F, u, { def: 1 }, u)], apicotberry: [0.27, (F, u) => faBoost(F, u, { spd: 1 }, u)] };
+function faHungry(F, u) {
+  const it = faItem(F, u), b = FA_BERRY[it];
+  if (b && u.hp > 0 && u.hp <= u.max * (b[0] < 0.4 && u.ab === 'gluttony' ? 0.5 : b[0]) && !faOn(F, 1 - u.side).some((w) => w.ab === 'unnerve')) { faEat(F, u); b[1](F, u); }
+  if (it === 'lumberry' && (u.st || u.vol.conf)) { faEat(F, u); u.st = ''; u.vol.conf = 0; }
+  if (it === 'whiteherb' && Object.values(u.b).some((x) => x < 0)) { faEat(F, u); for (const k in u.b) if (u.b[k] < 0) u.b[k] = 0; }
+}
+/* every three seconds on the field: a "turn" */
+function faTurn(F, u) {
+  const ab = faAb(F, u), it = faItem(F, u), sky = F.sky, air = faAir(F, u), safe = ab === 'magicguard', n = u.turns = (u.turns || 0) + 1;
+  if (it === 'leftovers') faHeal(F, u, u.max / 20, 2);
+  if (it === 'blacksludge') { if (u.t.includes(4)) faHeal(F, u, u.max / 20, 2); else if (!safe) faHurt(F, u, u.max / 14, null, { q: 1 }); }
+  if (it === 'flameorb') faAil(F, u, 'brn', null);
+  if (it === 'toxicorb') faAil(F, u, 'psn', null);
+  if (ab === 'speedboost' && n % 2 === 0) faBoost(F, u, { spe: 1 }, u);
+  if ((ab === 'raindish' || ab === 'dryskin') && sky === 'rain') faHeal(F, u, u.max / 18, 2);
+  if (ab === 'icebody' && sky === 'hail') faHeal(F, u, u.max / 18, 2);
+  if ((ab === 'solarpower' || ab === 'dryskin') && sky === 'sun') faHurt(F, u, u.max / 18, null, { q: 1 });
+  if ((ab === 'shedskin' && Math.random() < 0.33) || (ab === 'hydration' && sky === 'rain')) if (u.st) { u.st = ''; faSay(F, 'fresh', u); }
+  if (ab === 'healer') { const w = faOn(F, u.side).find((q) => q !== u && q.st); if (w && Math.random() < 0.4) { w.st = ''; faSay(F, 'fresh', w); } }
+  if (ab === 'moody') { const k = ['atk', 'def', 'spa', 'spd', 'spe'], i = Math.floor(Math.random() * 5); faBoost(F, u, { [k[i]]: 2, [k[(i + 1 + Math.floor(Math.random() * 4)) % 5]]: -1 }, u); }
+  if (ab === 'baddreams') for (const w of faOn(F, 1 - u.side)) if (w.st === 'slp') faHurt(F, w, w.max / 12, null, { q: 1 });
+  if (F.turf === 'grassy' && !air) faHeal(F, u, u.max / 24, 2);
+  if (!safe && ab !== 'overcoat') {
+    if (sky === 'sand' && !u.t.some((x) => [5, 6, 9].includes(x)) && !['sandveil', 'sandrush', 'sandforce'].includes(ab)) faHurt(F, u, u.max / 26, null, { q: 1, m: { t: 6 } });
+    if (sky === 'hail' && F.gen < 9 && !u.t.includes(15) && !['icebody', 'snowcloak', 'slushrush'].includes(ab)) faHurt(F, u, u.max / 26, null, { q: 1, m: { t: 15 } });
+  }
+}
+/* u has just brought v down */
+function faBeat(F, u, v) {
+  if (['moxie', 'chillingneigh', 'asone'].includes(u.ab)) faBoost(F, u, { atk: 1 }, u);
+  if (u.ab === 'grimneigh') faBoost(F, u, { spa: 1 }, u);
+  if (u.ab === 'battlebond') faBoost(F, u, { atk: 1, spa: 1, spe: 1 }, u);
+  if (u.ab === 'beastboost') faBoost(F, u, { [Object.keys(u.s).reduce((a, k) => (u.s[k] > u.s[a] ? k : a), 'atk')]: 1 }, u);
+  for (const w of [...faOn(F, 0), ...faOn(F, 1)]) if (w.ab === 'soulheart') faBoost(F, w, { spa: 1 }, w);
+}
+/* ---------------- Battle Frontier, the fights: the rules ----------------
+   A real-time fight seen from above, without pictures, so the bot can run it too. Everybody fights on their own; the
+   player decides who is out there, uses the bag and may point at a foe. The field is 195 wide and F.h high, a second is about
+   a third of a turn. faMake() sets a fight up, faStep() moves it on by a part of a second; whatever happens is told in
+   F.ev for the pictures (view.js). At most F.max of each side are on the field.
+   Why it is built like this: tools/battle/frontier-fights.md. */
+const FA_DM = 0.36, FA_TOP = 0.25, FA_LOW = 0.93; // how hard everybody hits; where the field begins and ends
+const faClamp = (v, a, b) => Math.max(a, Math.min(b, v)), faDist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.15);
+const faSay = (F, k, u, x) => { F.ev.push({ k, u, x, t: F.t }); };
+// who can be hit and seen on a side
+const faOn = (F, side) => F.live[side];
+const faSee = (F) => { for (const s of [0, 1]) F.live[s] = F.units.filter((u) => u.side === s && u.where === 'field' && u.hp > 0); };
+// who takes a place on the field, also those in the air or on their way out
+const faTaken = (F, side) => F.units.filter((u) => u.side === side && u.hp > 0 && (u.where === 'field' || u.where === 'ball')).length;
+const faBench = (F, side) => F.units.filter((u) => u.side === side && u.hp > 0 && (u.where === 'bench' || u.where === 'leaving'));
+const faAir = (F, u) => (u.t.includes(3) || faAb(F, u) === 'levitate' || u.it === 'airballoon' || !!u.vol.rise) && !F.grav;
+const faNear = (F, u, max = 1e9) => { let best = null, d = max; for (const w of faOn(F, 1 - u.side)) { const q = faDist(u, w); if (q < d && !w.hid) { d = q; best = w; } } return best; };
+const faFriend = (F, u, worth, self) => { let best = null, k = -1e9; for (const w of faOn(F, u.side)) if (w !== u || self) { const q = worth(w); if (q > k) { k = q; best = w; } } return best; };
+
+/* ---- setting it up ---- */
+// q: { key, pid, lv, t, ab, abName, it, moves, s: { hp, atk, def, spa, spd, spe }, hp: 0..1, wd, ht, kg, shiny, big }
+function faUnit(F, side, q, i) {
+  const s = q.s, u = { id: `${side}-${i}`, n: F.units.length, side, i, key: q.key, pid: q.pid, lv: q.lv, t: q.t.slice(), ab: q.ab || '', abName: q.abName || '', it: q.it || '', shiny: q.shiny, big: q.big || 1, stomach: q.stomach || 1, kg: q.kg || 30, wd: q.wd || 24, ht: q.ht || 24, look: q.look || '',
+    max: s.hp, hp: q.hp == null ? s.hp : q.hp <= 0 ? 0 : Math.max(1, Math.round(s.hp * q.hp)), s: { atk: s.atk, def: s.def, spa: s.spa, spd: s.spd, spe: s.spe }, spe: s.spe,
+    m: q.moves.map((m) => ({ ...m, cd: Math.random() * 1.2 + (m.p > 85 ? 1 : 0), n: 0 })), b: {}, vol: {}, st: '', stT: 0, tick: 0, turn: 3, x: 0, y: 0, vx: 0, vy: 0, dir: side ? 0 : 4, where: 'bench', gcd: 0.4 + Math.random() * 0.6, think: Math.random() * 0.3, target: null, cast: null, stun: 0, flash: 0, walk: Math.random() * 3, hitAt: -9, took: 0, inAt: -9, ko: 0, dealt: 0, out: 0, back: -9 };
+  if (!u.m.some((m) => m.p > 1)) u.m.push({ ...FA_FALLBACK, cd: 0, n: 0 });
+  u.r = (6 + u.wd * 0.17) * Math.sqrt(u.big);
+  faSig(F, u);
+  return u;
+}
+// everybody has one signature, the strongest of their moves: it charges, the field watches, and it hits half as hard again
+function faSig(F, u) {
+  let best = null, k = 0;
+  u.sigm = null;
+  for (const m of u.m) {
+    if (m.p < 2 || m.x === 'dream' || m.x === 'snore' || m.x === 'gambit' || m.sd || m.oh) continue;
+    const w = m.p * (m.h ? (m.h[0] + m.h[1]) / 2 : 1) * (u.t.includes(m.t) ? 1.5 : 1) * ((m.c === 2 ? u.s.atk : u.s.spa) / Math.max(u.s.atk, u.s.spa)) * (m.ac ? (m.ac + 100) / 200 : 1) * (m.p >= 40 ? 1 : 0.6);
+    if (w > k) { k = w; best = m; }
+  }
+  if (best && F.sigs[u.side]) u.sigm = { ...best, sig: 1, cd: 2.2 + Math.random() * 1.6, n: 0 };
+}
+/* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
+   sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
+function faMake(o) {
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], memo: [], used: new Set(), eaten: [] };
+  for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
+  const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
+  F.mid = spe[spe.length >> 1] || 50;
+  // who starts
+  for (const side of [0, 1]) F.units.filter((u) => u.side === side && u.hp > 0).slice(0, F.max[side]).forEach((u) => { u.where = 'field'; });
+  for (const u of F.units) if (u.hp <= 0) { u.where = 'gone'; u.gone = -9; }
+  faSee(F);
+  faPlace(F);
+  if (FA_HALL[F.hall] && FA_HALL[F.hall].init) FA_HALL[F.hall].init(F);
+  return F;
+}
+// where everybody stands at the start: in a row, or two when there are many
+function faPlace(F) {
+  for (const side of [0, 1]) {
+    const l = faOn(F, side), per = l.length > 6 ? 4 : l.length > 4 ? 3 : l.length;
+    l.forEach((u, k) => { const row = Math.floor(k / per), n = Math.min(per, l.length - row * per); u.x = 97 + ((k % per) - (n - 1) / 2) * (n > 3 ? 42 : n > 2 ? 52 : 62); u.y = side ? F.h * (0.38 - row * 0.08 - (n > 2 && k % per === 1 ? 0.02 : 0)) : F.h * (0.66 + row * 0.09 - (n > 2 && k % per === 1 ? 0.025 : 0)); });
+  }
+}
+// the fight begins: whoever stands there arrives, the quickest first
+function faOpen(F) {
+  faSee(F);
+  F.open = 1;
+  for (const u of [...faOn(F, 0), ...faOn(F, 1)].sort((a, b) => b.spe - a.spe)) { u.inAt = 0; u.used = 1; F.used.add(u.id); }
+  for (const u of [...faOn(F, 0), ...faOn(F, 1)].sort((a, b) => b.spe - a.spe)) faHello(F, u);
+}
+// everything that waits for somebody new: traps on the floor, the hall, their own ability
+function faHello(F, u) {
+  const s = F.sc[u.side], safe = faAb(F, u) === 'magicguard' || u.it === 'heavydutyboots', air = faAir(F, u);
+  if (!safe && F.t > 0) {
+    if (s.stealthrock) { faHurt(F, u, u.max * 0.08 * Math.min(2, faChart(F, 6, u.t)), null, { m: { t: 6 } }); }
+    if (s.spikes && !air) faHurt(F, u, u.max * 0.05 * (1 + s.spikes), null, { m: { t: 5 } });
+    if (s.toxicspikes && !air) { if (u.t.includes(4)) delete s.toxicspikes; else faAil(F, u, 'psn', null); }
+    if (s.stickyweb && !air) faBoost(F, u, { spe: -1 }, null);
+  }
+  if (u.hp <= 0) return;
+  if (FA_HALL[F.hall] && FA_HALL[F.hall].enter) FA_HALL[F.hall].enter(F, u);
+  faArrive(F, u);
+}
+
+/* ---- numbers ---- */
+const FA_STAGE = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n)), FA_AIM = (n) => (n >= 0 ? (3 + n) / 3 : 3 / (3 - n));
+const faStat = (F, u, k) => u.s[k] * FA_STAGE(u.b[k] || 0) * (k === 'spe' ? faHaste(F, u) : 1);
+const FA_CHART = new Map();
+function faChart(F, ty, types) { if (!ty) return 1; const k = `${F.gen}.${ty}.${types.join()}`; if (!FA_CHART.has(k)) FA_CHART.set(k, bEff(ty, types, F.gen, '')); return FA_CHART.get(k); }
+// how well a type works on somebody: the hall may have an opinion, the ground does not reach who flies
+function faEff(F, u, m, v, ty = faTypeOf(F, u, m)) {
+  if (F.hall === 'normal') return 1;
+  let T = v.t;
+  if ((ty === 5 && (F.grav || m.id === 614)) || (ty === 5 && v.vol.down)) T = T.filter((x) => x !== 3);
+  if (T.includes(8) && (ty === 1 || ty === 2) && ['scrappy', 'mindseye'].includes(faAb(F, u))) T = T.filter((x) => x !== 8);
+  let k = T.length ? faChart(F, ty, T) : 1;
+  if (m.x === 'freezedry' && T.includes(11)) k *= 4;
+  return k;
+}
+// what a move does to somebody on average, in HP
+function faMean(F, u, m, v) {
+  if (!m.p || (m.c === 1)) return 0;
+  if (F.hall !== 'normal' && faDrink(F, v, m, u)) return 0;
+  if (m.fx) return m.fx * 0.9;
+  const ty = faTypeOf(F, u, m), k = faEff(F, u, m, v, ty);
+  if (!k) return 0;
+  if (FA_FLAT[m.x]) return FA_FLAT[m.x](F, u, m, v) * F.dm * 2.4 * (u.side ? F.foeHit : 1);
+  if (m.oh) return v.lv > u.lv || faGuard(F, v, u) === 'sturdy' ? 0 : v.max * 0.45;
+  const p = FA_POW[m.x] ? FA_POW[m.x](F, u, m, v) : m.p, phys = m.c === 2;
+  if (!p) return 0;
+  const ua = faAb(F, u), va = faGuard(F, v, u), aim = va === 'unaware' ? 1 : 0;
+  let A = m.x === 'foul' ? v.s.atk * FA_STAGE(v.b.atk || 0) : m.x === 'body' ? u.s.def * FA_STAGE(u.b.def || 0) : (phys ? u.s.atk : u.s.spa) * FA_STAGE(aim ? 0 : (phys ? u.b.atk : u.b.spa) || 0);
+  const onDef = phys || m.x === 'psyshock', D = (onDef ? v.s.def : v.s.spd) * FA_STAGE(ua === 'unaware' ? 0 : (onDef ? v.b.def : v.b.spd) || 0) * (F.sky === 'sand' && !phys && F.gen >= 4 && v.t.includes(6) ? 1.5 : 1) * (F.sky === 'hail' && phys && F.gen >= 9 && v.t.includes(15) ? 1.5 : 1);
+  if (phys && u.st === 'brn' && ua !== 'guts' && m.x !== 'facade') A *= 0.55;
+  let d = ((((2 * u.lv) / 5 + 2) * p * A) / D) / 50 + 2;
+  const hits = m.h ? (ua === 'skilllink' || u.it === 'loadeddice' ? m.h[1] : (m.h[0] + m.h[1]) / 2) : 1;
+  d *= k * hits * (u.t.includes(ty) || ua === 'protean' || ua === 'libero' ? (ua === 'adaptability' ? 2 : 1.5) : 1);
+  d *= faForce(F, u, m, v, ty, k) * faShrug(F, u, m, v, ty, k);
+  if (F.sky === 'rain') d *= ty === 11 ? 1.4 : ty === 10 ? 0.6 : 1;
+  if (F.sky === 'sun') d *= ty === 10 ? 1.4 : ty === 11 ? 0.6 : 1;
+  if (F.turf && !faAir(F, u)) d *= { electric: 13, grassy: 12, psychic: 14 }[F.turf] === ty ? 1.3 : 1;
+  if (F.turf === 'misty' && ty === 16 && !faAir(F, v)) d *= 0.5;
+  const s = F.sc[v.side];
+  if (ua !== 'infiltrator' && (s.auroraveil || (phys ? s.reflect : s.lightscreen))) d *= 0.6;
+  if (u.vol.help) d *= 1.4;
+  if (u.vol.volt && ty === 13) d *= 1.8;
+  if (F.lone[u.side] === u) d *= 1.18;
+  if (F.lone[v.side] === v) d *= 0.86;
+  const H = FA_HALL[F.hall];
+  if (H && H.force) d *= H.force(F, u, m, v, ty);
+  if (F.t > 75) d *= 1 + (F.t - 75) * 0.03; // nobody stalls forever
+  return d * F.dm * (u.side ? F.foeHit : 1) * (m.sig ? 1.5 : 1);
+}
+// the best somebody can do to somebody, remembered for a moment because everybody asks all the time
+function faBest(F, u, v) {
+  const k = u.n * 64 + v.n, c = F.memo[k];
+  if (c && F.t - c[0] < 0.3) return c[1];
+  let d = 0;
+  for (const m of u.m) { const x = faMean(F, u, m, v) * ((m.ac || 100) / 100) ; if (x > d) d = x; }
+  F.memo[k] = [F.t, d];
+  return d;
+}
+
+/* ---- how they think ---- */
+// whom to go for: who I hurt most, who hurts me least, who is close, who is almost done, who is after a friend in trouble
+function faChoose(F, u) {
+  const foes = faOn(F, 1 - u.side).filter((v) => !v.hid);
+  if (!foes.length) return null;
+  if (u.vol.taunt && u.lure && u.lure.hp > 0 && u.lure.where === 'field') return u.lure;
+  if (!u.side && F.focus && F.focus.hp > 0 && F.focus.where === 'field' && !F.focus.hid) return F.focus;
+  const H = FA_HALL[F.hall];
+  let top = null, val = -1e9;
+  for (const v of foes) {
+    const mine = faBest(F, u, v), his = faBest(F, v, u), k = faClamp(mine / v.max, 0.01, 0.9), d = faClamp(his / u.max, 0.02, 0.9);
+    let s = Math.log2(k / 0.15) * 1.25 - Math.log2(d / 0.15) * 0.95 - faDist(u, v) / 110 + (mine >= v.hp ? 0.9 : 0);
+    if (v.target && v.target !== u && v.target.side === u.side && v.target.hp > 0 && faBest(F, v, v.target) / v.target.max > 0.6 * F.dm) s += 0.6;
+    for (const w of faOn(F, u.side)) if (w !== u && w.target === v) s -= 0.28;
+    if (v === u.target) s += 0.55;
+    if (v.st === 'slp') s -= 0.2;
+    if (v.vol.shield) s -= 1;
+    if (H && H.lure) s += H.lure(F, u, v);
+    if (s > val) { val = s; top = v; }
+  }
+  return top;
+}
+// nobody out there I do well against: fight from afar, keep moving
+const faShy = (F, u, v) => { const his = faBest(F, v, u) / u.max; return his > (faBest(F, u, v) / v.max) * 1.35 && his > F.dm * 0.5; };
+const faSum = (b, sign) => { let n = 0; for (const k in b) if (b[k] * sign > 0) n += Math.abs(b[k]); return n; };
+// how much u wants to use a move without damage right now
+function faWish(F, u, m, v) {
+  if (u.vol.taunt && m.id !== 1) return 0;
+  if (FA_WANT[m.x]) return FA_WANT[m.x](F, u, m, v);
+  if (m.hl) return u.hp < u.max * 0.45 && !u.vol.heal ? 9 : 0;
+  if (m.ail) return v.st || faHealthy(F, v, m.ail[0] === 'tox' ? 'psn' : m.ail[0] === 'any' ? 'par' : m.ail[0], u) || (m.t !== 1 && m.t !== 12 && m.t !== 4 && !faEff(F, u, m, v)) || faDrink(F, v, m, u) ? 0 : m.ail[0] === 'slp' ? 0.55 : 0.4;
+  if (m.cf) return v.vol.conf || faGuard(F, v, u) === 'owntempo' ? 0 : 0.34;
+  if (m.w) return F.sky === m.w || m.n > 1 ? 0 : 0.5;
+  if (m.te) return F.turf === m.te || m.n > 1 ? 0 : 0.5;
+  if (m.sc) { const mineSide = ['reflect', 'lightscreen', 'auroraveil', 'tailwind', 'safeguard', 'mist', 'luckychant'].includes(m.sc), s = F.sc[mineSide ? u.side : 1 - u.side]; if (m.sc === 'auroraveil' && F.sky !== 'hail') return 0; return (m.sc === 'spikes' ? (s.spikes || 0) > 2 : s[m.sc]) ? 0 : mineSide ? (['safeguard', 'mist', 'luckychant'].includes(m.sc) ? 0.12 : 0.55) : F.units.filter((w) => w.side !== u.side && w.hp > 0).length > F.live[1 - u.side].length ? 0.45 : 0; }
+  // boosts early and while healthy, twice at most
+  if (m.u) return m.n < 2 && u.hp > u.max * 0.55 && !(faSum(u.b, 1) > 5) ? Math.min(0.62, 0.2 + 0.1 * faSum(m.u[0], 1)) * (faDist(u, v) > 34 ? 1.2 : 0.7) : 0;
+  if (m.b) return m.n < 2 && faSum(v.b, -1) < 3 ? 0.16 + 0.05 * faSum(m.b[0], -1) : 0;
+  if (m.fo) return (faSum(v.b, 1) > 1 || (faNear(F, u, 30) && u.hp < u.max * 0.4)) ? 0.6 : 0.04;
+  return 0;
+}
+function faPick(F, u, v) {
+  let top = null, val = 0;
+  const shy = faShy(F, u, v), ready = !F.big && F.t >= F.bigAt && F.t >= F.bigOf[u.side], blocked = F.rocks && faBlock(F, u, v);
+  for (const m of ready && u.sigm ? [u.sigm, ...u.m] : u.m) {
+    if (u.vol.choice && u.vol.choice !== m.id && u.m.some((x) => x.id === u.vol.choice)) continue;
+    let s;
+    if (m.c === 1) { if (u.it === 'assaultvest') continue; s = faWish(F, u, m, v); }
+    else {
+      s = Math.min(1.1, faMean(F, u, m, v) / Math.max(1, v.hp)) * ((m.ac || 100) / 100);
+      if (m.sd && !(u.hp < u.max * 0.22 && faOn(F, 1 - u.side).filter((w) => faDist(u, w) < m.reach).length)) s = 0;
+      if (m.x === 'gambit' && u.hp > u.max * 0.4) s = 0;
+      if (m.x === 'focus' && faNear(F, u, 40)) s *= 0.3;
+      if ((m.x === 'back') && F.t - u.hitAt > 2) s = 0;
+      if (m.sig) s *= 1.6; else if (m.ch) s *= 0.7;
+      if (blocked && 'bkmjler'.includes(m.s)) s *= 0.3;
+    }
+    if (shy && (m.s === 't') && !v.st) s *= 0.3;
+    s /= 1 + Math.max(0, m.cd) * 0.75;
+    if (s > val) { val = s; top = m; }
+  }
+  return top || (u.last = u.last || { ...FA_FALLBACK, cd: 0, n: 0 }); // nothing works: Struggle
+}
+
+/* ---- what happens to somebody ---- */
+function faHeal(F, u, n, how = 0) {
+  if (u.hp <= 0 || n <= 0 || u.vol.noheal) return;
+  const was = u.hp;
+  u.hp = Math.min(u.max, u.hp + n * (how === 2 || how === 3 ? 1 : 1));
+  if (u.hp > was) faSay(F, 'heal', u, { d: u.hp - was, how });
+}
+// info: m the move, e how effective, crit, st an illness, q quiet (no knock, no flash)
+function faHurt(F, v, d, by, info = {}) {
+  if (v.hp <= 0 || v.where === 'bench') return 0;
+  const H = FA_HALL[F.hall];
+  if (H && H.soak && !info.st) d = H.soak(F, v, d, info);
+  if (by && v.vol.sub > 0 && info.m && !faIs(info.m, 's') && by.ab !== 'infiltrator') { v.vol.sub -= d; faSay(F, 'subhit', v, info); if (v.vol.sub <= 0) { v.vol.sub = 0; faSay(F, 'subgone', v); } return 0; }
+  if (d <= 0) return 0;
+  const full = v.hp >= v.max, was = v.hp;
+  if (d >= v.hp && by) {
+    if (full && faGuard(F, v, by) === 'sturdy') { d = v.hp - 1; faSay(F, 'abil', v); }
+    else if (full && faItem(F, v) === 'focussash') { d = v.hp - 1; faEat(F, v); }
+  }
+  v.hp = Math.max(0, v.hp - d);
+  if (!info.q) v.flash = 0.16;
+  if (by) { by.dealt += was - v.hp; if (by !== v) { v.hitAt = F.t; v.took = d; v.by = by; } }
+  faSay(F, 'hurt', v, { d, by, ...info });
+  if (v.hp <= 0) faDown(F, v, by || (F.t - v.hitAt < 5 ? v.by : null)); else { if (v.st === 'slp' && by && Math.random() < 0.4) { v.st = ''; faSay(F, 'wake', v); } faHungry(F, v); }
+  return was - v.hp;
+}
+function faDown(F, v, by) {
+  v.where = 'gone'; v.cast = null; v.gone = F.t; v.hid = '';
+  if (F.big && F.big.u === v) F.big = null;
+  if (by && by.side !== v.side) { by.ko++; if (by.hp > 0) faBeat(F, by, v); }
+  faSay(F, 'ko', v, by);
+  if (F.focus === v) F.focus = null;
+  if (v.vol.bond && by && by.hp > 0 && by.side !== v.side) faHurt(F, by, by.hp, null, {});
+  if (v.ab === 'neutralizinggas') F.gas = 0;
+  faSee(F);
+  const H = FA_HALL[F.hall];
+  if (H && H.ko) H.ko(F, v, by);
+  F.fillAt[v.side] = Math.max(F.fillAt[v.side], F.t + 0.85);
+}
+function faAil(F, v, st, by, force) {
+  if (st === 'any') st = ['brn', 'par', 'psn', 'slp'][Math.floor(Math.random() * 4)];
+  if (st === 'tox') { st = 'psn'; if (v) v.bad = 1; }
+  if (!v || v.hp <= 0 || (!force && faHealthy(F, v, st, by)) || (by && by !== v && v.vol.sub)) return false;
+  v.st = st;
+  v.stT = { slp: 3.6, frz: 2.6, par: 10, brn: 10, psn: 11 }[st] * (st === 'slp' && v.ab === 'earlybird' ? 0.5 : 1);
+  v.tick = 0;
+  if (st === 'slp' || st === 'frz') { if (F.big && F.big.u === v && !F.big.done) F.big = null; v.cast = null; }
+  faSay(F, 'ail', v, st);
+  if (v.ab === 'synchronize' && by && by !== v && ['brn', 'par', 'psn'].includes(st)) faAil(F, by, st, v);
+  if (faItem(F, v) === 'lumberry') faHungry(F, v);
+  return true;
+}
+function faConfuse(F, v, by) { if (v.hp <= 0 || v.vol.conf > 0 || faGuard(F, v, by) === 'owntempo' || F.turf === 'misty') return; v.vol.conf = 3; faSay(F, 'conf', v); faHungry(F, v); }
+// boosts of somebody, by somebody (or by nobody)
+function faBoost(F, v, b, by) {
+  if (!v || v.hp <= 0) return;
+  const ab = faGuard(F, v, by && by !== v ? by : null), foe = by && by.side !== v.side;
+  let up = 0, down = 0;
+  for (const k in b) {
+    let n = b[k];
+    if (ab === 'contrary') n = -n;
+    if (ab === 'simple') n *= 2;
+    if (n < 0 && foe && (['clearbody', 'whitesmoke', 'fullmetalbody', 'mirrorarmor'].includes(ab) || v.it === 'clearamulet' || F.sc[v.side].mist || (ab === 'hypercutter' && k === 'atk') || (ab === 'bigpecks' && k === 'def') || (['keeneye', 'illuminate', 'mindseye'].includes(ab) && k === 'accuracy'))) continue;
+    const key = k === 'accuracy' ? 'acc' : k === 'evasion' ? 'eva' : k, was = v.b[key] || 0;
+    v.b[key] = faClamp(was + n, -6, 6);
+    if (v.b[key] > was) up += v.b[key] - was; else down += was - v.b[key];
+  }
+  if (up) faSay(F, 'boost', v, up);
+  if (down) {
+    faSay(F, 'boost', v, -down);
+    if (foe && ab === 'defiant') faBoost(F, v, { atk: 2 }, v);
+    if (foe && ab === 'competitive') faBoost(F, v, { spa: 2 }, v);
+    faHungry(F, v);
+  }
+}
+function faSky(F, k, by, long = 16) { if (F.sky === k && F.skyT > 1) { F.skyT = Math.max(F.skyT, long); return; } F.sky = k; F.skyT = long; faSay(F, 'sky', by, k); }
+function faTurf(F, k, by, long = 16) { F.turf = k; F.turfT = long; faSay(F, 'turf', by, k); }
+
+/* ---- moves ---- */
+// a rock on the way from a to b (the hall of rock): the first one a shot runs into
+function faBlock(F, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1;
+  let best = null, at = 1;
+  for (const r of F.rocks || []) { if (r.fall > 0) continue; const k = faClamp(((r.x - a.x) * dx + (r.y - a.y) * dy) / L, 0, 1); if (k > 0.04 && k < 0.96 && k < at && Math.hypot(a.x + dx * k - r.x, a.y + dy * k - r.y) < r.r * 0.8) { best = r; at = k; } }
+  return best;
+}
+// does it land? k: a part of the damage (area, one of several hits)
+function faLand(F, u, m, v, k = 1, o = {}) {
+  if (v.hp <= 0 || v.hid || (v.where !== 'field' && v.where !== 'leaving')) return false;
+  const ua = faAb(F, u), va = faGuard(F, v, u), dmg = m.c !== 1, foe = v.side !== u.side;
+  if (v.vol.shield > 0 && foe) { faSay(F, 'shielded', v); if (faIs(m, 'c')) faTouch(F, u, m, v, 0); return false; }
+  if (!dmg && foe && va === 'magicbounce' && faIs(m, 'r') && !o.back) { faSay(F, 'abil', v); return faLand(F, v, m, u, k, { back: 1 }); }
+  const ty = faTypeOf(F, u, m), drink = foe && F.hall !== 'normal' ? faDrink(F, v, { ...m, t: ty }, u) : '';
+  if (drink) {
+    if (drink === 'hp') faHeal(F, v, v.max * 0.14); else if (drink === 'fire') { v.fire = 1; faSay(F, 'abil', v); } else if (typeof drink === 'object') { faSay(F, 'abil', v); faBoost(F, v, drink, v); } else faSay(F, 'none', v);
+    return false;
+  }
+  const e = dmg || (m.t !== 1 && m.ail && m.t !== 12 && m.t !== 4 && m.t !== 8) ? faEff(F, u, m, v, ty) : 1;
+  if (!e || (dmg && va === 'wonderguard' && e <= 1 && ty)) { faSay(F, 'none', v); return false; }
+  // aim: signatures hardly ever miss, that would be a pity
+  if (m.ac && !u.vol.aim && ua !== 'noguard' && va !== 'noguard' && foe) {
+    let a = (m.sig ? Math.max(m.ac, 92) : m.ac) * FA_AIM((u.b.acc || 0) - (v.b.eva || 0)) * ({ compoundeyes: 1.3, victorystar: 1.1 }[ua] || 1) * (ua === 'hustle' && m.c === 2 ? 0.8 : 1) * (u.it === 'widelens' ? 1.1 : 1) * (v.it === 'brightpowder' ? 0.9 : 1) * (F.grav ? 1.5 : 1);
+    if ((va === 'sandveil' && F.sky === 'sand') || (va === 'snowcloak' && F.sky === 'hail') || (va === 'tangledfeet' && v.vol.conf)) a *= 0.75;
+    if (va === 'wonderskin' && !dmg) a *= 0.5;
+    if ((m.id === 87 || m.id === 542) && F.sky === 'rain') a = 100;
+    if (m.id === 59 && F.sky === 'hail') a = 100;
+    if (Math.random() * 100 > a) { faSay(F, 'miss', v); if (m.cd2) faHurt(F, u, u.max * 0.12, null, {}); return false; }
+  }
+  if (dmg) {
+    const H = FA_HALL[F.hall], sure = m.cr === 9 || u.vol.aim || (ua === 'merciless' && v.st === 'psn'), stage = (m.cr === 9 ? 3 : m.cr || 0) + (ua === 'superluck' ? 1 : 0) + (u.it === 'scopelens' ? 1 : 0), back = H && H.crit && H.crit(F, u, v);
+    const crit = !['battlearmor', 'shellarmor'].includes(va) && !F.sc[v.side].luckychant && (sure || back || Math.random() < [0.05, 0.14, 0.4, 1][Math.min(3, stage)]);
+    let d = faMean(F, u, m, v) * k * (0.86 + Math.random() * 0.14) * (crit ? (ua === 'sniper' ? 2 : 1.5) : 1);
+    if (m.x === 'luck') d *= [0.3, 0.6, 1, 1, 1.4, 2][Math.floor(Math.random() * 6)];
+    if (u.vol.aim) u.vol.aim = 0;
+    d = Math.max(1, d);
+    if (v.vol.disguise === undefined && (va === 'disguise' || (va === 'iceface' && m.c === 2))) { v.vol.disguise = 1; d = v.max * 0.06; faSay(F, 'abil', v); }
+    const was = v.hp, got = faHurt(F, v, d, u, { m, ty, e, crit, sig: m.sig, back });
+    // the push: heavy ones hardly move
+    const a = o.from ? Math.atan2(v.y - o.from.y, v.x - o.from.x) : Math.atan2(v.y - u.y, v.x - u.x), push = faClamp((d / v.max) * 95, 6, 34) * (m.sig ? 2.1 : 1) * faClamp(1.25 - Math.log10(Math.max(1, v.kg)) * 0.2, 0.6, 1.2) * (H && H.push || 1);
+    if (!v.vol.root) { v.vx += Math.cos(a) * push; v.vy += Math.sin(a) * push; }
+    if (got) {
+      if (m.dr) { if (va === 'liquidooze') faHurt(F, u, got * m.dr, null, {}); else faHeal(F, u, got * m.dr * (u.it === 'bigroot' ? 1.3 : 1), 3); }
+      if (u.it === 'shellbell') faHeal(F, u, got / 6, 2);
+      if (m.rc && ua !== 'rockhead' && ua !== 'magicguard' && !o.k2) faHurt(F, u, Math.max(1, m.sig ? got * m.rc * 0.6 : got * m.rc), null, { q: 1 });
+      if (u.it === 'lifeorb' && ua !== 'magicguard' && !(ua === 'sheerforce' && faExtra(m)) && !o.k2) faHurt(F, u, u.max / 26, null, { q: 1 });
+      if (FA_DO[m.x] && ['knock', 'thief', 'clear', 'spin'].includes(m.x) && v.hp > 0) FA_DO[m.x](F, u, m, v);
+      if (v.hp > 0) faStruck(F, u, m, v, d, e, crit, ty);
+    }
+    if (faIs(m, 'c')) faTouch(F, u, m, v, got || 0);
+    if (was > 0 && v.hp <= 0) return true;
+    if (v.st === 'frz' && ty === 10) v.st = '';
+  }
+  // what else it does; Serene Grace doubles the luck, a cloak or Shield Dust keeps it away
+  if (v.hp > 0 && !(dmg && ua === 'sheerforce')) {
+    const lucky = ua === 'serenegrace' ? 2 : 1, clean = dmg && foe && (va === 'shielddust' || v.it === 'covertcloak'), luck = (n) => !clean && Math.random() * 100 < n * lucky * Math.min(1, k * 1.4);
+    if (m.ail && luck(m.ail[1])) faAil(F, v, m.ail[0], u);
+    if (m.cf && luck(m.cf)) faConfuse(F, v, u);
+    if (m.fl && luck(m.fl) && va !== 'innerfocus') faDaze(F, v);
+    if (dmg && ua === 'stench' && luck(8)) faDaze(F, v);
+    if (dmg && ua === 'toxicchain' && luck(25)) faAil(F, v, 'tox', u);
+    if (m.b && luck(m.b[1])) faBoost(F, v, m.b[0], u);
+    if (m.tr) v.vol.root = Math.max(v.vol.root || 0, 2.2), v.vol.grip = 2.2;
+    if (m.fo) faDrive(F, u, v);
+    if (!dmg && FA_DO[m.x]) FA_DO[m.x](F, u, m, v);
+  }
+  return true;
+}
+const faDaze = (F, v) => { if (F.big && F.big.u === v) return; v.gcd = Math.max(v.gcd, 0.9); v.cast = null; v.hid = ''; v.stun = Math.max(v.stun, 0.45); faSay(F, 'daze', v); };
+// blown away: a wild one lands far off, a trainer's Pokémon is called back when somebody else is waiting
+function faDrive(F, u, v) {
+  if (['suctioncups', 'guarddog'].includes(v.ab)) return;
+  v.vy += (v.side ? -1 : 1) * 190; v.b = {};
+  if (faBench(F, v.side).some((w) => w.where === 'bench') && faOn(F, v.side).length > 0 && F.t - (v.driven || -9) > 6) { v.driven = F.t; faSend(F, v); }
+}
+const faBackOff = (F, u) => { const v = faNear(F, u) || { x: 97, y: F.h / 2 }, d = faDist(u, v) || 1; u.vx += ((u.x - v.x) / d) * 150; u.vy += ((u.y - v.y) / d) * 150; faSay(F, 'hop', u); };
+
+// the move leaves the user. v may have gone in the meantime
+function faGo(F, u, m, v) {
+  const foes = faOn(F, 1 - u.side), at = v && v.hp > 0 && v.where !== 'bench' && !v.hid ? v : faNear(F, u), S = (o) => F.shots.push({ u, m, t: 0, ...o });
+  m.n = (m.n || 0) + 1;
+  if (m.c === 1 && (m.s === 'o' || m.s === 'i' || !at)) {
+    // on itself, on friends, on everybody
+    if (m.u) { const l = m.s === 'i' && m.id !== 336 ? [faFriend(F, u, (q) => faStat(F, q, 'atk')) || u] : m.id === 336 ? faOn(F, u.side) : [u]; for (const w of l) faBoost(F, w, m.u[0], u); }
+    if (m.hl) { if (m.id === 816) for (const w of faOn(F, u.side)) faHeal(F, w, w.max * 0.18); else faHeal(F, u, u.max * m.hl * 0.6 * (['235', '234', '236'].includes(String(m.id)) ? (F.sky === 'sun' ? 1.3 : F.sky ? 0.6 : 1) : 1)); }
+    if (m.w) faSky(F, m.w, u);
+    if (m.te) faTurf(F, m.te, u);
+    if (m.sc) faSide(F, u, m);
+    if (FA_DO[m.x]) FA_DO[m.x](F, u, m, at);
+    if (m.sd) faHurt(F, u, u.hp, null, {});
+    faSay(F, 'self', u, m);
+    return;
+  }
+  if (m.sc && m.c === 1) { faSide(F, u, m); return; }
+  if (!at) return;
+  if (m.sd) { S({ s: 'w', x: u.x, y: u.y, life: 0.6, R: 74, hit: new Set(), boom: 1 }); const h = u.hp; F.later.push([0.12, () => faHurt(F, u, h, null, {})]); return; }
+  if ('wqn'.includes(m.s) || (m.s === 'a' && m.al)) { S({ s: m.s === 'a' ? 'n' : m.s, x: u.x, y: u.y, life: 0.62, R: m.reach + 14, hit: new Set(), one: m.c === 1 && !m.al ? at : m.s === 'n' && !m.al ? at : null }); return; }
+  if (m.s === 'c') { S({ s: 'c', x: u.x, y: u.y, a: Math.atan2(at.y - u.y, at.x - u.x), life: 0.62, R: m.reach + 20, hit: new Set() }); return; }
+  if (m.s === 't' || m.s === 'd') {
+    const n = m.h ? (faAb(F, u) === 'skilllink' || u.it === 'loadeddice' ? m.h[1] : m.h[0] + Math.floor(Math.random() * (m.h[1] - m.h[0] + 1))) : m.x === 'rampage' ? 3 : 1, mid = m.h ? (faAb(F, u) === 'skilllink' || u.it === 'loadeddice' ? m.h[1] : (m.h[0] + m.h[1]) / 2) : 1;
+    if (m.s === 'd' || m.va) { S({ s: 'd', v: at, x: u.x, y: u.y, life: 0.3, k: 1 / mid, n }); return; }
+    for (let i = 0; i < n; i++) S({ s: 't', v: at, x: at.x, y: at.y, t: -i * (m.x === 'rampage' ? 0.3 : 0.13), life: 0.01, k: 1 / mid, k2: i, wide: m.x === 'rampage' });
+    if (m.x === 'rampage') F.later.push([1.1, () => { if (u.hp > 0 && u.where === 'field') faConfuse(F, u, null); }]);
+    return;
+  }
+  const rock = 'bkmjler'.includes(m.s) && F.rocks && faBlock(F, u, at), to = rock || at;
+  if (m.s === 'l' || m.s === 'm' || m.s === 'j') { S({ s: m.s, v: rock ? null : at, rock, x: u.x, y: u.y, x1: to.x, y1: to.y, at: m.s === 'l' ? 0.07 : 0.22, life: m.s === 'l' ? 0.36 : 0.56 }); return; }
+  if (m.s === 'g') { S({ s: 'g', v: at, x: u.x, y: u.y, at: 0.3, life: 0.85 }); return; }
+  if (m.s === 'y' || m.s === 'a') { S({ s: m.s, v: at, x: at.x, y: at.y, at: 0.26, life: 0.7 }); return; }
+  if ('fpvu'.includes(m.s)) { S({ s: m.s, v: at, x: at.x, y: at.y, at: { f: 0.5, p: 0.36, v: 0.36, u: 0.3 }[m.s], life: { f: 0.8, p: 0.8, v: 0.95, u: 0.9 }[m.s], R: { f: 24, p: 21, v: 24, u: 20 }[m.s], one: m.s === 'u' ? at : null }); return; }
+  // balls and other things in the air; several small ones share the damage
+  const real = m.h ? (faAb(F, u) === 'skilllink' || u.it === 'loadeddice' ? m.h[1] : m.h[0] + Math.floor(Math.random() * (m.h[1] - m.h[0] + 1))) : 0, n = real || { r: 3, k: 3, e: 2 }[m.s] || 1, k = m.h ? 1 / ((m.h[0] + m.h[1]) / 2) : 1 / n;
+  for (let i = 0; i < n; i++) S({ s: m.s, v: at, x: u.x, y: u.y - 8, t: -i * 0.09, life: 2, V: { e: 190, k: 175, r: 150 }[m.s] || (m.sig ? 155 : 140), k, k2: i, off: n > 1 ? (i - (n - 1) / 2) * 0.22 : 0 });
+}
+function faSide(F, u, m) {
+  const mine = ['reflect', 'lightscreen', 'auroraveil', 'tailwind', 'safeguard', 'mist', 'luckychant'].includes(m.sc), side = mine ? u.side : 1 - u.side, s = F.sc[side];
+  if (m.sc === 'spikes') s.spikes = Math.min(3, (s.spikes || 0) + 1); else s[m.sc] = mine ? (m.sc === 'tailwind' ? 11 : u.it === 'lightclay' ? 22 : 14) : 1;
+  faSay(F, 'side', u, { k: m.sc, side });
+}
+function faShots(F, dt) {
+  for (const s of F.shots) {
+    const was = s.t; s.t += dt;
+    if (s.t < 0) continue;
+    const foes = faOn(F, 1 - s.u.side);
+    if (s.s === 't') {
+      if (s.u.hp > 0) { if (s.wide) { let hit = 0; for (const v of foes) if (faDist(s.u, v) < 30 + v.r) { faLand(F, s.u, s.m, v, s.k * (hit++ ? 0.6 : 1), { k2: s.k2 }); } } else if (faDist(s.u, s.v) < s.m.reach + s.u.r + s.v.r + 12) faLand(F, s.u, s.m, s.v, s.k, { k2: s.k2 }); }
+      s.end = 1; continue;
+    }
+    if (s.s === 'd') {
+      // the user itself is the shot
+      const { u, v } = s, d = faDist(u, v), gap = u.r + v.r + 3;
+      if (u.hp <= 0 || v.hp <= 0 || v.where === 'bench') { s.end = 1; u.dash = 0; continue; }
+      if (d > gap && s.t < s.life) { const q = Math.min(1, (260 * dt) / d); u.x += (v.x - u.x) * q; u.y += (v.y - u.y) * q; u.dash = 1; u.vx = u.vy = 0; faFace(u, v.x - u.x, v.y - u.y); continue; }
+      u.dash = 0; s.end = 1;
+      if (d < gap + 14) for (let i = 0; i < s.n; i++) { if (i) F.shots.push({ s: 't', u, m: s.m, v, x: v.x, y: v.y, t: -i * 0.13, life: 0.01, k: s.k, k2: i }); else faLand(F, u, s.m, v, s.k); }
+      if (s.m.ou && u.hp > 0) faBackOff(F, u);
+      continue;
+    }
+    if (s.hit) {
+      const R = (s.t / s.life) * s.R;
+      for (const v of foes) {
+        if (s.hit.has(v) || (s.one && s.one !== v)) continue;
+        let in_;
+        if (s.s === 'c') { const dx = v.x - s.x, dy = v.y - s.y, f = dx * Math.cos(s.a) + dy * Math.sin(s.a), q = Math.abs(-dx * Math.sin(s.a) + dy * Math.cos(s.a)); in_ = f > -6 && f < R && q < 38 + v.r; } else in_ = Math.hypot(v.x - s.x, (v.y - s.y) * 1.3) < R + v.r;
+        if (in_) { s.hit.add(v); faLand(F, s.u, s.m, v, s.one ? 1 : 0.8, { from: s, k2: s.hit.size - 1 }); }
+      }
+      if (F.rocks && s.s === 'q') for (const r of F.rocks) if (!(r.fall > 0) && Math.hypot(r.x - s.x, r.y - s.y) < R && !s.hit.has(r)) { s.hit.add(r); faCrack(F, r, 2); }
+    } else if (s.at != null) {
+      if (s.v && s.v.hp > 0 && !s.R && s.s !== 'y' && s.s !== 'a') { s.x1 = s.v.x; s.y1 = s.v.y; }
+      if (was < s.at && s.t >= s.at) {
+        if (s.rock) faCrack(F, s.rock, 1);
+        else if (s.R) { let n = 0; for (const v of foes) if ((!s.one || s.one === v) && Math.hypot(v.x - s.x, (v.y - s.y) * 1.3) < s.R + v.r * 0.6) { faLand(F, s.u, s.m, v, n++ ? 0.75 : 1, { k2: n - 1 }); } if (!n && s.v && s.v.hp > 0) faSay(F, 'miss', s.v); }
+        else faLand(F, s.u, s.m, s.v);
+      }
+    } else {
+      const v = s.v;
+      if (v.hp <= 0 || v.where === 'bench' || v.hid) { s.end = 1; continue; }
+      const w = (v.where === 'leaving' ? [...foes, v] : foes).find((q) => !q.hid && Math.hypot(q.x - s.x, q.y - 8 - s.y) < q.r + (q === v ? 4 : 0));
+      if (w) { faLand(F, s.u, s.m, w, s.k, { from: { x: s.x, y: s.y + 8 }, k2: s.k2 }); s.end = 1; if (s.m.ou && !s.k2) faBackOff(F, s.u); continue; }
+      const r = F.rocks && F.rocks.find((q) => !(q.fall > 0) && Math.hypot(q.x - s.x, q.y - 6 - s.y) < q.r * 0.8);
+      if (r && s.t > 0.05) { faCrack(F, r, s.k > 0.6 ? 1 : 0.4); s.end = 1; continue; }
+      s.a = Math.atan2(v.y - 8 - s.y, v.x - s.x) + (s.off || 0) * Math.max(0, 1 - s.t * 2.4);
+      const slow = F.wind ? 1 + 0.35 * (s.u.side ? -F.wind : F.wind) : 1;
+      s.x += Math.cos(s.a) * s.V * slow * dt; s.y += Math.sin(s.a) * s.V * slow * dt;
+    }
+    if (s.t > s.life) s.end = 1;
+  }
+  F.shots = F.shots.filter((s) => !s.end);
+}
+
+/* ---- coming and going ---- */
+// in through a ball: it flies in from the edge, opens, and somebody is there
+function faSend2(F, u, x, y) {
+  u.where = 'ball'; u.ballT = 0.5; u.x = faClamp(x == null ? 97 + (Math.random() - 0.5) * 90 : x, 28, 167); u.y = y == null ? F.h * (u.side ? 0.33 : 0.72) : y;
+  u.vx = u.vy = 0; u.target = null; u.cast = null; u.gcd = 0.35; u.b = {}; u.vol = {}; u.hid = ''; u.dir = u.side ? 0 : 4; u.dash = 0;
+  for (const m of u.m) { m.n = 0; m.cd = Math.min(m.cd, 1); }
+  if (u.sigm) u.sigm.cd = Math.min(u.sigm.cd, 3);
+  faSay(F, 'ball', u);
+}
+// off the field, on their own feet
+function faSend(F, u) { u.where = 'leaving'; u.target = null; if (F.big && F.big.u === u) F.big = null; u.cast = null; u.hid = ''; u.vol.root = 0; faSee(F); faSay(F, 'recall', u); }
+// who comes next: whom the player named, else the healthiest; foes in the order of their trainer, the best one last
+function faNext(F, side) {
+  const l = faBench(F, side).filter((u) => u.where === 'bench' && F.t - u.back > 1.2);
+  if (side) return l[0] || null;
+  if (F.next) { const u = F.next; if (u.hp <= 0 || u.where === 'field' || u.where === 'ball') F.next = null; else return u.where === 'bench' ? u : null; }
+  return l.filter((u) => !u.rest).sort((a, b) => b.hp / b.max - a.hp / a.max)[0] || (faOn(F, 0).length ? null : l[0] || null);
+}
+function faFill(F) {
+  for (const side of [0, 1]) {
+    // whoever is on the way out can turn round when nobody else is left
+    const n = faTaken(F, side);
+    if (!n && !faBench(F, side).length) continue;
+    if (!n) { const w = F.units.find((u) => u.side === side && u.hp > 0 && u.where === 'leaving'); if (w && !faNext(F, side)) { w.where = 'field'; faSee(F); continue; } }
+    if (n >= F.max[side] || F.t < F.fillAt[side]) continue;
+    const u = faNext(F, side);
+    if (!u) continue;
+    u.rest = 0;
+    if (!side && F.next === u) F.next = null;
+    const gap = u.back > 0 && F.t - u.back < 3 ? u.x : null;
+    faSend2(F, u, gap);
+    F.fillAt[side] = F.t + 0.35;
+  }
+}
+// the only one left does not give up
+function faLast(F) {
+  for (const side of [0, 1]) {
+    if (F.lone[side]) continue;
+    const all = F.units.filter((u) => u.side === side), l = all.filter((u) => u.hp > 0);
+    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] < 5) { F.lone[side] = l[0]; faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
+  }
+}
+// a trainer who thinks calls back who is in trouble, now and then
+function faCoach(F) {
+  if (!F.smart || F.t < (F.coachAt || 5)) return;
+  F.coachAt = F.t + 1.5;
+  if (!F.units.some((u) => u.side && u.hp > 0 && u.where === 'bench')) return;
+  const u = faOn(F, 1).filter((w) => w.hp < w.max * 0.45 && w.hp > w.max * 0.08 && !w.cast && F.t - w.inAt > 5 && w.target && faShy(F, w, w.target)).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+  if (u && Math.random() < 0.6) { F.coachAt = F.t + 9; faSend(F, u); F.fillAt[1] = F.t + 0.4; }
+}
+
+/* ---- one step ---- */
+const FA_DUR = ['conf', 'root', 'grip', 'taunt', 'shield', 'charm', 'aim', 'rise', 'ring', 'help', 'volt', 'bond', 'yawn', 'perish', 'curse', 'seed', 'wish', 'heal', 'down'];
+function faStep(F, dt) {
+  if (F.over) { F.t += dt; faShots(F, dt); return; }
+  F.t += dt;
+  F.later = (F.later || []).filter((x) => { x[0] -= dt; if (x[0] <= 0) x[1](); return x[0] > 0; });
+  if (F.sky && (F.skyT -= dt) <= 0) { F.sky = ''; faSay(F, 'sky', null, ''); }
+  if (F.turf && (F.turfT -= dt) <= 0) { F.turf = ''; faSay(F, 'turf', null, ''); }
+  if (F.trick > 0) F.trick = Math.max(0, F.trick - dt);
+  if (F.grav > 0) F.grav = Math.max(0, F.grav - dt);
+  for (const s of F.sc) for (const k of ['reflect', 'lightscreen', 'auroraveil', 'tailwind', 'safeguard', 'mist', 'luckychant']) if (s[k] && (s[k] -= dt) <= 0) delete s[k];
+  if (F.big && F.t > F.big.end) F.big = null;
+  const H = FA_HALL[F.hall];
+  if (H && H.step) H.step(F, dt);
+  faCoach(F); faFill(F); faSee(F); faLast(F);
+  for (const u of F.units) { if (u.hp > 0 && u.where !== 'bench') faLive(F, u, dt, H); else if (u.where === 'gone') u.flash = 0; }
+  faShots(F, dt);
+  const left = [0, 1].map((s) => F.units.some((u) => u.side === s && u.hp > 0));
+  if (!left[1] || !left[0]) { F.over = left[0] ? 'won' : left[1] ? 'lost' : 'won'; F.big = null; faSay(F, 'over', null, F.over); }
+}
+function faQuick(F, u, H) {
+  if (u.qAt > F.t - 0.25) return u.q;
+  u.qAt = F.t;
+  let k = faStat(F, u, 'spe') / F.mid;
+  if (F.trick || F.turned) k = Math.pow(1 / Math.max(0.05, k), 1.5); else if (H && H.wild) k = Math.pow(k, 1.4);
+  u.q = faClamp(Math.sqrt(k), 0.62, 1.55);
+  if (H && H.quick) u.q *= H.quick(F, u);
+  if (F.lone[u.side] === u) u.q *= 1.06;
+  return u.q;
+}
+function faLive(F, u, dt, H) {
+  const q = faQuick(F, u, H);
+  u.flash = Math.max(0, u.flash - dt); u.stun = Math.max(0, u.stun - dt); u.gcd -= dt; u.think -= dt;
+  for (const m of u.m) if (m.cd > 0) m.cd -= dt;
+  if (u.sigm && u.sigm.cd > 0) u.sigm.cd -= dt;
+  if (u.last && u.last.cd > 0) u.last.cd -= dt;
+  if (u.where === 'ball') { u.ballT -= dt; if (u.ballT > 0) return; u.where = 'field'; u.inAt = F.t; u.used = 1; F.used.add(u.id); faSee(F); faSay(F, 'in', u); faHello(F, u); if (u.hp <= 0) return; }
+  // after a while everybody is at the end of their strength
+  if (F.t > 100 && (u.tired = (u.tired || 0) + dt) > 1) { u.tired = 0; faHurt(F, u, u.max * 0.015 * (1 + (F.t - 100) / 20), null, { q: 1 }); if (u.hp <= 0) return; }
+  for (const k of FA_DUR) if (u.vol[k] > 0) {
+    u.vol[k] -= dt;
+    if (u.vol[k] > 0) continue;
+    u.vol[k] = 0;
+    if (k === 'yawn') faAil(F, u, 'slp', null);
+    if (k === 'perish') faHurt(F, u, u.max * 0.3, null, {});
+    if (k === 'wish') faHeal(F, u, u.max * 0.3);
+    if (k === 'shield') u.spiky = '';
+  }
+  // illness, and everything else that comes with time
+  if (u.st) {
+    u.stT -= dt; u.tick += dt;
+    if ((u.st === 'brn' || u.st === 'psn') && u.tick > 1.4) { u.tick = 0; if (u.st === 'psn' && u.ab === 'poisonheal') faHeal(F, u, u.max / 20, 2); else if (u.ab !== 'magicguard') faHurt(F, u, Math.max(1, u.max / (u.bad ? 19 : 25)), null, { st: u.st, q: 1 }); }
+    if (u.stT <= 0) { u.st = ''; u.bad = 0; }
+    if (u.hp <= 0) return;
+  }
+  if (u.vol.seed || u.vol.curse || u.vol.grip || u.vol.ring) { u.pin = (u.pin || 0) + dt; if (u.pin > 1.4) { u.pin = 0; if (u.vol.seed && u.ab !== 'magicguard') { const d = faHurt(F, u, u.max / 26, null, { m: { t: 12 }, q: 1 }); if (u.sower && u.sower.hp > 0) faHeal(F, u.sower, d, 3); } if (u.vol.curse) faHurt(F, u, u.max / 16, null, { m: { t: 8 }, q: 1 }); if (u.vol.grip) faHurt(F, u, u.max / 26, null, { q: 1 }); if (u.vol.ring) faHeal(F, u, u.max / 26, 2); if (u.hp <= 0) return; } }
+  if (u.where === 'field' && (u.turn -= dt) <= 0) { u.turn = 3; faTurn(F, u); if (u.hp <= 0) return; }
+
+  let ax = 0, ay = 0, V = 34 * q * (u.st === 'par' ? 0.7 : 1);
+  const asleep = u.st === 'slp' || u.st === 'frz';
+  if (u.where === 'leaving') {
+    const gy = u.side ? F.h * 0.12 : F.h + 16, d = Math.abs(gy - u.y);
+    ay = Math.sign(gy - u.y); V = Math.max(34, V) * (u.ab === 'runaway' ? 2.6 : 1.9) * (asleep ? 0.45 : 1);
+    if (d < 9) { u.where = 'bench'; u.back = F.t; u.cast = null; if (u.st !== 'slp') u.st = u.st; faDepart(F, u); u.b = {}; u.vol = {}; faSay(F, 'out', u); return; }
+  } else if (u.cast) faCast(F, u, dt);
+  else if (!asleep && !u.stun) {
+    if (u.think <= 0 || !u.target || u.target.hp <= 0 || u.target.where !== 'field') { u.think = 0.35; u.target = faChoose(F, u); }
+    const v = u.target;
+    if (u.vol.conf > 0) { const a = Math.sin(F.t * 2.1 + u.n * 3) * 3.14; ax += Math.cos(a) * 1.2; ay += Math.sin(a) * 1.2; }
+    if (v) {
+      const m = faPick(F, u, v), shy = faShy(F, u, v), d = faDist(u, v), melee = m && (m.s === 't' || (m.s === 'd')), reach = m ? m.reach + (melee ? u.r + v.r : 0) : 60;
+      if (m && m.cd <= 0 && u.gcd <= 0 && (d < reach || m.s === 'o' || m.s === 'i')) faStart(F, u, m, v, q);
+      else {
+        const far = m && m.s !== 't' && m.c !== 1, want = far ? reach * (shy ? 0.94 : m.s === 'd' ? 0.8 : 0.72) : reach * 0.8, dx = (v.x - u.x) / (d || 1), dy = (v.y - u.y) / (d || 1);
+        if (d > want) { ax += dx; ay += dy; } else if (far && m.s !== 'd' && d < want * (shy ? 0.9 : 0.55)) { ax -= dx * 0.7; ay -= dy * 0.7; } else { const w = u.i % 2 ? 1 : -1; ax += -dy * 0.35 * w; ay += dx * 0.35 * w; }
+        if (F.rocks && far && faBlock(F, u, v)) { const w = u.i % 2 ? 1 : -1; ax += -dy * 0.9 * w; ay += dx * 0.9 * w; }
+      }
+      // behind a friend who does better against it
+      if (shy) { let w = null, wd = 1e9; for (const x of faOn(F, u.side)) if (x !== u && !faShy(F, x, v)) { const D = faDist(u, x); if (D < wd) { wd = D; w = x; } } if (w) { const L = faDist(w, v) || 1, gx = w.x + ((w.x - v.x) / L) * 25, gy = w.y + ((w.y - v.y) / L) * 25, G = Math.hypot(gx - u.x, gy - u.y); if (G > 6) { ax += ((gx - u.x) / G) * 1.25; ay += ((gy - u.y) / G) * 1.25; } } }
+      // away from those who are bad for me
+      for (const w of faOn(F, 1 - u.side)) { const D = faDist(u, w), far = w === v ? 96 : 74; if (D > far) continue; const bad = (faBest(F, w, u) / u.max) * (0.5 / F.dm); if (bad < 0.34 || (w === v && (faBest(F, u, w) / w.max) * (0.5 / F.dm) > bad * 0.8)) continue; const k = (1 - D / far) * 1.5 * Math.min(1.3, bad * 2); ax -= ((w.x - u.x) / (D || 1)) * k; ay -= ((w.y - u.y) / (D || 1)) * k; }
+    }
+    if (H && H.steer) { const s = H.steer(F, u); if (s) { ax += s[0]; ay += s[1]; } }
+  }
+  if (u.where === 'field') { const m = 26, top = F.h * FA_TOP; ax += Math.max(0, (14 + m - u.x) / m) - Math.max(0, (u.x - 181 + m) / m); ay += ((F.h * 0.54 - u.y) / F.h) * 0.7 + Math.max(0, (top + m - u.y) / m) - Math.max(0, (u.y - F.h * FA_LOW + m) / m); }
+  // room for everybody
+  for (const w of F.units) if (w !== u && w.hp > 0 && (w.where === 'field' || w.where === 'leaving') && !u.dash) { const D = Math.hypot(u.x - w.x, (u.y - w.y) * 1.3), R = u.r + w.r + 7; if (D < R) { const k = ((R - D) / R) * 2.2; ax += ((u.x - w.x) / (D || 1)) * k; ay += ((u.y - w.y) / (D || 1)) * k; } }
+  if (F.rocks) for (const r of F.rocks) if (!(r.fall > 0)) { const D = Math.hypot(u.x - r.x, u.y - r.y), R = u.r * 0.6 + r.r; if (D < R) { const k = R - D + 0.1; u.x += ((u.x - r.x) / (D || 1)) * k; u.y += ((u.y - r.y) / (D || 1)) * k; } }
+  const L = Math.hypot(ax, ay), going = L > 0.2 && !u.cast && !(asleep && u.where === 'field') && !(u.vol.root > 0 && u.where === 'field') && !u.stun;
+  if (u.vol.root > 0) V *= 0.1;
+  const tx = going ? (ax / Math.max(1, L)) * V : 0, ty = going ? (ay / Math.max(1, L)) * V : 0, grip = Math.min(1, dt * (H && H.grip ? H.grip(F, u) : 7));
+  u.vx += (tx - u.vx) * grip; u.vy += (ty - u.vy) * grip; u.x += u.vx * dt; u.y += u.vy * dt;
+  u.moving = going && Math.hypot(u.vx, u.vy) > 7; u.walk += dt * (u.moving ? Math.hypot(u.vx, u.vy) / 32 : 1);
+  if (u.moving && !u.cast) faFace(u, tx, ty, dt);
+  if (u.where === 'field') {
+    const x = faClamp(u.x, 14, 181), y = faClamp(u.y, F.h * FA_TOP, F.h * FA_LOW);
+    if ((x !== u.x || y !== u.y) && H && H.wall) H.wall(F, u);
+    if (x !== u.x) u.vx *= -0.35;
+    if (y !== u.y) u.vy *= -0.35;
+    u.x = x; u.y = y;
+  }
+}
+// a move begins: small ones are quick, the signature takes its time while everybody watches
+function faStart(F, u, m, v, q) {
+  const long = m.ch && !(m.id === 76 && F.sky === 'sun') && u.it !== 'powerherb' ? 1 : 0, wind = m.sig ? 0.62 : long ? 0.95 : 0, lazy = u.ab === 'truant' ? 2.1 : 1;
+  u.cast = { m, v, t: 0, hit: 0.27 + wind, len: 0.52 + wind + (m.re ? 1.1 : 0), sig: m.sig, wind };
+  m.cd = (m.wait * (m.sig ? 1.5 : 1) * (m.c === 1 && u.ab === 'prankster' ? 0.6 : 1) * (u.vol.choice === m.id ? 0.55 : 1) + (m.sig ? 3 : 0)) / q * (faOn(F, 1 - u.side).some((w) => w.ab === 'pressure') ? 1.12 : 1);
+  u.gcd = ((1.15 + Math.random() * 0.35) / q) * (u.st === 'par' ? 1.4 : 1) * lazy + (m.sig ? 0.5 : 0);
+  if (/^choice/.test(faItem(F, u)) && m.c !== 1) u.vol.choice = m.id;
+  if (u.it === 'quickclaw' && Math.random() < 0.2) u.gcd *= 0.3;
+  faFace(u, v.x - u.x, v.y - u.y);
+  if (m.sig) { F.big = { u, m, v, at: F.t, hit: F.t + u.cast.hit, end: F.t + u.cast.hit + 0.75 }; F.bigAt = F.t + 3.4; F.bigOf[u.side] = F.t + 5.4; F.bigOf[1 - u.side] = Math.min(F.bigOf[1 - u.side], F.t + 3.4); faSay(F, 'big', u, m); }
+  if (m.va) { u.hid = ''; }
+  if (['protean', 'libero'].includes(u.ab) && m.c !== 1 && m.t) u.t = [m.t];
+  if (u.it === 'throatspray' && faIs(m, 's') && m.c !== 1) { faEat(F, u); faBoost(F, u, { spa: 1 }, u); }
+  if (!m.sig) faSay(F, 'move', u, m);
+}
+function faCast(F, u, dt) {
+  const c = u.cast;
+  c.t += dt;
+  // out of sight until it strikes
+  if (c.m.va && !c.done) { if (c.t > 0.18) u.hid = c.m.va; if (c.t > c.hit - 0.12 && c.v.hp > 0 && c.v.where === 'field') { u.hid = ''; const a = Math.atan2(u.y - c.v.y, u.x - c.v.x), r = u.r + c.v.r + 6; u.x = faClamp(c.v.x + Math.cos(a) * r, 14, 181); u.y = faClamp(c.v.y + Math.sin(a) * r, F.h * FA_TOP, F.h * FA_LOW); } }
+  if (c.m.x === 'focus' && !c.done && F.t - u.hitAt < 0.05 && c.t > 0.1) { u.cast = null; if (F.big && F.big.u === u) F.big = null; faSay(F, 'miss', u); return; }
+  if (!c.done && c.t >= c.hit) {
+    c.done = 1; u.hid = '';
+    if (!c.v || c.v.hp <= 0 || c.v.where === 'bench' || c.v.hid) c.v = faNear(F, u) || c.v;
+    // confused or in love, things go wrong
+    if (u.vol.conf > 0 && Math.random() < 0.3) { faHurt(F, u, u.max * 0.07, null, {}); faSay(F, 'oops', u); } else if (u.vol.charm > 0 && Math.random() < 0.45) faSay(F, 'charm', u);
+    else {
+      if (c.v) faFace(u, c.v.x - u.x, c.v.y - u.y);
+      faGo(F, u, c.m, c.v);
+      if (c.m.u && c.m.c !== 1 && Math.random() * 100 < c.m.u[1] * (u.ab === 'serenegrace' ? 2 : 1) && u.ab !== 'sheerforce') faBoost(F, u, c.m.u[0], u);
+      if (c.m.x === 'roll') { /* its own count grows in faGo */ } else if (c.m.p > 1) for (const m of u.m) if (m.x === 'roll') m.n = 0;
+    }
+    if (c.sig) faSay(F, 'bigrel', u, c.m);
+  }
+  if (u.cast && c.t >= c.len) u.cast = null;
+}
+// eight directions, as in the pictures: 0 down, then against the clock
+function faFace(u, x, y, dt) { if (!x && !y) return; const d = (Math.round((Math.atan2(x, y) / Math.PI) * 4) + 8) % 8; if (dt == null) { u.dir = d; u.trn = 0; } else if (d !== u.dir) { u.trn = (u.trn || 0) + dt; if (u.trn > 0.09) { u.dir = d; u.trn = 0; } } else u.trn = 0; }
+
+/* ---- what the player does ---- */
+// somebody of yours on the field runs off, and whoever is healthiest comes instead; alone they rest until you call them
+function faRecall(F, u) {
+  if (u.side || u.where !== 'field' || F.over) return false;
+  const wait = faBench(F, 0).some((w) => w.where === 'bench');
+  if (!wait && faOn(F, 0).length < 2) return false;
+  u.rest = 1;
+  faSend(F, u);
+  F.fillAt[0] = Math.max(F.fillAt[0], F.t + 0.45);
+  return true;
+}
+// somebody waiting comes in, for whoever is worst off when there is no room
+function faCall(F, u) {
+  if (u.side || u.hp <= 0 || F.over || (u.where !== 'bench' && u.where !== 'leaving')) return false;
+  if (u.where === 'leaving') { if (faTaken(F, 0) < F.max[0]) { u.where = 'field'; u.rest = 0; faSee(F); return true; } return false; }
+  if (F.t - u.back < 1.2) return false;
+  F.next = u; u.rest = 0;
+  if (faTaken(F, 0) >= F.max[0]) { const w = faOn(F, 0).filter((x) => !(F.big && F.big.u === x)).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (!w) { F.next = null; return false; } w.rest = 0; faSend(F, w); }
+  F.fillAt[0] = Math.min(F.fillAt[0], F.t + 0.05);
+  return true;
+}
+const faHurtable = (F, k, u) => F.bag[k] > 0 && !u.side && u.hp > 0 && u.hp < u.max && u.where !== 'gone';
+function faUse(F, k, u) {
+  if (!faHurtable(F, k, u) || F.over) return false;
+  F.bag[k]--;
+  F.eaten.push(k);
+  const n = F.heals[k] * (F.half || 1) * (u.stomach || 1), was = u.hp;
+  u.hp = Math.min(u.max, u.hp + n);
+  if (k === 'max' || k === 'full') u.st = '';
+  faSay(F, 'item', u, { k, d: u.hp - was });
+  return true;
+}
+/* ---------------- Battle Frontier, the fights: the rule of each hall ----------------
+   One rule for both sides, in space and time, and something the player can do about it (the table in
+   tools/battle/frontier-fights.md). What it looks like is in ground.js and hall-live.js; they read what is kept in F here.
+   A hall may answer: init, step(F, dt), enter(F, u), ko(F, v, by), force (a factor on damage), quick (on speed), steer
+   (where somebody would rather be, as a push), soak (damage before it is taken), crit, push, grip (how well feet hold),
+   wall, lure (whom to go for). faSay(F, 'hall', who, key) says one of its sentences. */
+const FA_HALL = (() => {
+  const spot = (F, away = [], gap = 34) => { for (let k = 0; k < 24; k++) { const p = [30 + Math.random() * 135, F.h * (0.33 + Math.random() * 0.52)]; if (away.every(([x, y]) => Math.hypot(p[0] - x, p[1] - y) > gap)) return p; } return [30 + Math.random() * 135, F.h * (0.33 + Math.random() * 0.52)]; };
+  const all = (F) => [...faOn(F, 0), ...faOn(F, 1)];
+  // a push away from (or, negative, towards) a point, stronger the nearer it is
+  const flee = (u, x, y, r, k = 1) => { const dx = u.x - x, dy = u.y - y, d = Math.hypot(dx, dy) || 1; return d > r ? null : [(dx / d) * k * (1.15 - d / r), (dy / d) * k * (1.15 - d / r)]; };
+  const sum = (l) => l.reduce((a, x) => (x ? [a[0] + x[0], a[1] + x[1]] : a), [0, 0]);
+  const sting = (F, u, part, ty, more) => faHurt(F, u, u.max * part, null, { m: { t: ty }, q: 1, hall: 1, ...more });
+  return {
+    normal: {}, // types do not count: faEff
+
+    // the belt: on the floor, or on whoever took it
+    fighting: {
+      init: (F) => { F.belt = { x: 97, y: F.h * 0.54, on: null }; },
+      step: (F) => {
+        const b = F.belt;
+        if (b.on) { if (b.on.hp > 0 && b.on.where === 'field') { b.x = b.on.x; b.y = b.on.y; return; } b.on = null; }
+        if (!F.open) return;
+        for (const u of all(F)) if (Math.hypot(u.x - b.x, u.y - b.y) < u.r + 7 && !u.hid) { b.on = u; faSay(F, 'hall', u, 'belt'); break; }
+      },
+      ko: (F, v, by) => { if (F.belt.on === v) { F.belt.on = null; if (by && by.hp > 0 && by.side !== v.side && by.where === 'field') { F.belt.on = by; faSay(F, 'hall', by, 'cheer'); } } },
+      force: (F, u) => (F.belt.on === u ? (u.t.includes(2) ? 1.42 : 1.3) : 1),
+      lure: (F, u, v) => (F.belt.on === v ? 0.45 : 0),
+      steer: (F, u) => (F.belt.on || !F.open ? null : flee(u, F.belt.x, F.belt.y, 90, -1.5)),
+    },
+
+    // the wind: 1 blows up the field, with the player's side, -1 down
+    flying: {
+      init: (F) => { F.wind = 0; F.windTo = Math.random() < 0.5 ? 1 : -1; F.windAt = 8; },
+      step: (F, dt) => {
+        if (F.t > F.windAt) { F.windTo = -F.windTo; F.windAt = F.t + 7.5; faSay(F, 'hall', null, F.windTo > 0 ? 'p1' : 'p2'); }
+        F.wind += (F.windTo - F.wind) * Math.min(1, dt * 1.4);
+        for (const u of all(F)) if (!u.t.includes(3) && !u.vol.root) u.y -= F.wind * 8 * dt;
+      },
+      quick: (F, u) => 1 + 0.27 * (u.t.includes(3) ? Math.abs(F.wind) : u.side ? -F.wind : F.wind),
+    },
+
+    // pools that well up and stay
+    poison: {
+      init: (F) => { F.pools = []; F.poolAt = 1.4; },
+      step: (F, dt) => {
+        const add = (x, y, max) => { F.pools.push({ x, y, r: 2, max, n: Math.random() * 9 }); if (F.pools.length > 9) F.pools[0].dry = 1; };
+        if (F.t > F.poolAt && F.open) { F.poolAt = F.t + 4.4; const p = spot(F, F.pools.map((q) => [q.x, q.y]), 36); add(p[0], p[1], 15 + Math.random() * 7); }
+        for (const p of F.pools) p.r += (p.dry ? -9 : (p.max - p.r) * 1.5) * dt;
+        F.pools = F.pools.filter((p) => p.r > 1);
+        for (const u of all(F)) {
+          const at = !faAir(F, u) && F.pools.some((p) => Math.hypot(u.x - p.x, (u.y - p.y) * 1.45) < p.r);
+          u.slime = at ? (u.slime || 0) + dt : 0;
+          if (u.slime > 0.3 && !u.t.includes(4) && !u.st && !faHealthy(F, u, 'psn', null)) { faAil(F, u, 'psn', null); faSay(F, 'hall', u, 'step'); }
+          if (at && u.t.includes(4)) { u.bath = (u.bath || 0) + dt; if (u.bath > 1) { u.bath = 0; faHeal(F, u, u.max / 26, 2); } }
+        }
+      },
+      ko: (F, v) => { F.pools.push({ x: v.x, y: v.y, r: 3, max: 17, n: Math.random() * 9 }); },
+      steer: (F, u) => (faAir(F, u) || u.t.includes(9) ? null : u.t.includes(4) ? (u.hp < u.max * 0.7 && F.pools.length ? (() => { const p = F.pools.reduce((a, q) => (Math.hypot(q.x - u.x, q.y - u.y) < Math.hypot(a.x - u.x, a.y - u.y) ? q : a)); return flee(u, p.x, p.y, 80, -0.6); })() : null) : sum(F.pools.map((p) => flee(u, p.x, p.y, p.r + 13, 1.5)))),
+    },
+
+    // the funnel: opens where the crowd is
+    ground: {
+      init: (F) => { F.pit = null; F.pitAt = 3; },
+      step: (F, dt) => {
+        if (!F.pit) {
+          if (F.t < F.pitAt || !F.open) return;
+          const l = all(F); if (!l.length) return;
+          F.pit = { x: faClamp(l.reduce((a, u) => a + u.x, 0) / l.length + (Math.random() - 0.5) * 46, 46, 149), y: faClamp(l.reduce((a, u) => a + u.y, 0) / l.length + (Math.random() - 0.5) * 40, F.h * 0.38, F.h * 0.8), t: 0, r: 40 };
+          faSay(F, 'hall', null, 'crack');
+          return;
+        }
+        const p = F.pit; p.t += dt;
+        p.k = p.t < 1.3 ? p.t / 1.3 * 0.35 : p.t < 7 ? Math.min(1, (p.t - 1.3) * 1.6 + 0.35) : Math.max(0, 1 - (p.t - 7) / 0.9);
+        if (p.t > 7.9) { F.pit = null; F.pitAt = F.t + 1.6; return; }
+        if (p.t < 1.3) return;
+        for (const u of all(F)) {
+          if (faAir(F, u) || u.t.includes(5)) continue;
+          const dx = p.x - u.x, dy = p.y - u.y, d = Math.hypot(dx, dy * 1.3) || 1;
+          if (d > p.r) continue;
+          const k = p.k * (1.15 - d / p.r) * 24;
+          u.x += (dx / d) * k * dt; u.y += (dy / d) * k * dt;
+          if (d < 13) { u.sunk = (u.sunk || 0) + dt; if (u.sunk > 0.9) { u.sunk = 0; sting(F, u, 1 / 18, 5); if (!p.said) { p.said = 1; faSay(F, 'hall', u, 'sink'); } } }
+        }
+      },
+      quick: (F, u) => { const p = F.pit; return p && p.t > 1.3 && !faAir(F, u) && !u.t.includes(5) && Math.hypot(p.x - u.x, (p.y - u.y) * 1.3) < p.r ? 0.62 : 1; },
+      steer: (F, u) => (F.pit && F.pit.t > 0.4 && !faAir(F, u) && !u.t.includes(5) ? flee(u, F.pit.x, F.pit.y, F.pit.r + 8, 1.7) : null),
+    },
+
+    // boulders: first a shadow, then a wall
+    rock: {
+      init: (F) => { F.rocks = []; F.rockAt = 2.4; },
+      step: (F, dt) => {
+        if (F.t > F.rockAt && F.open) {
+          F.rockAt = F.t + 3.7;
+          const l = all(F), u = l[Math.floor(Math.random() * l.length)];
+          if (u) { const p = { x: faClamp(u.x + (Math.random() - 0.5) * 30, 26, 169), y: faClamp(u.y + (Math.random() - 0.5) * 24, F.h * 0.32, F.h * 0.86), r: 12, fall: 1.25, hp: 3, n: Math.floor(Math.random() * 1e6) }; F.rocks.push(p); }
+          const up = F.rocks.filter((r) => !(r.fall > 0) && !r.gone); if (up.length > 4) faCrack(F, up[0], 9);
+        }
+        for (const r of F.rocks) {
+          if (r.gone) { r.gone -= dt; continue; }
+          if (!(r.fall > 0)) continue;
+          r.fall -= dt;
+          if (r.fall > 0) continue;
+          r.fall = 0; faSay(F, 'rock', null, r);
+          for (const u of all(F)) { const d = Math.hypot(u.x - r.x, u.y - r.y); if (d > r.r + u.r * 0.7) continue; const a = Math.atan2(u.y - r.y, u.x - r.x); if (!u.t.includes(6)) sting(F, u, 1 / 7, 6, { q: 0 }); u.vx += Math.cos(a) * 60; u.vy += Math.sin(a) * 60; }
+        }
+        F.rocks = F.rocks.filter((r) => r.gone === undefined || r.gone > 0);
+      },
+      steer: (F, u) => sum(F.rocks.filter((r) => r.fall > 0 && r.fall < 0.85 && !u.t.includes(6)).map((r) => flee(u, r.x, r.y, r.r + 16, 1.6))),
+    },
+
+    // the swarm goes for whoever was hit last
+    bug: {
+      init: (F) => { F.swarm = { x: 97, y: F.h * 0.28, on: null, since: 0, bite: 0, calm: 1.5 }; },
+      step: (F, dt) => {
+        const s = F.swarm; s.since += dt; s.calm -= dt;
+        for (const e of F.ev) if (e.k === 'hurt' && e.x.by && e.x.m && !e.seen) {
+          e.seen = 1;
+          // fire sends it off for a while
+          if (e.x.ty === 10 && Math.hypot(e.u.x - s.x, e.u.y - s.y) < 34) { s.on = null; s.calm = 4; faSay(F, 'hall', null, 'scatter'); }
+          else if (s.calm <= 0 && !e.u.t.includes(7) && e.u.hp > 0 && (!s.on || s.since > 3) && e.u !== s.on) { s.on = e.u; s.since = 0; }
+        }
+        const v = s.on;
+        if (v && (v.hp <= 0 || v.where !== 'field')) { s.on = null; const l = all(F).filter((u) => !u.t.includes(7)); if (s.calm <= 0 && l.length) { s.on = l.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0]; s.since = 0; } }
+        const gx = s.on ? s.on.x : 97 + Math.cos(F.t * 0.8) * 60, gy = s.on ? s.on.y - 8 : F.h * 0.3 + Math.sin(F.t * 1.1) * 14, d = Math.hypot(gx - s.x, gy - s.y) || 1, V = s.calm > 0 ? 60 : 38;
+        s.x += ((gx - s.x) / d) * Math.min(d, V * dt); s.y += ((gy - s.y) / d) * Math.min(d, V * dt);
+        s.bite += dt;
+        if (s.bite > 0.55 && s.calm <= 0) { s.bite = 0; let hit = 0; for (const u of all(F)) if (!u.t.includes(7) && Math.hypot(u.x - s.x, u.y - 8 - s.y) < 15) { sting(F, u, 1 / 30, 7); hit = 1; if (u === s.on && !u.stung) { u.stung = 1; faSay(F, 'hall', u, 'swarm'); } } if (hit) faSay(F, 'bite', null, s); }
+      },
+      steer: (F, u) => (F.swarm.on === u ? flee(u, F.swarm.x, F.swarm.y, 40, 0.8) : !u.t.includes(7) && F.swarm.calm <= 0 ? flee(u, F.swarm.x, F.swarm.y, 24, 0.7) : null),
+    },
+
+    // the fallen haunt whoever brought them down
+    ghost: {
+      init: (F) => { F.haunt = []; },
+      ko: (F, v, by) => { if (by && by.side !== v.side && by.hp > 0 && !by.t.includes(8) && by.where === 'field') { F.haunt.push({ v, on: by, x: v.x, y: v.y, t: 9.5, tick: 0, dir: 0 }); faSay(F, 'hall', v, 'grudge'); } },
+      step: (F, dt) => {
+        for (const g of F.haunt) {
+          g.t -= dt; g.tick += dt;
+          const u = g.on;
+          if (u.hp <= 0 || u.where !== 'field') { g.t = Math.min(g.t, 0.8); continue; }
+          const dx = u.x - g.x, dy = u.y - 5 - g.y, d = Math.hypot(dx, dy) || 1; g.dir = (Math.round((Math.atan2(dx, dy) / Math.PI) * 4) + 8) % 8;
+          if (d > 15) { const q = Math.min(1, ((46 * dt) / d)); g.x += dx * q; g.y += dy * q; }
+          if (d < 26 && g.tick > 1 && g.t > 0.8) { g.tick = 0; sting(F, u, 1 / 27, 8); }
+        }
+        F.haunt = F.haunt.filter((g) => g.t > 0);
+      },
+      quick: (F, u) => (F.haunt.some((g) => g.on === u) ? 0.86 : 1),
+    },
+
+    // everybody wears armour when they come in; the bench rivets a new one
+    steel: {
+      enter: (F, u) => { if (u.arm > 0 || (u.armed && F.t - u.back > 90) || (u.armed && (u.rested || 0) < 4)) return; u.armed = 1; u.arm = u.armMax = u.max * (u.t.includes(9) ? 0.32 : 0.22); faSay(F, 'hall', u, 'plate'); },
+      step: (F, dt) => { for (const u of F.units) u.rested = u.where === 'bench' ? (u.rested || 0) + dt : u.where === 'ball' ? u.rested : 0; },
+      soak: (F, v, d, info) => { if (!(v.arm > 0) || !info.m || info.q) return d; const n = Math.min(v.arm, d); v.arm -= n; faSay(F, 'plate', v, v.arm > 0 ? 0 : 1); if (v.arm <= 0) v.arm = 0; return d - n; },
+    },
+
+    // walls of fire: a crack glows, then it burns and cuts the field in two
+    fire: {
+      init: (F) => { F.wall = null; F.wallAt = 2.6; F.wallN = 0; },
+      step: (F, dt) => {
+        if (!F.wall) {
+          if (F.t < F.wallAt || !F.open) return;
+          const n = F.wallN++, how = n % 4, y = F.h * (0.5 + Math.random() * 0.08);
+          F.wall = { x: how === 1 ? 97 : 97 + (Math.random() - 0.5) * 36, y: how === 1 ? F.h * 0.54 : y, a: [1.57, 0, 0.72, -0.72][how] + (Math.random() - 0.5) * 0.12, t: 0 };
+          faSay(F, 'hall', null, n ? '' : 'glow');
+          return;
+        }
+        const w = F.wall; w.t += dt; w.on = w.t > 1.5 && w.t < 6;
+        if (w.t > 6.5) { F.wall = null; F.wallAt = F.t + 2.3; return; }
+        if (!w.on) return;
+        for (const u of all(F)) {
+          const s = -(u.x - w.x) * Math.sin(w.a) + (u.y - w.y) * Math.cos(w.a);
+          u.scorch = Math.max(0, (u.scorch || 0) - dt);
+          if (Math.abs(s) > 7 + u.r * 0.25 || u.t.includes(10) || u.scorch > 0) continue;
+          u.scorch = 0.55; sting(F, u, 1 / 13, 10, { q: 0 });
+          const k = Math.sign(s) || 1; u.vx += -Math.sin(w.a) * k * 46; u.vy += Math.cos(w.a) * k * 46;
+          if (Math.random() < 0.4 && !u.st) { faAil(F, u, 'brn', null); if (!F.hot) { F.hot = 1; faSay(F, 'hall', u, 'hot'); } }
+        }
+      },
+      steer: (F, u) => { const w = F.wall; if (!w || u.t.includes(10) || w.t < 0.3) return null; const s = -(u.x - w.x) * Math.sin(w.a) + (u.y - w.y) * Math.cos(w.a), r = 24; if (Math.abs(s) > r) return null; const k = (Math.sign(s) || 1) * (1.2 - Math.abs(s) / r) * 2.6; return [-Math.sin(w.a) * k, Math.cos(w.a) * k]; },
+    },
+
+    // the tide, in five steps, with two islands
+    water: {
+      init: (F) => { F.level = 0; F.pads = [[48, F.h * 0.42, 25], [147, F.h * 0.6, 25]]; F.drip = 0; F.stage = 0; },
+      step: (F, dt) => {
+        const n = Math.floor(F.t / 5) % 8, to = n > 5 ? 0 : n;
+        if (to !== F.stage) { F.stage = to; faSay(F, 'hall', null, to); }
+        F.level += (to - F.level) * Math.min(1, dt * 1.6); if (F.level < 0.03) F.level = 0;
+        F.drip += dt;
+        if (F.drip > 1) { F.drip = 0; if (F.level > 3.4) for (const u of all(F)) if (faWet(F, u)) sting(F, u, F.level > 4.4 ? 1 / 17 : 1 / 28, 11); }
+      },
+      force: (F, u, m, v, ty) => (F.level > 1 ? (ty === 11 ? 1.2 : ty === 10 ? 0.75 : 1) : 1),
+      quick: (F, u) => (F.level > 1 ? (u.t.includes(11) ? 1.22 : faWet(F, u) ? 0.66 : 1) : 1),
+      steer: (F, u) => { if (F.level < 3 || !faWet(F, u)) return null; const p = F.pads.slice().sort((a, b) => Math.hypot(u.x - a[0], u.y - a[1]) - Math.hypot(u.x - b[0], u.y - b[1]))[0], d = Math.hypot(p[0] - u.x, p[1] - u.y) || 1; return [((p[0] - u.x) / d) * 1.3, ((p[1] - u.y) / d) * 1.3]; },
+    },
+
+    // flowers: whoever gets there first
+    grass: {
+      init: (F) => { F.flowers = []; F.flowerAt = 1; },
+      step: (F, dt) => {
+        if (F.t > F.flowerAt && F.open && F.t < 40) { F.flowerAt = F.t + 3.6; if (F.flowers.length < 4) { const p = spot(F, F.flowers.map((q) => [q.x, q.y]), 40); F.flowers.push({ x: p[0], y: p[1], t: 0, n: Math.floor(Math.random() * 1e6) }); } }
+        if (F.t > 40 && !F.dry) { F.dry = 1; faSay(F, 'hall', null, 'wither'); }
+        for (const f of F.flowers) {
+          f.t += dt * (F.dry ? -1.4 : 1);
+          if (f.t < 1.6 || F.dry) continue;
+          const u = all(F).find((q) => q.hp < q.max && Math.hypot(q.x - f.x, q.y - f.y) < q.r + 5);
+          if (u) { f.t = -9; faHeal(F, u, u.max * (u.t.includes(12) ? 0.2 : 0.14)); u.st = ''; faSay(F, 'pick', u, f); }
+        }
+        F.flowers = F.flowers.filter((f) => f.t > 0);
+      },
+      steer: (F, u) => { if (u.hp > u.max * 0.86) return null; let best = null, d = 105; for (const f of F.flowers) { const q = Math.hypot(f.x - u.x, f.y - u.y); if (f.t > 1 && q < d) { d = q; best = f; } } return best ? [((best.x - u.x) / (d || 1)) * (0.7 + (1 - u.hp / u.max) * 1.2), ((best.y - u.y) / (d || 1)) * (0.7 + (1 - u.hp / u.max) * 1.2)] : null; },
+    },
+
+    // hot potato
+    electric: {
+      init: (F) => { F.spark = { on: null, t: 0, x: 97, y: F.h * 0.5, wait: 2.6 }; },
+      step: (F, dt) => {
+        const s = F.spark, near = () => all(F).filter((u) => !u.hid).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
+        if (!F.open) return;
+        if (!s.on) { s.wait -= dt; if (s.wait > 0) return; const u = near(); if (u) { s.on = u; s.t = 6; s.keep = 0.5; faSay(F, 'hall', u, 'spark'); } return; }
+        // it does not like to be left alone
+        if (s.on.hp <= 0 || s.on.where !== 'field') { const u = near(); if (u) { s.on = u; s.t = Math.max(s.t, 1.6); s.keep = 0.5; faSay(F, 'jump', u); } else { s.on = null; s.wait = 1; } return; }
+        const u = s.on; s.x = u.x; s.y = u.y; s.t -= dt; s.keep -= dt;
+        if (s.keep <= 0) { const v = faOn(F, 1 - u.side).find((w) => !w.hid && faDist(u, w) < u.r + w.r + 9); if (v) { s.on = v; s.t = Math.max(s.t, 1.5); s.keep = 0.7; faSay(F, 'jump', v); return; } }
+        if (s.t > 0) return;
+        faSay(F, 'zap', u); s.on = null; s.wait = 3.2; s.x = 97; s.y = F.h * 0.5;
+        const home = u.t.includes(13);
+        for (const w of all(F)) { const d = w === u ? 0 : faDist(u, w); if (d > 30 || w.t.includes(13) || (home && w.side === u.side)) continue; sting(F, w, w === u ? 1 / 4.6 : 1 / 9, 13, { q: 0 }); if (w === u) faAil(F, w, 'par', null); }
+      },
+      quick: (F, u) => (F.spark.on === u ? (u.t.includes(13) ? 1.35 : 1.12) : 1),
+      steer: (F, u) => {
+        const s = F.spark.on; if (!s) return null;
+        if (s === u) { if (u.t.includes(13)) return null; const v = faNear(F, u); if (!v) return null; const d = faDist(u, v) || 1, k = F.spark.t < 3.5 ? 2.2 : 1.2; return [((v.x - u.x) / d) * k, ((v.y - u.y) / d) * k]; }
+        return s.side !== u.side && !u.t.includes(13) ? flee(u, s.x, s.y, 46, 1.3) : null;
+      },
+    },
+
+    // the clock runs backwards for a while: slow is fast
+    psychic: {
+      wild: 1,
+      init: (F) => { F.turned = 0; F.turnAt = 5; },
+      step: (F) => { if (F.t > F.turnAt) { F.turned = F.turned ? 0 : 1; F.turnAt = F.t + 8.5; for (const u of F.units) u.qAt = -9; faSay(F, 'hall', null, F.turned ? 'back' : 'on'); } },
+    },
+
+    // slippery
+    ice: {
+      grip: (F, u) => (u.t.includes(15) || faAir(F, u) ? 7 : 1.15),
+      push: 1.6,
+      wall: (F, u) => { const v = Math.hypot(u.vx, u.vy); if (v < 52 || u.t.includes(15) || F.t - (u.bump || -9) < 0.6) return; u.bump = F.t; sting(F, u, faClamp(v / 1500, 0.03, 0.08), 15, { q: 0 }); u.stun = Math.max(u.stun, 0.35); faSay(F, 'hall', u, 'crash'); },
+    },
+
+    // it wakes up, eye by eye
+    dragon: {
+      init: (F) => { F.eyes = 0; },
+      step: (F) => { const n = Math.min(6, Math.floor(F.t / 6.5)); if (n > F.eyes) { F.eyes = n; faSay(F, 'hall', null, n); } },
+      force: (F) => 1 + 0.12 * F.eyes,
+    },
+
+    // whoever does not see it coming is hit hard
+    dark: {
+      crit: (F, u, v) => { if (v.t.includes(17)) return false; const a = (v.dir * Math.PI) / 4, d = faDist(u, v) || 1; return (Math.sin(a) * (u.x - v.x) + Math.cos(a) * (u.y - v.y)) / d < -0.25; },
+      lure: (F, u, v) => (v.target && v.target !== u ? 0.25 : 0),
+    },
+
+    // three stars, each for whoever needs it most on the side that is behind
+    fairy: {
+      init: (F) => { F.stars = 3; F.starAt = 4; F.star = null; },
+      step: (F, dt) => {
+        if (F.star) { F.star.t -= dt; const u = F.star.on; if (F.star.t <= 0) { F.star = null; if (u.hp > 0 && u.where === 'field') { faHeal(F, u, u.max * 0.36); u.st = ''; faBoost(F, u, { atk: 1, spa: 1 }, u); faSay(F, 'hall', u, 'wish'); } } return; }
+        if (!F.stars || F.t < F.starAt) return;
+        F.starAt = F.t + 0.5;
+        const k = [0, 1].map((s) => { const l = F.units.filter((u) => u.side === s); return l.reduce((a, u) => a + u.hp / u.max, 0) / l.length; }), low = k[0] < k[1] ? 0 : 1;
+        if (Math.abs(k[0] - k[1]) < 0.16) return;
+        const u = faFriend(F, faOn(F, low)[0] || {}, (q) => -q.hp / q.max, 1);
+        if (!faOn(F, low).length || !u || u.hp > u.max * 0.5) return;
+        F.stars--; F.starAt = F.t + 6; F.star = { on: u, t: 0.75 };
+      },
+    },
+  };
+})();
+// standing in the water without wanting to
+const faWet = (F, u) => F.level > 0 && !faAir(F, u) && !u.t.includes(11) && !F.pads.some(([x, y, r]) => Math.hypot(u.x - x, (u.y - y) * 1.5) < r);
+function faCrack(F, r, n) { if (r.gone !== undefined) return; r.hp -= n; if (r.hp <= 0) { r.gone = 0.5; r.fall = 1e9; faSay(F, 'crumble', null, r); } else faSay(F, 'chip', null, r); }
+/* ---------------- Battle Frontier, the fights: who fights whom ----------------
+   Turns the run (your team, whoever is in the room) into the two sides of a fight, and the end of a fight back into the
+   run (faDone, faRan). */
+let FA_WALK = null, FA_WALKP = null; // data/walk.json: the walking sprites, see tools/walk/build_walk.py
+const faNeedWalk = () => FA_WALKP || (FA_WALKP = getJSON(vq('data/walk.json')).then((d) => { FA_WALK = d; }, (e) => { FA_WALKP = null; throw e; }));
+const faNeed = () => Promise.all([faNeedMoves(), faNeedWalk()]);
+// which sheet shows a Pokémon: its own, or for a form without one that of its first form; 0: only the small icon of the map
+const faSheet = (pid) => (FA_WALK.mon[pid] ? pid : pid > 10000 && MON.has(pid) && FA_WALK.mon[SP[MON.get(pid).sid].forms[0]] ? SP[MON.get(pid).sid].forms[0] : 0);
+const FA_ANIMS = ['idle', 'walk', 'hit', 'cast', 'hurt', 'sleep', 'faint'], FA_LOOKS = new Map();
+// a sheet's description, unpacked: { sh, ht, wd, idle: { y, w, h, n, rows, hit, d, at }, ... }
+function faLook(pid) {
+  const id = faSheet(pid);
+  if (FA_LOOKS.has(id)) return FA_LOOKS.get(id);
+  if (!id) return { id: 0, sh: 1, ht: 26, wd: 26 };
+  const [sh, ht, ...l] = FA_WALK.mon[id].split('|'), o = { id, sh: +sh, ht: +ht };
+  l.forEach((x, i) => {
+    if (!x) return;
+    if (/^\d+$/.test(x)) { o[FA_ANIMS[i]] = o[FA_ANIMS[+x]]; return; }
+    const [y, w, h, n, rows, hit, d, at] = x.split(','), D = d.split('.').map(Number), A = at.split('.').map(Number);
+    o[FA_ANIMS[i]] = { y: +y, w: +w, h: +h, n: +n, rows: +rows, hit: +hit, d: D, sum: D.reduce((a, b) => a + b, 0), at: Array.from({ length: +rows }, (_, r) => [A[r * 2], A[r * 2 + 1]]) };
+  });
+  o.idle = o.idle || o.walk; o.wd = o.idle.w;
+  FA_LOOKS.set(id, o);
+  return o;
+}
+
+const FA_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+// x: a Pokémon of the run or of a foe's team. set: iv, ev (numbers or lists), mul: more factors, hpx: more HP
+function faSpec(run, x, o = {}) {
+  const R = frRegion(run.r), m = MON.get(x.pid), raw = o.raw, nat = INF.natures[x.nat] || INF.natures[1], mul = { ...frMul(x, x.u ? run : null) }, ab = raw ? raw[3] : frAbOf(x), it = raw ? raw[4] : x.i;
+  const ids = (raw && raw[2] && raw[2].length ? raw[2] : x.m || frMovesAt(R, x.pid, x.lv)), iv = (i) => { const v = o.iv != null ? o.iv : x.iv; return Array.isArray(v) ? v[i] : v == null ? 15 : v; }, ev = o.ev != null ? o.ev : x.u ? FR_EV : 0;
+  for (const k in o.mul || {}) mul[k] = (mul[k] || 1) * o.mul[k];
+  const s = {};
+  FA_KEYS.forEach((k, i) => {
+    const b = m.stats[i], n = Math.floor(((2 * b + iv(i) + ev / 4) * x.lv) / 100);
+    s[k] = Math.max(1, Math.floor((i ? (n + 5) * (nat[1] === i + 1 && nat[1] !== nat[2] ? 1.1 : nat[2] === i + 1 && nat[1] !== nat[2] ? 0.9 : 1) : x.pid === 292 ? 1 / (mul.hp || 1) : n + x.lv + 10) * (mul[k] || 1)));
+  });
+  const L = faLook(x.pid), b = x.b || [], a = ab ? ABIL.get(ab) : null;
+  // what a boon does to the body
+  const big = (b.includes('colossus') ? 1.4 : b.includes('giant') ? 1.28 : b.includes('turtle') ? 1.12 : 1) * (o.big || 1);
+  return { key: x.u || 0, pid: x.pid, lv: x.lv, t: x.u ? frTypesOf(run, x) : rcTypes(x.pid, R.gen), ab: R.gen >= 3 && a ? bid(a.name) : '', abName: ab || 0, it: it ? bid((INF.items[it] || ITEM_EN(it)) || '') : '', moves: ids.map((id) => faMove(R, id)).filter(Boolean), s, hp: x.u ? x.hp : o.hp == null ? 1 : o.hp, kg: m.w / 10, wd: L.wd, ht: L.ht, shiny: !!x.shiny, big, look: b.includes('glass') ? 'glass' : b.includes('berserk') ? 'rage' : '', stomach: frB(x, 'xstomach') ? 0.5 : 1 };
+}
+// one alone against several needs more to be worth it
+const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7, 1.15, 1.1] };
+// everything faMake wants to know. h: height of the field; live: where an interrupted fight stopped
+function faSetUp(run, h) {
+  const foe = frFoeNow(run), kind = frKindNow(run), R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null, boss = kind === 'boss', live = run.live && run.live.at === `${run.floor}.${run.node}.${run.map.bi}` ? run.live : null;
+  const wild = !!foe.wild, alone = foe.alpha ? 'alpha' : foe.legend ? 'legend' : wild && !foe.meet && foe.team.length === 1 && run.floor > 0 && frAlive(run).length > 1 ? 'rare' : '', A = FA_ALONE[alone] || [1, 1, 1];
+  const mine = frAlive(run).map((m) => faSpec(run, m)), few = Math.min(1, 0.72 + 0.14 * Math.min(3, mine.length));
+  const foes = foe.team.map((x, i) => {
+    const o = { raw: x.raw, big: alone === 'rare' ? 1.1 : A[2], mul: { hp: A[0], atk: A[1], spa: A[1] } };
+    if (!wild) { o.ev = frFoeEv(run, kind); o.iv = frFoeIv(run); }
+    if (live && live.f[i] != null) o.hp = live.f[i];
+    return faSpec(run, x, o);
+  });
+  // how hard they hit: by rank and floor; a pack of many bites less each
+  const pack = wild && foe.team.length > 3 ? 0.62 + 0.9 / foe.team.length : 1;
+  const hit = (FR_HIT_K[run.rank] - [0, 0.03, 0.06, 0.06, 0.06, 0.06, 0.06][Math.min(6, run.floor)]) * pack * (boss && run.floor < 1 ? 0.92 : 1);
+  const lv = Math.max(...foes.map((f) => f.lv));
+  const half = run.sign === 'drought' ? 0.5 : 1, bag = {};
+  for (const k in FR_HEALS) if (run.bag[k]) bag[k] = run.bag[k];
+  const last = wild ? foe.meet : 1;
+  return { mine, foes, h, hall: boss && b ? frRuleOf(b) : '', gen: R.gen, max: foe.meet ? [1, 1] : [3, wild ? 6 : 3], dm: FA_DM * (lv < 12 ? 1.22 : lv < 25 ? 1.1 : 1), foeHit: hit, bag, heals: FR_HEALS, half, smart: frSmart(run, kind), wild, sigs: [1, wild && !alone && !foe.meet ? 0 : 1], pool: FA_METRO(R) , last, stomachs: mine.map((m) => m.stomach) };
+}
+// what Metronome may come up with: everything with some power
+const FA_METROS = {};
+const FA_METRO = (R) => FA_METROS[R.k] || (FA_METROS[R.k] = [...MOVE.values()].filter((o) => o.gen <= R.gen && o.power >= 40 && o.type <= 18 && FA_MV[o.id] && !FA_MV[o.id].sd && !FA_MV[o.id].x && o.id < 10000).map((o) => faMove(R, o.id)).filter(Boolean));
+
+/* the end of it */
+// where an ongoing fight stands, so that closing the app does not undo it
+const faKeep = (run, F) => { run.live = { at: `${run.floor}.${run.node}.${run.map.bi}`, f: F.units.filter((u) => u.side).map((u) => Math.round((u.hp / u.max) * 1000) / 1000) }; for (const u of F.units) if (!u.side) { const m = frMem(run, u.key); if (m) m.hp = u.hp <= 0 ? 0 : Math.max(0.001, Math.round((u.hp / u.max) * 1000) / 1000); } };
+const faTold = (F) => { const l = F.units.filter((u) => !u.side); return { over: F.over === 'won' ? 'win' : 'loss', end: Object.fromEntries(l.map((u) => [u.key, u.hp <= 0 ? 0 : Math.max(0.001, Math.round((u.hp / u.max) * 1000) / 1000)])), ko: Object.fromEntries(l.map((u) => [u.key, u.ko])), used: new Set(l.filter((u) => u.used).map((u) => u.key)), sec: F.t }; };
+/* ---------------- Battle Frontier, the fights: the places, painted from above ----------------
+   A field is FA_W picture pixels wide, one for each unit of the rules, so everything here is in the measure of rules.js.
+   Out in the open it is a clearing in the land of the floor, painted by the painter of the map (frWorldGen). Each hall
+   has a painting of its own: FA_FLOORS[kind](P) with the tools of faPen(). What moves in them is in hall-live.js. */
+const FA_W = 195;
+const faWrap = (v, n) => ((v % n) + n) % n;
+const faHash = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const faMix = (a, b, k) => { const A = frRgb(frHex6(a)), B = frRgb(frHex6(b)); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+function faPen(h, seed) {
+  const cv = frCanvas(FA_W, h), g = cv.getContext('2d'), rnd = frMul32(seed), noise = frNoise(rnd), im = g.createImageData(FA_W, h), d = im.data, rgb = {};
+  const P = {
+    cv, g, h, rnd, noise, top: Math.round((h - 24) * 0.145), H: h - 24, mix: faMix,
+    // one of a row of colours for 0..1; neighbours melt into each other in a dither pattern
+    ramp: (cs, k, x, y) => cs[Math.max(0, Math.min(cs.length - 1, Math.floor(k * (cs.length - 1) + FR_BAYER[(x & 3) + ((y & 3) << 2)])))],
+    // the colour of every point at once, before anything else is painted
+    all: (f) => { for (let y = 0; y < h; y++) for (let x = 0; x < FA_W; x++) { const c = f(x, y), q = rgb[c] || (rgb[c] = frRgb(frHex6(c))), i = (y * FA_W + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; } g.putImageData(im, 0, 0); },
+    px: (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); },
+    oval: (x, y, a, b, c) => { g.fillStyle = c; for (let j = -Math.ceil(b); j <= b; j++) { const s = Math.round(a * Math.sqrt(Math.max(0, 1 - (j / (b + 0.4)) ** 2))); if (s > 0) g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } },
+    line: (x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) P.px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, c, t, t); },
+    // a ring, thin in steps
+    ring: (x, y, r, c, t = 1, f = 1) => { const n = Math.ceil(r * 7); for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832; P.px(x + Math.cos(a) * r - t / 2, y + Math.sin(a) * r * f - t / 2, c, t, t); } },
+    // a lump of stone, lit from the upper left; tones from dark to light
+    stone: (x, y, a, b, T, up = 0.7) => { P.oval(x + 1.5, y + b * 0.8, a + 1, b * 0.55, 'rgba(8,8,18,.35)'); P.oval(x, y, a, b, T[0]); P.oval(x - a * 0.06, y - b * up * 0.3, a * 0.93, b * 0.82, T[1]); P.oval(x - a * 0.16, y - b * up * 0.55, a * 0.72, b * 0.55, T[2]); P.oval(x - a * 0.28, y - b * up * 0.8, a * 0.4, b * 0.26, T[3]); },
+    shade: (x, y, a, b, o = 0.3) => P.oval(x, y, a, b, `rgba(8,10,24,${o})`),
+  };
+  return P;
+}
+// a band of light and dark stone for walls
+const faWall = (P, cs, w = 14, b = 7) => (x, y) => { const row = Math.floor(y / b), q = faWrap(x + (row % 2) * (w / 2), w); return faWrap(y, b) < 1 || q < 1 ? cs[0] : P.ramp(cs.slice(1), 0.2 + faHash(row, Math.floor((x + (row % 2) * (w / 2)) / w)) * 0.6, x, y); };
+// the lines of a sports ground: a rectangle, a line across, a circle
+const faCourt = (P, x, y, m = 20, t = 1) => { const a = P.top + 14, z = P.H * 0.95, c = P.H * 0.54, q = Math.hypot(x - 97, (y - c) * 1.02); return (Math.abs(x - m) < t || Math.abs(x - (194 - m)) < t) && y > a && y < z ? 1 : (Math.abs(y - a) < t || Math.abs(y - z) < t || Math.abs(y - c) < t * 0.8) && x > m - 1 && x < 195 - m ? (q < 26 && Math.abs(y - c) < t ? 0 : 1) : Math.abs(q - 27) < t ? 1 : 0; };
+
+const FA_FLOORS = {
+  // the last hall: dark marble, gold, a carpet on both sides and a great ball in the middle
+  champ: (P) => {
+    const { H, top } = P, cy = H * 0.54;
+    P.all((x, y) => {
+      if (y < top - 7) return P.ramp(['#0A0E2A', '#141C48', '#22306A'], y / top, x, y);
+      if (y < top) return y < top - 5 ? '#F0D076' : y < top - 3 ? '#B8862E' : P.ramp(['#1A1F48', '#2A3060'], 0.5, x, y);
+      const d = Math.hypot(x - 97, y - cy), e = Math.min(x, 194 - x);
+      if (e < 13) return e > 11 ? '#E8C04A' : e > 10 ? '#8A6420' : P.ramp(['#6B1626', '#8A2032', '#A62E40'], 0.35 + P.noise(x / 4, y / 4) * 0.5 - (faWrap(y, 6) < 1 ? 0.3 : 0), x, y);
+      if (Math.abs(d - 64) < 1.4 || Math.abs(d - 20) < 1.4) return '#F0D076';
+      if (Math.abs(d - 68) < 0.7) return '#B8862E';
+      if (d < 10) return d < 7 ? '#FFF0B8' : d < 8.6 ? '#C99A3E' : '#F0D076';
+      if (d < 64 && d > 20 && Math.abs(y - cy) < 2) return '#F0D076';
+      const j = faWrap(x - 13, 21) < 1 || faWrap(y - top, 21) < 1, v = P.noise(x / 9, y / 9) * 0.5, shine = Math.max(0, Math.sin((x + y * 0.6) / 30)) * 0.16;
+      if (d < 64 && y < cy && !j) return P.ramp(['#4A2450', '#6A3468', '#8A487C', '#A8648E'], 0.2 + v + shine, x, y);
+      if (d < 64 && !j) return P.ramp(['#33407E', '#44549A', '#5A6CB4', '#7E90D0'], 0.2 + v + shine, x, y);
+      return j ? '#171C42' : P.ramp(['#222A5E', '#2C3676', '#3A468C', '#4C5AA4'], 0.12 + v + shine, x, y);
+    });
+    for (let k = 0; k < 7; k++) { const y = top + 16 + k * 38; if (y > H) break; for (const x of [6, 188]) { P.shade(x, y + 7, 7, 3, 0.5); P.px(x - 5, y - 7, '#8A6420', 10, 14); P.px(x - 5, y - 7, '#F0D076', 3, 14); P.px(x + 3, y - 7, '#5E4212', 2, 14); P.px(x - 6, y - 10, '#FFF0B8', 12, 3); P.px(x - 6, y + 5, '#C99A3E', 12, 2); } }
+  },
+  // an old gym hall: boards, chalk lines, light through the windows
+  normal: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) { if (y > top - 5) return y > top - 2 ? '#5B3A22' : '#8A5E38'; const q = faWrap(x + 6, 39); if (y > 5 && y < top - 9 && q > 7 && q < 32) return q === 8 || q === 31 || y === 6 || y === top - 10 || q === 19 || q === 20 ? '#8A5E38' : P.ramp(['#6FB4EA', '#A9D8F5', '#E4F4FB'], y / top, x, y); return P.ramp(['#C99B62', '#E2BC83', '#EDD0A0'], y / top, x, y); }
+      const e = Math.min(x, 194 - x); if (e < 8) return e > 6 ? '#7A5230' : P.ramp(['#9C6A3C', '#B58049'], 0.5, x, y);
+      const line = faCourt(P, x, y), p = Math.floor(x / 9), q = faWrap(y + p * 23, 46), v = 0.3 + faHash(p, Math.floor((y + p * 23) / 46)) * 0.55;
+      const sun = faWrap(x + y * 0.55 - 14, 39), lit = sun > 6 && sun < 28 && y < H * 0.72 ? 0.26 * (1 - y / (H * 0.76)) : 0;
+      if (line) return lit > 0.05 ? '#FFFFFF' : '#FBF2DC';
+      return faWrap(x, 9) < 1 || q < 1 ? '#A56C38' : P.ramp(['#B97C42', '#CD9152', '#DDA866', '#EDC184', '#F8DAA6'], v + lit + (P.noise(x / 2, y / 14) - 0.5) * 0.2, x, y);
+    });
+    // benches, a rope, a vaulting box
+    for (const [x, y] of [[4, H * 0.4], [190, H * 0.66]]) { P.shade(x + 1, y + 26, 5, 3); P.px(x - 4, y - 24, '#8A5E38', 8, 48); P.px(x - 4, y - 24, '#E2BC83', 6, 47); for (let k = -20; k < 24; k += 8) P.px(x - 4, y + k, '#C99B62', 6, 1); }
+    P.oval(97, H * 0.54, 7, 7, '#FBF2DC'); P.oval(97, H * 0.54, 4.5, 4.5, '#CD9152');
+  },
+  // a ring: canvas, ropes, corners; around it only the dark
+  fighting: (P) => {
+    const { H, top } = P, y0 = Math.round(H * 0.205), y1 = Math.round(H * 0.965);
+    P.all((x, y) => {
+      const e = Math.min(x, 194 - x);
+      if (y < y0 - 4 || y > y1 + 4 || e < 6) return P.ramp(['#120E1E', '#1E1730', '#33233E'], 0.25 + P.noise(x / 8, y / 8) * 0.5, x, y);
+      if (y < y0 || y > y1 || e < 10) return P.ramp(['#7A1E22', '#A82C2E', '#C8403C'], 0.5 + (y > y1 ? -0.3 : 0), x, y);
+      const d = Math.hypot(x - 97, (y - H * 0.54) * 1.02), v = 0.42 + (P.noise(x / 12, y / 12) - 0.5) * 0.7 - Math.max(0, d - 70) / 260;
+      if (d < 33 && d > 30.5) return '#B8433A';
+      // a fist in the middle
+      if (d < 30) { const X = x - 97, Y = y - H * 0.54, glove = Math.hypot(X / 15, (Y + 4) / 12) < 1 || Math.hypot((X + 13) / 6, (Y - 1) / 8) < 1, cuff = Math.abs(X - 1) < 9 && Y > 8 && Y < 18; if (cuff) return Y > 10 && Y < 12 ? '#EBE1C6' : '#B8433A'; if (glove) return Math.abs(Math.hypot((X + 13) / 6, (Y - 1) / 8) - 1) < 0.16 && X > -13 ? '#8E3030' : P.ramp(['#A83A34', '#C24A40', '#DC6A58'], 0.62 - (Y + 6) / 26 + (X < -2 ? 0.1 : -0.05), x, y); }
+      if (faWrap(x - 10, 44) < 1 || faWrap(y - y0, 52) < 1) return '#C9BC98';
+      return P.ramp(['#CDBF9A', '#DED2B2', '#EBE1C6', '#F6EFDC'], v, x, y);
+    });
+    // dried spots, scuffs
+    for (let i = 0; i < 26; i++) { const x = 16 + P.rnd() * 160, y = y0 + 8 + P.rnd() * (y1 - y0 - 16); P.px(x, y, 'rgba(120,96,70,.28)', 3 + P.rnd() * 9, 1); }
+    for (const [x, y] of [[9, y0], [185, y0], [9, y1], [185, y1]]) { P.shade(x + 1, y + 4, 9, 4, 0.5); P.oval(x, y, 8, 7, '#2A2238'); P.oval(x - 0.5, y - 1.5, 7, 6, x < 50 === y < 150 ? '#D8452F' : '#3E77C9'); P.oval(x - 2, y - 3.5, 3.4, 2.4, x < 50 === y < 150 ? '#F48A70' : '#8AB4F0'); }
+  },
+  // a deck high up in the sky: boards, a railing, nothing below but clouds
+  flying: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      const e = Math.min(x, 194 - x), sky = y < top - 2 || e < 14;
+      if (sky) { const c = P.noise(x / 26 + y / 70, y / 13); return c > 0.6 ? P.ramp(['#C7E2F4', '#EAF6FC', '#FFFFFF'], (c - 0.55) * 3.4, x, y) : P.ramp(['#2E8BE0', '#59ABEE', '#8CCBF6', '#BFE4FA'], 0.25 + (y / H) * 0.6, x, y); }
+      if (y < top + 1 || e < 16) return '#5A3E28';
+      if (e < 19 || y < top + 5) return e === 16 || y === top + 1 ? '#D9B688' : '#A67C52';
+      const row = Math.floor((y - top) / 9), q = faWrap(x + (row % 2) * 34, 68), v = 0.22 + faHash(row, Math.floor((x + (row % 2) * 34) / 68)) * 0.55;
+      const d = Math.hypot(x - 97, (y - H * 0.54) * 1.02);
+      if (Math.abs(d - 40) < 1.4 || Math.abs(d - 45) < 0.7) return '#F6F1E0';
+      // a wing on each side
+      const X = Math.abs(x - 97), Y = y - H * 0.54; if (X > 5 && X < 33) { const f = Math.floor((X - 5) / 7), up = -9 + f * 2.6 - (X - 5) * 0.22, lo = 12 - f * 4.2; if (Y > up && Y < lo && faWrap(X - 5, 7) > 0.8) return '#F6F1E0'; }
+      return faWrap(y - top, 9) < 1 || q < 1 ? '#7A583A' : (q === 3 || q === 65) && faWrap(y - top, 9) === 4 ? '#5A3E28' : P.ramp(['#A67C52', '#BC9164', '#CFA678', '#DFBC90'], v + (P.noise(x / 16, y / 2) - 0.5) * 0.24, x, y);
+    });
+    for (let y = top + 6; y < H + 20; y += 34) for (const x of [16, 176]) { P.px(x, y, '#3E2A1A', 4, 6); P.px(x, y - 2, '#E9C99A', 4, 4); P.px(x, y - 2, '#FFF0D0', 2, 2); }
+    P.px(17, top + 5, '#F6F1E0', 1, H); P.px(177, top + 5, '#F6F1E0', 1, H);
+  },
+  // under the city: slick tiles, gutters on both sides, pipes that drip
+  poison: (P) => {
+    const { H, top } = P, wall = faWall(P, ['#1B1226', '#2A1C3C', '#3E2A54', '#54386C'], 18, 9);
+    P.all((x, y) => {
+      if (y < top) return wall(x, y);
+      const e = Math.min(x, 194 - x);
+      if (e < 11) return e > 9 ? '#1B1226' : P.ramp(['#6E1F88', '#9A34B8', '#C24FE0', '#E48AF8'], P.noise(x / 5, y / 9) * 1.15, x, y);
+      if (e < 13) return '#6A5480';
+      const a = Math.floor((x - 13) / 17), b = Math.floor((y - top) / 17), j = faWrap(x - 13, 17) < 1 || faWrap(y - top, 17) < 1, wet = P.noise(x / 15 + 40, y / 15);
+      if (j) return '#241A30';
+      if (faWrap(a * 3 + b * 5, 11) === 0) return faWrap(x - 13, 4) < 2 ? '#1B1226' : '#5C4A70'; // a grate
+      return wet > 0.62 ? P.ramp(['#4C3A5C', '#6B4C86', '#8E63B0'], (wet - 0.62) * 5, x, y) : P.ramp(['#33273F', '#40314F', '#4E3D5F', '#5F4B72'], 0.15 + faHash(a, b) * 0.55 + (P.noise(x / 7, y / 7) - 0.5) * 0.4, x, y);
+    });
+    for (const [y, c] of [[top * 0.18, '#5E7A54'], [top * 0.55, '#6E8A60']]) { P.px(0, y, P.mix(c, '#000000', 0.45), 195, 9); P.px(0, y + 1, c, 195, 5); P.px(0, y + 2, P.mix(c, '#FFFFFF', 0.4), 195, 1); for (const x of [24, 88, 146]) { P.px(x, y - 1, P.mix(c, '#000000', 0.3), 7, 12); P.px(x + 1, y - 1, P.mix(c, '#FFFFFF', 0.25), 2, 12); } }
+    for (const x of [58, 128]) { P.px(x - 5, top - 10, '#2B3526', 12, 9); P.oval(x + 1, top + 5, 13, 5, '#8E2FB0'); P.oval(x + 1, top + 5, 10, 3.5, '#C24FE0'); }
+    P.px(0, top - 1, '#120A1A', 195, 2);
+  },
+  // the bottom of a gorge: sand in waves, bones, layered rock all around
+  ground: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      const e = Math.min(x, 194 - x) - P.noise(3, y / 13) * 9;
+      if (y < top + P.noise(x / 17, 2) * 6 - 3) { const k = y + P.noise(x / 30, 4) * 8; return y > top - 3 ? '#6B3A1E' : faWrap(k, 11) < 2 ? '#8A4A26' : P.ramp(['#A55A2E', '#C27440', '#D68C52', '#E8A868'], P.noise(x / 9, y / 24) * 0.9, x, y); }
+      if (e < 4) return e > 2 ? '#7A4A26' : faWrap(y + P.noise(x, 9) * 6, 13) < 2 ? '#8A4A26' : P.ramp(['#A55A2E', '#C27440', '#D68C52'], P.noise(x / 5, y / 9), x, y);
+      const w = P.noise(x / 30, y / 22) * 20, k = 0.5 + Math.sin((y + w * 1.6 + Math.sin(x / 24) * 5) / 3.4) * 0.17 + (P.noise(x / 26, y / 26) - 0.5) * 0.6;
+      return P.ramp(['#B98848', '#C99A58', '#D9AE6C', '#E8C488', '#F4DAA6'], k, x, y);
+    });
+    // cracks, stones, the bones of something large
+    for (let i = 0; i < 9; i++) { let x = 20 + P.rnd() * 155, y = top + 20 + P.rnd() * (H - top - 30), a = P.rnd() * 6.3; for (let k = 0; k < 16; k++) { P.px(x, y, '#9A6C36', 2, 1); a += (P.rnd() - 0.5) * 1.1; x += Math.cos(a) * 1.6; y += Math.sin(a); } }
+    const T = ['#7A4426', '#A8623A', '#C98252', '#E6AE7C'];
+    for (const [x, y, a] of [[9, H * 0.3, 11], [186, H * 0.42, 12], [6, H * 0.63, 9], [189, H * 0.8, 13], [12, H * 0.94, 12], [178, H * 0.24, 7]]) P.stone(x, y, a, a * 0.72, T);
+    for (let i = 0; i < 6; i++) { const x = 34 + i * 6, y = H * 0.86 - Math.abs(i - 2.5) * 0.8; P.px(x, y - 9 + Math.abs(i - 2.5) * 2, '#C9B48A', 2, 18 - Math.abs(i - 2.5) * 4); P.px(x, y - 9 + Math.abs(i - 2.5) * 2, '#FFF6DE', 1, 17 - Math.abs(i - 2.5) * 4); } P.px(30, H * 0.86, '#E9DAB4', 44, 2); P.oval(77, H * 0.86, 7, 5, '#E9DAB4'); P.oval(76, H * 0.857, 5.5, 3.6, '#FFF6DE'); P.px(77, H * 0.853, '#6B4A2C', 2, 2); P.px(81, H * 0.86, '#6B4A2C', 2, 1);
+  },
+  // a quarry: broken slabs, crystals along the edge
+  rock: (P) => {
+    const { H, top } = P;
+    const cell = (x, y) => { const X = x / 24 + P.noise(x / 26, y / 26) * 1.5, Y = y / 20 + P.noise(y / 26 + 9, x / 26) * 1.5, a = Math.floor(X), b = Math.floor(Y), e = Math.min(X - a, 1 - X + a, Y - b, 1 - Y + b); return [a, b, e]; };
+    P.all((x, y) => {
+      const side = Math.min(x, 194 - x) - P.noise(5, y / 11) * 10;
+      if (y < top + P.noise(x / 12, 7) * 7 - 4 || side < 5) { const k = P.noise(x / 11, y / 11) * 0.7 + P.noise(x / 4, y / 5 + 40) * 0.3; return k < 0.3 ? '#2B241E' : P.ramp(['#3A3028', '#4F4438', '#6A5D4E', '#877864'], k * 0.9, x, y); }
+      const [a, b, e] = cell(x, y); if (e < 0.045) return '#4A4034';
+      return P.ramp(['#6A5D4E', '#7E705F', '#938470', '#A99A85', '#BFB19C'], 0.16 + faHash(a, b) * 0.55 + (e < 0.11 ? 0.2 : 0) + (P.noise(x / 6, y / 6) - 0.5) * 0.35, x, y);
+    });
+    const T = ['#3E342A', '#64584A', '#8A7C68', '#B4A48C'];
+    for (const [x, y, a] of [[10, H * 0.24, 12], [187, H * 0.33, 11], [5, H * 0.52, 10], [190, H * 0.6, 12], [9, H * 0.79, 11], [186, H * 0.9, 13]]) P.stone(x, y, a, a * 0.74, T);
+    for (const [x, y, c] of [[19, H * 0.36, '#5EC8D8'], [176, H * 0.48, '#D88A5E'], [15, H * 0.67, '#D88A5E'], [181, H * 0.74, '#5EC8D8'], [52, top + 3, '#5EC8D8'], [142, top + 4, '#D88A5E']]) for (const [dx, t, w] of [[-4, 8, 3], [0, 13, 4], [4, 7, 3]]) { for (let k = 0; k < t; k++) { const q = Math.min(1, (t - k) / 4) * w; P.px(x + dx - q / 2, y - k, k > t - 3 ? '#FFFFFF' : P.mix(c, '#000000', 0.1), q); } P.px(x + dx - w / 2, y - t + 3, P.mix(c, '#FFFFFF', 0.55), 1, t - 3); P.px(x + dx + w / 2 - 1, y - t + 4, P.mix(c, '#0E1430', 0.45), 1, t - 4); }
+  },
+  // an overgrown hive: honeycomb in the ground, moss, webs in the corners
+  bug: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      const n = P.noise(x / 19, y / 19), side = Math.min(x, 194 - x) - P.noise(2, y / 9) * 12;
+      if (y < top + P.noise(x / 9, 5) * 6 - 4 || side < 4) { const v = P.noise(x / 5, y / 4) * 0.75 + P.noise(x / 14, y / 14) * 0.4; return P.ramp(['#122414', '#1E3A1E', '#2F5A2A', '#4C8238', '#74AA4C'], v, x, y); }
+      // six-sided cells, open where the moss leaves them free
+      const s = 9, q = (x * 0.577 - y / 3) / s, r = (y * 0.667) / s, cx = Math.round(q), cz = Math.round(r), cy = Math.round(-q - r); let X = cx, Z = cz; const dx = Math.abs(cx - q), dz = Math.abs(cz - r), dy = Math.abs(cy + q + r); if (dx > dy && dx > dz) X = -cy - cz; else if (dz > dy) Z = -cx - cy;
+      const mx = x - s * 1.732 * (X + Z / 2), my = y - s * 1.5 * Z, edge = Math.max(Math.abs(mx), Math.abs(mx) * 0.5 + Math.abs(my) * 0.866) / (s * 0.866);
+      if (n > 0.5) { const k = faHash(X * 3.1 + 7, Z * 1.7); return edge > 0.8 ? (my < 0 ? '#D89A34' : '#9A6218') : k > 0.7 ? P.ramp(['#C8801E', '#E8A42E', '#FFD05A', '#FFE9A0'], 0.75 - (my + mx * 0.5) / s * 0.4, x, y) : P.ramp(['#4A2E10', '#5E3C14', '#7A5020', '#94662C'], 0.45 + (my + mx * 0.3) / s * 0.45 + k * 0.15, x, y); }
+      if (n > 0.475) return '#3A5A20';
+      return P.ramp(['#33551F', '#446E28', '#5A8832', '#76A440', '#9AC65A'], P.noise(x / 6, y / 6) * 0.65 + P.noise(x / 17 + 30, y / 17) * 0.4, x, y);
+    });
+    // webs
+    for (const [x, y, s1, s2] of [[0, top - 3, 1, 1], [194, top - 3, -1, 1], [194, H + 4, -1, -1]]) { for (let k = 0; k < 5; k++) { const a = (k / 4) * 1.57; P.line(x, y, x + Math.cos(a) * 40 * s1, y + Math.sin(a) * 34 * s2, 'rgba(240,248,255,.6)'); } for (let r = 10; r < 40; r += 9) for (let k = 0; k < 4; k++) { const a = (k / 4) * 1.57, b2 = ((k + 1) / 4) * 1.57; P.line(x + Math.cos(a) * r * s1, y + Math.sin(a) * r * 0.86 * s2, x + Math.cos(b2) * r * s1, y + Math.sin(b2) * r * 0.86 * s2, 'rgba(240,248,255,.45)'); } }
+    for (const [x, y, c] of [[15, H * 0.72, '#E0503A'], [22, H * 0.755, '#E0503A'], [178, H * 0.4, '#D8A03A'], [12, H * 0.42, '#D8A03A'], [181, H * 0.7, '#E0503A']]) { P.shade(x + 1, y + 2, 6, 2); P.px(x - 1.5, y - 4, '#F2E6D0', 4, 6); P.oval(x, y - 6, 6.5, 4, P.mix(c, '#000000', 0.3)); P.oval(x - 0.5, y - 7, 6, 3.3, c); P.px(x - 4, y - 8, '#FFF6E6', 2, 2); P.px(x + 1, y - 9, '#FFF6E6', 2, 1); P.px(x + 3, y - 6, '#FFF6E6', 2, 1); }
+  },
+  // a hall nobody has cleaned in a hundred years
+  ghost: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) { if (y > top - 4) return y > top - 2 ? '#0E0A18' : '#3A2C4E'; const q = faWrap(x, 13); return P.ramp(['#1E1630', '#2A2042', '#382B54'], 0.4 + (q < 1 ? -0.4 : 0) + P.noise(x / 9, y / 9) * 0.5, x, y); }
+      const e = Math.min(x, 194 - x), c = Math.abs(x - 97), torn = P.noise(x / 6, y / 6) * 7;
+      if (c < 42 - (y > H * 0.9 ? 0 : torn * 0.3)) { const j = c > 36 && c < 38.5, d = Math.hypot(x - 97, y - H * 0.54), moth = P.noise(x / 9 + 60, y / 9) > 0.71; if (!moth) return j ? '#C9A24E' : (Math.abs(d - 24) < 1 || Math.abs(d - 11) < 1) ? '#B08A3E' : P.ramp(['#3A1E52', '#4E2A6A', '#633A82', '#7A4E9A'], 0.25 + P.noise(x / 5, y / 5) * 0.5 + (faWrap(y, 5) < 1 ? -0.14 : 0), x, y); }
+      const p = Math.floor(x / 8), q = faWrap(y + p * 19, 40);
+      if (e < 3) return '#0E0A18';
+      return faWrap(x, 8) < 1 || q < 1 ? '#1A1424' : P.ramp(['#2C2438', '#3A3048', '#4A3E5A', '#5C4E6E'], 0.1 + faHash(p, Math.floor((y + p * 19) / 40)) * 0.6 + (P.noise(x / 2, y / 12) - 0.5) * 0.3, x, y);
+    });
+    // moonlight from a broken window, pictures that hang crooked, gravestones
+    P.g.globalAlpha = 0.16; for (let y = 0; y < 92; y++) P.px(118 - y * 0.42, top + 2 + y, '#B8C8FF', 15, 1), P.px(137 - y * 0.42, top + 2 + y, '#B8C8FF', 15, 1); P.g.globalAlpha = 1;
+    P.px(116, 5, '#14102A', 38, top - 13); P.px(118, 7, '#7E92D8', 34, top - 17); P.px(118, 7, '#C9D6FF', 34, 5); P.px(134, 7, '#14102A', 2, top - 17); P.px(118, top * 0.5, '#14102A', 34, 2); P.line(122, 9, 131, 20, '#14102A'); P.line(131, 20, 127, 27, '#14102A');
+    for (const [x, t] of [[24, 0], [62, 2]]) { P.px(x - 1, 8 + t, '#6E5426', 26, 22); P.px(x + 1, 10 + t, '#241A38', 22, 18); P.oval(x + 12, 18 + t, 5, 5, '#8E7CA8'); P.px(x + 6, 23 + t, '#5E4C78', 12, 5); P.px(x + 9, 17 + t, '#FFE08A', 2, 2); P.px(x + 13, 17 + t, '#FFE08A', 2, 2); }
+    for (const [x, y] of [[13, H * 0.33], [181, H * 0.46], [11, H * 0.68], [183, H * 0.83]]) { P.shade(x + 1, y + 9, 10, 3, 0.5); P.px(x - 7, y - 7, '#4A4660', 14, 16); P.oval(x, y - 7, 7, 6, '#4A4660'); P.px(x - 7, y - 7, '#8580A0', 3, 15); P.oval(x - 1, y - 8, 5.5, 4.4, '#6E698A'); P.px(x - 5, y - 6, '#6E698A', 10, 13); P.px(x - 3, y - 4, '#3A3650', 6, 1); P.px(x - 3, y - 1, '#3A3650', 6, 1); P.px(x - 1, y - 8, '#3A3650', 2, 9); }
+  },
+  // a workshop: riveted plates, yellow and black, wheels at the wall
+  steel: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) return y > top - 5 ? (faWrap(x + y, 12) < 6 ? '#F2C230' : '#23262E') : P.ramp(['#3A404C', '#4C5462', '#5E6878'], 0.4 + P.noise(x / 12, y / 5) * 0.5 - (faWrap(x, 26) < 1 ? 0.5 : 0), x, y);
+      const e = Math.min(x, 194 - x);
+      if (e < 11) return e > 9 ? '#23262E' : e > 4 ? (faWrap(y + e, 14) < 7 ? '#F2C230' : '#2C3038') : '#3A404C';
+      const a = Math.floor((x - 11) / 29), b = Math.floor((y - top) / 29), X = faWrap(x - 11, 29), Y = faWrap(y - top, 29), shine = Math.sin((x - y * 0.8) / 13 + a * 2 + b) * 0.14;
+      if (X < 1 || Y < 1) return '#4A5260';
+      if (X === 1 || Y === 1) return '#C9D2DE';
+      if (X === 28 || Y === 28) return '#6E7888';
+      if ((X > 2 && X < 6 || X > 23 && X < 27) && (Y > 2 && Y < 6 || Y > 23 && Y < 27)) return (X === 3 || X === 24) && (Y === 3 || Y === 24) ? '#E6ECF4' : '#66707F';
+      if (faHash(a * 3, b * 7) > 0.76 && X > 8 && X < 22 && Y > 8 && Y < 22) return faWrap(X + Y, 5) < 2 ? '#6E7888' : '#A3AEBC';
+      return P.ramp(['#8490A0', '#94A0B0', '#A5B0C0', '#B9C3D1'], 0.36 + faHash(a, b) * 0.3 + shine + (P.noise(x / 9, y / 3) - 0.5) * 0.2, x, y);
+    });
+    const d = H * 0.54; P.ring(97, d, 34, '#4A5260', 3); P.ring(97, d - 1, 34, '#D6DDE7', 1); for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283; P.px(97 + Math.cos(a) * 34 - 2, d + Math.sin(a) * 34 - 2, '#4A5260', 5, 5); P.px(97 + Math.cos(a) * 34 - 1, d + Math.sin(a) * 34 - 1, '#D6DDE7', 2, 2); }
+    P.ring(97, d, 12, '#4A5260', 2); P.ring(97, d - 1, 12, '#D6DDE7', 1);
+  },
+  // the inside of a volcano: black slabs that float on something bright
+  fire: (P) => {
+    const { H, top } = P;
+    const cell = (x, y) => { const X = x / 27 + P.noise(x / 24, y / 24) * 1.4, Y = y / 25 + P.noise(y / 24 + 9, x / 24) * 1.4, a = Math.floor(X), b = Math.floor(Y); return [a, b, Math.min(X - a, 1 - X + a, Y - b, 1 - Y + b)]; };
+    P.all((x, y) => {
+      const e = Math.min(x, 194 - x) - P.noise(4, y / 10) * 6;
+      if (y < top) return y > top - 3 ? '#1A0E10' : P.ramp(['#1E1216', '#2E1C20', '#44282A', '#5E3630'], P.noise(x / 9, y / 7) * 0.9 + y / top * 0.2, x, y);
+      if (e < 7) return e > 5 ? '#1A0E10' : P.ramp(['#A81D0C', '#DB3F15', '#FF8226', '#FFC040'], P.noise(x / 5, y / 8) * 1.1, x, y);
+      const [a, b, q] = cell(x, y);
+      if (q < 0.02) return '#F07A2A'; if (q < 0.036) return '#B4330F'; if (q < 0.066) return '#4A1812';
+      return P.ramp(['#2A2024', '#382C30', '#483A3E', '#5C4C4E'], 0.15 + faHash(a, b) * 0.5 + (q < 0.13 ? 0.24 : 0) + (P.noise(x / 6, y / 6) - 0.5) * 0.4, x, y);
+    });
+    for (const [x, y] of [[20, H * 0.3], [174, H * 0.3], [20, H * 0.8], [174, H * 0.8]]) { P.shade(x + 1, y + 6, 9, 3, 0.5); P.oval(x, y + 2, 8, 5, '#3A2A28'); P.oval(x, y, 8, 5, '#6E5148'); P.oval(x, y - 0.5, 6, 3.4, '#1A0E10'); P.px(x - 8, y - 1, '#9A766A', 3, 3); }
+  },
+  // the pool, still empty: tiles, two islands, a rim with everything a pool has
+  water: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top - 11) return P.ramp(['#1E5E92', '#2F7FB4', '#4AA3D2'], y / top, x, y);
+      if (y < top) return y < top - 9 ? '#F7FBFF' : faWrap(x, 10) < 1 ? '#3C8FBE' : P.ramp(['#4AA3D2', '#69BCE2'], 0.5, x, y);
+      const e = Math.min(x, 194 - x), a = Math.floor(x / 13), b = Math.floor((y - top) / 13), j = faWrap(x, 13) < 1 || faWrap(y - top, 13) < 1;
+      if (e < 9 || y < top + 7) return e < 1 ? '#7FA9C0' : e === 8 || y === top + 6 ? '#5E93B4' : j ? '#B9D3E0' : P.ramp(['#D6E6EE', '#EAF4F8', '#FFFFFF'], 0.35 + P.noise(x / 6, y / 6) * 0.6, x, y);
+      if ((Math.abs(x - 65) < 2 || Math.abs(x - 130) < 2) && y > top + 16) return faWrap(y, 14) < 8 ? '#2F78B4' : '#3D8CC6';
+      if (Math.abs(Math.hypot(x - 97, (y - H * 0.5) * 1.02) - 38) < 1.6) return '#2F78B4';
+      return j ? '#7CC0DC' : P.ramp(['#8FD0E6', '#A6DCEC', '#BDE8F2', '#D3F1F7'], (a + b) % 2 * 0.34 + P.noise(x / 9, y / 9) * 0.5 + (y < top + 14 ? -0.4 : 0), x, y);
+    });
+    for (const [x, y] of [[4, H * 0.36], [190, H * 0.62]]) { P.oval(x, y, 7, 8, '#E8503E'); P.px(x - 7, y - 2, '#FFFFFF', 14, 4); P.px(x - 2, y - 8, '#FFFFFF', 4, 16); P.oval(x, y, 3, 4, '#D6E6EE'); }
+    for (const y of [H * 0.5, H * 0.78]) for (const x of [6, 182]) { for (const k of [-9, -3, 3]) P.px(x, y + k, '#7E8C9C', 7, 2); P.px(x, y - 12, '#E6EDF4', 1, 20); P.px(x + 6, y - 12, '#A9B6C4', 1, 20); }
+    for (const [x, y] of [[32, H * 0.25], [162, H * 0.3], [97, H * 0.84]]) { P.oval(x, y, 5, 3, '#4E7F9C'); for (let k = -3; k <= 3; k += 2) P.px(x + k, y - 2, '#23465C', 1, 5); }
+  },
+  // a glasshouse: lawn, beds, a round path
+  grass: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) { if (y > top - 4) return y > top - 2 ? '#4A6A4A' : '#8FB48A'; const q = faWrap(x, 19), g2 = P.noise(x / 8, y / 8); return q < 2 || faWrap(y, 15) < 1 ? '#DDEBDD' : g2 > 0.6 && y > top * 0.4 ? P.ramp(['#4E9A4A', '#78BC60'], g2, x, y) : P.ramp(['#9FD8E8', '#C4ECF2', '#E8FAF8'], y / top + g2 * 0.3 - 0.1, x, y); }
+      const e = Math.min(x, 194 - x), d = Math.hypot(x - 97, (y - H * 0.54) * 1.02), w = (P.noise(x / 7, y / 7) - 0.5) * 3;
+      if (e < 11) return e > 9 ? '#6A4A30' : P.ramp(['#1F5A2E', '#2F7A3A', '#469A48', '#6CBC5C'], P.noise(x / 3, y / 3) * 1.1, x, y);
+      if (Math.abs(d - 56) < 5.5 + w * 0.4 || (Math.abs(x - 97) < 6 + w * 0.4 && d > 56)) { const r = Math.abs(d - 56) > 4.4; return r && d < 62 && d > 50 ? '#A08A60' : P.ramp(['#C4AE80', '#D8C498', '#EADAB4'], faHash(Math.floor(x / 4), Math.floor(y / 3)), x, y); }
+      const m = faWrap(Math.floor((x + y) / 13), 2) ? 0.12 : 0; // mown in stripes
+      return P.ramp(['#4E9E42', '#5FB24C', '#74C65A', '#90DA70', '#B2EC8C'], P.noise(x / 13, y / 13) * 0.5 + P.noise(x / 3, y / 3) * 0.2 + m, x, y);
+    });
+    for (let i = 0; i < 70; i++) { const s = i % 2, x = s ? 3 + P.rnd() * 6 : 185 + P.rnd() * 6, y = top + 6 + P.rnd() * (H - top), c = ['#FF6E8A', '#FFD84A', '#FFFFFF', '#C98AF0'][i % 4]; P.px(x - 1, y, c, 3, 1); P.px(x, y - 1, c, 1, 3); P.px(x, y, '#FFF3B0'); }
+    for (let i = 0; i < 80; i++) { const x = 16 + P.rnd() * 162, y = top + 8 + P.rnd() * (H - top - 8); P.px(x, y, '#3E8A36', 1, 2); P.px(x + 1, y - 1, '#B2EC8C', 1, 2); }
+  },
+  // a power station: tracks of light in the floor, a coil in every corner
+  electric: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) return y > top - 3 ? '#0A1020' : P.ramp(['#141C34', '#1E2A4A', '#2C3C62'], 0.4 + P.noise(x / 9, y / 9) * 0.4 - (faWrap(x, 24) < 1 ? 0.5 : 0), x, y);
+      const e = Math.min(x, 194 - x); if (e < 6) return e > 4 ? '#0A1020' : '#2C3C62';
+      const X = faWrap(x - 6, 26), Y = faWrap(y - top, 26);
+      return X < 1 || Y < 1 ? '#101A30' : X === 1 || Y === 1 ? '#33466E' : P.ramp(['#1A2542', '#213052', '#2A3C64', '#365078'], 0.2 + faHash(Math.floor((x - 6) / 26), Math.floor((y - top) / 26)) * 0.45 + (P.noise(x / 8, y / 8) - 0.5) * 0.35, x, y);
+    });
+    // the tracks run along the grid and turn at right angles
+    const cx = 97, cy = Math.round(H * 0.54); P.tracks = [];
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (const k of [8, 15, 22]) { const l = [[cx + sx * k, cy + sy * 24], [cx + sx * k, cy + sy * (52 + k)], [cx + sx * (30 + k * 1.6), cy + sy * (82 - k * 0.4)], [cx + sx * 74, cy + sy * (82 - k * 0.4)]]; P.tracks.push(l); for (let i = 1; i < l.length; i++) { P.line(...l[i - 1], ...l[i], '#0A1020', 3); } for (let i = 1; i < l.length; i++) P.line(l[i - 1][0] + 1, l[i - 1][1] + 1, l[i][0] + 1, l[i][1] + 1, '#C99A1E'); }
+    P.ring(cx, cy, 24, '#0A1020', 5); P.ring(cx, cy, 24, '#C99A1E', 2); P.oval(cx, cy, 19, 19, '#101A30'); for (const [dx, dy, a, b2] of [[2, -13, 6, 6], [-1, -8, 7, 5], [-5, -4, 11, 4], [-1, 0, 6, 5], [-4, 5, 6, 4], [-6, 9, 4, 4]]) P.px(cx + dx - 1, cy + dy, '#FFE14A', a, b2);
+    for (const [x, y] of [[17, H * 0.27], [177, H * 0.27], [17, H * 0.87], [177, H * 0.87]]) { P.shade(x + 1, y + 5, 11, 5, 0.5); P.oval(x, y + 3, 10, 6, '#3A4660'); P.oval(x, y + 1, 9, 5, '#5E7092'); for (let k = 0; k < 4; k++) { P.oval(x, y - k * 3, 6 - k * 0.6, 3, '#8A4E1E'); P.oval(x, y - 1 - k * 3, 6 - k * 0.6, 2.6, '#E0954A'); } P.oval(x, y - 15, 5.5, 5, '#8E9AB4'); P.oval(x - 1, y - 16.5, 4, 3.2, '#D6DEEC'); }
+  },
+  // a room where nothing is quite straight, and a clock in the floor
+  psychic: (P) => {
+    const { H, top } = P, cy = H * 0.54;
+    P.all((x, y) => {
+      if (y < top) return y > top - 3 ? '#3A1444' : P.noise(x / 1.7, y / 1.7) > 0.88 ? '#FFFFFF' : P.ramp(['#2A1048', '#4A1C68', '#7A3088', '#B04C9A'], y / top, x, y);
+      const e = Math.min(x, 194 - x); if (e < 8) return e > 6 ? '#3A1444' : P.ramp(['#7A2C84', '#9A3E9A'], 0.5, x, y);
+      const X = x - 97, Y = y - cy, d = Math.hypot(X, Y), a = Math.atan2(Y, X), t = d < 62 ? 0 : (d - 62) / 26;
+      if (d < 58) { if (d > 55) return '#5A1C64'; if (d > 52) return '#F2C6E8'; const m = faWrap(a / 6.2832 * 12 + 0.5, 1); if (d > 43 && Math.abs(m - 0.5) < 0.07) return '#5A1C64'; if (d > 47 && Math.abs(faWrap(a / 6.2832 * 60 + 0.5, 1) - 0.5) < 0.12) return '#A0569C'; return P.ramp(['#F6D9EE', '#FBE8F5', '#FFF6FC'], 0.4 + P.noise(x / 12, y / 12) * 0.5 - (d / 58) * 0.2, x, y); }
+      // the chequered floor turns with the distance
+      const b = a + Math.sin(t * 0.9) * 0.5, U = Math.floor((b / 6.2832) * 26), V = Math.floor(Math.log(d / 58) * 7.5), k = (U + V) % 2;
+      return k ? P.ramp(['#A8468E', '#BE5A9A', '#D274AA'], 0.4 + P.noise(x / 14, y / 14) * 0.6, x, y) : P.ramp(['#6E3288', '#823E98', '#984EA8'], 0.35 + P.noise(x / 14, y / 14) * 0.6, x, y);
+    });
+    for (const [x, y] of [[17, H * 0.26], [177, H * 0.26], [17, H * 0.88], [177, H * 0.88]]) { P.shade(x, y + 5, 9, 4); P.oval(x, y + 2, 8, 5, '#C99A3E'); P.oval(x, y + 1, 7, 4, '#F0D076'); P.oval(x, y - 6, 8, 8, '#8E3FA8'); P.oval(x - 1, y - 7, 6.6, 6.6, '#D06ED8'); P.oval(x - 2.5, y - 9.5, 2.6, 2.2, '#FFFFFF'); }
+  },
+  // a rink: boards, lines under the ice, scratches
+  ice: (P) => {
+    const { H, top } = P, cy = H * 0.54;
+    P.all((x, y) => {
+      if (y < top) { if (y > top - 9) return y > top - 2 ? '#2F6FA0' : y < top - 7 ? '#F4FBFF' : faWrap(x, 48) < 24 ? '#D8452F' : '#FFFFFF'; return P.ramp(['#3E6E9E', '#6C9EC8', '#A6CDE6', '#DCF1FA'], y / top + P.noise(x / 10, y / 10) * 0.3 - 0.1, x, y); }
+      const e = Math.min(x, 194 - x), c = Math.hypot(Math.max(0, 34 - e), Math.max(0, top + 30 - y));
+      if (e < 9 || c > 30) return e > 7 && c <= 30 ? '#2F6FA0' : P.ramp(['#C4DCEC', '#E2F0F8', '#FFFFFF'], 0.3 + P.noise(x / 5, y / 5) * 0.8, x, y);
+      const d = Math.hypot(x - 97, y - cy), v = P.noise(x / 24 + y / 40, y / 24) * 0.7 + P.noise(x / 5, y / 5) * 0.2, shine = Math.max(0, Math.sin((x * 0.9 + y) / 21)) ** 6 * 0.4;
+      if (Math.abs(y - cy) < 2) return shine > 0.2 ? '#F48A90' : '#D85A66'; if (Math.abs(d - 30) < 1.2) return '#5C8ED8'; if (d < 3.5) return '#5C8ED8';
+      if (Math.abs(y - (top + 46)) < 1.5 || Math.abs(y - H * 0.86) < 1.5) return '#7EA8E4';
+      return P.ramp(['#A9D8EE', '#BFE6F5', '#D6F1FA', '#ECFAFE', '#FFFFFF'], v * 0.9 + shine, x, y);
+    });
+    for (let i = 0; i < 46; i++) { const x = 14 + P.rnd() * 160, y = top + 12 + P.rnd() * (H - top - 16), a = P.rnd() * 6.3, r = 8 + P.rnd() * 22; for (let k = 0; k < r; k++) P.px(x + Math.cos(a + k / 26) * k, y + Math.sin(a + k / 26) * k * 0.8, i % 3 ? 'rgba(255,255,255,.75)' : 'rgba(96,156,200,.45)'); }
+    for (let x = 2; x < 195; x += 7) { const t = 4 + faHash(x) * 9; for (let k = 0; k < t; k++) P.px(x + k * 0.12, k, k > t - 3 ? '#FFFFFF' : '#CFEAF6', Math.max(1, 4 - (k / t) * 4)); }
+    for (const [x, y, a] of [[7, H * 0.4, 9], [188, H * 0.55, 10], [6, H * 0.8, 10], [189, H * 0.9, 9]]) P.stone(x, y, a, a * 0.6, ['#8EB4D0', '#C4DCEC', '#E8F4FA', '#FFFFFF']);
+  },
+  // a temple: jade and gold, a dragon in the floor, two heads that sleep
+  dragon: (P) => {
+    const { H, top } = P, cy = H * 0.54;
+    P.all((x, y) => {
+      if (y < top) return y > top - 4 ? (y > top - 2 ? '#1A0E22' : '#C99A3E') : P.ramp(['#1C1030', '#2C1A48', '#3E2660'], 0.3 + P.noise(x / 8, y / 8) * 0.6 - (faWrap(x, 21) < 1 ? 0.4 : 0), x, y);
+      const e = Math.min(x, 194 - x); if (e < 12) return e > 10 ? '#C99A3E' : e > 9 ? '#6B4A16' : P.ramp(['#24304A', '#30405E', '#3E5274'], P.noise(x / 6, y / 6) + (faWrap(y, 16) < 1 ? -0.6 : 0), x, y);
+      const a = Math.floor((x - 12) / 19), b = Math.floor((y - top) / 19), j = faWrap(x - 12, 19) < 1 || faWrap(y - top, 19) < 1;
+      return j ? '#123838' : P.ramp(['#1C4E4C', '#266460', '#327A72', '#469084'], 0.14 + faHash(a * 5, b * 3) * 0.45 + (P.noise(x / 8, y / 8) - 0.5) * 0.5, x, y);
+    });
+    // the dragon: a body that winds into the middle
+    const at = (k) => { const a = k * 11.5 - 0.6, r = 10 + (1 - k) * 58; return [97 + Math.cos(a) * r, cy + Math.sin(a) * r * 0.98]; };
+    for (const [w, c] of [[8, '#6B4A16'], [6, '#D8A93E'], [3, '#F6DC8A']]) for (let i = 0; i < 520; i++) { const k = i / 520, [x, y] = at(k), t = w * (0.35 + 0.65 * Math.sin(Math.min(1, k * 1.15) * 2.6)); P.px(x - t / 2, y - t / 2, c, t, t); }
+    for (let i = 14; i < 500; i += 9) { const [x, y] = at(i / 520), [x2, y2] = at(i / 520 + 0.01), l = Math.hypot(x2 - x, y2 - y) || 1; P.px(x - ((y2 - y) / l) * 5 - 1, y + ((x2 - x) / l) * 5 - 1, '#D8A93E', 2, 2); }
+    P.oval(97 - 7, cy - 6, 8, 6, '#D8A93E'); P.oval(96 - 7, cy - 7, 6, 4, '#F6DC8A'); P.px(93 - 7, cy - 8, '#8E1E2C', 3, 2); P.line(95, cy - 12, 103, cy - 18, '#F6DC8A', 2); P.line(87, cy - 12, 83, cy - 19, '#F6DC8A', 2);
+    // two heads of stone at the wall; their eyes are lit in hall-live.js
+    for (const x of [44, 150]) { P.shade(x, top + 7, 24, 5, 0.5); P.oval(x, top - 9, 21, 13, '#3A4660'); P.oval(x - 1, top - 12, 19, 10, '#5E6E90'); P.oval(x - 3, top - 16, 13, 5, '#8494B6'); P.px(x - 9, top - 3, '#3A4660', 19, 9); P.px(x - 8, top - 3, '#5E6E90', 16, 6); P.px(x - 6, top + 2, '#1A2238', 2, 2); P.px(x + 4, top + 2, '#1A2238', 2, 2); for (const s of [-1, 1]) { P.line(x + s * 13, top - 19, x + s * 21, top - 32, '#8494B6', 3); P.px(x + s * 9 - 3, top - 12, '#141A2C', 7, 4); } for (let k = -3; k < 4; k++) P.px(x + k * 3 - 1, top + 5, '#E9EDF6', 2, 3); }
+    for (let k = 0; k < 6; k++) for (const x of [5, 189]) { const y = top + 24 + k * 42; if (y > H) break; P.shade(x, y + 6, 6, 3, 0.4); P.px(x - 4, y - 8, '#8A2030', 9, 14); P.px(x - 4, y - 8, '#C84050', 3, 14); P.px(x - 5, y - 11, '#E8C04A', 11, 3); P.px(x - 5, y + 5, '#C99A3E', 11, 2); }
+  },
+  // a club after closing time: black tiles, neon signs, one lamp still on
+  dark: (P) => {
+    const { H, top } = P;
+    P.all((x, y) => {
+      if (y < top) return y > top - 3 ? '#07060C' : P.ramp(['#14101E', '#1E182C', '#2A223C'], 0.3 + P.noise(x / 9, y / 9) * 0.6 - (faWrap(x + (Math.floor(y / 7) % 2) * 9, 18) < 1 || faWrap(y, 7) < 1 ? 0.5 : 0), x, y);
+      const e = Math.min(x, 194 - x); if (e < 7) return e > 5 ? '#07060C' : '#2A223C';
+      const a = Math.floor((x - 7) / 18), b = Math.floor((y - top) / 18), j = faWrap(x - 7, 18) < 1 || faWrap(y - top, 18) < 1, neon = Math.max(0, 1 - Math.hypot(x - 60, (y - top) * 0.8) / 120) * 0.35, red = Math.max(0, 1 - Math.hypot(x - 146, (y - top) * 0.8) / 110) * 0.35;
+      if (j) return '#0C0A14';
+      const v = 0.2 + ((a + b) % 2) * 0.3 + (P.noise(x / 7, y / 7) - 0.5) * 0.35;
+      return P.ramp(neon > red ? ['#1E1A2C', '#2C2842', '#363A62', '#40588A'] : ['#1E1A2C', '#2E2640', '#482C54', '#6E345E'], v + Math.max(neon, red) * 1.1, x, y);
+    });
+    // a moon and an eye in neon
+    P.ring(60, top * 0.45, 11, '#0E2A44', 4); P.ring(60, top * 0.45, 11, '#5EE0FF', 1.6); P.oval(65, top * 0.38, 9, 9, '#1E182C'); P.ring(65, top * 0.38, 9, '#5EE0FF', 1);
+    for (const [r2, c] of [[2.6, '#4A1230'], [1.2, '#FF5C9E']]) { for (let k = 0; k <= 40; k++) { const x = 128 + k, s = Math.sin((k / 40) * 3.1416) * 9; P.px(x, top * 0.45 - s, c, r2, r2); P.px(x, top * 0.45 + s, c, r2, r2); } } P.oval(148, top * 0.45, 4.5, 4.5, '#FF5C9E'); P.oval(148, top * 0.45, 2.2, 3.4, '#1E182C');
+    P.ring(97, H * 0.54, 40, '#8E7CC8', 1.2); P.ring(97, H * 0.54, 36, '#4C4270', 1.2);
+  },
+  // somewhere behind the mirror: pastel stone, ribbons, stars in the floor
+  fairy: (P) => {
+    const { H, top } = P, cy = H * 0.54;
+    const star = (x, y, R, c) => { for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j), a = Math.atan2(j, i); const q = Math.abs(faWrap((a + 1.5708) / 1.2566 + 0.5, 1) - 0.5) * 2; if (d < R / (1 + q * 1.55)) P.px(x + i, y + j, typeof c === 'function' ? c(i, j, d) : c); } };
+    P.all((x, y) => {
+      if (y < top) { const c = P.noise(x / 22, y / 11); return y > top - 3 ? '#C98AB8' : c > 0.57 ? P.ramp(['#FFD8EC', '#FFECF6', '#FFFFFF'], (c - 0.5) * 3, x, y) : P.ramp(['#8E9CEC', '#B4B4F4', '#E0C4F4', '#FFD2E8'], y / top, x, y); }
+      const e = Math.min(x, 194 - x) + Math.sin(y / 9) * 3; if (e < 10) return e > 8 ? '#C98AB8' : P.ramp(['#FFC2DC', '#FFD8EA', '#FFF0F8'], P.noise(x / 6, y / 6) * 1.1, x, y);
+      const a = Math.floor((x + y) / 17), b = Math.floor((x - y + 600) / 17), j = faWrap(x + y, 17) < 1 || faWrap(x - y + 600, 17) < 1, d = Math.hypot(x - 97, y - cy);
+      if (Math.abs(d - 58) < 1.6) return '#FFF6C8'; if (Math.abs(d - 63) < 0.8) return '#E8A8D0';
+      if (j) return '#EBC4E2';
+      return (a + b) % 2 ? P.ramp(['#FBD6EC', '#FFE6F4', '#FFF4FA'], 0.4 + P.noise(x / 9, y / 9) * 0.6, x, y) : P.ramp(['#CFE4FA', '#DCF0FC', '#ECFAFF'], 0.4 + P.noise(x / 9 + 50, y / 9) * 0.6, x, y);
+    });
+    star(97, cy, 44, () => '#F0B84E'); star(97, cy - 1, 41, (i, j) => (i + j * 0.6 < 0 ? '#FFE99A' : '#FBD06A'));
+    for (let i = 0; i < 26; i++) { const x = 20 + P.rnd() * 154, y = top + 12 + P.rnd() * (H - top - 14); if (Math.hypot(x - 97, y - cy) > 66) star(Math.round(x), Math.round(y), 3, ['#FFE48A', '#FFFFFF', '#F7A8D0'][i % 3]); }
+    for (const [x, y, c] of [[14, H * 0.3, '#F78AC0'], [181, H * 0.38, '#8EC8F8'], [13, H * 0.62, '#A8E0A0'], [182, H * 0.76, '#F78AC0'], [15, H * 0.92, '#8EC8F8']]) { P.shade(x + 1, y + 3, 9, 3, 0.2); P.px(x - 2, y - 5, '#FFF8F0', 5, 9); P.oval(x, y - 8, 10, 6.5, P.mix(c, '#8A3A7A', 0.3)); P.oval(x - 0.5, y - 9, 9, 5.4, c); P.oval(x - 4, y - 11, 2.4, 1.6, '#FFFFFF'); P.oval(x + 3, y - 9, 1.9, 1.4, '#FFFFFF'); }
+  },
+};
+
+/* ---- the open air ---- */
+// the clearing somebody fights in: always the same one for the same room of the same floor
+function faLand2(run, h) {
+  const M = run.map.mood, seed = (M.seed + 977 * (run.node + 3) + 31 * run.floor) % 1000000007, r = frMul32(seed), py = (k) => k * h * FR_PX, x0 = 34 + r() * 32, x1 = 34 + r() * 32;
+  const nodes = [{ px: 50, py: py(0.45), k: 'fight', to: [1, 2], w: 12 * (r() - 0.5) }, { px: 50, py: py(0.76), k: 'fight', to: [3], w: 0 }, { px: x0, py: py(-0.1), k: 'start', to: [], w: 14 * (r() - 0.5) }, { px: x1, py: py(1.12), k: 'start', to: [], w: 0 }];
+  const grass = Array.from({ length: 2 + Math.floor(r() * 2) }, (_, i) => [i % 2 ? 150 - r() * 26 : 44 + r() * 26, h * (0.36 + r() * 0.44), 13 + r() * 6]);
+  const gen = frWorldGen(run, FA_W * FR_PX, { seed, h: Math.round(h), nodes, grass });
+  for (;;) { const s = gen.next(); if (s.done) return s.value; }
 }
 /* ---------------- Battle Frontier: the page ----------------
    One view for the whole run. What it shows follows from the saved run: its phase (floor, box, map, foe, after,
