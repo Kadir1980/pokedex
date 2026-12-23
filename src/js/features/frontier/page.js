@@ -829,11 +829,12 @@ function frEndView(v, run) {
 /* ---------------- sheets: a Pokémon, the bag, who gets something ---------------- */
 // the party to choose from; ok(m) says who can be chosen, sub(m) an extra line
 function frPickMon(run, title, ok, cb, opt = {}) {
+  let gone = false;
   openSheet(title, `${opt.top || ''}<div class="list">${run.party.map((m) => frMonRow(run, m, `data-u="${m.u}"${ok(m) ? '' : ' disabled'}`, opt.sub && !m.egg ? opt.sub(m) : '')).join('')}</div>`, (e) => {
-    const b = e.target.closest('[data-u]');
-    if (!b || b.disabled) return;
-    if (!opt.stay) closeSheet();
-    cb(frMem(run, +b.dataset.u));
+    const b = e.target.closest('[data-u]'), m = b && !b.disabled && !gone && frMem(run, +b.dataset.u);
+    if (!m) return;
+    if (!opt.stay) { gone = true; closeSheet(); } // a second tap while it closes is not another choice
+    cb(m);
   });
 }
 const frMonRow = (run, m, attr, sub = '') => `<button class="lrow frsheetmon" ${attr}>${m.egg ? `<span class="fregg sm">${FR_EGG}</span>` : spr(m.pid, 48, m.shiny)}<span class="grow"><b>${esc(frName(m))}</b>${m.egg ? '' : frHpBar(m.hp)}</span>${sub}</button>`;

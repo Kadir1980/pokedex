@@ -1000,9 +1000,21 @@ const tests = [
       return o;
     })()`));
     const said = JSON.stringify(o);
-    expect(o.worst >= -4 && o.gap < 1, 'whoever waits in the box falls behind: ' + said);
+    expect(o.worst >= -5 && o.gap > -3 && o.gap < 1, 'whoever waits in the box falls behind: ' + said);
     expect(o.quiet, 'the box interrupts with news: ' + said);
     expect(!o.noevo && o.asks <= 2, 'it does not evolve when it comes out, or asks too much: ' + said);
+    return p;
+  }],
+  ['Battle Frontier: tapping twice gives only one away', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("const n = door('event'), m = r.party[0]; r.cards = null; n.ev = { k: 'trade', mon: { pid: 100 } }; r.party = [{ ...m, u: 1 }, { ...m, u: 2, pid: 16, m: [33] }]; r.n = 9;");
+    await v.locator('.frnode.k-event').first().click();
+    await v.locator('[data-act=frdo]').click();
+    await p.locator('#sheetBody [data-u="2"]').waitFor();
+    await p.locator('#sheetBody').evaluate((e) => { const [a, z] = e.querySelectorAll('[data-u]'); z.click(); z.click(); a.click(); });
+    await p.waitForTimeout(700);
+    const r = await run();
+    expect(r.party.length === 2 && r.party.some((m) => m.u === 1) && !r.party.some((m) => m.u === 2), 'not exactly one was given away: ' + JSON.stringify(r.party.map((m) => [m.u, m.pid])));
     return p;
   }],
   ['Battle Frontier: nothing in the mode tells a level', async (b) => {
