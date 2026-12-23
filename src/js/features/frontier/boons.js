@@ -18,7 +18,7 @@ const FR_POWERS = {
   phoenix: { t: 2 }, scholar: { t: 2 }, limitless: { t: 2 }, lucky: { t: 2 }, bloom: { t: 2, now: 1 }, morph: { t: 2, now: 1 }, twin: { t: 2, now: 1 },
   miracle: { t: 3, now: 1 }, apex: { t: 3, now: 1 }, immortal: { t: 3 },
   // these have to be opened first (unlocks.js); live: factors that depend on how the run is going
-  avenger: { t: 1, live: (run) => { const k = 1 + Math.min(0.6, 0.12 * (run.lost || []).length); return { atk: k, spa: k }; } },
+  avenger: { t: 1, live: (run) => { const k = 1 + Math.min(0.6, 0.12 * ((run.lost || []).length + run.party.filter((m) => !m.egg && m.hp <= 0).length)); return { atk: k, spa: k }; } },
   loner: { t: 2, live: (run) => { const k = 1 + 0.08 * (6 - run.party.length); return { atk: k, spa: k }; } },
   tycoon: { t: 2, live: (run) => { const k = 1 + Math.min(0.4, run.money / 25000); return { atk: k, spa: k }; } },
   nightowl: { t: 1, live: (run) => (frLate(run) ? { atk: 1.25, spa: 1.25, spe: 1.25 } : {}) },
@@ -244,7 +244,7 @@ function frSacrifice(run, sp, m) {
   else out = r < 0.15 ? curse() : boon([0, 80, 20]);
   sp.n++;
   sp.last = out;
-  frBury(run);
+  frBury(run, true); // what was given here is not given back, on any rank
   if (sp.n >= FR_SAC.length) sp.done = 1;
   // whoever gives the last one that could still fight has nothing left
   if (!frAlive(run).length) { run.phase = 'over'; run.end = { sac: 1, floor: run.floor, best: frMetaEnd(run, false) }; }

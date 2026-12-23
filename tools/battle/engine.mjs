@@ -6,7 +6,6 @@ import {Generations} from '@pkmn/data';
 import {Battle as ClientBattle} from '@pkmn/client';
 import {Protocol} from '@pkmn/protocol';
 import {LogFormatter} from '@pkmn/view';
-import {setArena, arenaSpeed, arenaEqual} from './arenas.mjs';
 
 // every Pokémon, move and item the engine knows, also those from other generations: a Gen 5 team can fight Red
 const gens = new Generations(Dex, (d) => !!d.exists && !(d.kind === 'Ability' && d.id === 'noability'));
@@ -82,7 +81,7 @@ function estimate(battle, me, foe, move) {
   if ((move.type === 'Ground' && ab === 'levitate') || (move.type === 'Water' && ['waterabsorb', 'stormdrain', 'dryskin'].includes(ab)) ||
     (move.type === 'Electric' && ['voltabsorb', 'motordrive', 'lightningrod'].includes(ab) && battle.gen >= 3) ||
     (move.type === 'Fire' && ab === 'flashfire') || (move.type === 'Grass' && ab === 'sapsipper')) return 0;
-  const eff = arenaEqual(battle) ? 0 : dex.getEffectiveness(move, foe);
+  const eff = dex.getEffectiveness(move, foe);
   if (ab === 'wonderguard' && eff <= 0) return 0;
   if (move.damage === 'level') return me.level;
   if (typeof move.damage === 'number') return move.damage;
@@ -111,7 +110,7 @@ function bestHit(battle, att, def) {
 }
 // who moves first: Speed with its stages, paralysis, Trick Room
 function speedOf(battle, p) {
-  return statOf(p, 'spe') * arenaSpeed(battle, p) * (p.status === 'par' ? (battle.gen >= 7 ? 0.5 : 0.25) : 1);
+  return statOf(p, 'spe') * (p.status === 'par' ? (battle.gen >= 7 ? 0.5 : 0.25) : 1);
 }
 const faster = (battle, a, b) => (battle.field.pseudoWeather.trickroom ? -1 : 1) * (speedOf(battle, a) - speedOf(battle, b)) > 0;
 
@@ -350,58 +349,6 @@ class GameAI extends BattleStreams.BattlePlayer {
 
 /* ---------------- damage that carries over ---------------- */
 
-// The Battle Frontier keeps each Pokémon's HP from one battle to the next, and its boons and curses change stats:
-// team members may say `hp` (a share of their max HP) and `mul` ({hp, atk, def, spa, spd, spe}: factors on the final
-// stats); p1's may have their own `types`; msg.arena is the rule of a Gym (arenas.mjs). All apply before the battle starts, so it is shown that way from the first turn.
-class FrontierStream extends BattleStreams.BattleStream {
-  constructor(msg) {
-    super();
-    this.extra = {p1: msg.p1.team, p2: msg.p2.team};
-    this.slot = '';
-    this.seen = {p1: 0, p2: 0};
-    this.arena = msg.arena || '';
-    this.mul = new Map(); // set -> factors
-  }
-  _writeLine(type, message) {
-    if (type === 'player') this.slot = message.slice(0, 2);
-    super._writeLine(type, message);
-    const b = this.battle;
-    if (type === 'start' && b) {
-      // every stat of a Pokémon goes through here, when it is made and again after a forme change; the sets of a
-      // team are seen for the first time in team order
-      const plain = b.spreadModify.bind(b);
-      b.spreadModify = (base, set) => {
-        if (!this.mul.has(set)) this.mul.set(set, (this.extra[this.slot][this.seen[this.slot]++] || {}).mul || null);
-        const stats = plain(base, set), f = this.mul.get(set);
-        if (f) for (const k in f) if (stats[k]) stats[k] = Math.max(1, Math.floor(stats[k] * f[k]));
-        return stats;
-      };
-      if (this.arena) setArena(b, this.arena);
-    }
-    if (b && b.frArena) b.frArena.open();
-    // p1 joins first, so the battle has not started yet
-    if (type === 'player' && this.slot === 'p1' && b) {
-      b.p1.pokemon.forEach((p) => {
-        const x = this.extra.p1[b.p1.team.indexOf(p.set)] || {}, f = x.hp;
-        if (Array.isArray(x.types) && x.types.length) {
-          // the types belong to the species, which is looked up again on every switch: give this one its own copy
-          const own = Object.assign(Object.create(Object.getPrototypeOf(p.baseSpecies)), p.baseSpecies, {types: x.types});
-          p.baseSpecies = p.species = own;
-          p.types = p.baseTypes = x.types;
-          p.apparentType = x.types.join('/');
-        }
-        if (typeof f === 'number' && f > 0 && f < 1) p.hp = Math.max(1, Math.round(p.maxhp * f));
-      });
-    }
-  }
-}
-const newStream = (msg) => (msg.arena || msg.p1.team.some((m) => m.mul || m.types || (typeof m.hp === 'number' && m.hp < 1)) || msg.p2.team.some((m) => m.mul) ? new FrontierStream(msg) : new BattleStreams.BattleStream());
-// each of p1's Pokémon at the end, in team order: the share of HP left (0 when fainted)
-const hpLeft = (b) => b.p1.team.map((set) => {
-  const p = b.p1.pokemon.find((x) => x.set === set);
-  return !p ? 1 : p.fainted ? 0 : Math.round((p.hp / p.maxhp) * 1000) / 1000;
-});
-
 /* ---------------- what the page sees ---------------- */
 
 const VOLS = ['substitute', 'confusion', 'dynamax', 'leechseed', 'taunt', 'encore', 'perishsong', 'yawn', 'curse', 'attract'];
@@ -422,7 +369,7 @@ function createEngine(post) {
   function start(msg) {
     stop();
     OFF = new Set();
-    const bs = newStream(msg);
+    const bs = new BattleStreams.BattleStream();
     const streams = BattleStreams.getPlayerStreams(bs);
     // a replay feeds a finished battle's input log back in: same seed, same choices, the same battle again
     const replay = Array.isArray(msg.replay) ? msg.replay.filter((x) => /^>(start|player|p1|p2|forcetie|forcewin|forcelose|tiebreak|reseed) /.test(x + ' ')) : null;
@@ -447,13 +394,11 @@ function createEngine(post) {
             continue;
           }
           if (!line.startsWith('|')) continue;
-          // what the arena does: the page has the words for it
-          if (line.startsWith('|arena|')) { items.push({k: 'arena', a: line.split('|').slice(2), kw: {}, text: [], snap: snapshot(client)}); continue; }
           const {args, kwArgs} = Protocol.parseBattleLine(line);
           const key = args[0];
           let text = [];
           try {
-            text = key === 'turn' || kwArgs.from === 'arena' ? [] : clean(fmt.formatText(args, kwArgs));
+            text = key === 'turn' ? [] : clean(fmt.formatText(args, kwArgs));
           } catch (e) {
             text = [];
           }
@@ -470,7 +415,7 @@ function createEngine(post) {
             client.update(Protocol.parseRequest(JSON.stringify(request)));
           } catch (e) { /* the request still reaches the page */ }
         }
-        post(bs.battle && bs.battle.ended ? {t: 'log', id: me.id, items, request, end: hpLeft(bs.battle)} : {t: 'log', id: me.id, items, request});
+        post({t: 'log', id: me.id, items, request});
       }
     })().catch((e) => post({t: 'error', id: me.id, msg: String(e && e.message || e)}));
     void streams.omniscient.write(replay ? replay.join('\n') : cmd.text);
@@ -492,7 +437,7 @@ function createEngine(post) {
     const koBy2 = {}, down1 = {}, down2 = {}; // knock-outs by the other side, and how often each Pokémon fainted
     const t0 = Date.now();
     for (let i = 0; i < msg.n; i++) {
-      const bs = newStream(msg);
+      const bs = new BattleStreams.BattleStream();
       const streams = BattleStreams.getPlayerStreams(bs);
       void new GameAI(streams.p1, bs, 'p1', [], (msg.ai1 || msg.ai) === 'smart').start();
       void new GameAI(streams.p2, bs, 'p2', msg.p2.team.filter((m) => m.tera).map((m) => speciesName(Dex.forFormat(msg.format), m.species, m.form)), msg.ai === 'smart').start();

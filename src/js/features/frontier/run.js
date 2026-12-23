@@ -3,8 +3,8 @@
    (Route 1, Viridian Forest...) with a small map of rooms to choose from: wild Pokémon of those places at their
    levels, trainers, the rival and villain battles of that stretch, mystery events, Poké Marts and Pokémon Centers.
    The floor ends with its Gym Leader and their real team; the last floor is the Elite Four and the Champion.
-   Evolutions and new moves work like in the games, damage stays from one battle to the next, whoever faints is gone for
-   good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
+   Evolutions and new moves work like in the games, damage stays from one battle to the next. Whoever faints sits out until
+   a Center, on the harder ranks for good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
    else is in the box.
    Ideas from PokéRogue (no healing between battles, catching, stacking rewards), Slay the Spire (a map of rooms,
    ascension ranks) and the Battle Factory. */
@@ -194,13 +194,6 @@ function frGrant(run, kind, used) {
   }
   return lv;
 }
-// who was on the field in this battle, as [Pokémon, level] of the log
-function frSaw(st, items) { for (const x of items) if (['switch', 'drag', 'replace'].includes(x.k) && String(x.a[0]).startsWith('p1')) (st.saw = st.saw || {})[`${bid(String(x.a[1]).split(',')[0])}.${(String(x.a[1]).match(/, L(\d+)/) || [])[1] || 100}`] = 1; }
-function frFought(st, fought) {
-  const ids = (st.names && st.names.p1) || [], saw = Object.keys(st.saw || {}), used = new Set();
-  fought.forEach((m, i) => { if (saw.some((k) => { const [id, lv] = k.split('.'); return +lv === m.lv && (id === ids[i] || (ids[i] || '').startsWith(id) || id.startsWith(ids[i] || '-')); })) used.add(m.u); });
-  return used;
-}
 function frLevelUp(run, m, from) {
   const R = frRegion(run.r);
   for (const [l, id] of frLearn(R, m.pid)) if (l > from && l <= m.lv && MOVE.has(id) && !m.m.includes(id)) frLearnMove(run, m, id);
@@ -326,19 +319,30 @@ function frAura(run, b, team) {
 }
 // how well the foes are trained: a little at first, as well as yours near the top
 const frFoeEv = (run, kind) => Math.round(Math.min(1, run.floor / (run.rank ? 5 : 8)) * FR_EV * (kind === 'boss' ? 1 : kind === 'elite' ? 0.8 : 0.6));
-// how hard they hit: a little less on Normal, so that one bad turn does not cost you somebody
-const FR_HIT_K = [0.85, 0.95, 1, 1.05];
+// how hard they hit, by rank
+const FR_HIT_K = [0.97, 1.06, 1.12, 1.18];
 const frFoeIv = (run) => Math.min(31, [4, 10, 16, 20][run.rank] + 2 * run.floor);
 // a wild Pokémon, with everything that stays its own when you catch it
 function frWildFoe(run, x, extra) {
   const m = frMon(run, x.pid, x.lv, 'wild');
   return Object.assign({ wild: 1, at: x.at, team: [{ pid: m.pid, lv: Math.max(2, m.lv), m: m.m, iv: m.iv, nat: m.nat, ab: m.ab, shiny: m.shiny }] }, extra);
 }
+// Out in the wild they come in a pack, about as many as you have out there, each a little weaker than one alone; now and then
+// a whole swarm of small ones. A shiny one is always alone, so nothing happens to it by accident.
+function frPack(run, i) {
+  const pool = frRowPool(run, i), lv = frRoomLv(run, i), foe = frWildFoe(run, frWildMon(run, pool, lv)), up = Math.min(3, frAlive(run).length), a = foe.team[0];
+  if (a.shiny || up < 2) return foe;
+  const swarm = run.floor > 0 && Math.random() < 0.16, n = swarm ? frInt(5, 6) : Math.max(1, up + frRand([-1, -1, 0, 0, 1]));
+  for (let k = 1; k < n; k++) { const x = swarm || Math.random() < 0.55 ? { pid: a.pid, lv: a.lv } : frWildMon(run, pool, lv), q = frWildFoe(run, { ...x, lv: Math.max(2, x.lv - (swarm ? 0 : frInt(0, 1))) }).team[0]; q.shiny = false; foe.team.push(q); }
+  if (swarm) foe.swarm = 1;
+  const less = swarm ? 3 : n > 2 ? 1 : 0; for (const q of foe.team) q.lv = Math.max(2, q.lv - Math.min(less, Math.floor(q.lv / 6)));
+  return foe;
+}
 // what a room holds, made the first time you step in so it stays the same after a reload
 function frEnter(run, i) {
   const n = run.map.nodes[i];
   if (n.k === 'alpha' || (n.k === 'wild' && run.sign === 'titans')) n.foe = n.foe || frAlphaFoe(run, frWildMon(run, frRowPool(run, i), frRoomLv(run, i)));
-  else if (n.k === 'wild') n.foe = n.foe || frWildFoe(run, frWildMon(run, frRowPool(run, i), frRoomLv(run, i)));
+  else if (n.k === 'wild') n.foe = n.foe || frPack(run, i);
   else if (FR_SPECIAL.includes(n.k)) n.sp = n.sp || frSpecial(run, n.k, i);
   else if (n.k === 'trainer') n.foe = n.foe || frTrainer(run, i);
   else if (n.k === 'elite') n.foe = n.done ? n.foe : { b: n.b, team: frBossTeam(run, frBoss(frRegion(run.r), n.b)) };
@@ -488,10 +492,14 @@ function frHold(run, m, i) {
   m.i = i;
 }
 // the Center, and the night before a new floor: everyone gets HP back; higher ranks heal less
-function frHeal(run, k = FR_HEAL[run.rank]) { run.party.forEach((m) => { if (!m.egg) m.hp = Math.min(1, m.hp + k * (run.sign === 'hush' ? 0.5 : 1) * (frB(m, 'xshun') ? 0.5 : 1)); }); }
+// breath: only a moment, nobody gets up again from that
+function frHeal(run, k = FR_HEAL[run.rank], breath) { run.party.forEach((m) => { if (!m.egg && (!breath || m.hp > 0)) m.hp = Math.min(1, m.hp + k * (run.sign === 'hush' ? 0.5 : 1) * (frB(m, 'xshun') ? 0.5 : 1)); }); }
 
-// whoever fainted in a battle that is over leaves the team for good; only their item stays
-function frBury(run) {
+// Whoever fainted waits for a Center or the next night. From the second rank on they leave the team for good, and only
+// their item stays.
+const frPerma = (run) => run.rank > 0;
+function frBury(run, sure) {
+  if (!frPerma(run) && !sure) return [];
   const gone = run.party.filter((m) => !m.egg && m.hp <= 0);
   if (!gone.length) return gone;
   gone.forEach((m) => { if (m.i) run.held.push(m.i); });
@@ -621,54 +629,14 @@ function frThrow(run, c, ball) {
 }
 const frCatchable = (foe, full) => { const x = foe.team[0]; return { pid: x.pid, lv: x.lv, iv: x.iv, nat: x.nat, ab: x.ab, m: x.m, shiny: x.shiny, b: x.b, legend: foe.legend ? 1 : 0, full: full ? 1 : 0, tries: 0 }; };
 
-/* ---------------- the battle ---------------- */
-// a Pokémon as the engine wants it
-function frSetMsg(run, x, hp) {
-  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), ab = frAbOf(x), mul = frMul(x, x.u ? run : null), nat = (INF.natures[x.nat] || INF.natures[8])[0];
-  const iv = Array.isArray(x.iv) ? x.iv : Array(6).fill(x.iv == null ? 15 : x.iv);
-  const ev = x.u ? FR_EV : 0;
-  const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: x.lv, moves: (x.m || frMovesAt(R, x.pid, x.lv)).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 && ab ? (ABIL.get(ab) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: x.nat != null ? nat : 'Hardy', ivs: Object.fromEntries(BSTAT.map((k, i) => [k, iv[i]])), evs: six(ev), pid: x.pid };
-  if (hp != null && hp < 1) o.hp = hp;
-  if (Object.keys(mul).length) o.mul = mul;
-  if (x.u && (x.b || []).some((id) => /^[tx]\d+$/.test(id))) o.types = frTypesOf(run, x).map((id) => (TYPE.get(id) || {}).name).filter(Boolean);
-  return o;
-}
-function frMsg(st) {
-  const run = frRun(), foe = run && frFoeNow(run);
-  if (!foe) return null;
-  const R = frRegion(run.r), kind = frKindNow(run);
-  const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
-  const p2 = foe.team.map((x) => {
-    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)] - (kind === 'boss' && run.floor < 8 ? 0.06 : 0)) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
-    if (k !== 1) for (const s of ['atk', 'spa']) mul[s] = (mul[s] || 1) * k;
-    if (kind !== 'wild') { o.evs = six(frFoeEv(run, kind)); o.ivs = six(frFoeIv(run)); }
-    if (Object.keys(mul).length) o.mul = mul;
-    return o;
-  });
-  const name = kind === 'wild' ? spName(MON.get(foe.team[0].pid).sid) : st.foeB ? foeName(st.foeB) : t('frTrainers')[foe.cls];
-  // only the big battles use Dynamax and Terastallization
-  const calm = foe.b ? '' : R.gen === 8 ? '@@@Dynamax Clause' : R.gen === 9 ? '@@@Terastal Clause' : '';
-  return { format: battleFormat(R.g) + calm, arena: kind === 'boss' ? frRuleOf(frBoss(R, foe.b)) : '', ai: frSmart(run, kind) ? 'smart' : 'game', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
-}
-// A finished battle, once: HP back into the party, then experience, money and what comes next, or the end of the run.
-function frRecord(st) {
-  if (st.replay || st.frDone === st.id || !['win', 'loss', 'tie'].includes(st.over)) return;
-  st.frDone = st.id;
-  const run = frRun();
+/* ---------------- the end of a fight ---------------- */
+// end: what faTold() says about it: over ('win' or 'loss'), end and ko by Pokémon, used (who was on the field), sec
+function frRecord(run, end) {
   if (!run || run.phase !== 'battle') return;
-  const foe = frFoeNow(run), kind = frKindNow(run), win = st.over === 'win', end = st.end || [];
-  // a battle that never ends (stalling) is called off: the damage stays, and it starts again
-  if (st.over === 'tie' && end.some((x) => x > 0)) {
-    frAlive(run).forEach((m, i) => { if (typeof end[i] === 'number') m.hp = end[i]; });
-    frBury(run);
-    run.phase = 'foe';
-    frSave(run);
-    return;
-  }
-  const fought = frAlive(run), used = frFought(st, fought);
-  fought.forEach((m, i) => { m.hp = typeof end[i] === 'number' ? end[i] : win ? m.hp : 0; m.f++; });
-  for (const [who, k] of Object.entries(st.ko || {})) { const pid = bPid(st, 'p1', who), m = fought.find((x) => x.pid === pid); if (m) m.ko += k; run.st.ko += k; }
-  run.st.turns += st.turn || 0;
+  const foe = frFoeNow(run), kind = frKindNow(run), win = end.over === 'win', fought = run.party.filter((m) => m.u in end.end), used = end.used;
+  run.live = null;
+  for (const m of fought) { m.hp = end.end[m.u]; m.f++; m.ko += end.ko[m.u] || 0; run.st.ko += end.ko[m.u] || 0; }
+  run.st.sec = (run.st.sec || 0) + end.sec;
   const R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null;
   if (!win) {
     run.phase = 'over';
@@ -677,7 +645,7 @@ function frRecord(st) {
     return;
   }
   run.st.w++;
-  run.flawless = end.every((x) => x > 0);
+  run.flawless = fought.every((m) => m.hp > 0);
   if (run.charms.includes('bell')) frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.1); });
   run.queue = run.queue || [];
   run.learned = [];
@@ -688,8 +656,8 @@ function frRecord(st) {
   frBoonsAfter(run);
   // both sides down at once and still a win: whoever struck last stays on their feet
   if (!frAlive(run).length) { const l = fought.filter((m) => used.has(m.u)), m = l[l.length - 1] || fought[0]; m.hp = 0.05; }
-  const fell = frBury(run).map((m) => [m.pid, m.shiny, m.i]);
-  frDeedsWon(run, foe, kind, used, fought, fell.length);
+  const down = fought.filter((m) => m.hp <= 0).length, fell = frBury(run).map((m) => [m.pid, m.shiny, m.i]);
+  frDeedsWon(run, foe, kind, used, fought, down);
   // eggs hatch after three battles
   for (const m of run.party) if (m.egg && --m.egg <= 0) frHatch(run, m);
   run.after = { kind, lv, money, fell, learned: run.learned, badge: kind === 'boss' && !frFloor(run).league ? { b: foe.b, t: b && b.t } : null, hatched: run.hatched || [] };
@@ -710,7 +678,7 @@ function frAfterNext(run) {
   run.catch = null;
   run.cards = null;
   if (kind === 'boss') {
-    if (run.map.bi < run.map.boss.length - 1) { run.map.bi++; frHeal(run, FR_HEAL[run.rank] * 0.2); frEnterBoss(run); return; } // a breath between two of the Elite Four
+    if (run.map.bi < run.map.boss.length - 1) { run.map.bi++; frHeal(run, FR_HEAL[run.rank] * 0.2, true); frEnterBoss(run); return; } // a breath between two of the Elite Four
     if (run.floor >= FR_FLOORS - 1) { run.phase = 'won'; run.end = { floor: run.floor, best: frMetaEnd(run, true) }; return; }
     // the way on is open; a door may open too, and the rest of the floor is still there
     const n = run.map.nodes[run.map.at];
@@ -768,25 +736,10 @@ function frMetaEnd(run, won, quit) {
   return best;
 }
 const frFloorName = (run, f = run.floor) => (f >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', f + 1));
-// shiny ones on the battle field: yours from the party, theirs from the room
-function frShinyIn(side, pid) {
-  const run = frRun(), foe = run && frFoeNow(run);
-  return (sideOf(side) === 'p1' ? (run ? run.party : []) : foe ? foe.team : []).some((m) => m.pid === pid && m.shiny);
-}
 // Running from a wild Pokémon always works; the damage taken so far stays. Returns who is gone for good.
-function frFlee(st) {
-  const run = frRun(), req = st.req || st.lastReq;
+function frFlee(run) {
   if (!run || run.phase !== 'battle') return [];
-  if (req && req.side) {
-    const fought = frAlive(run), used = new Set(), ids = (st.names && st.names.p1) || [];
-    for (const p of req.side.pokemon) {
-      const key = bid(p.details.split(',')[0]), i = fought.findIndex((m, k) => !used.has(k) && (ids[k] === key || (ids[k] || '').startsWith(bid(p.ident.slice(4)))) && m.lv === +((p.details.match(/, L(\d+)/) || [])[1] || 100));
-      if (i < 0) continue;
-      used.add(i);
-      const [hp, mx] = p.condition.split(' ')[0].split('/').map(Number);
-      fought[i].hp = p.condition.endsWith(' fnt') ? 0 : Math.max(0.001, Math.round((hp / (mx || hp || 1)) * 1000) / 1000);
-    }
-  }
+  run.live = null;
   const gone = frBury(run);
   frFled(run);
   frSave(run);

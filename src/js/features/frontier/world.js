@@ -239,7 +239,7 @@ function frTuft(L, rnd) {
 
 /* ---- the ground ---- */
 // what stands where people walk: how far the forest keeps away from it, and what the floor around it is made of
-const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''] };
+const FR_ROOMS = { boss: [42, 'paved'], center: [28, 'paved'], mart: [28, 'paved'], lab: [29, 'paved'], library: [26, 'paved'], arcade: [30, 'paved'], wild: [25, 'grass'], trainer: [19, ''], elite: [24, ''], start: [26, ''], fog: [18, ''], meet: [25, ''], fight: [80, ''] };
 const frRoomArea = (k) => FR_ROOMS[k] || [25, ''];
 let FRW = null; // the world of the floor you are on
 
@@ -268,12 +268,13 @@ function frAhead(slot, key, make, ok, wait) {
 const frWorldKey = (run, W) => [run.t0, run.floor, run.map.nodes.length, W, run.map.mood.land].join();
 const frWorld = (run, W) => { const key = frWorldKey(run, W); return FRW && FRW.key === key ? FRW : frPaint('world', key, () => frWorldGen(run, W)); };
 const frWorldAhead = (run, W, ok, wait) => { const key = frWorldKey(run, W); if (!FRW || FRW.key !== key) frAhead('world', key, () => frWorldGen(run, W), ok, wait); };
-function* frWorldGen(run, W) {
-  const M = run.map.mood, land = M.land, N = run.map.nodes, key = frWorldKey(run, W);
+// field: a place to fight instead of a map: { seed, h (in the picture's pixels), nodes }, one big clearing with a way through it
+function* frWorldGen(run, W, field) {
+  const M = run.map.mood, land = M.land, N = field ? field.nodes : run.map.nodes, key = frWorldKey(run, W);
   // every floor of a land has a character of its own: drier or wetter, open or overgrown, flat or steep
   const base = FR_LANDS[land], L = { ...base, wet: base.wet + 0.09 - M.wet * 0.17, dense: Math.min(1.12, base.dense * (0.62 + M.dense * 0.62)), high: base.high + 0.1 - M.high * 0.22 }, old = FRW && FRW.base === key.replace(/^([^,]*,[^,]*),.*$/, '$1') ? FRW : null;
-  const rnd = frMul32(M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
-  const y0 = Math.min(...N.map((n) => n.py)) - FR_PAD, w = Math.ceil(W / FR_PX), h = Math.ceil((Math.max(...N.map((n) => n.py)) + FR_PAD - y0) / FR_PX);
+  const rnd = frMul32(field ? field.seed : M.seed), n1 = frNoise(rnd), n2 = frNoise(rnd), n3 = frNoise(rnd);
+  const y0 = field ? 0 : Math.min(...N.map((n) => n.py)) - FR_PAD, w = Math.ceil(W / FR_PX), h = field ? field.h : Math.ceil((Math.max(...N.map((n) => n.py)) + FR_PAD - y0) / FR_PX);
   const X = (p) => (W >= FR_W ? (W - FR_W) / 2 + (p / 100) * FR_W : (p / 100) * W) / FR_PX, Y = (p) => (p - y0) / FR_PX;
   const rooms = N.map((n) => { const [r, floor] = frRoomArea(n.k); return { x: X(n.px), y: Y(n.py), r, floor, k: n.k }; });
   // how far every spot is from the next way and the next room
@@ -311,7 +312,7 @@ function* frWorldGen(run, W) {
     for (const r of rivers) if (Math.abs(y - r.line[x]) < r.hw + (b - 0.5) * 3) wet = true;
     if (d < road) kind[q] = wet && m > 0 ? BRIDGE : ROAD;
     else if (wet && m > -2) kind[q] = WATER;
-    else if (m < -7 + b * 5) kind[q] = ROAD;
+    else if (field ? m < -12 && n3(x / 21 + 7, y / 15) > 0.6 : m < -7 + b * 5) kind[q] = ROAD;
     else if (d > 15 && m > 8 && n3(x / 27, y / 21) > L.high) kind[q] = HIGH;
   } }
   yield;
@@ -405,7 +406,8 @@ function* frWorldGen(run, W) {
   const tufts = Array.from({ length: 3 }, () => frTuft(L, rnd)), patch = (cx, cy, r, room) => { for (let y = cy - r * 0.62; y < cy + r * 0.62; y += 4.4) for (let x = cx - r; x < cx + r; x += 6) { const X1 = x + (rnd() - 0.5) * 2.4 + ((y / 4.4) | 0) % 2 * 3, d = Math.hypot((X1 - cx) / r, (y - cy) / (r * 0.62)) + (n2(X1 / 6, y / 6) - 0.5) * 0.5; if (d < 0.92 && at(X1, y) !== WATER && at(X1, y) < 9 && (room != null || (rd[(y | 0) * w + (X1 | 0)] > 8 && rm[(y | 0) * w + (X1 | 0)] > 2 && dry(X1, y)))) things.push({ x: X1, y: y + 3, p: tufts[(rnd() * 3) | 0], s: rnd(), t: 1, room }); } };
   rooms.forEach((r, i) => { if (r.k === 'wild') patch(r.x, r.y + 2, 23, i); });
   for (let k = 0; k < h / 70; k++) patch(rnd() * w, rnd() * h, 9 + rnd() * 9);
-  rooms.forEach((r) => { if (!['wild', 'trainer', 'elite'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
+  if (field) for (const [x, y, r] of field.grass) patch(x, y, r, 0);
+  rooms.forEach((r) => { if (!['wild', 'trainer', 'elite', 'fight'].includes(r.k)) shade(r.x + 4, r.y - 1, r.k === 'boss' ? 38 : 26, 4, 0.22); });
   things.sort((a, z) => a.y - z.y);
 
   yield;
@@ -417,6 +419,7 @@ function* frWorldGen(run, W) {
     const pid = list.map((o) => [wild.filter((c) => c.pid === o).length + rnd(), o]).sort((a, z) => a[0] - z[0])[0][1];
     wild.push({ x, y, hx: x, hy: y, pid, wet, face: rnd() > 0.5 ? 1 : -1, next: rnd() * 4000, s: rnd() });
   }
+  if (field) return { w, h, land, L, cv, things, wild, sparks, shore, at, dry };
   // what covers the land you have not seen
   const puffs = [];
   for (let y = -150; y < h + 150; y += 9) for (let x = -6; x < w + 12; x += 12) puffs.push({ x: x + (rnd() - 0.5) * 8 + ((y / 9) | 0) % 2 * 6, y: y + (rnd() - 0.5) * 5, k: (rnd() * 6) | 0, s: rnd() * 6.3, a: 1, to: 1, low: n3(x / 34 + 90, y / 24 + 200) < 0.46, fold: n1(x / 21 + 90, y / 15 + 200) > 0.6 && rnd() > 0.45 });

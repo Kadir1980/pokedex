@@ -4,15 +4,15 @@ async function bFinish(v) {
   if (st.outro) { if (st.outro === 'done') bResult(v); return; }
   st.outro = 'playing';
   for (const s of bSpots(st).filter((x) => sideOf(x) === 'p2')) {
-    if (!st.out[s] || st.wild || bPic(v, s).classList.contains('out')) continue;
+    if (!st.out[s] || bPic(v, s).classList.contains('out')) continue;
     await bRecallFx(v, s);
     if (st.id !== id) return;
     st.out[s] = '';
   }
   bSync(v);
   const name = st.last.p2.name;
-  const say = bSay(v, [st.over === 'win' ? st.sayWon || t(st.wild ? 'frWildBeat' : 'bWonVs', name) : st.over === 'loss' ? t(st.wild ? 'frWildLost' : 'bLostVs', name) : t('bDraw')]);
-  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose', { wild: st.wild });
+  const say = bSay(v, [st.over === 'win' ? t('bWonVs', name) : st.over === 'loss' ? t('bLostVs', name) : t('bDraw')]);
+  if (st.over === 'win' || st.over === 'loss') bSfx(v, st.over === 'win' ? 'win' : 'lose');
   await bTrainerIn(v);
   await say;
   if (st.id !== id) return;
@@ -22,7 +22,6 @@ async function bFinish(v) {
 function bResult(v) {
   const st = v.state, el = v.sc.querySelector('.bctl');
   if (st.rc) rcRecord(st);
-  if (st.fr) { frRecord(st); if (el) frResult(v, el); return; }
   if (!el) return;
   if (st.over === 'error') { el.innerHTML = `<div class="brow"><button class="btn" data-act="bsetup">${esc(t('battleOther'))}</button></div>`; return; }
   const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
@@ -76,7 +75,7 @@ function bControls(v, wait) {
   bSayNow(v, t('battleWhat', cur ? spName(MON.get(bPid(st, 'p1', cur.details.split(',')[0])).sid) : ''));
   const canSwitch = !a.trapped && mons.some((p) => !p.active && !p.condition.endsWith(' fnt'));
   el.innerHTML = `${bMoveBtns(st, a, foe, true)}
-    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t(st.wild ? 'frRun' : 'battleQuit'))}</button></div>`;
+    <div class="brow"><button class="btn sec" data-act="bswitch"${canSwitch ? '' : ' disabled'}>${esc(t('battleSwitch'))}</button><button class="btn sec" data-act="blog">${esc(t('battleLog'))}</button><button class="btn sec bq" data-act="bquit">${esc(t('battleQuit'))}</button></div>`;
 }
 // the move buttons of one Pokémon, with Mega, Z, Dynamax or Tera above them when it can (and its side still may)
 function bMoveBtns(st, a, foe, gimOk) {
@@ -201,11 +200,11 @@ function bInfoSheet(v, side) {
   const mv = [...new Set(own ? own.moves : mon.moves)];
   rows.push([mine ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
   const ty = mon.tera ? typeIdOf(mon.tera) : 0;
-  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (st.fr && mine && frBattleTypes(pid, mon.level)) || (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
+  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
 }
 // in the hall of the Normal type everything hits the same
-const bEffHere = (st, ty, types, abil) => { const e = bEff(ty, types, st.gen, abil); return st.last && st.last.arena === 'normal' && e ? 1 : e; };
+const bEffHere = (st, ty, types, abil) => bEff(ty, types, st.gen, abil);
 function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');

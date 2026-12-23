@@ -1,8 +1,8 @@
 /* ---------------- Battle Frontier: the arenas ----------------
-   Every Gym looks like its type and has a rule of its own that counts for both sides. The rules are in the battle engine
-   (tools/battle/arenas.mjs); here is what they look like: frArenaPaint() paints the hall once, FR_HALLS[kind].live moves
-   what is in it, .front draws what lies between you and the Pokémon (water, darkness, lightning). Everything in the
-   grain of the other rooms: 195 x 450, the foe stands at 137/212, yours at 49/287. */
+   Every Gym looks like its type and has a rule of its own that counts for both sides. Here is what it looks like when you
+   stand at its door and when you have won: frArenaPaint() paints the hall once, FR_HALLS[kind].live moves what is in it.
+   Everything in the grain of the other rooms: 195 x 450, the foe stands at 137/212, yours at 49/287. The fight itself is
+   seen from above: the same halls in fight/ground.js and hall-live.js, their rules in fight/halls.js. */
 const FR_KINDS = ['champ', 'normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy'];
 const frKindOf = (ty) => FR_KINDS[ty] || 'champ';
 // where a boss waits: Gym Leaders and the Elite Four in the hall of their type, with its rule; the Champion needs no tricks
@@ -10,7 +10,6 @@ const frHallOf = (b) => (b && ['gym', 'e4'].includes(b.c) ? frKindOf(b.t || 0) :
 const frHallDark = (kind) => !FR_HALLS[kind].day;
 const frRuleOf = (b) => (frHallOf(b) === 'champ' ? '' : frHallOf(b));
 const FR_STAND = [[137, 212, 54, 10], [49, 287, 64, 14]]; // where both stand: x, y, half width, half height
-const FR_BODY = { p2: [137, 182], p1: [49, 244] };
 
 function frArenaPaint(kind) {
   const w = FR_SW, h = 450, F = 186, cv = frCanvas(w, h), g = cv.getContext('2d'), H = FR_HALLS[kind], rnd = frMul32(kind.length * 977 + kind.charCodeAt(0)), D = g.createImageData(w, h), d = D.data;
@@ -50,7 +49,6 @@ const FR_HALLS = (() => {
   };
   // how long ago something happened, 0..1 over its time, or -1
   const since = (S, ev, sec, s) => { const q = S.at && S.at[ev]; return q == null || s - q > sec || s < q ? -1 : (s - q) / sec; };
-  const body = (S) => FR_BODY[S.side || 'p2'];
   return {
     champ: {
       mat: ['#6E4E12', '#E0B84A', '#F0D076', '#FFF0B8'],
@@ -76,7 +74,6 @@ const FR_HALLS = (() => {
         for (const x of [16, 172]) { P.px(x, 156, '#2A2238', 8, 34); P.px(x + 1, 156, '#8E86A8', 2, 34); P.px(x - 1, 152, '#D8452F', 10, 5); }
       },
       live: (px, s) => flashes(px, s, 138),
-      front: (px, s, S) => { const q = since(S, 'cheer', 1.8, s); if (q >= 0) for (let i = 0; i < 46; i++) { const x = r(i, 1) * 195 + Math.sin(s * 5 + i) * 4, y = 30 + r(i, 2) * 90 + q * (150 + r(i, 3) * 90); px(x, y, ['#FFD84A', '#FF5C6E', '#6EC7FF', '#8BE28A', '#FFFFFF'][i % 5], Math.sin(s * 9 + i) > 0 ? 3 : 1, 2); } },
     },
     flying: {
       day: 1, mat: ['#6E5136', '#A98258', '#C39B6B', '#D9B688'],
@@ -85,7 +82,6 @@ const FR_HALLS = (() => {
       set: (P) => { for (const [x, d] of [[14, 1], [180, 1]]) { P.px(x, 122, '#7E8794', 2, 66); P.px(x, 122, '#C9D0DA', 1, 66); } for (const x of [30, 58, 86, 114, 142, 170]) { P.px(x, 172, '#8A6A48', 3, 16); } P.px(20, 174, '#C9A070', 156, 3); P.px(20, 181, '#A67C52', 156, 2); },
       // the wind socks show where the wind goes
       live: (px, s, S) => { const to = (S.wind || 'p2') === 'p1' ? 1 : -1; for (const x of [15, 181]) for (let i = 0; i < 16; i++) { const y = 124 + Math.sin(s * 9 - i * 0.6) * (i * 0.14), c = i % 8 < 4 ? '#F0563C' : '#FFFFFF'; px(x + i * to, y + i * 0.12, c, 1, 7 - (i >> 2)); } },
-      front: (px, s, S) => { const to = (S.wind || 'p2') === 'p1' ? 1 : -1; for (let i = 0; i < 20; i++) { const v = 120 + r(i, 2) * 120, L = 10 + r(i, 3) * 22, x = wrap(r(i) * 260 + s * v * to, 260) - 30, y = 70 + r(i, 1) * 220 - x * 0.18 + 18; px(x, y, i % 3 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.85)', L, 1); if (i % 5 === 0) px(x + (to > 0 ? L : -3), y - 2 + Math.sin(s * 8 + i) * 3, '#8CCB5E', 3, 2); } },
     },
     poison: {
       mat: ['#33244A', '#6A4C86', '#7E5E9C', '#9878B4'],
@@ -96,7 +92,6 @@ const FR_HALLS = (() => {
         for (const x of [118, 60]) { P.px(x, 108, '#2B3526', 12, 9); P.px(x + 2, 116, '#C24FE0', 8, 70); P.px(x + 3, 116, '#EBA0FF', 2, 70); P.oval(x + 6, 186, 15, 4, '#D86BF0'); }
       },
       live: (px, s) => { for (const X of [62, 120]) for (let i = 0; i < 7; i++) px(X + (i * 3) % 8, 116 + wrap(i * 11 + s * 60, 70), '#F6CCFF', 1, 6); for (let i = 0; i < 16; i++) { const q = wrap(s * (0.3 + r(i, 2) * 0.4) + r(i), 1), z = q < 0.8 ? 1 + Math.round(q * 3) : 0; if (z) px(r(i, 3) * 190, 200 + r(i, 4) * 180, '#F0A8FF', z, z); } },
-      front: (px, s, S) => { for (let i = 0; i < 12; i++) { const x = wrap(r(i) * 240 + s * (5 + r(i, 1) * 6), 240) - 30, y = 236 + r(i, 2) * 90; px(x, y, 'rgba(190,110,220,.2)', 40, 5); px(x + 6, y - 3, 'rgba(190,110,220,.16)', 26, 3); } const q = since(S, 'step', 1.1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 14; i++) { const a = i * 0.45, d2 = 10 + q * 28; px(bx + Math.cos(a) * d2, by + 28 - Math.sin(q * 3.1) * (12 + r(i) * 20), i % 2 ? '#D86BF0' : '#F6CCFF', 3, 3); } },
     },
     ground: {
       day: 1, mat: ['#8A5F2C', '#D0A058', '#DDB26C', '#EBC888'],
@@ -104,7 +99,6 @@ const FR_HALLS = (() => {
       floor: (u, z, x, y, R, n) => { let k = 0.5 + n(u / 12, z / 10) * 0.3; for (const [sx, sy, a, b] of FR_STAND) { const dx = (x - sx) / a, dy = (y - sy) / b, q = Math.hypot(dx, dy); if (q < 1.75) k = 0.5 + Math.sin(q * 11 - Math.atan2(dy, dx) * 2) * 0.32; } return R(['#A8783C', '#C49250', '#D8AC68', '#E8C488'], k, x, y); },
       set: (P) => { for (const [x, y, a] of [[10, 184, 17], [186, 186, 20], [36, 189, 8], [160, 190, 7]]) { P.oval(x, y - a * 0.5, a, Math.round(a * 0.62), '#7A3F20'); P.oval(x - 1, y - a * 0.62, a - 2, Math.round(a * 0.5), '#B4683A'); P.oval(x - a * 0.25, y - a * 0.8, a * 0.5, Math.round(a * 0.24), '#D68C52'); } },
       live: (px, s) => { for (const [X, Y, a, b] of FR_STAND) for (let i = 0; i < 20; i++) { const q = wrap(r(i) - s * 0.09, 1), t2 = i * 1.7 + s * 0.9 + (1 - q) * 4, d2 = 0.5 + q * 1.2; px(X + Math.cos(t2) * a * d2, Y + Math.sin(t2) * b * d2, i % 2 ? '#F4DCA8' : '#8A5F2C', 2, 1); } },
-      front: (px, s, S) => { const q = since(S, 'sink', 1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 18; i++) px(bx - 34 + r(i) * 68, by + 32 - Math.sin(q * 3.14) * (6 + r(i, 1) * 22), i % 2 ? '#EBC888' : '#A8783C', 2, 2); },
     },
     rock: {
       mat: ['#4B4238', '#8E806C', '#A29480', '#BDB09A'],
@@ -127,7 +121,6 @@ const FR_HALLS = (() => {
         for (const [x, l, m] of [[24, 30, 9], [70, 44, 11], [92, 24, 8], [128, 34, 9], [150, 52, 12], [178, 26, 10]]) for (let q = 0; q < l; q++) { const s2 = Math.max(1, m * (1 - q / l) ** 1.3); P.px(x - s2, q, '#3A3028', s2 * 2); P.px(x - s2, q, '#6E6050', s2 * 0.8); }
       },
       live: (px, s) => drift(20, ['#D9C49A', '#A9926A'], -3, 26, [0, 90, 195, 150])(px, s),
-      front: (px, s) => { for (let i = 0; i < 34; i++) { const v = 150 + r(i, 2) * 90, x = wrap(r(i) * 240 + s * v, 240) - 24, y = 60 + r(i, 1) * 250 + Math.sin(s * 2 + i) * 4; px(x, y, i % 3 ? 'rgba(226,196,138,.7)' : 'rgba(150,116,70,.7)', 4 + r(i, 3) * 9, 1); } },
     },
     bug: {
       mat: ['#33451E', '#6B8A3A', '#7FA046', '#9CBC5C'],
@@ -142,7 +135,6 @@ const FR_HALLS = (() => {
       },
       live: (px, s) => drift(12, ['#F4FFB0', '#A9CC4A'], 2, 3, [0, 60, 195, 160], 0.6)(px, s),
       // the swarm waits above and comes down on whoever was hit
-      front: (px, s, S) => { const q = since(S, 'swarm', 0.95, s), [bx, by] = body(S), k = q < 0 ? 0 : Math.sin(Math.min(1, q * 1.15) * 3.14), cx = 97 + (bx - 97) * k + Math.sin(s * 0.7) * 26 * (1 - k), cy = 92 + (by - 92) * k; for (let i = 0; i < 30; i++) { const a = s * (3 + r(i, 1) * 4) + i * 2.1, d2 = 7 + r(i) * 20, x = cx + Math.cos(a) * d2, y = cy + Math.sin(a * 1.3) * d2 * 0.62; px(x, y, '#1B1410', 2, 2); px(x + (Math.sin(s * 40 + i) > 0 ? -1 : 1), y - 1, 'rgba(255,255,255,.85)', 2, 1); if (i % 4 === 0) px(x, y + 1, '#F2B21E', 2, 1); } },
     },
     ghost: {
       mat: ['#1B1630', '#4A3F6A', '#5A4E7C', '#74679A'],
@@ -154,13 +146,6 @@ const FR_HALLS = (() => {
         for (const [x, y, k] of [[64, 188, 13], [70, 190, 8], [128, 188, 11], [134, 190, 15]]) { P.px(x, y - k, '#E9E2CC', 4, k); P.px(x, y - k, '#FFFBEA', 1, k); P.px(x - 1, y, '#8C7A3A', 6, 2); }
       },
       live: (px, s) => { for (const [x, y] of [[65, 172], [71, 179], [129, 174], [135, 172]]) { const f = Math.floor(s * 9 + x) % 3; px(x - 3, y - 6, 'rgba(150,130,255,.22)', 8, 8); px(x, y - 4 - f, '#A9C4FF', 2, 5 + f); px(x, y - 1, '#FFFFFF', 2, 2); } },
-      front: (px, s, S) => {
-        const wisp = (x, y, k) => { for (let i = 5; i >= 0; i--) px(x - Math.sin(s * 5 + i * 0.7 + k) * i * 0.9 - 2, y + i * 2.2, `rgba(170,150,255,${0.5 - i * 0.07})`, 5 - (i >> 1), 3); px(x - 3, y - 3, '#CFC2FF', 7, 6); px(x - 2, y - 2, '#FFFFFF', 5, 3); px(x - 2, y - 1, '#2B1F52', 1, 2); px(x + 1, y - 1, '#2B1F52', 1, 2); };
-        const q = since(S, 'grudge', 1.5, s), a = FR_BODY[S.side], z = FR_BODY[S.side === 'p1' ? 'p2' : 'p1'];
-        if (q >= 0 && a) for (let i = 0; i < 4; i++) { const k = Math.max(0, Math.min(1, q * 1.5 - i * 0.12)); wisp(a[0] + (z[0] - a[0]) * k + Math.sin(k * 6 + i) * 14, a[1] + (z[1] - a[1]) * k - Math.sin(k * 3.14) * 34, i); }
-        for (let i = 0; i < 3; i++) wisp(97 + Math.cos(s * 0.4 + i * 2.1) * 88, 120 + Math.sin(s * 0.6 + i * 2.6) * 34, i);
-        for (let i = 0; i < 9; i++) px(wrap(r(i) * 250 + s * (4 + i % 3 * 3), 250) - 40, 200 + r(i, 1) * 110, 'rgba(180,170,230,.13)', 56, 6);
-      },
     },
     steel: {
       mat: ['#2C3440', '#8A97A8', '#A3B0C0', '#C6D0DC'],
@@ -169,7 +154,6 @@ const FR_HALLS = (() => {
       set: (P) => { P.px(0, 178, '#E0A81E', 195, 8); for (let x = -8; x < 195; x += 14) for (let j = 0; j < 8; j++) P.px(x + j, 178 + j, '#1E242C', 7); P.px(0, 176, '#C6D0DC', 195, 2); },
       // wheels that turn behind the wall
       live: (px, s) => { const gear = (cx, cy, R2, n, v, c, e) => { for (let i = 0; i < n; i++) { const a = s * v + (i / n) * 6.283; px(cx + Math.cos(a) * (R2 + 3) - 3, cy + Math.sin(a) * (R2 + 3) - 3, c, 7, 7); } for (let j = -R2; j <= R2; j++) { const k = Math.round(Math.sqrt(R2 * R2 - j * j)); px(cx - k, cy + j, j < -R2 * 0.3 ? e : c, k * 2, 1); } const m = R2 * 0.42; for (let j = -m; j <= m; j++) { const k = Math.round(Math.sqrt(m * m - j * j)); px(cx - k, cy + j, '#1B2129', k * 2, 1); } for (let i = 0; i < 3; i++) { const a = s * v + i * 2.09; px(cx + Math.cos(a) * R2 * 0.7 - 2, cy + Math.sin(a) * R2 * 0.7 - 2, '#1B2129', 4, 4); } }; gear(44, 92, 32, 12, 0.35, '#7F8C9E', '#9FACBD'); gear(103, 118, 19, 8, -0.56, '#6E7B8C', '#8D9AAC'); gear(154, 82, 27, 10, 0.4, '#8794A6', '#A8B5C5'); },
-      front: (px, s, S) => { const q = since(S, 'plate', 0.8, s), [bx, by] = body(S); if (q < 0) return; const a = q < 0.7 ? 1 : (1 - q) / 0.3; for (let j = -26; j <= 26; j++) { const k = Math.round(j < 6 ? 24 : 24 - (j - 6) * 1.15); if (k <= 0) continue; px(bx - k, by + j, `rgba(150,166,186,${0.78 * a})`, k * 2, 1); px(bx - k, by + j, `rgba(235,242,250,${a})`, 2, 1); px(bx + k - 2, by + j, `rgba(60,72,90,${a})`, 2, 1); const g2 = bx - 40 + q * 110 - j * 0.6; if (g2 > bx - k && g2 < bx + k - 8) px(g2, by + j, `rgba(255,255,255,${0.9 * a})`, 8, 1); } for (const [x, y] of [[-17, -20], [14, -20], [-17, 2], [14, 2]]) px(bx + x, by + y, `rgba(60,72,90,${a})`, 3, 3); },
     },
     fire: {
       mat: ['#1C1214', '#4A3834', '#5E4841', '#7A6054'],
@@ -177,7 +161,6 @@ const FR_HALLS = (() => {
       floor: (u, z, x, y, R, n) => { const k = Math.abs(n(u / 11 + 20, z / 14) - 0.5) + Math.abs(n(u / 4, z / 5 + 9) - 0.5) * 0.18; return k < 0.035 ? '#FFE27A' : k < 0.065 ? '#FF9A2E' : k < 0.095 ? '#C8391A' : R(['#221618', '#332221', '#47302C'], n(u / 5, z / 6), x, y); },
       set: (P) => { for (const x of [22, 172]) { P.px(x - 3, 140, '#3A2A28', 7, 48); P.px(x - 3, 140, '#6A4F48', 2, 48); P.px(x - 12, 128, '#2A1C1C', 25, 5); P.px(x - 10, 133, '#3A2A28', 21, 7); } P.oval(97, 187, 34, 5, '#FF9A2E'); P.oval(97, 187, 26, 3, '#FFE27A'); },
       live: (px, s) => { for (const x of [22, 172]) for (let i = 0; i < 16; i++) { const q = wrap(r(i, x) + s * (0.9 + r(i, 1) * 0.6), 1), k = (1 - q) * 9; px(x - k + r(i, 2) * k * 2 - 1, 127 - q * 30, q < 0.3 ? '#FFF2A0' : q < 0.62 ? '#FFB02E' : '#E8481A', 3, 4); } for (let i = 0; i < 12; i++) px(82 + r(i, 5) * 30, wrap(r(i, 6) * 186 + s * 34, 186), i % 2 ? '#FFF6C0' : '#F4761C', 2, 7); },
-      front: (px, s, S) => { drift(30, ['#FFC23E', '#F4561C'], 26, 5, [0, 60, 195, 250], 0.7)(px, s); for (const ev of ['hot', 'burn']) { const q = since(S, ev, 1.2, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 16; i++) { const y = by + 32 - wrap(q * 1.6 + r(i), 1) * (ev === 'burn' ? 46 : 26); px(bx - 24 + r(i, 1) * 48, y, ev === 'burn' ? (i % 2 ? '#FFB02E' : '#F4561C') : 'rgba(240,235,230,.6)', 4, 4); } } },
     },
     water: {
       day: 1, mat: ['#5A6E86', '#D8E4EE', '#EEF5FA', '#FFFFFF'],
@@ -186,12 +169,6 @@ const FR_HALLS = (() => {
       set: (P) => { for (const x of [8, 180]) { P.px(x, 120, '#E8EEF4', 6, 68); P.px(x, 120, '#FFFFFF', 2, 68); P.px(x - 2, 134, '#F2705C', 10, 4); P.px(x - 2, 154, '#F2705C', 10, 4); } for (const [x, y] of [[60, 158], [132, 160]]) { P.oval(x, y, 8, 8, '#F2705C'); P.px(x - 8, y - 2, '#FFFFFF', 16, 4); P.px(x - 2, y - 8, '#FFFFFF', 4, 16); P.oval(x, y, 4, 4, '#D6F0F8'); } },
       // the basin fills up: the whole floor turns into water, with its edge a little higher every turn
       live: (px, s, S) => { const L = S.lv || 0; for (let i = 0; i < 22; i++) { const y = 194 + r(i) * 190, q = Math.sin(s * 1.7 + i * 2); if (q > 0) px(r(i, 1) * 170 + 8 + q * 3, y, '#FFFFFF', 5 + (y - 190) / 20, 1); } if (L > 0) sea(px, s, 186 - L * 0.55, 450, 0, 195, 0.93); },
-      front: (px, s, S) => {
-        const L = S.lv || 0;
-        if (L <= 0) return;
-        for (const [X, Y, a, b, k] of [[137, 212, 56, 10, 0.95], [49, 287, 68, 14, 1.35]]) { const top = Y - L * k; for (let j = 0; j < Math.round(b * 0.5); j++) { const s2 = Math.round(a * Math.sqrt(1 - (1 - j / (b * 0.5)) ** 2)); px(X - s2, top - b * 0.5 + j, 'rgba(86,182,228,.78)', s2 * 2, 1); } sea(px, s, top, Y + b, X - a, a * 2, 0.78); for (let i = 0; i < 7; i++) { const q = Math.sin(s * 2.4 + i * 1.3); px(X - a * 0.7 + (i / 6) * a * 1.4 - 5 + q * 2, top + Math.round(q), '#E6F9FF', 9, 1); } }
-        for (let i = 0; i < 10; i++) { const q = wrap(r(i) + s * 0.5, 1), B = i % 2 ? [137, 212, 0.95] : [49, 287, 1.35]; if (L * B[2] > 14) px(B[0] - 30 + r(i, 1) * 60, B[1] - q * L * B[2], 'rgba(230,249,255,.9)', 2, 2); }
-      },
     },
     grass: {
       day: 1, mat: ['#3F7A2C', '#7CC24A', '#93D45C', '#B4E67A'],
@@ -199,7 +176,6 @@ const FR_HALLS = (() => {
       floor: (u, z, x, y, R, n) => (n(u / 3, z / 3) > 0.76 ? '#9AD65E' : R(wrap(z, 26) < 13 ? ['#4E9A38', '#62AE44', '#76C050'] : ['#408A30', '#529E3A', '#66B248'], n(u / 6, z / 6), x, y)),
       set: (P) => { const B = ['#FF7FA8', '#FFD84A', '#FFFFFF', '#C98BFF', '#FF6A55']; for (let i = 0; i < 74; i++) { const x = P.rnd() * 195, y = 146 + P.rnd() * 42, c = B[(P.rnd() * 5) | 0]; P.px(x - 1, y, c, 3, 1); P.px(x, y - 1, c, 1, 3); P.px(x, y, '#FFF3B0'); } for (let i = 0; i < 90; i++) { const x = P.rnd() * 195, y = 196 + P.rnd() ** 0.8 * 230, c = B[(P.rnd() * 5) | 0], k = y > 300 ? 2 : 1; P.px(x - k, y, c, k * 3, k); P.px(x, y - k, c, k, k * 3); P.px(x, y, '#FFF3B0', k, k); } for (const x of [30, 97, 164]) for (let j = 0; j < 44; j++) P.px(x + Math.sin(j / 5) * 4, j, j % 7 < 3 ? '#4C9C40' : '#2F7A34', 3, 1); },
       live: (px, s) => drift(12, ['#FFFFFF', '#FFE27A'], 3, 5, [0, 60, 195, 150], 0.6)(px, s),
-      front: (px, s, S) => { const C = S.wither ? ['#A98A5A', '#C9A86A'] : ['#FFC2D6', '#FF9ABB', '#FFFFFF']; for (let i = 0; i < 24; i++) { const y = wrap(r(i, 1) * 280 + s * (12 + r(i, 2) * 14), 280) + 40, x = wrap(r(i) * 210 + s * 9 + Math.sin(s * 1.6 + i) * 9, 210) - 8; px(x, y, C[i % C.length], Math.sin(s * 3 + i) > 0 ? 3 : 2, 2); } },
     },
     electric: {
       mat: ['#0C1424', '#2B3E60', '#38507A', '#4E6A98'],
@@ -214,7 +190,6 @@ const FR_HALLS = (() => {
         for (let i = 0; i < 3; i++) { const x = 72 + i * 25, on = i < n; for (let j = -8; j <= 8; j++) { const k = Math.round(Math.sqrt(64 - j * j)); px(x - k, 136 + j, on ? '#FFD83A' : '#182030', k * 2, 1); } if (on) { px(x - 4, 131, '#FFFBD0', 5, 4); px(x - 11, 135, 'rgba(255,216,58,.35)', 22, 3); px(x - 1, 125, 'rgba(255,216,58,.35)', 3, 22); } else px(x - 4, 131, '#2E3A50', 4, 2); }
         const k = Math.floor(s * 12), arcs = n > 1 ? 3 : n; for (const X of [20, 174]) for (let a = 0; a < arcs; a++) { let x = X, y = 86; const to = X < 97 ? 1 : -1; for (let i = 0; i < 7; i++) { const nx = x + to * (3 + r(k, i + a * 9) * 7) * (a % 2 ? -0.7 : 1), ny = y + (r(k, i + 20 + a * 9) - 0.5) * 16; const m = Math.max(1, Math.round(Math.abs(nx - x))); for (let j = 0; j < m; j++) px(x + ((nx - x) * j) / m, y + ((ny - y) * j) / m, i % 2 ? '#FFFFFF' : '#9CF0FF', 2, 1); x = nx; y = ny; } }
       },
-      front: (px, s, S) => { const q = since(S, 'bolt', 0.7, s); if (q < 0) return; if (q < 0.12 || (q > 0.24 && q < 0.32)) px(0, 0, 'rgba(255,252,210,.72)', 195, 450); const k = Math.floor(s * 16); if (q < 0.75) for (const [X, Y] of [[137, 206], [49, 280]]) { let x = X + (r(k, X) - 0.5) * 50, y = 0; for (let i = 0; i < 11; i++) { const ny = (Y * (i + 1)) / 11, nx = i === 10 ? X : X + (r(k, i + X) - 0.5) * (44 - i * 3), m = Math.max(1, Math.round(ny - y)); for (let j = 0; j < m; j++) { const a = x + ((nx - x) * j) / m; px(a - 3, y + j, 'rgba(255,216,58,.55)', 8, 1); px(a - 1, y + j, '#FFFFFF', 3, 1); } x = nx; y = ny; } px(X - 26, Y, '#FFF6B0', 52, 3); } },
     },
     psychic: {
       mat: ['#3A1450', '#B45AC8', '#C878DA', '#E2A2EE'],
@@ -222,7 +197,6 @@ const FR_HALLS = (() => {
       floor: (u, z, x, y, R) => { const c = (Math.floor(u / 11 + 100) + Math.floor(z / 13)) % 2, e = wrap(u + 1100, 11) < 0.6 || wrap(z, 13) < 0.8; return Math.abs(u) > 44 ? ((x * 7 + y * 13) % 97 === 0 ? '#FFFFFF' : '#1C0C3C') : e ? '#FFD0F4' : R(c ? ['#5A2A86', '#6C3698', '#8046AC'] : ['#C060CC', '#D67ADC', '#EA9AEA'], 0.4 + (y - 186) / 500, x, y); },
       set: (P) => { for (const [x, y, a] of [[24, 70, 9], [170, 54, 11], [16, 132, 7], [178, 128, 8]]) { P.px(x - a, y - a * 0.4, '#3A1450', a * 2, a); P.px(x - a, y - a * 0.4, '#D67ADC', a * 2, Math.round(a * 0.5)); P.px(x - a, y - a * 0.4, '#FFD0F4', a * 2, 1); } },
       live: (px, s, S) => { const v = S.flip ? -1 : 1; for (let i = 0; i < 26; i++) { const q = wrap(r(i) - s * 0.12 * v, 1), a = i * 0.9 + s * 0.7 * v + q * 5, d2 = q * 60; px(97 + Math.cos(a) * d2, 92 + Math.sin(a) * d2 * 0.95, i % 3 ? '#FFD0F4' : '#FFFFFF', q > 0.5 ? 2 : 1, q > 0.5 ? 2 : 1); } drift(12, ['#FFFFFF', '#C9A6FF'], 4, 0, [0, 0, 195, 180])(px, s); },
-      front: (px, s, S) => { for (let i = 0; i < 9; i++) { const y = wrap(r(i, 1) * 260 + s * 9 * (S.flip ? -1 : 1), 260) + 60, x = 6 + r(i) * 180, k = 2 + (i % 3); for (let j = -k; j <= k; j++) px(x - (k - Math.abs(j)), y + j, 'rgba(255,208,244,.75)', (k - Math.abs(j)) * 2 + 1, 1); } },
     },
     ice: {
       day: 1, mat: ['#6FA6C8', '#CDEBF8', '#E4F6FD', '#FFFFFF'],
@@ -230,7 +204,6 @@ const FR_HALLS = (() => {
       floor: (u, z, x, y, R, n) => { const s2 = wrap(u * 0.9 + z * 0.55, 34); return Math.abs(n(u / 14, z / 16) - 0.5) < 0.012 ? '#6FA6C8' : s2 < 5 || (s2 > 8 && s2 < 9.6) ? '#F4FCFF' : R(['#8CC8E4', '#A8DAF0', '#C6EAF8'], 0.3 + n(u / 9, z / 9) * 0.5, x, y); },
       set: (P) => { for (const [x, y, a, b] of [[14, 188, 11, 58], [30, 189, 7, 32], [182, 189, 12, 66], [165, 190, 7, 28]]) for (let j = 0; j < b; j++) { const s2 = Math.max(1, Math.min(a, (b - j) * 0.9)) * (j < b * 0.6 ? 1 : 1); P.px(x - s2, y - j, '#74B6DA', s2 * 2); P.px(x - s2, y - j, '#E4F6FD', s2 * 0.7); P.px(x + s2 * 0.4, y - j, '#4A92C0', s2 * 0.6); } },
       live: (px, s) => { for (let i = 0; i < 9; i++) { const f = Math.sin(s * 1.4 + i * 1.9); if (f > 0.7) { const x = r(i) * 190, y = 60 + r(i, 1) * 180; px(x - 3, y, '#FFFFFF', 7, 1); px(x, y - 3, '#FFFFFF', 1, 7); } } },
-      front: (px, s, S) => { for (let i = 0; i < 40; i++) { const y = wrap(r(i, 1) * 300 + s * (22 + r(i, 2) * 26), 300) + 30, x = wrap(r(i) * 210 + Math.sin(s * 1.2 + i) * 9 + s * 8, 210) - 8, z = r(i, 3) > 0.7 ? 3 : 2; px(x, y, '#FFFFFF', z, z); } const q = since(S, 'cold', 1.1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 12; i++) { const a = i * 0.524, d2 = 14 + q * 24; for (let j = 0; j < 5; j++) px(bx + Math.cos(a) * (d2 - j * 2), by + Math.sin(a) * (d2 - j * 2), j ? '#A6DAF0' : '#FFFFFF', 3, 3); } },
     },
     dragon: {
       mat: ['#4A1420', '#B08A3C', '#C9A24E', '#E8C878'],
@@ -243,7 +216,6 @@ const FR_HALLS = (() => {
         for (const x2 of [28, 166]) { P.px(x2 - 7, 170, '#2A1C30', 15, 18); P.px(x2 - 9, 166, '#8A6A2E', 19, 5); }
       },
       live: (px, s, S) => { const n = S.n || 0, k = Math.sin(s * 2) * 0.5 + 0.5; for (const d2 of [-1, 1]) { const o = 1 + Math.min(4, n * 0.6); px(97 + d2 * 12 - 4, 122 - o / 2, n > 5 ? '#FFF2A0' : '#FF5A2E', 8, o); px(97 + d2 * 12 - 1, 122 - o / 2, '#FFFFFF', 2, o); if (n > 2) px(97 + d2 * 12 - 7, 120, `rgba(255,90,46,${0.15 + k * 0.2})`, 14, 6); } for (const x2 of [28, 166]) for (let i = 0; i < 12; i++) { const q = wrap(r(i, x2) + s * (0.8 + r(i, 1) * 0.5), 1), a = (1 - q) * 8; px(x2 - a + r(i, 2) * a * 2 - 1, 165 - q * (20 + n * 2), q < 0.35 ? '#D6C4FF' : q < 0.65 ? '#9A6CFF' : '#5A34C0', 3, 4); } },
-      front: (px, s, S) => { const n = S.n || 0; if (n) px(0, 0, `rgba(170,20,50,${n * 0.018})`, 195, 450); drift(8 + n * 6, ['#FFB04A', '#E4491A'], 16 + n * 6, 6, [0, 60, 195, 260], 0.7)(px, s); },
     },
     dark: {
       mat: ['#0A0A14', '#2C2C40', '#38384E', '#4C4C66'],
@@ -252,17 +224,6 @@ const FR_HALLS = (() => {
       set: (P) => { P.px(18, 108, '#05050B', 46, 20); P.px(156, 90, '#2A2A40', 3, 98); P.px(140, 90, '#2A2A40', 19, 3); P.px(136, 93, '#3C3C56', 9, 4); },
       live: (px, s) => { const on = wrap(s, 4.7) > 0.12 && Math.abs(wrap(s, 4.7) - 0.3) > 0.05; for (const [x, y, w2, h2] of [[21, 111, 40, 2], [21, 123, 40, 2], [21, 111, 2, 14], [59, 111, 2, 14]]) px(x, y, on ? '#FF4FA3' : '#4A1C38', w2, h2); for (const [x, y] of [[29, 116], [35, 116], [41, 116], [47, 116]]) px(x, y, on ? '#40E0FF' : '#143A46', 4, 5); if (on) px(19, 108, 'rgba(255,79,163,.12)', 44, 20); },
       // almost everything is black; only where the two stand there is a little light
-      front: (px, s, S) => {
-        const off = S.at.open == null ? 0 : Math.min(1, Math.max(0, (s - S.at.open) / 0.9)), K = off < 0.12 || (off > 0.3 && off < 0.4) ? 0 : off, ink = (o) => `rgba(4,4,12,${o * K})`;
-        if (!K) return;
-        const f = 1 + Math.sin(s * 3) * 0.03 + (wrap(s, 6.1) < 0.1 ? -0.25 : 0);
-        for (let y = 56; y < 330; y += 2) {
-          const cut = []; for (const [X, Y, R2] of [[137, 186, 43], [49, 252, 50]]) { const d2 = (y - Y) / (R2 * f * 0.96); if (Math.abs(d2) < 1) { const k = Math.sqrt(1 - d2 * d2) * R2 * f; cut.push([X - k, X + k]); } }
-          let x = 0; cut.sort((a, b) => a[0] - b[0]); for (const [a, b] of cut) { const e = Math.max(x, Math.round(a / 2) * 2), z = Math.round(b / 2) * 2; if (e > x) px(x, y, ink(0.86), e - x, 2); px(e, y, ink(0.4), 5, 2); px(z - 5, y, ink(0.4), 5, 2); x = Math.max(x, z); } if (x < 195) px(x, y, ink(0.86), 195 - x, 2);
-        }
-        px(0, 0, ink(0.62), 195, 56); px(0, 330, ink(0.86), 195, 120);
-        for (let i = 0; i < 5; i++) { const k = Math.floor(s / 2.9 + i * 0.61), q = wrap(s / 2.9 + i * 0.61, 1), x = 8 + r(k, i) * 170, y = 84 + r(k, i + 9) * 70; if (q > 0.15 && q < 0.8 && Math.abs(q - 0.5) > 0.03) for (const e of [0, 8]) { px(x + e, y, '#FFE27A', 4, 2); px(x + e + 1, y, '#8A2F1A', 2, 2); } }
-      },
     },
     fairy: {
       mat: ['#B85A90', '#FFC2DE', '#FFD6EA', '#FFF0F8'],
@@ -271,7 +232,6 @@ const FR_HALLS = (() => {
       set: (P) => { P.px(0, 12, '#E8C04A', 195, 3); for (let i = 0; i < 14; i++) { P.oval(i * 15, 14, 8, 6, '#B83A74'); P.px(i * 15 - 1, 20, '#E8C04A', 3, 3); } for (const [x, y, a] of [[70, 176, 14], [88, 180, 11], [112, 178, 15], [130, 181, 10]]) P.oval(x, y, a, Math.round(a * 0.6), '#FFF4FA'); for (const x of [34, 158]) P.px(x, 110, '#E8C04A', 6, 4); },
       // the wishes that are left hang from the ceiling
       live: (px, s, S) => { const left = 3 - (S.n || 0); for (let i = 0; i < 3; i++) { const x = 73 + i * 24, y = 128 + (i % 2) * 13 + Math.sin(s * 1.3 + i) * 2, on = i < left; for (let j = 0; j < 46; j++) if (j < 26 || j % (j < 36 ? 2 : 4) === 0) px(x, y - 7 - j, '#FFF0C8'); const c = on ? '#FFE27A' : '#8A78B8'; for (const [a, b, w2, h2] of [[-1, -7, 3, 4], [-7, -3, 15, 3], [-5, 0, 11, 3], [-5, 3, 4, 4], [2, 3, 4, 4], [-3, -1, 7, 5]]) px(x + a, y + b, c, w2, h2); if (on) { px(x - 2, y - 2, '#FFFFFF', 3, 2); if (Math.sin(s * 3 + i * 2) > 0.4) { px(x - 11, y - 1, '#FFFFFF', 3, 1); px(x + 9, y - 1, '#FFFFFF', 3, 1); px(x, y - 12, '#FFFFFF', 1, 3); } } } },
-      front: (px, s, S) => { drift(22, ['#FFFFFF', '#FFD0E6'], -7, 3, [0, 40, 195, 270], 0.7)(px, s); const q = since(S, 'wish', 1.2, s), [bx, by] = body(S); if (q >= 0) { const k = Math.min(1, q * 1.7), x = 97 + (bx - 97) * k, y = 130 + (by - 138) * k; for (let i = 0; i < 12; i++) px(x - (bx - 97) * i * 0.012 * k - 2, y - i * 4 * (1 - k * 0.4), i % 2 ? '#FFF6C8' : '#FFC2DE', 4, 3); px(x - 5, y - 2, '#FFE27A', 11, 5); px(x - 2, y - 5, '#FFE27A', 5, 11); px(x - 1, y - 1, '#FFFFFF', 3, 3); if (q > 0.55) for (let i = 0; i < 16; i++) { const a = i * 0.39, d2 = (q - 0.55) * 80; px(bx + Math.cos(a) * d2, by + Math.sin(a) * d2 * 0.9, i % 2 ? '#FFE27A' : '#FFFFFF', 3, 3); } } },
     },
   };
 })();
@@ -282,50 +242,6 @@ function frArena(kind) {
   return frIndoorTag(k, k); // its sound has the same name (ambience.js)
 }
 
-/* ---- the rule of a hall during a battle ---- */
-// what happened so far: n (how far it has come), wind, flip, wither, and when each thing happened last (at, in seconds)
-const frTwOf = (v) => v.state.tw || (v.state.tw = { at: {} });
-const FR_WET = [0, 5, 11, 18, 28, 38];
-function frHallDraw(v, kind, px, s, front) {
-  const S = v.state.phase === 'fight' ? frTwOf(v) : { at: {} }, H = FR_HALLS[kind];
-  if (kind === 'water' && !front) { const to = FR_WET[S.n || 0]; S.lv = motionOK() && S.lv != null ? S.lv + (to - S.lv) * 0.09 : to; if (S.lv < 0.4 && !to) S.lv = 0; }
-  const f = front ? H.front : H.live;
-  if (f) f(px, s, S);
-}
+// what moves in it; S: how far its rule has come, for somebody who is only looking
+function frHallDraw(kind, px, s) { const f = FR_HALLS[kind].live; if (f) f(px, s, { at: {}, n: { electric: 3, dragon: 2 }[kind] || 0 }); }
 const frHallKind = (key) => (/^hall-/.test(key || '') ? key.slice(5) : '');
-// the layer in front of both Pokémon; the camera moves it like the hall behind them
-const frFrontTag = (kind) => `<div class="frcam frfront" aria-hidden="true"><canvas class="frbg" width="${FR_SW}" height="450" data-front="${kind}"></canvas></div>`;
-const FR_TW_SND = { cheer: ['won', 0.4], wind: ['wind', 0.5], step: ['slime', 0.6], sink: ['sand', 0.4], swarm: ['grass', 0.5], grudge: ['curse', 0.36], plate: ['metal', 0.55], hot: ['fire', 0.24], level: ['water', 0.36], bolt: ['elec', 0.9], cold: ['ice', 0.45], wish: ['sparkle', 0.4] };
-// one line of the battle's log about the hall
-async function frTwist(v, [kind, what, x]) {
-  const st = v.state, S = frTwOf(v), T = t('frHall')[kind] || {}, side = /^p[12]/.test(x || '') ? x.slice(0, 2) : '', name = side && x.includes(': ') ? monName(pidOfForme(x.split(': ')[1])) : '';
-  S.at[what] = performance.now() / 1000;
-  if (side) S.side = side;
-  if (what === 'wind' || (what === 'open' && side)) S.wind = side;
-  if (what === 'level' || what === 'rage' || what === 'load') S.n = +x;
-  if (what === 'bolt') S.n = 0;
-  if (what === 'wish') S.n = (S.n || 0) + 1;
-  if (what === 'wither') S.wither = 1;
-  if (what === 'open') v.sc.querySelector('.bfield')?.classList.toggle('nohp', kind === 'dark');
-  const snd = FR_TW_SND[what];
-  if (snd && !(what === 'level' && !S.n)) bSfx(v, 'hall', { snd, pan: side ? sidePan(side) : 0 });
-  if (what === 'bolt') { bSfx(v, 'hall', { snd: ['boom', 0.6], pan: 0 }); fxShake(v, 9, 420); }
-  if (what === 'rage' && [2, 5, 8].includes(S.n)) { bSfx(v, 'hall', { snd: ['boom', 0.26 + S.n * 0.04], pan: 0 }); fxShake(v, 3 + S.n * 0.7, 380); }
-  if (!motionOK()) frHallStill(v);
-  const line = what === 'open' ? T.s : what === 'wind' ? T[side] : what === 'level' || what === 'rage' || what === 'load' ? (T.n || {})[S.n] : T[what];
-  const said = typeof line === 'function' ? line(name) : line;
-  if (said) await bSay(v, [/[.!?]$/.test(said) ? said : `${said}.`], true);
-  else if (['cheer', 'swarm', 'bolt', 'wish'].includes(what)) await bWait(v, 500);
-}
-// with reduced motion the hall stands still and is only drawn again when something has changed
-function frHallStill(v) {
-  v.sc.querySelectorAll('canvas[data-front], canvas.frbg[data-r^="hall-"]').forEach((el) => {
-    const kind = el.dataset.front || frHallKind(el.dataset.r), g = el.getContext('2d'), px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
-    g.clearRect(0, 0, el.width, el.height);
-    if (!el.dataset.front) g.drawImage(FR_INDOOR.get(el.dataset.r), 0, 0);
-    const S = frTwOf(v), at = S.at;
-    S.at = {}; // no flash, no star caught in the middle of its way
-    frHallDraw(v, kind, px, 1.3, !!el.dataset.front);
-    S.at = at;
-  });
-}

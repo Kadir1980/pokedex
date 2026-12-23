@@ -1,4 +1,4 @@
-// Plays whole Battle Frontier runs with a simple bot, through the app's own rules and the real battle engine, and
+// Plays whole Battle Frontier runs with a simple bot, through the app's own rules and its real-time fights, and
 // shows how far it gets. Use it after changing a number in src/js/features/frontier/run.js.
 //
 //   python3 tools/build_app.py && python3 -m http.server 8765 &        (in the repo root)
@@ -48,6 +48,8 @@ for (const k of ['elite', 'boss']) {
   console.log(`\n${k === 'elite' ? 'Rivals and villains' : 'Gym Leaders'}, floor by floor`);
   for (let f = 0; f < 9; f++) { const l = runs.flatMap((r) => r.fights).filter((x) => x.k === k && x.f === f); if (l.length) console.log(`  ${f + 1}  levels ahead ${avg(l, (x) => x.me - x.foe).toFixed(1).padStart(5)}   ${avg(l, (x) => x.n).toFixed(1)} against ${avg(l, (x) => x.foes).toFixed(1)}   costs ${String(Math.round(avg(l, (x) => x.cost) * 100)).padStart(3)}% HP   won ${pc(l.filter((x) => x.won).length, l.length)}  (${l.length})`); }
 }
+console.log('\nHow long, and what it costs the team');
+for (const k of ['wild', 'trainer', 'elite', 'boss']) { const l = runs.flatMap((r) => r.times).filter((x) => x[0] === k); if (l.length) console.log(`  ${k.padEnd(8)} ${avg(l, (x) => x[1]).toFixed(1).padStart(5)} s  (longest ${Math.max(...l.map((x) => x[1])).toFixed(0)})   ${Math.round(avg(l, (x) => x[2]) * 100)}% HP`); }
 console.log('\nThe halls');
 for (const h of [...new Set(runs.flatMap((r) => r.fights).map((x) => x.hall).filter(Boolean))].sort()) { const l = runs.flatMap((r) => r.fights).filter((x) => x.hall === h); console.log(`  ${h.padEnd(9)} costs ${String(Math.round(avg(l, (x) => x.cost) * 100)).padStart(3)}% HP   won ${pc(l.filter((x) => x.won).length, l.length)}  (${l.length})`); }
 const lost = {}; for (const r of runs) { const l = r.log.find((x) => x.lost); if (l) { const k = `${l.f + 1} ${l.lost}`; lost[k] = (lost[k] || 0) + 1; } }

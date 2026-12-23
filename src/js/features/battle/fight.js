@@ -72,9 +72,7 @@ function startFight(v, replay, simMsg) {
       return;
     }
     if (m.t !== 'log') return;
-    if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
-    if (st.fr) frSaw(st, items);
     // like the games, the opponent sends out first
     if (!st.lead) {
       const sw = (p) => items.map((x, i) => (x.k === 'switch' && String(x.a[0]).startsWith(p) ? i : -1)).filter((i) => i >= 0);
@@ -131,7 +129,7 @@ async function bStep(v, it) {
       return;
     case 'start': {
       bSfx(v, 'start');
-      const say = bSay(v, [st.sayStart || t(st.wild ? 'frWildApp' : 'bChallenge', st.last.p2.name)]);
+      const say = bSay(v, [t('bChallenge', st.last.p2.name)]);
       await bTrainerIn(v);
       return say;
     }
@@ -144,7 +142,7 @@ async function bStep(v, it) {
       return;
     case 'switch': case 'drag': case 'replace': {
       const pid = bPid(st, side, String(a[1]).split(',')[0]);
-      let rest = st.wild && sideOf(side) === 'p2' ? [] : lines;
+      let rest = lines;
       if (st.out[side] && !bPic(v, side).classList.contains('out')) {
         if (lines.length > 1) { await bSay(v, [lines[0]]); rest = lines.slice(1); }
         if (gone()) return;
@@ -179,8 +177,7 @@ async function bStep(v, it) {
       st.hit = {};
       st.after = [];
       const from = bid(kw.from || '');
-      if (from === 'arena') bSfx(v, 'hit', { kind: '', pan: sidePan(side) });
-      else if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
+      if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
       else if (BST[from]) await bStatusFx(v, side, from);
       else bSfx(v, 'hit', { kind: 'weak', pan: sidePan(side) });
       if (gone()) return;
@@ -211,8 +208,6 @@ async function bStep(v, it) {
     case 'cant':
       if (BST[a[1]]) { await Promise.all([bStatusFx(v, side, a[1]), bSay(v, lines)]); return; }
       break;
-    case 'arena':
-      return frTwist(v, a);
     case '-weather':
       bWeather(v, a[0]);
       break;

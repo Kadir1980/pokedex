@@ -33,7 +33,8 @@ function frHush(sec = 0.8) {
 }
 // what a page sounds like: a room by what moves in it, everything else by the land, its weather and the hour
 function frAirKey(v) {
-  const run = frRun(), room = v.sc.querySelector('.frbg[data-r]');
+  const run = frRun(), room = v.sc.querySelector('.frbg[data-r]'), A = v.sc.querySelector('.fa') && v.state.fa;
+  if (A && A.hall) return `hall-${A.hall}`;
   if (room) return room.dataset.air || (v.sc.querySelector('.r-mart') ? 'store' : '');
   if (v.sc.querySelector('.r-pool')) return 'stream';
   const M = frMoodNow(run);
@@ -42,7 +43,7 @@ function frAirKey(v) {
 }
 // called whenever a page of the mode was drawn
 function frAmbience(v) {
-  const c = SND.ctx, key = frAirKey(v), low = !!v.sc.querySelector('.frcam');
+  const c = SND.ctx, key = frAirKey(v), low = !!v.sc.querySelector('.fa');
   FR_AMB.want = v;
   if (!sndOn() || !c || c.state !== 'running') { if (FR_AMB.out) frHush(0.3); return; }
   const vol = low ? 0.1 : 0.2; // quieter while you fight
@@ -78,7 +79,7 @@ function frAmbience(v) {
   lanes.forEach((L) => frAir(L.name).then((b) => { L.buf = b; if (FR_AMB.out === out) turn(); }).catch(() => { /* this place stays silent */ }));
   FR_AMB.timer = setInterval(() => {
     const w = FR_AMB.want;
-    if (!sndOn() || !w || !w.el.isConnected || !shownNow(w.el) || !w.sc.querySelector('.frstage, .frcam')) return frHush();
+    if (!sndOn() || !w || !w.el.isConnected || !shownNow(w.el) || !w.sc.querySelector('.frstage, .fa')) return frHush();
     if (document.hidden || c.state !== 'running') return;
     turn();
   }, 250);
@@ -87,5 +88,5 @@ function frAmbience(v) {
 function frWake(v) {
   if (v.state.woke) return;
   v.state.woke = 1;
-  v.el.addEventListener('click', () => { if (!sndOn() || FR_AMB.out) return; sndInit(); const c = SND.ctx; if (c) (c.state === 'running' ? Promise.resolve() : c.resume()).then(() => { if (v.el.isConnected && v.sc.querySelector('.frstage')) frAmbience(v); }).catch(() => {}); });
+  v.el.addEventListener('click', () => { if (!sndOn() || FR_AMB.out) return; sndInit(); const c = SND.ctx; if (c) (c.state === 'running' ? Promise.resolve() : c.resume()).then(() => { if (v.el.isConnected && v.sc.querySelector('.frstage, .fa')) frAmbience(v); }).catch(() => {}); });
 }
