@@ -828,6 +828,9 @@ const tests = [
     expect((await run()).bag[low[0].k] === had + n, 'not everything arrived in the bag');
     const mid = await shop(4), high = await shop(8);
     expect(pieces(low) < pieces(mid) && pieces(mid) < pieces(high), `the stock does not grow: ${[low, mid, high].map(pieces)}`);
+    // the first four floors hardly sell any medicine: nobody should be able to heal up before every fight
+    const early = [heal(low), heal(await shop(1)), heal(await shop(2)), heal(await shop(3))];
+    expect(early[0] === 1 && early.every((x, i) => x <= 3 && x >= (early[i - 1] || 0)) && heal(mid) === 5, `medicine on the first floors: ${early}, on the fifth ${heal(mid)}`);
     expect(heal(high) >= 5 && heal(low) < 5, `${heal(low)} healing items on the first floor, ${heal(high)} before the Elite Four`);
     return p;
   }],
@@ -1172,6 +1175,32 @@ const tests = [
     await v.locator(`.frnode[data-i="${far}"]`).dispatchEvent('click');
     await v.locator(`.frnode.here[data-i="${far}"]`).waitFor({ timeout: 15000 });
     expect((await run()).map.at === far && await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop) !== y0, 'the page did not follow the walk');
+    return p;
+  }],
+  ['Battle Frontier: the ground of rooms you have not been in glows, that of the others does not', async (b) => {
+    const { p, v, again } = await frontierRun(b, 0, { inside: true });
+    await p.emulateMedia({ reducedMotion: 'reduce' }); // then the picture stands still and can be compared with itself
+    // two rooms in, and back at the entrance: what lies behind the first rooms is open, but not next door. One of them is tall grass
+    await again(`Object.assign(r.map.mood, { land: 'meadow', sky: '', hour: 'day' }); r.sign = ''; r.queue = []; r.phase = 'map';
+      const M = r.map.nodes, near = M[0].to, on = near.flatMap((i) => M[i].to).filter((i) => i && !near.includes(i) && M[i].k !== 'boss');
+      near.forEach((i) => { M[i].v = M[i].done = 1; M[i].k = 'event'; }); if (on.length) M[on[0]].k = 'wild'; r.map.at = r.map.prev = r.node = 0;`);
+    await v.locator('.frmap').waitFor();
+    await p.waitForTimeout(900);
+    // the same map once more without the light: what is different is the light
+    const all = await p.evaluate(() => window.inside(`(async () => {
+      const V = STACKS.hub[STACKS.hub.length - 1], st = V.state, run = frRun(), N = run.map.nodes, W = frWorld(run, st.live.el.width * FR_PX), pic = () => { const c = V.state.live.el; return c.getContext('2d').getImageData(0, 0, c.width, c.height); };
+      const lit = pic(), was = frGlade, none = document.createElement('canvas'); none.width = none.height = 2;
+      frGlade = () => none; V.render(); await new Promise((r) => setTimeout(r, 900));
+      const dark = pic(); frGlade = was;
+      return frKnown(run).map((i) => {
+        const l = []; for (let q = 0; q < 40; q++) { const x = Math.round(W.rooms[i].x + Math.cos(q / 6.37) * 20), y = Math.round(W.rooms[i].y + 1 + Math.sin(q / 6.37) * 7) - st.mapTop, o = (y * lit.width + x) * 4, a = lit.data, n = dark.data; if (a[o + 3]) l.push(a[o] - n[o] + a[o + 1] - n[o + 1] - (a[o + 2] - n[o + 2])); }
+        l.sort((x, y) => x - y); return { k: N[i].k, v: N[i].v ? 1 : 0, next: N[run.map.at].to.includes(i), by: l[l.length >> 1] };
+      });
+    })()`));
+    const fresh = all.filter((x) => !x.v && x.k !== 'boss'), been = all.filter((x) => x.v);
+    expect(fresh.some((x) => !x.next), 'nothing open that is not next door: ' + JSON.stringify(all));
+    expect(fresh.every((x) => x.by > 20 && x.by < 230), 'an open room does not glow, or far too much: ' + JSON.stringify(all));
+    expect(been.length > 1 && been.every((x) => Math.abs(x.by) < 5), 'rooms you know glow as well: ' + JSON.stringify(all));
     return p;
   }],
   ['Battle Frontier: the map stays as it is on a computer with visible scrollbars', async () => {
@@ -1685,6 +1714,8 @@ const tests = [
     await again('const f = r.map.nodes[r.map.at].foe; f.team[0].shiny = 0; delete f.alpha;');
     const was = await run();
     await frontierFight(p, v, run);
+    const w = (await run()).after; // levels are luck: when one came, the page waits for a tap so that it is seen
+    if (w && w.lv.length) await v.locator('[data-act=frnext]').click();
     await v.locator('.frmap').waitFor({ timeout: 15000 });
     const r = await run();
     expect(r.party.length === was.party.length, 'an ordinary wild Pokémon joined');

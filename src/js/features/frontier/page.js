@@ -237,7 +237,7 @@ function frMapView(v, run) {
   if (h < least) { top -= (least - h) >> 1; h = least; }
   const look = (i) => {
     const n = N[i], fresh = !n.v, hid = run.sign === 'fog' && fresh && n.k !== 'boss', k = hid ? 'fog' : n.k;
-    return { k, shown: shown.has(i), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50, pid: n.meet ? n.meet.pid : 0 };
+    return { k, shown: shown.has(i), lit: fresh && shown.has(i) && !(n.k === 'boss' && shut), been: !!n.v, done: !fresh && (n.done || n.k === 'start') && n.k !== 'boss', open: n.k === 'boss' && !!M.beat, shut: n.k === 'boss' && shut, next: fresh && reach.has(i) && N[here].to.includes(i), tall: FR_TALL[k] || 50, pid: n.meet ? n.meet.pid : 0 };
   };
   const info = N.map((n, i) => look(i));
   const figure = (x) => trainerFull(x, frStarterKey(run), 1) || frAv(run, x, 72);

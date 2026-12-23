@@ -171,7 +171,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   Large Pokémon go through `frArt()`, which gives them their real height.
 - Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
   painted by code from the floor's `run.map.mood` (rolled in `frMood`), so never store pictures in the run. With reduced
-  motion it stands still. A new kind of room needs a picture in `frPlaceArt`, and a size in `FR_HIT` and `FR_TALL`.
+  motion it stands still. A new kind of room needs a picture in `frPlaceArt`, a size in `FR_HIT` and `FR_TALL`,
+  and, if it is large, one in `FR_GLADE` (the light on the ground of rooms nobody has been in).
 - Battle Frontier, the halls: Gym Leaders and the Elite Four fight in the hall of their type (`frHallOf`), with one rule for
   both sides, in space and time, that the player can do something about. A hall is an entry in `FA_HALL` (the rule), in
   `FA_FLOORS` (the floor), in `FA_LIVE` (what moves and shows the rule) and in `FR_HALLS` (seen from the door), plus its

@@ -32,6 +32,8 @@ overpower you. Code: `src/js/features/frontier/`.
 - Rooms are buildings and things in that world. Land nobody has seen lies under clouds that part. Your lead walks along the
   roads and the page follows. Tap a wild Pokémon and it jumps and cries; nobody tells the player.
 - You see the rooms you have been in and those behind their doors. Known land is bright, the rest of the floor is dark.
+  The ground of a room you can see but have not been in breathes a soft gold light (`frGlade`), so an open way is easy to
+  find on a big floor. It goes out for good once you walk in; the Gym lights up when its door opens.
 - Floors grow: about 12 rooms on the first, 20 on the eighth. A run is about 100 rooms and 70 battles.
 - The Gym Leader's door stays shut until every rival and villain of the floor is beaten (`frShut`). They stand anywhere.
 - After the Gym Leader the stairs are open; the rest of the floor can still be explored. Whoever has seen every room
@@ -57,7 +59,8 @@ overpower you. Code: `src/js/features/frontier/`.
 - Events: item, hot spring, gambler, move tutor, trade, egg (3 battles), shrine (60% big reward, 40% lose 30% HP),
   legendary (rare, from floor 3, never runs away).
 - Pokémon Center: one per floor, asks first, works once. Poké Mart: a few of everything (`FR_STOCK`), more on every
-  floor, never filled up again. Medicine, one or two TMs somebody can use, later a held
+  floor, never filled up again. Medicine is scarce on the first four floors (1, 2, 2 and 3 pieces, then 5 and more), so
+  nobody heals up before every fight. Next to it one or two TMs somebody can use, later a held
   item; Rare Candies hardly ever (8%).
 - Special rooms are special: about half of the floors have none, a few late ones have two, and the same one seldom comes
   back soon (`frRollSpecial`): treasure (a boon), library (one of three moves), cursed room (20% HP to get in, one of three cards),
