@@ -61,6 +61,7 @@ function faScreen(v) {
     facard: (b) => faCard(v, A, F.units[+b.dataset.n]),
   });
   if (A.phase === 'start') { const s = t('frHall')[F.hall]; if (A.sayStart || s) faLine(A, A.sayStart || s.s, 9e3); }
+  frAmbience(v);
   if (!A.running) { A.running = 1; A.last = 0; requestAnimationFrame((n) => faRun(v, A, n)); }
 }
 // one line at the top, for a moment
@@ -112,10 +113,20 @@ function faRun(v, A, now) {
   for (const u of F.units) { if (u.popT > 0) u.popT = Math.max(0, u.popT - real * 3); if (u.lit > 0) u.lit -= real * 3.4; if (A.joy && !u.side && u.hp > 0 && u.where === 'field') { u.popT = Math.abs(Math.sin(A.s * 5 + u.i)); u.dir = 0; } }
   A.cheer = Math.max(0, A.cheer - real * 0.6); A.shake = Math.max(0, A.shake - real * 15);
   faCam(A, real);
+  const t0 = performance.now();
   faFrame(A, real, Math.max(dt, held ? 0 : real * 0.12));
+  faEase(A, real, performance.now() - t0);
   // the trainer stands at the upper edge and moves with the ground
   if (A.trEl) { const k = A.k / 2; A.trEl.style.transform = `translate(${A.sx(97).toFixed(1)}px,${A.sy(A.top + 3).toFixed(1)}px) translate(-50%,-100%) scale(${(k * 0.62).toFixed(3)})`; }
   faHud(A);
+}
+// a phone that cannot keep up gets a coarser picture: only when painting itself takes long, not when it saves power
+function faEase(A, real, ms) {
+  const E = A.ease || (A.ease = { n: 0, late: 0 });
+  if (real > 0.022 && ms > 11) E.late++;
+  if (++E.n < 60) return;
+  if (E.late > 30 && (A.fine || 1) > 0.5) { A.fine = (A.fine || 1) * 0.75; faSize(A, A.el); }
+  E.n = E.late = 0;
 }
 const faSaveNow = (v, A) => { const run = frRun(); if (run && run.phase === 'battle') { faKeep(run, A.F); frSave(run); } };
 

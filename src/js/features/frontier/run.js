@@ -3,8 +3,8 @@
    (Route 1, Viridian Forest...) with a small map of rooms to choose from: wild Pokémon of those places at their
    levels, trainers, the rival and villain battles of that stretch, mystery events, Poké Marts and Pokémon Centers.
    The floor ends with its Gym Leader and their real team; the last floor is the Elite Four and the Champion.
-   Evolutions and new moves work like in the games, damage stays from one battle to the next, whoever faints is gone for
-   good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
+   Evolutions and new moves work like in the games, damage stays from one battle to the next. Whoever faints sits out until
+   a Center, on the harder ranks for good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
    else is in the box.
    Ideas from PokéRogue (no healing between battles, catching, stacking rewards), Slay the Spire (a map of rooms,
    ascension ranks) and the Battle Factory. */

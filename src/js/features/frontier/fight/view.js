@@ -37,6 +37,7 @@ function faOpenView(v, F, run) {
   A.belt = frCanvas(22, 11);
   { const g = A.belt.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; px(0, 3, 22, 5, '#5A2A18'); px(0, 3, 22, 1, '#8E4A2A'); px(2, 4, 3, 3, '#F0D076'); px(17, 4, 3, 3, '#F0D076'); px(6, 0, 10, 11, '#8A6420'); px(7, 0, 8, 10, '#F0D076'); px(7, 0, 8, 2, '#FFF6D0'); px(9, 3, 4, 4, '#D8352B'); px(9, 3, 2, 2, '#FF9A8A'); }
   const M = run.map.mood, hall = frKindNow(run) === 'boss' ? frHallOf(frBoss(frRegion(run.r), frFoeNow(run).b)) : '';
+  A.hall = hall;
   if (hall) {
     const P = faPen(A.h, hall.length * 977 + hall.charCodeAt(0));
     P.H = A.H; P.top = A.top;
@@ -59,7 +60,7 @@ function faOpenView(v, F, run) {
 // how high a field is in this window, in units
 const faHeight = (W, H) => Math.max(236, Math.min(400, Math.round((H - FA_BARH) / (W / FA_W))));
 function faSize(A, el) {
-  const W = el.clientWidth || 390, H = el.clientHeight || 700, D = Math.min(3, window.devicePixelRatio || 1);
+  const W = el.clientWidth || 390, H = el.clientHeight || 700, D = Math.max(1, Math.min(3, window.devicePixelRatio || 1) * (A.fine || 1));
   // on a wide window the field stays as wide as a phone and stands in the middle
   A.vw = W; A.W = W; A.Hh = H - FA_BARH; A.S = Math.max(Math.min(W, 560) / FA_W, A.Hh / A.H); if (W > 620) A.S = A.Hh / A.H; A.D = D; A.k = A.S * A.cam.z;
   if (A.cv.width !== Math.round(W * D) || A.cv.height !== Math.round(A.Hh * D)) { A.cv.width = Math.round(W * D); A.cv.height = Math.round(A.Hh * D); }
@@ -173,6 +174,7 @@ function faBars(A, u) {
   if (u.hp <= 0 || u.where === 'bench' || u.where === 'ball' || u.hid || A.phase === 'start') return;
   const F = A.F, g = A.g, L = u.L || faLook(u.pid);
   if (F.hall === 'dark' && u.side) return;
+  if (u.side && u.hp >= u.max && !u.st && A.F.max[1] > 3 && faOn(A.F, 1).length > 3) return; // a swarm is crowded enough: a bar only for whoever is hurt
   const w = (u.big > 1.2 ? 30 : 22) * A.S, X = Math.round(A.sx(u.x) - w / 2), Y = Math.round(A.sy(u.y - L.ht * u.big * 0.95) - 9), k = u.hp / u.max;
   u.show = u.show == null ? k : u.show + (k - u.show) * 0.16; // what was lost runs after it in white
   g.fillStyle = '#14182A'; g.fillRect(X - 1.5, Y - 1.5, w + 3, 7); g.fillStyle = '#4A5070'; g.fillRect(X, Y, w, 4);

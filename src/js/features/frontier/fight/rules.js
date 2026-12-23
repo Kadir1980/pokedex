@@ -43,7 +43,7 @@ function faSig(F, u) {
 /* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
    sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
 function faMake(o) {
-  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], hurtAt: 0, megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
   for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
   const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
   F.mid = spe[spe.length >> 1] || 50;
@@ -203,7 +203,8 @@ function faPick(F, u, v) {
     s /= 1 + Math.max(0, m.cd) * 0.75;
     if (s > val) { val = s; top = m; }
   }
-  return top || (u.last = u.last || { ...FA_FALLBACK, cd: 0, n: 0 }); // nothing works: Struggle
+  // nothing works on them: they try it all the same, and only when nobody has been hurt for a while it comes to Struggle
+  return top || (F.t - Math.max(F.hurtAt, u.inAt) < 8 && u.m.find((m) => m.p > 1)) || (u.last = u.last || { ...FA_FALLBACK, cd: 0, n: 0 });
 }
 
 /* ---- what happens to somebody ---- */
@@ -220,6 +221,7 @@ function faHurt(F, v, d, by, info = {}) {
   if (H && H.soak && !info.st) d = H.soak(F, v, d, info);
   if (by && v.vol.sub > 0 && info.m && !faIs(info.m, 's') && by.ab !== 'infiltrator') { v.vol.sub -= d; faSay(F, 'subhit', v, info); if (v.vol.sub <= 0) { v.vol.sub = 0; faSay(F, 'subgone', v); } return 0; }
   if (d <= 0) return 0;
+  if (by && info.m) F.hurtAt = F.t;
   const full = v.hp >= v.max, was = v.hp;
   if (d >= v.hp && by) {
     if (full && faGuard(F, v, by) === 'sturdy') { d = v.hp - 1; faSay(F, 'abil', v); }

@@ -27,7 +27,8 @@ duel, **one on one**. A pack of weak wild Pokémon may be more: there the crowd 
 - **The small stuff is quiet.** No names, no numbers for ordinary moves. You see them, that is enough.
 - **Entrances.** Balls fly, light, a cry. A Leader's Pokémon has its name read out.
 - **The last one.** When only one is left on a side it does not give up: a little stronger and tougher. For Leaders,
-  rivals and villains that is a scene of its own: the picture fills the screen, then it comes down and everybody is pushed back.
+  rivals and villains that is a scene of its own: the picture fills the screen, then it comes down and everybody is pushed
+  back. If it holds a Mega Stone (Diantha, Wally, Korrina), it changes for it (`FA_MEGA`).
 - **The end.** The last hit in slow motion.
 
 ## How the Pokémon think

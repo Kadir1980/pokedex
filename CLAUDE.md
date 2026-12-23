@@ -49,7 +49,7 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/battle/controls.js` | move buttons, end of battle, what is known about a Pokémon |
 | `features/frontier/strings.js` | Battle Frontier: its text, English and German |
 | `features/frontier/boons-text.js` | Battle Frontier: names and one-line hints of boons, curses, omens, items and special rooms |
-| `features/frontier/arenas-text.js` | Battle Frontier: what the hall of a Gym says, at its door and in the battle |
+| `features/frontier/arenas-text.js` | Battle Frontier: what the hall of a Gym says, at its door and during the fight |
 | `features/frontier/unlocks-text.js` | Battle Frontier: the words of the trophy room |
 | `features/frontier/unlocks.js` | Battle Frontier: what can be opened, and what has to happen for it (`FR_LOCKS`), partners to start with (`FR_PARTNERS`); no HTML |
 | `features/frontier/boons.js` | Battle Frontier: what boons and curses do, omens, special rooms, deals; no HTML |
@@ -62,10 +62,21 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/props.js` | Battle Frontier: `frProp()`, the thing each encounter happens at, painted in pixels |
 | `features/frontier/pics.js` | Battle Frontier: `frPic()`, a 40 x 40 picture for every boon, curse and badge, and which Pokémon stands for an ability or a move |
 | `features/frontier/ambience.js` | Battle Frontier: the sound of each place, field recordings from `snd/air` (`FR_AIR_SND`) |
-| `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
+| `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind the pages before a fight and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
 | `features/frontier/indoor.js` | Battle Frontier: turns those drawings into pixel pictures and moves what is in them (`FR_ALIVE`) |
-| `features/frontier/arenas.js` | Battle Frontier: the hall of every type (`FR_HALLS`), what moves in it and in front of the Pokémon, and what its rule looks like in a battle (`frTwist`) |
+| `features/frontier/arenas.js` | Battle Frontier: the hall of every type as it looks from the door (`FR_HALLS`) |
+| `features/frontier/fight/text.js` | Battle Frontier, the fights: words, English and German |
+| `features/frontier/fight/moves.js` | Battle Frontier, the fights: what a move is in real time (`faMove`, from `data/arena-moves.json`), what special ones do (`FA_DO`) |
+| `features/frontier/fight/powers.js` | Battle Frontier, the fights: what abilities and held items do |
+| `features/frontier/fight/rules.js` | Battle Frontier, the fights: `faMake()`, `faStep()`: moving, choosing, hitting, sending in; no pictures, so the bot runs it too |
+| `features/frontier/fight/halls.js` | Battle Frontier, the fights: the rule of every hall (`FA_HALL`); no pictures |
+| `features/frontier/fight/teams.js` | Battle Frontier, the fights: from the run into a fight (`faSetUp`, numbers of the difficulty) and back (`faTold`), the sprite sheets |
+| `features/frontier/fight/ground.js` | Battle Frontier, the fights: the floor of every hall and land seen from above, painted once (`FA_FLOORS`) |
+| `features/frontier/fight/hall-live.js` | Battle Frontier, the fights: what moves on these floors, and what a hall's rule looks like (`FA_LIVE`) |
+| `features/frontier/fight/effects.js` | Battle Frontier, the fights: shots, charges and sparks |
+| `features/frontier/fight/view.js` | Battle Frontier, the fights: the camera, the Pokémon, the frame |
+| `features/frontier/fight/screen.js` | Battle Frontier, the fights: what lies over the picture and what you touch, the clock, sound, the big moments |
 | `features/frontier/doors.js` | Battle Frontier: the pixel wipes between the map and a room |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
@@ -118,6 +129,10 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   pictures" workflow (`src`/`cr`: source file and artist per cell; artists are credited on the About page).
 - `img/mons.webp` (a small icon of every Pokémon) and `img/classes.webp` (ordinary trainers) come from Smogon's sprite repo:
   `tools/build_icons.py`. Run it again when `data/core.json` gets new Pokémon.
+- Walking sprites of the Battle Frontier: `img/walk/<id>.webp`, `data/walk.json` (sizes, frames, shiny colours) and
+  `data/walk-credits.json` (artists, shown on the About page: the licence asks for it) are packed by `tools/walk/build_walk.py`
+  from a clone of PMDCollab/SpriteCollab (`new`: only what is missing). About 50 species have none; they show their map icon.
+  `data/arena-moves.json` comes from `node tools/battle/arena_moves.mjs`.
 - `data/champions*.json` are refreshed every six hours by `.github/workflows/champions.yml`;
   the app loads them from raw.githubusercontent.com.
 - `sw.js` caches every file listed in `files.json` by hash; that is why `files.json` must be rebuilt.
@@ -135,10 +150,14 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   in `fr.meta`.
   `careful` plays like a cautious person (whole floor first, rival last) and shows how hard the big fights are: a rival
   should cost 20-40% of the team's HP, a Gym Leader 30-50%, and nobody should be more than about a level ahead.
-- Battle Frontier rules that are easy to break: whoever faints is gone (no Revives anywhere), the team is at most `frCap`,
+- Battle Frontier rules that are easy to break: whoever faints stays with 0 HP on Normal until a Center, and is gone on the
+  harder ranks (`frPerma`; no Revives anywhere), the team is at most `frCap`,
   new Pokémon go through `frJoin`, a move from a book only to whoever `frTakes` it.
-- Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards. A battle happens in the
-  same picture as the encounter (`frFight`, `.frcam`): the camera only looks further down.
+- Battle Frontier screens: every room is a place that fills the page (`frStage`), no boxed cards.
+- Battle Frontier, the fights: real time, seen from above, designed in `tools/battle/frontier-fights.md`. Rules (`rules.js`,
+  `halls.js`, `powers.js`) never touch the page; they tell what happened through `faSay` (`F.ev`), and `screen.js` turns that
+  into light and sound. Three of each side at most, one big move at a time, small moves without words. The normal Battle page
+  stays turn-based and knows nothing of this. A test can look inside with `page(b, { inside: true })` and `frontierRules`.
 - Battle Frontier, getting out: `exit` in `frStage` is the wooden signpost; the button at the top does the same in a room
   and leaves the mode only on the map (`data-back`). Messages go through `frPickup`, never over buttons. Things are touched
   where they lie, the way out is always bottom left and the main action bottom right. Text never explains a rule, a
@@ -151,9 +170,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   painted by code from the floor's `run.map.mood` (rolled in `frMood`), so never store pictures in the run. With reduced
   motion it stands still. A new kind of room needs a picture in `frPlaceArt`, and a size in `FR_HIT` and `FR_TALL`.
 - Battle Frontier, the halls: Gym Leaders and the Elite Four fight in the hall of their type (`frHallOf`), with one rule for
-  both sides. The rule lives in the battle engine (`tools/battle/arenas.mjs`, then build `battle-engine.js`, see
-  `tools/battle/README.md`) and writes `|arena|KIND|EVENT|WHO`; `frTwist` turns that into a sentence, a sound and `st.tw`,
-  from which `FR_HALLS[kind].live` and `.front` draw. The sentence hints, it never explains. `day: 1` means dark letters.
+  both sides, in space and time, that the player can do something about. A hall is an entry in `FA_HALL` (the rule), in
+  `FA_FLOORS` (the floor), in `FA_LIVE` (what moves and shows the rule) and in `FR_HALLS` (seen from the door), plus its
+  sentences in `arenas-text.js`, said with `faSay(F, 'hall', who, key)`. A sentence hints, it never explains.
 - Battle Frontier, something new to open: an entry in `FR_LOCKS` with its condition on the numbers in `fr.meta.n`
   (`frCount`, `frDeedsWon`), the thing itself (`FR_PARTNERS`, `FR_MEETS`, `FR_POWERS` or `FR_CHARMS`), a name, a line and a hint in
   both languages, and a picture. Never lock what players already have.

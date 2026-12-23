@@ -6482,8 +6482,8 @@ function frPay(run, o, m) {
    (Route 1, Viridian Forest...) with a small map of rooms to choose from: wild Pokémon of those places at their
    levels, trainers, the rival and villain battles of that stretch, mystery events, Poké Marts and Pokémon Centers.
    The floor ends with its Gym Leader and their real team; the last floor is the Elite Four and the Champion.
-   Evolutions and new moves work like in the games, damage stays from one battle to the next, whoever faints is gone for
-   good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
+   Evolutions and new moves work like in the games, damage stays from one battle to the next. Whoever faints sits out until
+   a Center, on the harder ranks for good, and one lost battle ends the run. The team is never larger than the one waiting at the end of the floor; everyone
    else is in the box.
    Ideas from PokéRogue (no healing between battles, catching, stacking rewards), Slay the Spire (a map of rooms,
    ascension ranks) and the Battle Factory. */
@@ -8690,7 +8690,8 @@ function frHush(sec = 0.8) {
 }
 // what a page sounds like: a room by what moves in it, everything else by the land, its weather and the hour
 function frAirKey(v) {
-  const run = frRun(), room = v.sc.querySelector('.frbg[data-r]');
+  const run = frRun(), room = v.sc.querySelector('.frbg[data-r]'), A = v.sc.querySelector('.fa') && v.state.fa;
+  if (A && A.hall) return `hall-${A.hall}`;
   if (room) return room.dataset.air || (v.sc.querySelector('.r-mart') ? 'store' : '');
   if (v.sc.querySelector('.r-pool')) return 'stream';
   const M = frMoodNow(run);
@@ -8699,7 +8700,7 @@ function frAirKey(v) {
 }
 // called whenever a page of the mode was drawn
 function frAmbience(v) {
-  const c = SND.ctx, key = frAirKey(v), low = !!v.sc.querySelector('.frcam');
+  const c = SND.ctx, key = frAirKey(v), low = !!v.sc.querySelector('.fa');
   FR_AMB.want = v;
   if (!sndOn() || !c || c.state !== 'running') { if (FR_AMB.out) frHush(0.3); return; }
   const vol = low ? 0.1 : 0.2; // quieter while you fight
@@ -8735,7 +8736,7 @@ function frAmbience(v) {
   lanes.forEach((L) => frAir(L.name).then((b) => { L.buf = b; if (FR_AMB.out === out) turn(); }).catch(() => { /* this place stays silent */ }));
   FR_AMB.timer = setInterval(() => {
     const w = FR_AMB.want;
-    if (!sndOn() || !w || !w.el.isConnected || !shownNow(w.el) || !w.sc.querySelector('.frstage, .frcam')) return frHush();
+    if (!sndOn() || !w || !w.el.isConnected || !shownNow(w.el) || !w.sc.querySelector('.frstage, .fa')) return frHush();
     if (document.hidden || c.state !== 'running') return;
     turn();
   }, 250);
@@ -8744,7 +8745,7 @@ function frAmbience(v) {
 function frWake(v) {
   if (v.state.woke) return;
   v.state.woke = 1;
-  v.el.addEventListener('click', () => { if (!sndOn() || FR_AMB.out) return; sndInit(); const c = SND.ctx; if (c) (c.state === 'running' ? Promise.resolve() : c.resume()).then(() => { if (v.el.isConnected && v.sc.querySelector('.frstage')) frAmbience(v); }).catch(() => {}); });
+  v.el.addEventListener('click', () => { if (!sndOn() || FR_AMB.out) return; sndInit(); const c = SND.ctx; if (c) (c.state === 'running' ? Promise.resolve() : c.resume()).then(() => { if (v.el.isConnected && v.sc.querySelector('.frstage, .fa')) frAmbience(v); }).catch(() => {}); });
 }
 /* ---------------- Battle Frontier: the land seen from the ground ----------------
    Where everything outdoors happens: encounters, battles, events. Painted with the colours, plants and clouds of the map
@@ -8873,7 +8874,7 @@ function* frSceneGen(M, o) {
   return S;
 }
 // One moment of a scene. calm: motion is reduced, so it stands still and nothing falls.
-function frSceneDraw(g, S, T, calm, front = true) {
+function frSceneDraw(g, S, T, calm) {
   const s = calm ? 0 : T / 1000, w = FR_SW, px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
   g.imageSmoothingEnabled = false;
   g.drawImage(S.sky, 0, 0);
@@ -8895,7 +8896,7 @@ function frSceneDraw(g, S, T, calm, front = true) {
   for (const c of S.plants) { const im = c.p[c.still ? (calm ? 0 : Math.floor(s * 4) % 2) : !calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
   for (const [x, y, p] of S.steam) for (let k = 0; k < 2; k++) { const u = calm ? 0.3 : (s * 0.16 + p + k * 0.5) % 1, r = 3 + u * 6; g.globalAlpha = 0.36 * Math.sin(u * Math.PI); for (let q = 0; q < 3; q++) px(x + Math.sin(u * 4 + p * 9 + q) * 5 - r / 2 + q * 4, y - u * 50 - q * 3, '#FFFFFF', r, r - 1); g.globalAlpha = 1; }
   if (!calm) { if (!S.airs || S.g !== g) { S.g = g; S.airs = frAirs(g, w, S.L, S.weather, S.lamps, S.smoke); } S.airs(T, 0, 375); }
-  if (front) for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
+  for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
   if (S.mist) { const W = S.mist.width, x = calm ? 0 : -((s * 3.4) % W); g.drawImage(S.mist, Math.round(x), 0); g.drawImage(S.mist, Math.round(x) + W, 0); }
   if (flash) { g.globalAlpha = flash * 0.3; px(0, 0, '#EAF2FF', w, FR_SH); g.globalAlpha = 1; }
 }
@@ -8905,12 +8906,12 @@ function frSceneRun(v) {
   frWake(v);
   frAmbience(v);
   v.sc.querySelectorAll('canvas.frbg[data-k]').forEach((el) => {
-    const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK(), front = !el.closest('.frcam');
+    const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK();
     if (!S) return;
-    frSceneDraw(g, S, performance.now(), calm, front);
+    frSceneDraw(g, S, performance.now(), calm);
     if (calm) return;
     let last = 0;
-    const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; frSceneDraw(g, S, T, false, front); };
+    const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; frSceneDraw(g, S, T, false); };
     requestAnimationFrame(loop);
   });
 }
@@ -9797,7 +9798,7 @@ function faSig(F, u) {
 /* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
    sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
 function faMake(o) {
-  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], hurtAt: 0, megaed: [0, 0], memo: [], used: new Set(), eaten: [] };
   for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
   const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
   F.mid = spe[spe.length >> 1] || 50;
@@ -9957,7 +9958,8 @@ function faPick(F, u, v) {
     s /= 1 + Math.max(0, m.cd) * 0.75;
     if (s > val) { val = s; top = m; }
   }
-  return top || (u.last = u.last || { ...FA_FALLBACK, cd: 0, n: 0 }); // nothing works: Struggle
+  // nothing works on them: they try it all the same, and only when nobody has been hurt for a while it comes to Struggle
+  return top || (F.t - Math.max(F.hurtAt, u.inAt) < 8 && u.m.find((m) => m.p > 1)) || (u.last = u.last || { ...FA_FALLBACK, cd: 0, n: 0 });
 }
 
 /* ---- what happens to somebody ---- */
@@ -9974,6 +9976,7 @@ function faHurt(F, v, d, by, info = {}) {
   if (H && H.soak && !info.st) d = H.soak(F, v, d, info);
   if (by && v.vol.sub > 0 && info.m && !faIs(info.m, 's') && by.ab !== 'infiltrator') { v.vol.sub -= d; faSay(F, 'subhit', v, info); if (v.vol.sub <= 0) { v.vol.sub = 0; faSay(F, 'subgone', v); } return 0; }
   if (d <= 0) return 0;
+  if (by && info.m) F.hurtAt = F.t;
   const full = v.hp >= v.max, was = v.hp;
   if (d >= v.hp && by) {
     if (full && faGuard(F, v, by) === 'sturdy') { d = v.hp - 1; faSay(F, 'abil', v); }
@@ -11514,6 +11517,7 @@ function faOpenView(v, F, run) {
   A.belt = frCanvas(22, 11);
   { const g = A.belt.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; px(0, 3, 22, 5, '#5A2A18'); px(0, 3, 22, 1, '#8E4A2A'); px(2, 4, 3, 3, '#F0D076'); px(17, 4, 3, 3, '#F0D076'); px(6, 0, 10, 11, '#8A6420'); px(7, 0, 8, 10, '#F0D076'); px(7, 0, 8, 2, '#FFF6D0'); px(9, 3, 4, 4, '#D8352B'); px(9, 3, 2, 2, '#FF9A8A'); }
   const M = run.map.mood, hall = frKindNow(run) === 'boss' ? frHallOf(frBoss(frRegion(run.r), frFoeNow(run).b)) : '';
+  A.hall = hall;
   if (hall) {
     const P = faPen(A.h, hall.length * 977 + hall.charCodeAt(0));
     P.H = A.H; P.top = A.top;
@@ -11536,7 +11540,7 @@ function faOpenView(v, F, run) {
 // how high a field is in this window, in units
 const faHeight = (W, H) => Math.max(236, Math.min(400, Math.round((H - FA_BARH) / (W / FA_W))));
 function faSize(A, el) {
-  const W = el.clientWidth || 390, H = el.clientHeight || 700, D = Math.min(3, window.devicePixelRatio || 1);
+  const W = el.clientWidth || 390, H = el.clientHeight || 700, D = Math.max(1, Math.min(3, window.devicePixelRatio || 1) * (A.fine || 1));
   // on a wide window the field stays as wide as a phone and stands in the middle
   A.vw = W; A.W = W; A.Hh = H - FA_BARH; A.S = Math.max(Math.min(W, 560) / FA_W, A.Hh / A.H); if (W > 620) A.S = A.Hh / A.H; A.D = D; A.k = A.S * A.cam.z;
   if (A.cv.width !== Math.round(W * D) || A.cv.height !== Math.round(A.Hh * D)) { A.cv.width = Math.round(W * D); A.cv.height = Math.round(A.Hh * D); }
@@ -11650,6 +11654,7 @@ function faBars(A, u) {
   if (u.hp <= 0 || u.where === 'bench' || u.where === 'ball' || u.hid || A.phase === 'start') return;
   const F = A.F, g = A.g, L = u.L || faLook(u.pid);
   if (F.hall === 'dark' && u.side) return;
+  if (u.side && u.hp >= u.max && !u.st && A.F.max[1] > 3 && faOn(A.F, 1).length > 3) return; // a swarm is crowded enough: a bar only for whoever is hurt
   const w = (u.big > 1.2 ? 30 : 22) * A.S, X = Math.round(A.sx(u.x) - w / 2), Y = Math.round(A.sy(u.y - L.ht * u.big * 0.95) - 9), k = u.hp / u.max;
   u.show = u.show == null ? k : u.show + (k - u.show) * 0.16; // what was lost runs after it in white
   g.fillStyle = '#14182A'; g.fillRect(X - 1.5, Y - 1.5, w + 3, 7); g.fillStyle = '#4A5070'; g.fillRect(X, Y, w, 4);
@@ -11807,6 +11812,7 @@ function faScreen(v) {
     facard: (b) => faCard(v, A, F.units[+b.dataset.n]),
   });
   if (A.phase === 'start') { const s = t('frHall')[F.hall]; if (A.sayStart || s) faLine(A, A.sayStart || s.s, 9e3); }
+  frAmbience(v);
   if (!A.running) { A.running = 1; A.last = 0; requestAnimationFrame((n) => faRun(v, A, n)); }
 }
 // one line at the top, for a moment
@@ -11858,10 +11864,20 @@ function faRun(v, A, now) {
   for (const u of F.units) { if (u.popT > 0) u.popT = Math.max(0, u.popT - real * 3); if (u.lit > 0) u.lit -= real * 3.4; if (A.joy && !u.side && u.hp > 0 && u.where === 'field') { u.popT = Math.abs(Math.sin(A.s * 5 + u.i)); u.dir = 0; } }
   A.cheer = Math.max(0, A.cheer - real * 0.6); A.shake = Math.max(0, A.shake - real * 15);
   faCam(A, real);
+  const t0 = performance.now();
   faFrame(A, real, Math.max(dt, held ? 0 : real * 0.12));
+  faEase(A, real, performance.now() - t0);
   // the trainer stands at the upper edge and moves with the ground
   if (A.trEl) { const k = A.k / 2; A.trEl.style.transform = `translate(${A.sx(97).toFixed(1)}px,${A.sy(A.top + 3).toFixed(1)}px) translate(-50%,-100%) scale(${(k * 0.62).toFixed(3)})`; }
   faHud(A);
+}
+// a phone that cannot keep up gets a coarser picture: only when painting itself takes long, not when it saves power
+function faEase(A, real, ms) {
+  const E = A.ease || (A.ease = { n: 0, late: 0 });
+  if (real > 0.022 && ms > 11) E.late++;
+  if (++E.n < 60) return;
+  if (E.late > 30 && (A.fine || 1) > 0.5) { A.fine = (A.fine || 1) * 0.75; faSize(A, A.el); }
+  E.n = E.late = 0;
 }
 const faSaveNow = (v, A) => { const run = frRun(); if (run && run.phase === 'battle') { faKeep(run, A.F); frSave(run); } };
 

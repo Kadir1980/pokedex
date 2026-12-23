@@ -125,7 +125,7 @@ function* frSceneGen(M, o) {
   return S;
 }
 // One moment of a scene. calm: motion is reduced, so it stands still and nothing falls.
-function frSceneDraw(g, S, T, calm, front = true) {
+function frSceneDraw(g, S, T, calm) {
   const s = calm ? 0 : T / 1000, w = FR_SW, px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
   g.imageSmoothingEnabled = false;
   g.drawImage(S.sky, 0, 0);
@@ -147,7 +147,7 @@ function frSceneDraw(g, S, T, calm, front = true) {
   for (const c of S.plants) { const im = c.p[c.still ? (calm ? 0 : Math.floor(s * 4) % 2) : !calm && Math.sin(s * 1.5 - c.x * 0.03 + c.s * (c.t ? 5 : 1)) > (c.t ? 0.1 : 0.4) ? 1 : 0]; g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1)); }
   for (const [x, y, p] of S.steam) for (let k = 0; k < 2; k++) { const u = calm ? 0.3 : (s * 0.16 + p + k * 0.5) % 1, r = 3 + u * 6; g.globalAlpha = 0.36 * Math.sin(u * Math.PI); for (let q = 0; q < 3; q++) px(x + Math.sin(u * 4 + p * 9 + q) * 5 - r / 2 + q * 4, y - u * 50 - q * 3, '#FFFFFF', r, r - 1); g.globalAlpha = 1; }
   if (!calm) { if (!S.airs || S.g !== g) { S.g = g; S.airs = frAirs(g, w, S.L, S.weather, S.lamps, S.smoke); } S.airs(T, 0, 375); }
-  if (front) for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
+  for (const c of S.front) { const im = S.tufts[!calm && Math.sin(s * 1.2 + c.s * 6 - c.x * 0.02) > 0.15 ? 1 : 0]; g.drawImage(im, c.x, c.y - 11 * c.z, 11 * c.z, 11 * c.z); }
   if (S.mist) { const W = S.mist.width, x = calm ? 0 : -((s * 3.4) % W); g.drawImage(S.mist, Math.round(x), 0); g.drawImage(S.mist, Math.round(x) + W, 0); }
   if (flash) { g.globalAlpha = flash * 0.3; px(0, 0, '#EAF2FF', w, FR_SH); g.globalAlpha = 1; }
 }
@@ -157,12 +157,12 @@ function frSceneRun(v) {
   frWake(v);
   frAmbience(v);
   v.sc.querySelectorAll('canvas.frbg[data-k]').forEach((el) => {
-    const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK(), front = !el.closest('.frcam');
+    const S = FR_SCENES.get(el.dataset.k), g = el.getContext('2d'), calm = !motionOK();
     if (!S) return;
-    frSceneDraw(g, S, performance.now(), calm, front);
+    frSceneDraw(g, S, performance.now(), calm);
     if (calm) return;
     let last = 0;
-    const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; frSceneDraw(g, S, T, false, front); };
+    const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; frSceneDraw(g, S, T, false); };
     requestAnimationFrame(loop);
   });
 }

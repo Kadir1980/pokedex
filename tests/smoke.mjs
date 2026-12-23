@@ -1004,7 +1004,7 @@ const tests = [
     return p;
   }],
   ['Battle Frontier: it sounds of recordings, and Pokémon have their voices of today', async (b) => {
-    const { p, v, run, again } = await frontierRun(b), got = [];
+    const { p, v, run, again } = await frontierRun(b, 0, { inside: true }), got = [];
     p.on('request', (q) => { const m = /\/snd\/([^?]+)/.exec(q.url()); if (m) got.push(m[1]); });
     await p.evaluate(() => localStorage.setItem('pdx.bsound', 'true')); // the other tests are quiet
     await p.addInitScript(() => { window.beeps = 0; const f = BaseAudioContext.prototype.createOscillator; BaseAudioContext.prototype.createOscillator = function () { window.beeps++; return f.call(this); }; });
@@ -1014,7 +1014,11 @@ const tests = [
     await p.mouse.click(195, 330); // the first touch wakes the sound up
     await p.waitForTimeout(1200);
     expect(got.includes('air/waves.mp3'), 'no waves at the coast: ' + got.filter((x) => x.startsWith('air')).join());
-    await frontierFight(p, v, run);
+    await v.locator('[data-act=frfight]').click();
+    await v.locator('.fa').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(700);
+    expect(await p.evaluate(() => window.inside('FR_AMB.key')) === 'coast', 'the coast falls silent when they fight');
+    for (let i = 0; i < 200 && (await run()).phase === 'battle'; i++) await p.waitForTimeout(250);
     await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
     for (const k of ['ko', 'won', 'levelup', 'found', 'pop']) expect(got.includes(`${k}.mp3`), `the sound ${k} is never loaded`);
     expect(got.some((x) => /^hith?\d\.mp3$/.test(x)), 'no hit is heard');
@@ -1226,8 +1230,14 @@ const tests = [
       let most = 0;
       const ev = go(F, 60, () => { most = Math.max(most, F.live[1].length); }), l = ev.findIndex((e) => e.k === 'lone'), g = ev.findIndex((e) => e.k === 'mega');
       o.most = most; o.lone = l >= 0 && ev[l].u.i === 3; o.mega = g >= 0 && g < l && F.units[6].pid === 10051; o.over = F.over;
+      // Wonder Guard: what does not work does nothing, and nobody gets around it with a desperate blow while the fight goes on
+      const W = make([who(143, 40, [34], { ab: 'wonderguard' })], [who(19, 40, [33]), who(20, 40, [33, 98]), who(52, 40, [10])], { max: [1, 3] });
+      go(W, 14); o.wonder = W.units[0].hp / W.units[0].max;
+      // but two who cannot hurt each other come to an end all the same
+      const N = make([who(92, 40, [122])], [who(19, 40, [33])], { max: [1, 1] }); go(N, 120); o.stuck = N.over;
       return o;`);
     expect(o.fire >= 8 && o.water >= 8, 'they do not care about types: ' + JSON.stringify(o));
+    expect(o.wonder === 1 && o.stuck, 'Wonder Guard lets something through, or a fight never ends: ' + JSON.stringify(o));
     expect(o.most === 3 && o.lone && o.mega, 'more than three at once, or nothing happens when only one is left: ' + JSON.stringify(o));
     return p;
   }],
