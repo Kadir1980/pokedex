@@ -14,6 +14,9 @@ Everybody fights on their own. The player has four things, and every hall is bui
 3. **The bag.** Opens in slow motion: pick a potion, tap who gets it.
 4. **A foe to go for.** Tap it. An option, never a must.
 
+The arrows above the bag set the speed: one, two or three times as fast, kept for the next fight. The bag gives the same time
+at any speed; words and scenes get shorter, but not by as much.
+
 ## Three on the field
 
 Six against six with everybody out is noise. At most **three of each side** are on the field, the others wait. A test is a
@@ -74,7 +77,7 @@ Everywhere else (wild, trainers, rivals, villains) the fight takes place in the 
 ## What stays after it
 
 HP stays. On Normal whoever faints stays in the team with 0 HP and is back on their feet after a Center or a night; on the
-harder ranks they are gone. Everybody who was on the field gets experience, the others half. If the app is closed in the
+harder ranks they are gone. Whoever was on the field has a chance of new levels, a better one for bringing somebody down, a small one for watching. If the app is closed in the
 middle, the fight goes on from the last few seconds.
 
 ## Numbers

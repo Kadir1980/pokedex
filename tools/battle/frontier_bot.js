@@ -125,7 +125,7 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       frRecord(run, st);
       run = frRun();
       if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, hall: f.b && kind === 'boss' ? frRuleOf(frBoss(frRegion(rk), f.b)) || 'champion' : '', n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0, down: st.F.units.filter((u) => !u.side && u.hp <= 0).length });
-      times.push([kind, st.sec, was.n ? Math.max(0, was.hp - sum()) / was.n : 1, foe0.team.length]);
+      times.push([kind, st.sec, was.n ? Math.max(0, was.hp - sum()) / was.n : 1, foe0.team.length, run.after ? run.after.lv.map((l) => l[3]) : null]);
       wl[kind] = (wl[kind] || 0) + 1;
       if (run.phase === 'foe') continue;
       if (run.phase === 'over') { log.push({ lost: frRoom(run).k === 'meet' ? 'meet' : kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: Math.round(st.sec), you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }

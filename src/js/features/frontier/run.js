@@ -107,7 +107,6 @@ function frExpAt(g, n) {
   return c;
 }
 const frGrowth = (pid) => SP[MON.get(pid).sid].growth || 2;
-const frLevelOf = (pid, e) => { const g = frGrowth(pid); let n = 1; while (n < 100 && frExpAt(g, n + 1) <= e) n++; return n; };
 // a move as it is in the region's game: type, power and accuracy of that time, and before Generation 4 the type decides
 // whether it is physical or special
 const FR_MV = new Map();
@@ -173,24 +172,30 @@ function frGrown(R, pid, lv) {
   for (let k = 0; k < 2; k++) { const e = frEvos(R, pid, lv); if (!e.length) break; pid = frRand(e)[0]; }
   return pid;
 }
-// Experience. The level of whoever waits at the end of the floor is a soft wall: a battle closes a part of the way there, so
-// the nearer you are, the less you learn from it. Somebody who fought every battle of the floor ends up just below it.
-// Whoever only watched gets FR_WATCH of that. FR_LEFT: the part of the way that is left then.
-const FR_LEFT = 0.03, FR_WATCH = 0.5, FR_WORTH = { wild: 1, meet: 1, alpha: 2, trainer: 1.6, elite: 2.2, boss: 1.5 };
+// Levels are luck, not a wage. After a win everybody still standing has a chance: often nothing happens, now and then
+// somebody jumps, by one level or by several at once (FR_JUMP: [levels, weight]). Whoever fights all along usually stands
+// FR_BEHIND levels or a bit more below whoever waits at the end of the floor; with luck you are there early, or past it.
+// The odds are better for those who brought somebody down (FR_SHARE: only watched, was on the field, brought somebody
+// down), for those who are far behind, and a little after every fight that brought nothing (m.dry). They never drop to nothing.
+const FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.75, 1.2], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
 const frTopLv = (run) => Math.min(100, frFloor(run).top + frLvAdd(run));
-// a level with its fraction, and the experience that belongs to it
-const frFine = (m) => { const g = frGrowth(m.pid), a = frExpAt(g, m.lv), z = frExpAt(g, m.lv + 1); return m.lv + Math.max(0, Math.min(0.999, (m.exp - a) / Math.max(1, z - a))); };
-const frFineExp = (pid, x) => { const g = frGrowth(pid), n = Math.floor(x), a = frExpAt(g, n); return Math.ceil(a + (frExpAt(g, n + 1) - a) * (x - n)); };
-// used: who was on the field. Level-ups queue their new moves and evolutions. Returns [[u, from, to]] for the levels gained.
-function frGrant(run, kind, used) {
-  const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), 0), step = (Math.log(1 / FR_LEFT) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
-  const top = frTopLv(run), boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
+// used: who was on the field, ko: how many each brought down. Level-ups queue their new moves and evolutions. Returns
+// [[u, from, to, n]] for the levels gained; n: what came up in FR_JUMP, from 3 on it is something special.
+function frGrant(run, kind, used, ko = {}) {
+  const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), (run.map.boss.length - 1) * FR_WORTH.boss), top = frTopLv(run), usual = FR_JUMP.reduce((a, [n, w]) => a + n * w, 0) / FR_JUMP.reduce((a, x) => a + x[1], 0);
+  // how far it is up to there on this floor, and what a fight is worth so that the usual rest is left at the end
+  const way = Math.max(3, top - (run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top + frLvAdd(run) - FR_BEHIND : FR_START_LV)), step = ((way - Math.min(way * 0.6, FR_BEHIND + way * 0.15)) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
+  const boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
   for (const m of frAlive(run)) {
-    const from = m.lv, x = frFine(m), rate = boost * frLearnRate(run, m) * (used.has(m.u) ? 1 : FR_WATCH), gap = Math.max(frB(m, 'limitless') ? 1.2 : 0, top + 1 - x);
-    const y = Math.min(100, x + gap * (1 - Math.exp(-step * rate)) + 0.04 * rate);
-    m.exp = Math.max(m.exp, frFineExp(m.pid, y));
-    m.lv = Math.max(from, frLevelOf(m.pid, m.exp));
-    if (m.lv > from) { lv.push([m.u, from, m.lv]); m.no = []; frLevelUp(run, m, from); }
+    const from = m.lv, miss = Math.max(0, top - from) / (way * 0.6), need = miss < 2 ? Math.sqrt(miss) : Math.min(4, miss * 0.7), worth = step * boost * frLearnRate(run, m) * FR_SHARE[ko[m.u] ? 2 : used.has(m.u) ? 1 : 0] * Math.max(frB(m, 'limitless') ? 1 : 0.25, need);
+    // where the way is long the jumps get a bit longer, not only more frequent; nothing is ever certain
+    const far = Math.max(1, Math.min(1 + way / 20, worth / (usual * 0.45)));
+    if (Math.random() >= Math.min(0.55, worth / usual / far) * (1 + 0.05 * (m.dry || 0))) { m.dry = (m.dry || 0) + 1; continue; }
+    m.dry = 0;
+    const n = frWeighted(FR_JUMP);
+    m.lv = Math.min(100, from + Math.round(n * far));
+    m.exp = frExpAt(frGrowth(m.pid), m.lv);
+    if (m.lv > from) { lv.push([m.u, from, m.lv, n]); m.no = []; frLevelUp(run, m, from); }
   }
   return lv;
 }
@@ -320,7 +325,7 @@ function frAura(run, b, team) {
 // how well the foes are trained: a little at first, as well as yours near the top
 const frFoeEv = (run, kind) => Math.round(Math.min(1, run.floor / (run.rank ? 5 : 8)) * FR_EV * (kind === 'boss' ? 1 : kind === 'elite' ? 0.8 : 0.6));
 // how hard they hit, by rank
-const FR_HIT_K = [0.97, 1.06, 1.12, 1.18];
+const FR_HIT_K = [0.62, 0.74, 0.86, 0.96];
 const frFoeIv = (run) => Math.min(31, [4, 10, 16, 20][run.rank] + 2 * run.floor);
 // a wild Pokémon, with everything that stays its own when you catch it
 function frWildFoe(run, x, extra) {
@@ -649,7 +654,7 @@ function frRecord(run, end) {
   if (run.charms.includes('bell')) frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.1); });
   run.queue = run.queue || [];
   run.learned = [];
-  const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used);
+  const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used, end.ko);
   const top = Math.max(...foe.team.map((x) => x.lv));
   const money = kind === 'wild' ? 0 : Math.round(top * (kind === 'boss' ? 70 : kind === 'elite' ? 60 : 30) * (run.charms.includes('coin') ? 2 : 1) * (run.sign === 'greed' || run.sign === 'fog' ? 2 : 1));
   run.money += money;

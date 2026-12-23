@@ -149,7 +149,8 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   85% of its runs on Normal, past every later floor in about 70%, and win 1-3%. A saved run lives in `fr.run` (`v: 2`), ranks and the Hall of Fame
   in `fr.meta`.
   `careful` plays like a cautious person (whole floor first, rival last) and shows how hard the big fights are: a rival
-  should cost 20-40% of the team's HP, a Gym Leader 30-50%, and nobody should be more than about a level ahead.
+  should cost 20-40% of the team's HP, a Gym Leader 30-50%, and the team usually stands two to four levels below the Gym Leader: levels are
+  luck (`frGrant`), so a fight must never be worth a fixed number of them.
 - Battle Frontier rules that are easy to break: whoever faints stays with 0 HP on Normal until a Center, and is gone on the
   harder ranks (`frPerma`; no Revives anywhere), the team is at most `frCap`,
   new Pokémon go through `frJoin`, a move from a book only to whoever `frTakes` it.

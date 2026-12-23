@@ -68,6 +68,13 @@
 .fabagb svg{width:58px;height:58px;--cell:#5A3512;filter:drop-shadow(0 3px 0 #0E1026)}
 .fabagb:active{scale:.92}
 .fabagb:disabled{opacity:.3}
+/* how fast it goes: one, two or three arrows are lit */
+.faspeed{position:absolute;right:8px;bottom:calc(var(--bar) + 6px);width:60px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center;z-index:2;transition:scale .12s,opacity .16s;-webkit-tap-highlight-color:transparent}
+.faspeed svg{width:44px;height:21px;overflow:visible;filter:drop-shadow(0 2px 0 #0E1026)}
+.faspeed path{fill:#3A4068;stroke:#0E1026;stroke-width:2.4;paint-order:stroke;stroke-linejoin:miter}
+.faspeed.x1 path:nth-child(1),.faspeed.x2 path:nth-child(-n+2),.faspeed.x3 path{fill:#FFD84A}
+.faspeed:active{scale:.9}
+.fa:has(.fatray.on) .faspeed{opacity:0;pointer-events:none}
 .fatray{position:absolute;right:8px;bottom:calc(var(--bar) + 8px);display:grid;justify-items:end;gap:4px;visibility:hidden;opacity:0;translate:0 26px;transition:opacity .16s,translate .2s cubic-bezier(.2,.8,.3,1.1),visibility 0s .2s}
 .fatray.on{visibility:visible;opacity:1;translate:0 0;transition-delay:0s}
 .fatray>p{margin:0 8px;min-height:22px;font:800 17px/1.2 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;text-shadow:0 0 5px rgba(8,10,28,.9),0 2px 3px rgba(8,10,28,.8)}

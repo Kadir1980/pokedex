@@ -38,6 +38,12 @@ async function faBegin(v, run, say = {}) {
 }
 
 const faName = (u) => monName(u.pid);
+// how fast it goes: a tap for twice, another for three times, a third one back to normal; the next fight goes on like that
+const FA_FF = `<svg viewBox="0 0 34 16" aria-hidden="true">${[1, 12, 23].map((x) => `<path d="M${x} 1h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-3z"/>`).join('')}</svg>`;
+const faSpeedOf = () => Math.max(1, Math.min(3, store.get('fr.speed', 1) | 0));
+// what you read stays a little longer than that
+const faBrief = (A, ms) => ms / (0.6 + 0.4 * A.speed);
+function faTempo(A, n) { const b = A.el.querySelector('.faspeed'); A.speed = n; b.className = `faspeed x${n}`; b.setAttribute('aria-label', t('faSpeed', n)); }
 // the portrait at the top of a Pokémon's sheet; who has none shows the small picture of the app
 const faPort = (u, px = 40) => { const id = u.im === null ? 0 : faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
 function faScreen(v) {
@@ -50,16 +56,19 @@ function faScreen(v) {
     ${A.foe.wild ? '' : `<div class="faballs" role="img" aria-label="${foes.length} Pokémon">${foes.map(() => '<i></i>').join('')}</div>`}
     <p class="fasay" aria-live="polite"></p>
     <div class="fabig" aria-hidden="true"></div>
+    <button class="faspeed" data-act="faspeed">${FA_FF}</button>
     <div class="fatray" role="group" aria-label="${esc(t('faBag'))}"><p></p><div></div></div>
     <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `${store.get('fr.drag', 0) < 3 ? `<p>${esc(t('faDrag'))}</p>` : ''}<button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
     <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}</button></div></div>`;
   A.el = v.sc.querySelector('.fa'); A.cv = A.el.querySelector('.fac'); A.g = A.cv.getContext('2d'); A.sayEl = A.el.querySelector('.fasay'); A.cards = [...A.el.querySelectorAll('.facard')]; A.bagEl = A.el.querySelector('.fabagb'); A.trEl = A.el.querySelector('.fatr'); A.state = '';
   faSize(A, A.el);
   faInput(v, A);
+  faTempo(A, faSpeedOf());
   faHud(A);
   Object.assign(v.acts, {
     fago: () => faGo2(v),
     fabag: () => faTray(A, !A.open),
+    faspeed: () => { const n = (A.speed % 3) + 1; store.set('fr.speed', n); faTempo(A, n); sfx('tap'); },
     faitem: (b) => { A.armed = A.armed === b.dataset.k ? '' : b.dataset.k; sfx('tap'); faTray(A, true); },
     facard: (b) => faCard(v, A, F.units[+b.dataset.n]),
   });
@@ -97,20 +106,21 @@ function faRun(v, A, now) {
   if (!shownNow(v.el)) return;
   if (A.el.clientWidth !== A.vw || A.el.clientHeight !== A.vh) { A.vh = A.el.clientHeight; faSize(A, A.el); }
   const held = !$('#sheet').hidden || A.scene, b = F.big;
-  let want = A.phase !== 'fight' ? 1 : held ? 0 : A.open ? 0.07 : A.slow > 0 ? 0.26 : b && F.t < b.hit ? 0.52 : 1;
+  // the bag gives you time at any speed, everything else runs as fast as you like
+  const want = A.phase !== 'fight' ? 1 : held ? 0 : A.open ? 0.07 : (A.slow > 0 ? 0.26 : b && F.t < b.hit ? 0.52 : 1) * A.speed;
   A.pace += (want - A.pace) * Math.min(1, real * (want < A.pace ? 14 : 8));
   if (held) A.pace = 0;
-  if (A.stop > 0) A.stop -= real;
+  if (A.stop > 0) A.stop -= real * A.speed;
   const dt = A.stop > 0 ? 0 : real * A.pace;
   A.s += Math.max(dt, held ? 0 : real * 0.25);
   if (A.phase === 'fight') {
     A.acc = (A.acc || 0) + dt;
     let n = 0;
-    while (A.acc > 1 / 120 && n++ < 5) { const q = Math.min(1 / 60, A.acc); A.acc -= q; faStep(F, q); }
+    while (A.acc > 1 / 120 && n++ < 14) { const q = Math.min(1 / 60, A.acc); A.acc -= q; faStep(F, q); }
     // yours arrive for real only when the others are there as well
     if (A.late && F.units.every((u) => !u.side || u.where !== 'ball')) { A.late = 0; for (const u of faOn(F, 0)) faHello(F, u); }
     faEvents(v, A);
-    if (A.slow > 0) { A.slow -= real; if (A.slow <= 0 && F.over && !A.ended) { A.ended = 1; faFinish(v, A); } }
+    if (A.slow > 0) { A.slow -= real * A.speed; if (A.slow <= 0 && F.over && !A.ended) { A.ended = 1; faFinish(v, A); } }
     if (F.t - (A.kept || 0) > 2.5 && !F.over) { A.kept = F.t; faSaveNow(v, A); }
   } else for (const u of F.units) u.walk += real;
   for (const u of F.units) { if (u.popT > 0) u.popT = Math.max(0, u.popT - real * 3); if (u.lit > 0) u.lit -= real * 3.4; if (A.joy && !u.side && u.hp > 0 && u.where === 'field') { u.popT = Math.abs(Math.sin(A.s * 5 + u.i)); u.dir = 0; } }
@@ -217,8 +227,8 @@ function faBanner(A, u, m) {
   el.innerHTML = `<span>${faPort(u, 40)}<b>${esc(moveName(m.id))}</b></span>`;
   clearTimeout(A.bigT);
   const s = el.firstElementChild, d = u.side ? 1 : -1;
-  if (!A.calm) s.animate([{ translate: `${d * 110}% 0` }, { translate: '0 0', offset: 0.18, easing: 'linear' }, { translate: `${-d * 2}% 0`, offset: 0.86, easing: 'ease-in' }, { translate: `${-d * 120}% 0` }], { duration: 1500, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  A.bigT = setTimeout(() => el.classList.remove('on'), 1500);
+  if (!A.calm) s.animate([{ translate: `${d * 110}% 0` }, { translate: '0 0', offset: 0.18, easing: 'linear' }, { translate: `${-d * 2}% 0`, offset: 0.86, easing: 'ease-in' }, { translate: `${-d * 120}% 0` }], { duration: faBrief(A, 1500), easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
+  A.bigT = setTimeout(() => el.classList.remove('on'), faBrief(A, 1500));
 }
 // a Leader sends somebody new: their name, small, at the side they come from
 function faNamed(A, u) {
@@ -227,8 +237,8 @@ function faNamed(A, u) {
   el.className = 'fanew'; el.innerHTML = `${faPort(u, 40)}<b>${esc(faName(u))}</b>`;
   A.el.querySelectorAll('.fanew').forEach((x) => x.remove());
   A.el.append(el);
-  if (!A.calm) el.animate([{ translate: '110% 0' }, { translate: '0 0', offset: 0.14, easing: 'linear' }, { translate: '0 0', offset: 0.84 }, { translate: '110% 0' }], { duration: 1700, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  setTimeout(() => el.remove(), 1700);
+  if (!A.calm) el.animate([{ translate: '110% 0' }, { translate: '0 0', offset: 0.14, easing: 'linear' }, { translate: '0 0', offset: 0.84 }, { translate: '110% 0' }], { duration: faBrief(A, 1700), easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
+  setTimeout(() => el.remove(), faBrief(A, 1700));
 }
 // only one left. Against a Leader, a rival or a villain time stands still for it
 function faLone(v, A, u) {
@@ -236,7 +246,7 @@ function faLone(v, A, u) {
   // whoever stands too close has to give way
   for (const w of faOn(F, 1 - u.side)) { const d = faDist(u, w) || 1, k = Math.max(0, 1 - d / 95) * 210; w.vx += ((w.x - u.x) / d) * k; w.vy += ((w.y - u.y) / d) * k; w.stun = Math.max(w.stun, 0.3); }
   if (!u.side || !A.big) { faLine(A, t('faOnly', faName(u))); faPlay(A, 'buff', 0.4, u.x); return; }
-  const el = document.createElement('div'), ty = u.t[0] || 1, say = t('faLast'), quick = A.calm ? 900 : 1900;
+  const el = document.createElement('div'), ty = u.t[0] || 1, say = t('faLast'), quick = faBrief(A, A.calm ? 900 : 1900);
   el.className = 'falone'; el.style.cssText = tvars(ty);
   el.innerHTML = `<i class="s1"></i><i class="s2"></i><i class="s3"></i><span>${art(u.pid, u.shiny)}</span><p><b>${esc(faName(u))}</b>${A.tr ? `<q>${esc(say[(u.lv + F.units.length + u.pid) % say.length])}</q>` : ''}</p>`;
   A.el.append(el);
@@ -330,7 +340,7 @@ function faFinish(v, A) {
   let gone = false;
   const on = () => { if (gone || st.fa !== A) return; gone = true; faLeave(v); };
   A.el.addEventListener('click', on);
-  setTimeout(on, won ? 1500 : 2200);
+  setTimeout(on, faBrief(A, won ? 1500 : 2200));
 }
 // back to the page of the run
 async function faLeave(v) {
