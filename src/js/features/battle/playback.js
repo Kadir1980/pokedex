@@ -122,7 +122,6 @@ const BANI = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 const bAniUrl = (pid, side, shiny) => `${BANI}${sideOf(side) === 'p1' ? 'back/' : ''}${shiny ? 'shiny/' : ''}${pid}.gif`;
 const BANI_BAD = new Set();
 function bShiny(v, side, pid) {
-  if (v.state.fr) return frShinyIn(side, pid); // the Battle Frontier keeps its own Pokémon
   if (sideOf(side) !== 'p1') return false;
   const tm = teamById(v.state.team);
   return !!(tm && tm.mons.some((m) => m.pid === pid && m.shiny));

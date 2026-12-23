@@ -74,7 +74,6 @@ function startFight(v, replay, simMsg) {
     if (m.t !== 'log') return;
     if (m.end) st.end = m.end; // HP left at the end, for the Battle Frontier
     const items = m.items;
-    if (st.fr) frSaw(st, items);
     // like the games, the opponent sends out first
     if (!st.lead) {
       const sw = (p) => items.map((x, i) => (x.k === 'switch' && String(x.a[0]).startsWith(p) ? i : -1)).filter((i) => i >= 0);
@@ -179,8 +178,7 @@ async function bStep(v, it) {
       st.hit = {};
       st.after = [];
       const from = bid(kw.from || '');
-      if (from === 'arena') bSfx(v, 'hit', { kind: '', pan: sidePan(side) });
-      else if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
+      if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
       else if (BST[from]) await bStatusFx(v, side, from);
       else bSfx(v, 'hit', { kind: 'weak', pan: sidePan(side) });
       if (gone()) return;
@@ -211,8 +209,6 @@ async function bStep(v, it) {
     case 'cant':
       if (BST[a[1]]) { await Promise.all([bStatusFx(v, side, a[1]), bSay(v, lines)]); return; }
       break;
-    case 'arena':
-      return frTwist(v, a);
     case '-weather':
       bWeather(v, a[0]);
       break;

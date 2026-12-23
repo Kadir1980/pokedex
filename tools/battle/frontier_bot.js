@@ -3,60 +3,36 @@
 // person plays who wants to be safe.
 (() => {
 
-const eng = battleEngine();
 const gen = (run) => frRegion(run.r).gen;
 const mvVal = (run, ty, id, foeTypes) => { const o = MOVE.get(id); if (!o || !o.power || o.cat === 1) return o && o.id===73 ? 5 : 0; let v = o.power * (o.hits||1) * ((o.acc || 100) / 100) * (ty.includes(o.type) ? 1.5 : 1); if (foeTypes) v *= bEff(o.type, foeTypes, gen(run)); if (id === 63) v *= 0.45; if (id === 120 || id === 153) v = 1; return v; };
 const setVal = (run, m, foes) => m.egg ? 0 : foes.reduce((a, f) => { const mine = frTypesOf(run, m), th = frTypes0(run, f.pid); const off = Math.max(1,...m.m.map((id) => mvVal(run, mine, id, th))); const def = Math.max(...th.map((x) => bEff(x, mine, gen(run)))); return a + off / 60 / Math.max(.4, def); }, 0) * (m.lv/50) * m.hp;
 const frTypes0 = (run, pid) => rcTypes(pid, gen(run));
+// A fight, without pictures and as fast as it goes. The bot does what a person does who is paying attention, half a second
+// late: a potion for whoever is in trouble, else out with them, and somebody fresh in.
 function battle(run, skill) {
-  return new Promise((res, rej) => {
-    const kind = frKindNow(run), foe = frFoeNow(run), R = frRegion(run.r);
-    const st = { fr: true, id: 'x' + Math.random(), ko: {}, turn: 0, end: null, over: '' };
-    if (foe.b) { st.foeB = frBoss(R, foe.b); st.foeD = FR_GD[R.g]; }
-    // order the party
-    run.party.sort((a, b) => !!a.egg - !!b.egg || (b.hp > 0) - (a.hp > 0) || setVal(run, b, foe.team.slice(0, 2)) - setVal(run, a, foe.team.slice(0, 2)));
-    run.phase = 'battle'; frSave(run);
-    const msg = frMsg(st), alive = frAlive(run);
-    if (!alive.length) return rej(new Error('nobody can fight: ' + JSON.stringify({ floor: run.floor, node: frRoom(run).k, party: run.party.map((m) => (m.egg ? 'egg' : m.pid) + ':' + m.hp), box: frBoxed(run).length, was: run.trace })));
-    st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
-    let lastSw = -5, tries = 0;
-    const to = setTimeout(() => { off(); rej(new Error('stuck ' + JSON.stringify(st.req||{}).slice(0,500))); }, 60000);
-    const off = eng.on((m) => {
-      if (m.id !== st.id) return;
-      if (m.t === 'started') { st.names = { p1: m.p1.map(bid), p2: m.p2.map(bid) }; return; }
-      if (m.t === 'error') { clearTimeout(to); off(); rej(new Error('engine ' + m.msg)); return; }
-      if (m.end) st.end = m.end;
-      frSaw(st, m.items);
-      for (const it of m.items) { if (it.snap) st.snap = it.snap; if (it.k === 'turn') st.turn = +it.a[0]; if (it.k === 'win') st.over = it.a[0] === BATTLE_ME ? 'win' : 'loss'; if (it.k === 'tie') st.over = 'tie'; if (it.k==='error') tries++; }
-      if (st.over && m.end) { clearTimeout(to); off(); st.kind = kind; res(st); return; }
-      if (!m.request || m.request.wait) return;
-      const req = st.req = m.request, mons = req.side.pokemon;
-      const foeA = st.snap && st.snap.p2.active, ft = foeA ? foeA.types.map(typeIdOf).filter(Boolean) : [];
-      const val = (p) => { const pid = bPid(st, 'p1', p.details.split(',')[0]), ty = frTypes0(run, pid); const off = Math.max(1, ...p.moves.map((x) => { const o = moveOf(x); return o ? mvVal(run, ty, o.id, ft) : 0; })), def = Math.max(1/4,...ft.map((x) => bEff(x, ty, gen(run)))); const [h, mx] = p.condition.split(' ')[0].split('/').map(Number); const lv = +((p.details.match(/, L(\d+)/)||[])[1]||100); return off / def * (0.3 + h / (mx || 1)) * lv; };
-      const hpOf = (p) => { const [h, mx] = p.condition.split(' ')[0].split('/').map(Number); return h / (mx || 1); };
-      const bench = mons.map((p, i) => [p, i]).filter(([p]) => !p.active && !p.condition.endsWith(' fnt'));
-      let c = 'default';
-      if (tries < 3) {
-      if (req.forceSwitch) { if (bench.length) c = 'switch ' + (bench.sort((a, b) => val(b[0]) - val(a[0]))[0][1] + 1); }
-      else if (req.active) {
-        const a = req.active[0], cur = mons.find((p) => p.active), pid = bPid(st, 'p1', cur.details.split(',')[0]), ty = frTypes0(run, pid);
-        const opts = a.moves.map((x, i) => [i, x.disabled || x.pp === 0 ? -1 : (moveOf(x.id) ? mvVal(run, ty, moveOf(x.id).id, ft) : 1) + Math.random()]).sort((x, y) => y[1] - x[1]);
-        c = 'move ' + (opts[0][0] + 1);
-        const top = !a.trapped && bench.length && st.turn - lastSw > 2 && skill ? bench.sort((p, q) => val(q[0]) - val(p[0]))[0] : null;
-        if (top && val(top[0]) > 2.6 * val(cur)) { c = 'switch ' + (top[1] + 1); lastSw = st.turn; }
-        // where fainting is for good, a badly hurt one goes back to the bench
-        else if (!a.trapped && hpOf(cur) < 0.4 && st.turn - lastSw > 1 && bench.some(([q]) => hpOf(q) > 0.6)) { c = 'switch ' + (bench.filter(([q]) => hpOf(q) > 0.6).sort((p, q) => val(q[0]) - val(p[0]))[0][1] + 1); lastSw = st.turn; }
-        else if (kind==='boss' && a.canDynamax && bench.length < 2) c += ' dynamax'; else if (kind==='boss' && a.canTerastallize) c += ' terastallize';
-      } }
-      tries = 0;
-      eng.send({ t: 'choose', id: st.id, choice: c });
-    });
-    eng.send({ t: 'start', id: st.id, ...msg });
-  });
+  const kind = frKindNow(run), foe = frFoeNow(run), big = kind === 'boss' || kind === 'elite';
+  run.party.sort((a, b) => !!a.egg - !!b.egg || (b.hp > 0) - (a.hp > 0) || setVal(run, b, foe.team.slice(0, 3)) * (0.3 + b.hp) - setVal(run, a, foe.team.slice(0, 3)) * (0.3 + a.hp));
+  run.phase = 'battle';
+  if (!frAlive(run).length) throw new Error('nobody can fight: ' + JSON.stringify({ floor: run.floor, node: frRoom(run).k, party: run.party.map((m) => (m.egg ? 'egg' : m.pid) + ':' + m.hp) }));
+  const F = faMake(faSetUp(run, 300)), dt = 1 / 30;
+  faOpen(F);
+  let think = 0.5, n = 0;
+  while (!F.over && n++ < 30 * 300) {
+    faStep(F, dt); F.ev.length = 0;
+    if (!skill || (think -= dt) > 0) continue;
+    think = 0.5;
+    const hurt = faOn(F, 0).filter((u) => u.hp < u.max * (big ? 0.38 : 0.26)).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+    if (!hurt) continue;
+    const left = FA_ORDER.filter((k) => F.bag[k] > 0), need = hurt.max - hurt.hp, k = left.find((x) => F.heals[x] >= need * 0.8) || left[left.length - 1], many = left.reduce((a, x) => a + F.bag[x], 0);
+    if (k && (big || many > 3) && faUse(F, k, hurt)) { frSpend(run, k); continue; }
+    if (F.units.some((u) => !u.side && u.where === 'bench' && u.hp > u.max * 0.55)) faRecall(F, hurt);
+  }
+  for (const u of F.units) if (!(u.hp >= 0) || !isFinite(u.x)) throw new Error('broken: ' + MON.get(u.pid).name);
+  return Object.assign(faTold(F), { kind, F });
 }
 // the best ones into the team, the others into the box; any: also swap, not only fill empty places. Everybody can see
 // whose shape waits at the end of the floor, so whoever is good against that one goes first.
-const fit = (m, run) => (m.egg ? 1 : worth(m) * (0.35 + 0.65 * m.hp) * (1 + 0.1 * (m.b || []).filter((x) => x[0] !== 'x').length) * Math.sqrt(Math.max(1, setVal(run, m, bossTeam(frBoss(frRegion(run.r), frFloor(run).boss), frStarterKey(run)).map((p) => ({ pid: p[0] }))))));
+const fit = (m, run) => (m.egg ? 1 : m.hp <= 0 ? 2 : worth(m) * (0.35 + 0.65 * m.hp) * (1 + 0.1 * (m.b || []).filter((x) => x[0] !== 'x').length) * Math.sqrt(Math.max(1, setVal(run, m, bossTeam(frBoss(frRegion(run.r), frFloor(run).boss), frStarterKey(run)).map((p) => ({ pid: p[0] }))))));
 function pickTeam(run, any) {
   const box = frBoxed(run), cap = frCap(run);
   if (any) { const all = [...run.party, ...box].sort((a, b) => fit(b, run) - fit(a, run)); run.party = all.slice(0, cap); run.box = all.slice(cap); return; }
@@ -116,9 +92,9 @@ function deal(run) {
 function friend(run) { while (!frThrow(run, run.catch, 'friend').ok); run.catch = null; doQueue(run); }
 function cards(run) { const w = { boon: 8.5, charm: 7, held: 6, tm: 5, money: 2, bag: 5.5 }; const c = run.cards.slice().sort((a, b) => w[b.k] - w[a.k])[0]; frTakeCard(run, c); orbs(run); }
 window.playRun = async (rk, rank, starter, o = {}) => {
-  await frLoad(frRegion(rk));
+  await Promise.all([frLoad(frRegion(rk)), faNeed()]);
   store.set('fr.meta', { rank: 3, n: {}, open: o.open ? FR_LOCKS.map((x) => x.id) : [] });
-  let run = frStart(rk, rank, starter), log = [], fights = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
+  let run = frStart(rk, rank, starter), log = [], fights = [], times = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
   while (guard++ < 1500) {
     if (o.hook) o.hook(run);
     doQueue(run);
@@ -144,14 +120,15 @@ window.playRun = async (rk, rank, starter, o = {}) => {
     if (run.phase === 'foe') {
       const kind = frKindNow(run); useStuff(run, kind === 'boss' || kind === 'elite');
       frSave(run);
-      const f = frFoeNow(run), team = () => run.party.filter((m) => !m.egg), sum = () => team().reduce((a, m) => a + m.hp, 0), was = { hp: sum(), n: team().filter((m) => m.hp > 0).length, lv: team().map((m) => m.lv).sort((a, b) => b - a).slice(0, 3) };
-      const st = await battle(run, o.skill !== 0); battles++;
-      frRecord(st);
+      const f = frFoeNow(run), foe0 = f, team = () => run.party.filter((m) => !m.egg), sum = () => team().reduce((a, m) => a + m.hp, 0), was = { hp: sum(), n: team().filter((m) => m.hp > 0).length, lv: team().map((m) => m.lv).sort((a, b) => b - a).slice(0, 3) };
+      const st = battle(run, o.skill !== 0); battles++;
+      frRecord(run, st);
       run = frRun();
-      if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, hall: f.b && kind === 'boss' ? frRuleOf(frBoss(frRegion(rk), f.b)) || 'champion' : '', n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0 });
+      if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, hall: f.b && kind === 'boss' ? frRuleOf(frBoss(frRegion(rk), f.b)) || 'champion' : '', n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0, down: st.F.units.filter((u) => !u.side && u.hp <= 0).length });
+      times.push([kind, st.sec, was.n ? Math.max(0, was.hp - sum()) / was.n : 1, foe0.team.length]);
       wl[kind] = (wl[kind] || 0) + 1;
       if (run.phase === 'foe') continue;
-      if (run.phase === 'over') { log.push({ lost: frRoom(run).k === 'meet' ? 'meet' : kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: st.turn, you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
+      if (run.phase === 'over') { log.push({ lost: frRoom(run).k === 'meet' ? 'meet' : kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: Math.round(st.sec), you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
       doQueue(run);
       if (run.catch && run.catch.friend) friend(run);
       if (run.catch) { const c = run.catch; while (['ball', 'great', 'ultra'].some((k) => run.bag[k]) && !run.party.some((m) => m.pid === c.pid)) { const r = frThrow(run, c, ['ball', 'great', 'ultra'].find((k) => run.bag[k])); if (r.ok || r.fled) break; } doQueue(run); }
@@ -161,6 +138,6 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       frSave(run);
     }
   }
-  return { rooms, fights, rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', lost: (run.lost || []).length, boons: [...run.party, ...frBoxed(run)].reduce((a, m) => a + (m.b || []).filter((x) => x[0] !== 'x').length, 0), battles, wl, caught: run.st.caught, money: run.money, log };
+  return { rooms, times, fights, rk, rank, starter, floor: run.floor, bi: run.map.bi, won: run.phase === 'won', lost: (run.lost || []).length, boons: [...run.party, ...frBoxed(run)].reduce((a, m) => a + (m.b || []).filter((x) => x[0] !== 'x').length, 0), battles, wl, caught: run.st.caught, money: run.money, log };
 };
 })();

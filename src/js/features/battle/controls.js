@@ -22,7 +22,6 @@ async function bFinish(v) {
 function bResult(v) {
   const st = v.state, el = v.sc.querySelector('.bctl');
   if (st.rc) rcRecord(st);
-  if (st.fr) { frRecord(st); if (el) frResult(v, el); return; }
   if (!el) return;
   if (st.over === 'error') { el.innerHTML = `<div class="brow"><button class="btn" data-act="bsetup">${esc(t('battleOther'))}</button></div>`; return; }
   const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
@@ -201,11 +200,11 @@ function bInfoSheet(v, side) {
   const mv = [...new Set(own ? own.moves : mon.moves)];
   rows.push([mine ? t('bMoves') : t('bSeen'), mv.length ? mv.map((id) => { const x = moveOf(id); return x ? moveName(x.id) : id; }).join(', ') : '—']);
   const ty = mon.tera ? typeIdOf(mon.tera) : 0;
-  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (st.fr && mine && frBattleTypes(pid, mon.level)) || (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
+  openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
 }
 // in the hall of the Normal type everything hits the same
-const bEffHere = (st, ty, types, abil) => { const e = bEff(ty, types, st.gen, abil); return st.last && st.last.arena === 'normal' && e ? 1 : e; };
+const bEffHere = (st, ty, types, abil) => bEff(ty, types, st.gen, abil);
 function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');

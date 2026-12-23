@@ -42,7 +42,7 @@ function faSig(F, u) {
 /* o: mine, foes (lists of units), h height, hall, gen, max [mine, foes], dm, foeHit, bag { potion: n }, heals { potion: hp },
    sigs [mine, foes] whether they have a signature, smart: foes call back who is in trouble, wild, pool (for Metronome) */
 function faMake(o) {
-  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], memo: [], used: new Set(), eaten: [] };
+  const F = { h: o.h || 300, hall: o.hall || '', gen: o.gen || 9, t: 0, units: [], live: [[], []], shots: [], ev: [], over: '', focus: null, bag: { ...(o.bag || {}) }, heals: o.heals || {}, half: o.half || 1, max: o.max || [3, 3], dm: o.dm || FA_DM, foeHit: o.foeHit || 1, sigs: o.sigs || [1, 1], smart: !!o.smart, tired: o.tired || 100, wild: !!o.wild, pool: o.pool || [], sc: [{}, {}], sky: '', skyT: 0, turf: '', turfT: 0, trick: 0, grav: 0, gas: 0, aura: 0, ruin: null, big: null, bigAt: 1.6, bigOf: [0, 0], next: null, fillAt: [0, 0], lone: [0, 0], memo: [], used: new Set(), eaten: [] };
   for (const [side, l] of [[0, o.mine], [1, o.foes]]) l.forEach((q, i) => F.units.push(faUnit(F, side, q, i)));
   const spe = F.units.map((u) => u.spe).sort((a, b) => a - b);
   F.mid = spe[spe.length >> 1] || 50;
@@ -128,7 +128,7 @@ function faMean(F, u, m, v) {
   if (F.lone[v.side] === v) d *= 0.86;
   const H = FA_HALL[F.hall];
   if (H && H.force) d *= H.force(F, u, m, v, ty);
-  if (F.t > 75) d *= 1 + (F.t - 75) * 0.03; // nobody stalls forever
+  if (F.t > F.tired * 0.75) d *= 1 + (F.t - F.tired * 0.75) * 0.03; // nobody stalls forever
   return d * F.dm * (u.side ? F.foeHit : 1) * (m.sig ? 1.5 : 1);
 }
 // the best somebody can do to somebody, remembered for a moment because everybody asks all the time
@@ -491,9 +491,10 @@ function faFill(F) {
 // the only one left does not give up
 function faLast(F) {
   for (const side of [0, 1]) {
-    if (F.lone[side]) continue;
+    // the one before has to be down for a moment, and nobody may be in the middle of something big
+    if (F.lone[side] || F.big || F.t < F.fillAt[side] - 0.15) continue;
     const all = F.units.filter((u) => u.side === side), l = all.filter((u) => u.hp > 0);
-    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] < 5) { F.lone[side] = l[0]; faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
+    if (all.length > 1 && l.length === 1 && l[0].where === 'field' && F.max[side] > 1 && F.max[side] < 5) { F.lone[side] = l[0]; faSay(F, 'lone', l[0]); if (F.sigs[side]) { F.bigOf[side] = Math.min(F.bigOf[side], F.t + 1); if (l[0].sigm) l[0].sigm.cd = Math.min(l[0].sigm.cd, 1); } }
   }
 }
 // a trainer who thinks calls back who is in trouble, now and then
@@ -543,7 +544,7 @@ function faLive(F, u, dt, H) {
   if (u.last && u.last.cd > 0) u.last.cd -= dt;
   if (u.where === 'ball') { u.ballT -= dt; if (u.ballT > 0) return; u.where = 'field'; u.inAt = F.t; u.used = 1; F.used.add(u.id); faSee(F); faSay(F, 'in', u); faHello(F, u); if (u.hp <= 0) return; }
   // after a while everybody is at the end of their strength
-  if (F.t > 100 && (u.tired = (u.tired || 0) + dt) > 1) { u.tired = 0; faHurt(F, u, u.max * 0.015 * (1 + (F.t - 100) / 20), null, { q: 1 }); if (u.hp <= 0) return; }
+  if (F.t > F.tired && (u.tired = (u.tired || 0) + dt) > 1) { u.tired = 0; faHurt(F, u, u.max * 0.015 * (1 + (F.t - F.tired) / 12), null, { q: 1 }); if (u.hp <= 0) return; }
   for (const k of FA_DUR) if (u.vol[k] > 0) {
     u.vol[k] -= dt;
     if (u.vol[k] > 0) continue;

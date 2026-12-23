@@ -181,5 +181,3 @@ function frDealView(v, run) {
     },
   });
 }
-// the types of your Pokémon on the field, for the battle's info sheet
-function frBattleTypes(pid, lv) { const run = frRun(), m = run && frAlive(run).find((x) => x.pid === pid && x.lv === lv); return m ? frTypesOf(run, m) : null; }

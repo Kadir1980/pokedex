@@ -17,7 +17,7 @@ const FR_LOCKS = [
 // partners: what they bring along; no: regions whose games do not know them
 const FR_PARTNERS = {
   pika: { pid: 25, m: [84, 45], i: 213 }, karp: { pid: 129, m: [150, 33], b: ['scholar'] }, eevee: { pid: 133, m: [33, 45], b: ['whole'] }, togepi: { pid: 175, m: [118, 45], b: ['lucky'], no: ['paldea'] },
-  gastly: { pid: 92, m: [122, 123, 95], b: ['leech'] }, larvi: { pid: 246, m: [44, 43] }, ditto: { pid: 132, m: [144], b: ['giant'] }, shed: { pid: 292, m: [10, 106], no: ['paldea'] },
+  gastly: { pid: 92, m: [122, 123, 95], b: ['leech'] }, larvi: { pid: 246, m: [44, 43] }, ditto: { pid: 132, m: [144], b: ['giant'] }, shed: { pid: 292, m: [10, 106], i: 252, no: ['paldea'] },
 };
 const frOpened = () => frMeta().open || [];
 // something made for this that nobody has opened yet

@@ -1,7 +1,7 @@
 /* ---------------- Battle Frontier: the page ----------------
    One view for the whole run. What it shows follows from the saved run: its phase (floor, box, map, foe, after,
    event, mart, center, deal, over, won), and before that anything a Pokémon is waiting to have answered (a move to
-   learn, an evolution, a full team). The battle itself is the normal fight view. */
+   learn, an evolution, a full team). The fights are in fight/. */
 function viewFrontier() {
   return View({ title: '', back: true, large: true, render: renderFrontier, route: ['page', 'frontier'], state: { phase: 'setup', fr: true }, guard: frGuard });
 }
@@ -18,13 +18,13 @@ function frGuard(v) {
   }
   if (st.over) return true; // the battle just ended, what comes next is on its way
   if (st.phase !== 'fight') return false;
-  if (st.wild) { frRunSheet(v); return true; }
+  if (st.wild && !frFoeNow(frRun()).legend) { frRunSheet(v); return true; }
   openSheet(t('battleQuit'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
     if (!e.target.closest('[data-x]')) return;
     closeSheet();
+    if (st.fa) frRecord(frRun(), Object.assign(faTold(st.fa.F), { over: 'loss' }));
     st.over = 'loss';
-    frRecord(st);
-    frBackToPage(v);
+    faLeave(v);
   });
   return true;
 }
@@ -38,23 +38,8 @@ function frRunSheet(v) {
   openSheet(t('frRun'), `<div class="pad"><button class="btn" style="width:100%" data-x="1">${esc(t('frRun'))}</button></div>`, (e) => {
     if (!e.target.closest('[data-x]') || st.over) return;
     closeSheet();
-    const gone = frFlee(st)[0];
-    sfx('recall');
-    frBackToPage(v);
-    frPickup(v, '', gone ? t('frFell', monName(gone.pid)) : t('frGotAway'));
+    faRanOff(v);
   });
-}
-function frBackToPage(v) {
-  battleStop(v);
-  v.state.phase = 'setup';
-  const lift = v.state.lift;
-  v.state.lift = 0;
-  if (!lift || !motionOK()) return frShow(v);
-  v.render();
-  v.sc.scrollTop = 0;
-  const how = { duration: 700, easing: 'cubic-bezier(.45,0,.2,1)' };
-  v.sc.querySelectorAll('.frbg').forEach((el) => el.animate([{ translate: `0 ${lift}px` }, { translate: '0 0' }], how));
-  v.sc.querySelectorAll('.frtop, .frlow').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 260, fill: 'backwards' }));
 }
 // draw the next screen of the run from its top
 function frShow(v) {
@@ -140,9 +125,9 @@ const frMoveRow = (run, id, attr = '', el = 'div') => { const o = frMove(frRegio
 
 function renderFrontier(v) {
   const st = v.state;
-  v.el.classList.remove('frstg', 'frdk', 'frfight', 'frwild', 'frstay');
-  if (st.phase !== 'setup') return frFight(v);
-  v.el.classList.remove('bfight');
+  v.el.classList.remove('frstg', 'frdk', 'frfight2', 'frstay');
+  if (st.phase === 'fight') return faScreen(v);
+  faNeed().catch(() => {}); // the fights need their data; nobody should wait for it later
   v.title(t('frTitle'));
   needTrainerPics(v);
   sndLoad();
@@ -366,11 +351,6 @@ function frFoePlace(run) {
 }
 // the picture of whoever stands there
 const frFoePic = (run, foe, b) => (foe.cls != null && !b ? `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>` : frFull(run, b));
-function frStartFight(v, run, b, say = {}) {
-  const foe = frFoeNow(run), wild = frKindNow(run) === 'wild';
-  Object.assign(v.state, { foeB: b, foePic: wild ? '' : frFoePic(run, foe, b), foeD: FR_GD[frRegion(run.r).g], end: null, wild, opening: 1, sayStart: say.start || '', sayWon: say.won || '' });
-  startFight(v);
-}
 // Somebody who could come along: a place with a story. Walk up to it, and it wants to see what you can do.
 function frMeetView(v, run) {
   const st = v.state, n = frRoom(run), q = n.meet, name = monName(q.pid), gone = q.tw === 'thief' && n.done;
@@ -401,7 +381,7 @@ function frMeetView(v, run) {
       st.going = false;
       if (!v.el.isConnected || st.phase !== 'setup') return;
       if (how !== 'fight') { renderInPlace(v); if (how === 'gone' && q.item) frPickup(v, itemName(q.item), t('frDropped', itemName(q.item))); return; }
-      frStartFight(v, run, null, { start: q.tw === 'parent' ? t('frMeetPar', name) : q.tw === 'owner' ? t('frMeetOwn', name) : t('frMeetApp', name), won: q.tw === 'owner' || q.tw === 'parent' ? '' : t('frMeetWon', name) });
+      faBegin(v, run, { start: q.tw === 'parent' ? t('frMeetPar', name) : q.tw === 'owner' ? t('frMeetOwn', name) : t('frMeetApp', name), won: q.tw === 'owner' || q.tw === 'parent' ? '' : t('frMeetWon', name) });
     },
   });
 }
@@ -436,7 +416,7 @@ function frFoeView(v, run) {
     frfight: () => {
       run.phase = 'battle';
       frSave(run);
-      frStartFight(v, run, b);
+      faBegin(v, run);
     },
     frturn: () => { frTurnBack(run); sfx('tap'); frGo(v, run); },
     frflee: () => { frFled(run); sfx('recall'); frGo(v, run); frPickup(v, '', t('frGotAway')); },
@@ -449,77 +429,6 @@ function frFoeView(v, run) {
     if (motionOK()) el.animate([{ translate: '90px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
 }
-// the fight view with what is different here: running from wild Pokémon, and what leaving costs
-// The place stays where it is and the camera looks down a little, so there is room for your moves: whoever you just met
-// is still standing there until the battle begins.
-function frFight(v) {
-  const st = v.state, run = frRun(), foe = run && frFoeNow(run);
-  renderFight(v);
-  v.el.classList.add('frstg', 'frfight');
-  if (foe) {
-    const [bg, dark] = frFoePlace(run), bt = v.sc.querySelector('.bt');
-    v.el.classList.toggle('frdk', dark);
-    v.el.classList.toggle('frwild', !!st.wild);
-    if (st.last.arena) v.sc.querySelector('.bfield').insertAdjacentHTML('beforeend', frFrontTag(st.last.arena));
-    v.sc.querySelector('.bfield').classList.toggle('nohp', st.last.arena === 'dark');
-    bt.insertAdjacentHTML('afterbegin', `<div class="frcam" aria-hidden="true">${bg}${st.opening && (st.wild || foe.meet) ? `<span class="fropp">${foe.meet ? frArt(frRoom(run).meet.pid, frRoom(run).meet.mon.shiny) : frArt(foe.team[0].pid, foe.team[0].shiny)}</span>` : ''}</div>`);
-    frSceneRun(v);
-    if (st.opening) frOpening(v);
-  }
-  v.acts.bquit = () => (st.wild ? frRunSheet(v) : openSheet(t('battleQuit'), `<p class="note bnote">${esc(t('frLeaveSub'))}</p><div class="pad"><button class="btn danger" style="width:100%" data-x="1">${esc(t('battleQuitYes'))}</button></div>`, (e) => {
-    if (!e.target.closest('[data-x]') || st.over) return;
-    closeSheet();
-    st.req = null;
-    bControls(v, true);
-    battleEngine().send({ t: 'forfeit', id: st.id });
-  }));
-  v.acts.frafter = () => frBackToPage(v);
-}
-function frOpening(v) {
-  const st = v.state, cam = v.sc.querySelector('.frcam'), bridge = cam.querySelector('.fropp'), pic = v.sc.querySelector('.bpic[data-s=p2]'), tr = st.wild ? null : bTrainerEl(v);
-  st.opening = 0;
-  if (tr) tr.hidden = false;
-  if (motionOK()) {
-    const how = { duration: 620, easing: 'cubic-bezier(.45,0,.2,1)' };
-    cam.animate([{ translate: '0 0' }, { translate: getComputedStyle(cam).translate }], how);
-    if (tr) tr.animate([{ translate: `0 ${-parseFloat((getComputedStyle(cam).translate.split(' ')[1] || '0'))}px` }, { translate: '0 0' }], how);
-    v.sc.querySelectorAll('.btext, .bctl').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 200, fill: 'backwards' }));
-  }
-  // the moment the Pokémon itself is there, the picture that stood in for it goes
-  if (bridge && pic) {
-    const mo = new MutationObserver(() => { if (pic.classList.contains('out')) return; mo.disconnect(); if (motionOK()) bridge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.catch(() => {}).then(() => bridge.remove()); else bridge.remove(); });
-    mo.observe(pic, { attributes: true, attributeFilter: ['class'] });
-  }
-}
-function frResult(v, el) {
-  const st = v.state;
-  frRecord(st);
-  const run = frRun(), win = st.over === 'win';
-  // a win goes on by itself, or at once with a tap: the camera lifts and you see what you got
-  if (win) {
-    let gone = false;
-    const id = st.id, on = () => { if (gone || st.id !== id || !v.el.isConnected || st.phase !== 'fight') return; gone = true; const cam = v.sc.querySelector('.frcam'); st.lift = cam ? parseFloat(getComputedStyle(cam).translate.split(' ')[1]) || 0 : 0; frBackToPage(v); };
-    el.innerHTML = `<button class="frwon" data-act="frafter" aria-label="${esc(t('frNext'))}"></button>`;
-    v.acts.frafter = on;
-    v.sc.querySelector('.bt').addEventListener('click', on);
-    setTimeout(on, st.fast ? 700 : 1300);
-    return;
-  }
-  if (st.over === 'error' || st.over === 'tie') {
-    // the engine failed or the battle was called off: it can start again
-    if (run && run.phase === 'battle') { run.phase = 'foe'; frSave(run); }
-    el.innerHTML = `<div class="brow"><button class="btn" data-act="frafter">${esc(run && run.phase === 'over' ? t('frSeeEnd') : t('frBackPrep'))}</button></div>`;
-  } else {
-    const left = st.snap ? st.snap.p1.team.filter((m) => m && !m.fainted).length : 0;
-    el.innerHTML = `<div class="bres loss"><b>${esc(t('frRunOver'))}</b>
-      <div class="bresl"><span><b>${st.turn || 0}</b>${esc(t('bTurnsL'))}</span><span><b>${left}/${st.pids.p1.length}</b>${esc(t('bLeftL'))}</span></div></div>
-      <div class="brow"><button class="btn" data-act="frafter">${esc(t('frSeeEnd'))}</button></div>
-      <button class="bmore" data-act="blog">${esc(t('bShowLog'))}</button>`;
-    bAnim(v, el.querySelector('.bres'), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320);
-  }
-  v.acts.frafter = () => frBackToPage(v);
-}
-
 /* ---------------- after a battle: what you got, catching, the reward ---------------- */
 // what a card looks like: [picture, title, text, colour class]
 function frCardParts(run, c) {

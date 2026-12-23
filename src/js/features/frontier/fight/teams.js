@@ -42,11 +42,15 @@ function faSpec(run, x, o = {}) {
 }
 // one alone against several needs more to be worth it
 const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7, 1.15, 1.1] };
+// how fast everybody goes down (1: as in rules.js), how hard the others hit, and after how many seconds strength runs out
+const FA_PACE = { wild: [1, 1.1, 40], alone: [0.8, 1, 60], meet: [0.8, 0.85, 50], trainer: [0.72, 1.05, 60], elite: [0.62, 1.05, 80], boss: [0.52, 1.05, 100] };
+// the first floors go easy on you, and the last one has five fights in a row
+const FA_FLOOR_K = [0.9, 0.94, 0.95, 0.97, 0.97, 0.97, 0.93, 0.95, 0.9];
 // everything faMake wants to know. h: height of the field; live: where an interrupted fight stopped
 function faSetUp(run, h) {
   const foe = frFoeNow(run), kind = frKindNow(run), R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null, boss = kind === 'boss', live = run.live && run.live.at === `${run.floor}.${run.node}.${run.map.bi}` ? run.live : null;
   const wild = !!foe.wild, alone = foe.alpha ? 'alpha' : foe.legend ? 'legend' : wild && !foe.meet && foe.team.length === 1 && run.floor > 0 && frAlive(run).length > 1 ? 'rare' : '', A = FA_ALONE[alone] || [1, 1, 1];
-  const mine = frAlive(run).map((m) => faSpec(run, m)), few = Math.min(1, 0.72 + 0.14 * Math.min(3, mine.length));
+  const mine = frAlive(run).map((m) => faSpec(run, m)), few = mine.length < 2 ? 0.85 : 1;
   const foes = foe.team.map((x, i) => {
     const o = { raw: x.raw, big: alone === 'rare' ? 1.1 : A[2], mul: { hp: A[0], atk: A[1], spa: A[1] } };
     if (!wild) { o.ev = frFoeEv(run, kind); o.iv = frFoeIv(run); }
@@ -55,12 +59,13 @@ function faSetUp(run, h) {
   });
   // how hard they hit: by rank and floor; a pack of many bites less each
   const pack = wild && foe.team.length > 3 ? 0.62 + 0.9 / foe.team.length : 1;
-  const hit = (FR_HIT_K[run.rank] - [0, 0.03, 0.06, 0.06, 0.06, 0.06, 0.06][Math.min(6, run.floor)]) * pack * (boss && run.floor < 1 ? 0.92 : 1);
+  const pace = FA_PACE[boss ? 'boss' : kind === 'elite' ? 'elite' : foe.meet ? 'meet' : wild ? (alone ? 'alone' : 'wild') : 'trainer'];
+  const hit = FR_HIT_K[run.rank] * pace[1] * few * pack * (FA_FLOOR_K[run.floor] || 1);
   const lv = Math.max(...foes.map((f) => f.lv));
   const half = run.sign === 'drought' ? 0.5 : 1, bag = {};
   for (const k in FR_HEALS) if (run.bag[k]) bag[k] = run.bag[k];
   const last = wild ? foe.meet : 1;
-  return { mine, foes, h, hall: boss && b ? frRuleOf(b) : '', gen: R.gen, max: foe.meet ? [1, 1] : [3, wild ? 6 : 3], dm: FA_DM * (lv < 12 ? 1.22 : lv < 25 ? 1.1 : 1), foeHit: hit, bag, heals: FR_HEALS, half, smart: frSmart(run, kind), wild, sigs: [1, wild && !alone && !foe.meet ? 0 : 1], pool: FA_METRO(R) , last, stomachs: mine.map((m) => m.stomach) };
+  return { mine, foes, h, hall: boss && b ? frRuleOf(b) : '', gen: R.gen, max: foe.meet ? [1, 1] : [3, wild ? 6 : 3], dm: FA_DM * pace[0] * (lv < 12 ? 1.22 : lv < 25 ? 1.1 : 1), foeHit: hit, tired: pace[2], bag, heals: FR_HEALS, half, smart: frSmart(run, kind), wild, sigs: [1, wild && !alone && !foe.meet ? 0 : 1], pool: FA_METRO(R) , last, stomachs: mine.map((m) => m.stomach) };
 }
 // what Metronome may come up with: everything with some power
 const FA_METROS = {};

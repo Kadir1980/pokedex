@@ -26,6 +26,7 @@ styles/filter.css
 styles/team-vs-trainers.css
 styles/items.css
 styles/frontier.css
+styles/frontier-fight.css
 styles/motion.css
 
 js/core/helpers.js
@@ -73,12 +74,17 @@ js/features/frontier/stage.js
 js/features/frontier/indoor.js
 js/features/frontier/arenas.js
 js/features/frontier/doors.js
+js/features/frontier/fight/text.js
 js/features/frontier/fight/moves.js
 js/features/frontier/fight/powers.js
 js/features/frontier/fight/rules.js
 js/features/frontier/fight/halls.js
 js/features/frontier/fight/teams.js
 js/features/frontier/fight/ground.js
+js/features/frontier/fight/hall-live.js
+js/features/frontier/fight/effects.js
+js/features/frontier/fight/view.js
+js/features/frontier/fight/screen.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js
 js/features/frontier/box.js
