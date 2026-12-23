@@ -67,6 +67,11 @@
 .fabagb{flex:none;width:62px;height:62px;margin-bottom:2px;padding:0;border:0;background:none;color:#E9B45A;translate:0 -4px;transition:scale .12s,opacity .2s}
 .fabagb svg{width:58px;height:58px;--cell:#5A3512;filter:drop-shadow(0 3px 0 #0E1026)}
 .fabagb:active{scale:.92}
+/* after a potion it fills up from below before it opens again */
+.fabagb{position:relative}
+.fabagb i{position:absolute;inset:0;display:none;place-items:center;clip-path:inset(calc(100% - var(--full,100%)) -4px -6px -4px)}
+.fabagb.rest>svg{filter:grayscale(1) brightness(.38) drop-shadow(0 3px 0 #0E1026)}
+.fabagb.rest i{display:grid}
 .fabagb:disabled{opacity:.3}
 /* how fast it goes: one, two or three arrows are lit */
 .faspeed{position:absolute;right:8px;bottom:calc(var(--bar) + 6px);width:60px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center;z-index:2;transition:scale .12s,opacity .16s;-webkit-tap-highlight-color:transparent}

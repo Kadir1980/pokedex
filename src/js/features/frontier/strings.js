@@ -31,7 +31,7 @@ Object.assign(T.en, {
   frChampT: (r) => `Champion of ${r}`, frUnlocked: (r) => `New rank: ${r}`, frBeatenBy: (n) => `Beaten by ${n}`, frGaveUp: 'You gave up', frNewBest: 'New best',
   frAgain: 'New run', frAbandon: 'Give up this run', frAbandonQ: 'Give up this run?', frAbandonSub: 'The run ends here.',
   frTakeOff: 'Take off', frFirst: 'Put in front',
-  frBagEmpty: 'Nothing but crumbs.', frOrbsN: 'Boons', frCharmsN: 'Charms', frUse: 'Use', frTeach: 'Teach', frGiveIt: 'Give', frHealedMon: (n) => `${n} feels better.`, frGrew: (n, lv) => `${n} grew to Lv. ${lv}!`, frGave: (n, i) => `${n} now holds ${i}.`,
+  frBagEmpty: 'Nothing but crumbs.', frOrbsN: 'Boons', frCharmsN: 'Charms', frUse: 'Use', frTeach: 'Teach', frGiveIt: 'Give', frHealedMon: (n) => `${n} feels better.`, frGrew: (n) => `${n} got stronger!`, frGave: (n, i) => `${n} now holds ${i}.`,
   frTrainers: ['Youngster', 'Lass', 'Bug Catcher', 'Hiker', 'Bird Keeper', 'Swimmer', 'Psychic', 'Camper', 'Ace Trainer', 'Black Belt', 'Scientist', 'Fisherman', 'Hex Maniac', 'Biker', 'Pokémon Breeder', 'Firebreather', 'Dragon Tamer'],
 });
 Object.assign(T.de, {
@@ -65,6 +65,6 @@ Object.assign(T.de, {
   frChampT: (r) => `Champ von ${r}`, frUnlocked: (r) => `Neuer Rang: ${r}`, frBeatenBy: (n) => `Besiegt von ${n}`, frGaveUp: 'Du hast aufgegeben', frNewBest: 'Neuer Rekord',
   frAgain: 'Neuer Lauf', frAbandon: 'Diesen Lauf aufgeben', frAbandonQ: 'Diesen Lauf aufgeben?', frAbandonSub: 'Der Lauf endet hier.',
   frTakeOff: 'Abnehmen', frFirst: 'Nach vorn stellen',
-  frBagEmpty: 'Nur Krümel.', frOrbsN: 'Segen', frCharmsN: 'Glücksbringer', frUse: 'Benutzen', frTeach: 'Beibringen', frGiveIt: 'Geben', frHealedMon: (n) => `${n} geht es besser.`, frGrew: (n, lv) => `${n} ist jetzt Lv. ${lv}!`, frGave: (n, i) => `${n} trägt jetzt ${i}.`,
+  frBagEmpty: 'Nur Krümel.', frOrbsN: 'Segen', frCharmsN: 'Glücksbringer', frUse: 'Benutzen', frTeach: 'Beibringen', frGiveIt: 'Geben', frHealedMon: (n) => `${n} geht es besser.`, frGrew: (n) => `${n} ist stärker geworden!`, frGave: (n, i) => `${n} trägt jetzt ${i}.`,
   frTrainers: ['Knirps', 'Göre', 'Käfersammler', 'Wanderer', 'Vogelfänger', 'Schwimmer', 'Seher', 'Camper', 'Ass-Trainer', 'Schwarzgurt', 'Forscher', 'Angler', 'Hexe', 'Biker', 'Pokémon-Züchter', 'Feuerspucker', 'Drachenprofi'],
 });

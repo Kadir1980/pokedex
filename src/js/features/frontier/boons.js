@@ -137,7 +137,7 @@ function frMorph(run, m, to) {
   m.m = [...keep, ...own].slice(0, 4);
   m.no = [];
 }
-const frLevels = (run, m, n) => { const from = m.lv; m.lv = Math.max(2, Math.min(100, m.lv + n)); m.exp = frExpAt(frGrowth(m.pid), m.lv); m.no = []; if (n > 0) frLevelUp(run, m, from); };
+const frLevels = (run, m, n) => { const from = m.lv; if (n < 0) m.low = (m.low || 0) - n; m.lv = Math.max(2, Math.min(100, m.lv + n)); m.exp = frExpAt(frGrowth(m.pid), m.lv); m.no = []; if (n > 0) frLevelUp(run, m, from); };
 // give a boon or a curse to a Pokémon; big changes of shape go through the questions, so the page can show them
 function frGiveBoon(run, m, id) {
   const R = frRegion(run.r), k = frBoonKind(id);

@@ -11,7 +11,8 @@ Everybody fights on their own. The player has four things, and every hall is bui
 1. **Who starts, and where.** Before the fight the first three stand on the field and can be dragged.
 2. **Who is out there.** Tap somebody of yours: they run off. Tap somebody waiting: they come in, for whoever is worst off
    when the field is full. If you say nothing, the healthiest one comes.
-3. **The bag.** Opens in slow motion: pick a potion, tap who gets it.
+3. **The bag.** Opens in slow motion: pick a potion, tap who gets it. Then it rests for three seconds of the fight (`FA_REST`)
+   and fills up again, so nobody wins by drinking.
 4. **A foe to go for.** Tap it. An option, never a must.
 
 The arrows above the bag set the speed: one, two or three times as fast, kept for the next fight. The bag gives the same time

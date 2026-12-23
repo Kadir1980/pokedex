@@ -8,14 +8,14 @@ function frCampAt(n) {
   return out;
 }
 // who: standing in the grass, picked: the one you touched
-const frCampHtml = (run, who, picked) => { const at = frCampAt(who.length); return `<div class="frcamp">${who.map((m, i) => `<button class="frmate k${at[i][2]}${m.u === picked ? ' on' : ''}${m.egg ? ' egg' : ''}" data-act="frboxm" data-u="${m.u}" style="--x:${at[i][0].toFixed(0)};--y:${at[i][1].toFixed(0)};--d:${(i * 0.37) % 2}s" aria-pressed="${m.u === picked}" aria-label="${esc(`${frName(m)}${m.egg ? '' : `, Lv. ${m.lv}`}`)}" data-haptic>${m.egg ? FR_EGG : spr(m.pid, 64, m.shiny)}${m.egg ? '' : `<small>${m.lv}</small>${m.hp < 0.995 ? frHpBar(m.hp) : ''}`}</button>`).join('')}</div>`; };
+const frCampHtml = (run, who, picked) => { const at = frCampAt(who.length); return `<div class="frcamp">${who.map((m, i) => `<button class="frmate k${at[i][2]}${m.u === picked ? ' on' : ''}${m.egg ? ' egg' : ''}" data-act="frboxm" data-u="${m.u}" style="--x:${at[i][0].toFixed(0)};--y:${at[i][1].toFixed(0)};--d:${(i * 0.37) % 2}s" aria-pressed="${m.u === picked}" aria-label="${esc(`${frName(m)}`)}" data-haptic>${m.egg ? FR_EGG : spr(m.pid, 64, m.shiny)}${m.egg || m.hp >= 0.995 ? '' : frHpBar(m.hp)}</button>`).join('')}</div>`; };
 // before a floor (phase box) you have to choose; from the map and in the Center you may, as often as you like
 function frBoxView(v, run) {
   const st = v.state, must = run.phase === 'box', box = frBoxed(run), room = frRoomFor(run), over = run.party.length > frCap(run);
   const mine = run.party.find((m) => m.u === st.pick), theirs = box.find((m) => m.u === st.pick), m = mine || theirs;
   if (!m) st.pick = 0;
   const lone = mine && !mine.egg && frAlive(run).length < 2, down = mine && !lone, up = theirs && room;
-  const about = m && !m.egg ? `Lv. ${m.lv} ${frPillsOf(run, m)}<span class="frknows">${m.m.map((id) => esc(moveName(id))).join(', ')}</span>` : '';
+  const about = m && !m.egg ? `${frPillsOf(run, m)}<span class="frknows">${m.m.map((id) => esc(moveName(id))).join(', ')}</span>` : '';
   frStage(v, run, { bg: frField(run), dark: frLate(run), cls: 'box', back: must ? 'none' : 'frboxout', t: m ? frName(m) : t('frBox'), sh: m ? about : `${esc(over ? t('frBoxOver') : box.length ? '' : t('frBoxNone'))}<br><span class="frteamb" role="img" aria-label="${frCap(run)} Pokémon">${itemIcon(FR_IT.ball, 30).repeat(frCap(run))}</span>`,
     in: frCampHtml(run, box, st.pick), line: { act: 'frboxt', free: 1, on: st.pick, call: !!theirs },
     exit: must ? null : ['frboxout', t('frBoxShut')], main: down ? ['frboxgo', t('frBoxIn')] : up ? ['frboxgo', t('frBoxTake')] : must ? ['frboxout', t('frFloorGo'), over || !frAlive(run).length] : null });
@@ -34,7 +34,7 @@ function frBoxView(v, run) {
     frboxt: (b) => { const u = +b.dataset.u; if (!theirs) return pick(u); if (swap(u, st.pick)) show(st.pick, 'open'); else no(b); },
     // an empty place in the team, or the button: the one you touched goes over to the other side
     frboxgo: () => { const u = st.pick; if (theirs ? frFromBox(run, u) : frToBox(run, u)) show(u, theirs ? 'open' : 'recall'); },
-    frboxout: () => { st.pick = 0; st.box = 0; if (must) run.phase = 'map'; sfx('tap'); frGo(v, run); },
+    frboxout: () => { st.pick = 0; st.box = 0; frSettle(run); frSave(run); if (must) run.phase = 'map'; sfx('tap'); frGo(v, run); },
   });
 }
 // the way to the box from the map: a small PC with the number of those who wait

@@ -35,8 +35,9 @@ function battle(run, skill) {
 const fit = (m, run) => (m.egg ? 1 : m.hp <= 0 ? 2 : worth(m) * (0.35 + 0.65 * m.hp) * (1 + 0.1 * (m.b || []).filter((x) => x[0] !== 'x').length) * Math.sqrt(Math.max(1, setVal(run, m, bossTeam(frBoss(frRegion(run.r), frFloor(run).boss), frStarterKey(run)).map((p) => ({ pid: p[0] }))))));
 function pickTeam(run, any) {
   const box = frBoxed(run), cap = frCap(run);
-  if (any) { const all = [...run.party, ...box].sort((a, b) => fit(b, run) - fit(a, run)); run.party = all.slice(0, cap); run.box = all.slice(cap); return; }
+  if (any) { const all = [...run.party, ...box].sort((a, b) => fit(b, run) - fit(a, run)); run.party = all.slice(0, cap); run.box = all.slice(cap); frSettle(run); return; }
   while (box.length && run.party.length < cap) frFromBox(run, box.slice().sort((a, b) => fit(b, run) - fit(a, run))[0].u);
+  frSettle(run);
 }
 function doQueue(run) {
   let g = 0;
