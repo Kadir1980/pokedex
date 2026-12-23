@@ -150,7 +150,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
   in `fr.meta`.
   `careful` plays like a cautious person (whole floor first, rival last) and shows how hard the big fights are: a rival
   should cost 20-40% of the team's HP, a Gym Leader 30-50%, and the team usually stands two to four levels below the Gym Leader: levels are
-  luck (`frGrant`), so a fight must never be worth a fixed number of them.
+  luck (`frGrant`), so a fight must never be worth a fixed number of them. No screen and no label in the mode ever tells a level
+  (arrows show who got stronger), and therefore nobody may be useless without the player knowing: the box rolls for levels too,
+  and nobody stays more than `FR_LAG` levels behind.
 - Battle Frontier rules that are easy to break: whoever faints stays with 0 HP on Normal until a Center, and is gone on the
   harder ranks (`frPerma`; no Revives anywhere), the team is at most `frCap`,
   new Pokémon go through `frJoin`, a move from a book only to whoever `frTakes` it.

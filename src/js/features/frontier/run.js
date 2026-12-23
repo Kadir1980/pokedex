@@ -177,7 +177,9 @@ function frGrown(R, pid, lv) {
 // FR_BEHIND levels or a bit more below whoever waits at the end of the floor; with luck you are there early, or past it.
 // The odds are better for those who brought somebody down (FR_SHARE: only watched, was on the field, brought somebody
 // down), for those who are far behind, and a little after every fight that brought nothing (m.dry). They never drop to nothing.
-const FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.75, 1.2], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
+// The page never tells a level, so nobody may turn out to be useless: whoever is in the box rolls as well, like somebody who
+// only watched, and nobody stays more than FR_LAG levels below the best three of the team (m.low: what a curse or a deal took).
+const FR_LAG = 3, FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.75, 1.2], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
 const frTopLv = (run) => Math.min(100, frFloor(run).top + frLvAdd(run));
 // used: who was on the field, ko: how many each brought down. Level-ups queue their new moves and evolutions. Returns
 // [[u, from, to, n]] for the levels gained; n: what came up in FR_JUMP, from 3 on it is something special.
@@ -185,25 +187,46 @@ function frGrant(run, kind, used, ko = {}) {
   const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), (run.map.boss.length - 1) * FR_WORTH.boss), top = frTopLv(run), usual = FR_JUMP.reduce((a, [n, w]) => a + n * w, 0) / FR_JUMP.reduce((a, x) => a + x[1], 0);
   // how far it is up to there on this floor, and what a fight is worth so that the usual rest is left at the end
   const way = Math.max(3, top - (run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top + frLvAdd(run) - FR_BEHIND : FR_START_LV)), step = ((way - Math.min(way * 0.6, FR_BEHIND + way * 0.15)) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
-  const boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
-  for (const m of frAlive(run)) {
+  const boost = run.charms.includes('egg') ? 1.25 : 1, lv = [], box = frBoxed(run).filter((m) => !m.egg), to = new Map(), at = (m) => (to.has(m) ? to.get(m)[0] : m.lv);
+  for (const m of [...frAlive(run), ...box]) {
     const from = m.lv, miss = Math.max(0, top - from) / (way * 0.6), need = miss < 2 ? Math.sqrt(miss) : Math.min(4, miss * 0.7), worth = step * boost * frLearnRate(run, m) * FR_SHARE[ko[m.u] ? 2 : used.has(m.u) ? 1 : 0] * Math.max(frB(m, 'limitless') ? 1 : 0.25, need);
     // where the way is long the jumps get a bit longer, not only more frequent; nothing is ever certain
     const far = Math.max(1, Math.min(1 + way / 20, worth / (usual * 0.45)));
     if (Math.random() >= Math.min(0.55, worth / usual / far) * (1 + 0.05 * (m.dry || 0))) { m.dry = (m.dry || 0) + 1; continue; }
     m.dry = 0;
     const n = frWeighted(FR_JUMP);
-    m.lv = Math.min(100, from + Math.round(n * far));
-    m.exp = frExpAt(frGrowth(m.pid), m.lv);
-    if (m.lv > from) { lv.push([m.u, from, m.lv, n]); m.no = []; frLevelUp(run, m, from); }
+    to.set(m, [Math.min(100, from + Math.round(n * far)), n]);
+  }
+  const best = frAlive(run).map(at).sort((x, y) => y - x).slice(0, 3), least = best.length ? Math.floor(best.reduce((x, y) => x + y, 0) / best.length) - FR_LAG : 0;
+  for (const m of [...run.party.filter((x) => !x.egg), ...box]) if (at(m) < least - (m.low || 0)) to.set(m, [least - (m.low || 0), to.has(m) ? to.get(m)[1] : 0]);
+  for (const [m, [z, n]] of to) {
+    const from = m.lv;
+    if (z <= from) continue;
+    m.lv = z;
+    m.exp = frExpAt(frGrowth(m.pid), z);
+    // who is in the box, or down, shows what they have learned when they are back (frSettle)
+    if (m.hp <= 0 || box.includes(m)) { if (m.told == null) m.told = from; continue; }
+    lv.push([m.u, from, z, n]); m.no = []; frLevelUp(run, m, from);
   }
   return lv;
 }
-function frLevelUp(run, m, from) {
-  const R = frRegion(run.r);
-  for (const [l, id] of frLearn(R, m.pid)) if (l > from && l <= m.lv && MOVE.has(id) && !m.m.includes(id)) frLearnMove(run, m, id);
-  const evo = frEvos(R, m.pid, m.lv).filter(([to]) => !(m.no || []).includes(to));
-  if (evo.length && !run.queue.some((q) => q.k === 'evo' && q.u === m.u)) run.queue.push({ k: 'evo', u: m.u, to: evo.map((x) => x[0]) });
+// back from the box or on their feet again: now they evolve and have something new to show, but not a dozen questions
+function frSettle(run) {
+  for (const m of run.party) {
+    if (m.told == null || m.hp <= 0) continue;
+    const from = m.told;
+    delete m.told;
+    m.no = [];
+    frLevelUp(run, m, from, 2);
+  }
+}
+// most: only the last few moves they missed, after evolving
+function frLevelUp(run, m, from, most) {
+  const R = frRegion(run.r), evo = frEvos(R, m.pid, m.lv).filter(([to]) => !(m.no || []).includes(to)), grow = () => { if (evo.length && !run.queue.some((q) => q.k === 'evo' && q.u === m.u)) run.queue.push({ k: 'evo', u: m.u, to: evo.map((x) => x[0]) }); };
+  if (most) grow();
+  const ids = [...new Set(frLearn(R, m.pid).filter(([l, id]) => l > from && l <= m.lv && MOVE.has(id) && !m.m.includes(id)).map((x) => x[1]))];
+  for (const id of most ? ids.slice(-most) : ids) frLearnMove(run, m, id);
+  if (!most) grow();
 }
 // a move to learn: straight in while there is room, else a question
 function frLearnMove(run, m, id) {
@@ -498,7 +521,7 @@ function frHold(run, m, i) {
 }
 // the Center, and the night before a new floor: everyone gets HP back; higher ranks heal less
 // breath: only a moment, nobody gets up again from that
-function frHeal(run, k = FR_HEAL[run.rank], breath) { run.party.forEach((m) => { if (!m.egg && (!breath || m.hp > 0)) m.hp = Math.min(1, m.hp + k * (run.sign === 'hush' ? 0.5 : 1) * (frB(m, 'xshun') ? 0.5 : 1)); }); }
+function frHeal(run, k = FR_HEAL[run.rank], breath) { run.party.forEach((m) => { if (!m.egg && (!breath || m.hp > 0)) m.hp = Math.min(1, m.hp + k * (run.sign === 'hush' ? 0.5 : 1) * (frB(m, 'xshun') ? 0.5 : 1)); }); frSettle(run); }
 
 // Whoever fainted waits for a Center or the next night. From the second rank on they leave the team for good, and only
 // their item stays.
@@ -655,6 +678,7 @@ function frRecord(run, end) {
   run.queue = run.queue || [];
   run.learned = [];
   const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used, end.ko);
+  frSettle(run);
   const top = Math.max(...foe.team.map((x) => x.lv));
   const money = kind === 'wild' ? 0 : Math.round(top * (kind === 'boss' ? 70 : kind === 'elite' ? 60 : 30) * (run.charms.includes('coin') ? 2 : 1) * (run.sign === 'greed' || run.sign === 'fog' ? 2 : 1));
   run.money += money;

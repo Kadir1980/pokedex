@@ -19,8 +19,8 @@ overpower you. Code: `src/js/features/frontier/`.
 - Somebody new with a full team: touch who makes room, or send the new one into the box. Nobody is ever let go.
 - The team can be changed between any two rooms (the small PC on the map) and in a Pokémon Center (the big one). It was
   tried with a rule, Centers only: players did not understand it, and the bot got exactly as far without it.
-- A floor with a smaller team at its end asks before you set off. In the box nobody learns; everybody gets half of their
-  HP back between two floors.
+- A floor with a smaller team at its end asks before you set off. In the box everybody gets half of their HP back
+  between two floors, and keeps up with the others (see Levels).
 
 ## The map (`map.js`)
 - Rooms are dug on a grid of 3 lanes and 13 rows with doors between neighbours, then moved off their places (`frLay`).
@@ -104,6 +104,11 @@ overpower you. Code: `src/js/features/frontier/`.
   Normal hit much softer than their level says (`FR_HIT_K`, `FA_FLOOR_K`).
 - Better odds: bringing somebody down yourself (`FR_SHARE`), being far behind, a few fights without luck (`m.dry`), a rival or
   an alpha (`FR_WORTH`). The odds never drop to nothing, also above the Gym Leader's level.
+- Levels are never shown, not of yours and not of others: they made people do sums and doubt whoever waits in the box. Arrows
+  show who got stronger, the sheet of a Pokémon shows what it is good at, not how good.
+- So nobody may be a trap: whoever is in the box rolls like somebody who only watched, and whoever is more than `FR_LAG`
+  levels below the best three of the team is lifted there after the fight. A price or a curse (`m.low`) stays paid. In the box
+  this happens quietly; evolving and new moves (the last two at most) come when they are taken along (`frSettle`).
 - Rivals and villains have trained too (`frLift`): met late they are as strong as your best three, up to just below the
   Gym Leader, never weaker than in their story.
   On floor 1 they are as strong as you, even when their story says more, and send out two Pokémon at most (floor 2: three).

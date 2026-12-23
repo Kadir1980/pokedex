@@ -85,10 +85,8 @@
 .frmate:active{transform:scale(.93)}
 .frmate .spr{max-width:100%}
 .frmate.down .spr{filter:grayscale(1) brightness(.75);opacity:.42}
-.frmate small{font:750 13px/1 var(--round)}
-.frmate small.up{color:#fff;background:#12803F;border-radius:6px;padding:2px 6px;margin:-2px 0}
 /* an empty place, waiting for somebody from the box */
-.frfree{align-self:end;justify-self:center;width:44px;height:14px;margin-bottom:26px;border-radius:50%;border:2px dashed currentColor;opacity:.42}
+.frfree{align-self:end;justify-self:center;width:44px;height:14px;margin-bottom:11px;border-radius:50%;border:2px dashed currentColor;opacity:.42}
 button.frfree{position:relative}
 button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 /* a new level: arrows rise past whoever got it, and it hops along, until you go on */
@@ -106,10 +104,9 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 @media (prefers-reduced-motion:reduce){.frlvup i,.frlvup::before,.frmate:has(.frlvup) .spr{animation:none}.frlvup i:nth-child(1){top:22px}.frlvup i:nth-child(2){top:22px}.frlvup i:nth-child(3){display:none}}
 .frmate.egg svg{width:38px;height:38px;margin-bottom:26px}
 .frhp{display:block;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}
-.frhp i,.frxp i{display:block;height:100%;border-radius:3px}
+.frhp i{display:block;height:100%;border-radius:3px}
 .frmate .frhp{width:42px;background:rgba(0,0,0,.3)}
 .frdk .frmate .frhp{background:rgba(255,255,255,.24)}
-.frdk .frmate small:not(.up){text-shadow:0 0 2px #14182A,0 1px 3px rgba(10,14,34,.85),0 0 6px rgba(10,14,34,.55)}
 .frmate .frhp i{filter:brightness(1.35) saturate(1.15)}
 .frshy{display:inline-flex;width:17px;height:17px;margin-left:5px;color:#F0B429;vertical-align:-2px}
 .frshy svg{width:100%;height:100%}
@@ -318,7 +315,6 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frcamp .frmate{position:absolute;left:calc(var(--x)*var(--u));bottom:calc(var(--y)*var(--u));width:76px;margin-left:-38px}
 .frcamp .frmate{gap:0}
 .frcamp .frmate::before{top:50px}
-.frcamp .frmate small{margin-top:2px;font-size:12.5px}
 .frcamp .frmate .frhp{width:34px;height:4px;margin-top:2px}
 .frcamp .frmate .spr,.frcamp .frmate.egg svg{animation:frrest 2.6s ease-in-out calc(var(--d)*-1) infinite;transform-origin:50% 90%}
 .frcamp .k1 .spr{scale:.9}
@@ -430,8 +426,6 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .fruse{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--fill);color:var(--accent);font:700 14px/1 var(--sans)}
 .frms{display:flex;align-items:center;gap:14px;padding:4px 16px 8px}
 .frms .grow{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
-.frxp{display:block;height:4px;width:100%;border-radius:2px;background:var(--fill);overflow:hidden}
-.frxp i{background:#2F8FE0}
 .frhl{display:flex;align-items:center;gap:8px;width:100%}
 .frhl .frhp{flex:1;height:7px}
 .frhl small{font:650 13px/1 var(--round);color:var(--ink)}
@@ -443,7 +437,8 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frstat6{display:grid;grid-template-columns:repeat(6,1fr);margin:18px var(--gy) 0 var(--gx)}
 .frstat6 span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .frstat6 small{font:600 12px/1 var(--sans);color:var(--ink2)}
-.frstat6 b{font:750 17px/1.1 var(--round)}
+.frstat6 i{display:flex;align-items:flex-end;width:18px;height:52px}
+.frstat6 i::before{content:'';width:100%;height:var(--v);border-radius:4px 4px 2px 2px;background:var(--accent)}
 .frtopgap{margin-top:16px}
 .frgap{height:14px;margin:0}
 .frgo{display:flex;flex-direction:column;gap:10px;margin-top:16px}

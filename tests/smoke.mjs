@@ -973,6 +973,76 @@ const tests = [
     expect(o.ko > o.fought * 1.1 && o.fought > o.saw * 1.5, 'it makes no difference who fights: ' + said);
     return p;
   }],
+  ['Battle Frontier: whoever waits in the box keeps up, and shows what it learned when it comes out', async (b) => {
+    const p = await page(b, { game: 'rb', lang: 'en', inside: true });
+    const o = await p.evaluate(() => window.inside(`(async () => {
+      await Promise.all([ensureItems(), faNeed()]);
+      await frLoad(frRegion('kanto'));
+      const o = { worst: 99, gap: 0, n: 0, quiet: true, came: '' };
+      for (let k = 0; k < 40; k++) {
+        // three fight through eight floors, a Pidgey waits in the box all the time
+        const run = frStart('kanto', 0, 1); run.sign = ''; run.charms = [];
+        run.party.push(frMon(run, 16, 5, 'x'), frMon(run, 19, 5, 'x'));
+        const bird = frMon(run, 16, 5, 'x'); run.box = [bird];
+        for (let f = 0; f < 8; f++) {
+          run.floor = f; if (f) frMakeMap(run); run.sign = '';
+          for (const x of run.map.nodes) if (['wild', 'meet', 'alpha', 'trainer', 'elite'].includes(x.k)) { run.queue = []; const up = frGrant(run, x.k, new Set(run.party.map((m) => m.u)), {}); if (run.queue.some((q) => q.u === bird.u) || up.some((l) => l[0] === bird.u)) o.quiet = false; }
+          const team = run.party.reduce((a, m) => a + m.lv, 0) / 3;
+          o.worst = Math.min(o.worst, bird.lv - team); o.gap += bird.lv - team; o.n++;
+        }
+        // out of the box: what it missed comes now, not a dozen questions
+        run.queue = []; run.party.pop(); frFromBox(run, bird.u); frSettle(run);
+        const q = run.queue.filter((y) => y.u === bird.u);
+        o.came = q.map((y) => y.k).join(); o.asks = Math.max(o.asks || 0, q.filter((y) => y.k === 'move').length);
+        if (!q.some((y) => y.k === 'evo')) o.noevo = bird.lv;
+      }
+      o.gap /= o.n;
+      return o;
+    })()`));
+    const said = JSON.stringify(o);
+    expect(o.worst >= -5 && o.gap > -3 && o.gap < 1, 'whoever waits in the box falls behind: ' + said);
+    expect(o.quiet, 'the box interrupts with news: ' + said);
+    expect(!o.noevo && o.asks <= 2, 'it does not evolve when it comes out, or asks too much: ' + said);
+    return p;
+  }],
+  ['Battle Frontier: tapping twice gives only one away', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    await again("const n = door('event'), m = r.party[0]; r.cards = null; n.ev = { k: 'trade', mon: { pid: 100 } }; r.party = [{ ...m, u: 1 }, { ...m, u: 2, pid: 16, m: [33] }]; r.n = 9;");
+    await v.locator('.frnode.k-event').first().click();
+    await v.locator('[data-act=frdo]').click();
+    await p.locator('#sheetBody [data-u="2"]').waitFor();
+    await p.locator('#sheetBody').evaluate((e) => { const [a, z] = e.querySelectorAll('[data-u]'); z.click(); z.click(); a.click(); });
+    await p.waitForTimeout(700);
+    const r = await run();
+    expect(r.party.length === 2 && r.party.some((m) => m.u === 1) && !r.party.some((m) => m.u === 2), 'not exactly one was given away: ' + JSON.stringify(r.party.map((m) => [m.u, m.pid])));
+    return p;
+  }],
+  ['Battle Frontier: nothing in the mode tells a level', async (b) => {
+    const { p, v, run, again } = await frontierRun(b), bad = [];
+    const look = async (where) => {
+      const h = await p.evaluate(() => { const V = [...document.querySelectorAll('#tab-hub .view')].pop(), S = document.querySelector('#sheet'); return V.innerHTML + (S.hidden ? '' : S.innerHTML); });
+      if (/\bLv\b|Level/.test(h)) bad.push(`${where}: ${(/.{0,30}(\bLv\b|Level).{0,20}/.exec(h) || [''])[0]}`);
+    };
+    const team = "const m = r.party[0]; r.cards = null; r.queue = []; r.party = [{ ...m, u: 1, pid: 26, lv: 9, exp: 729, m: [85], b: [], hp: 0.5 }, { ...m, u: 2, pid: 16, lv: 7, m: [33], b: [] }]; r.box = [{ ...m, u: 3, pid: 19, lv: 7, m: [33], b: [] }]; r.n = 9; r.bag = { potion: 1, candy: 1, ball: 1 };";
+    await again(`${team} r.phase = 'map'; const a = N[0].to[0]; N[a].v = N[a].done = 1; N[a].k = 'event'; r.map.at = r.map.prev = r.node = a;`);
+    await look('map');
+    await v.locator('.frmate').first().click(); await p.locator('#sheetBody .frms').waitFor(); await look('sheet of a Pokémon');
+    await p.locator('#sheetDone').click(); await p.waitForTimeout(400);
+    await v.locator('[data-act=frbag]').click(); await p.waitForTimeout(400); await look('bag'); await p.locator('#sheetDone').click(); await p.waitForTimeout(400);
+    await v.locator('[data-act=frbox]').click(); await v.locator('[data-act=frboxm]').first().click(); await look('box');
+    await again(`${team} const w = door('wild'); w.foe = { wild: 1, team: [{ pid: 19, lv: 4, m: [33], iv: 1, nat: 8, ab: 0, shiny: 1 }] };`);
+    await v.locator('.frnode.k-wild').first().click(); await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 }); await look('wild');
+    await v.locator('[data-act=frthrow]').click(); await v.locator('.frballs').waitFor(); await look('catching');
+    await again(`${team} r.party[0].dry = r.party[1].dry = 99; const w = door('trainer'); w.foe = { cls: 0, team: [{ pid: 19, lv: 4, m: [33], iv: 1, nat: 8, ab: 0 }] };`);
+    await v.locator('.frnode.k-trainer').first().click(); await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 }); await look('trainer');
+    await frontierFight(p, v, run);
+    await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 }); await look('after the fight');
+    await again(`${team} r.phase = 'map'; r.queue = [{ k: 'full', mon: { ...m, u: 4, pid: 50, lv: 8, m: [10], b: [] } }];`);
+    await v.locator('[data-act=frnofull]').waitFor(); await look('somebody new');
+    expect(!bad.length, bad.join(' | '));
+    expect(!(await v.locator('.frmate small').count()), 'there is still a number under the team');
+    return p;
+  }],
   ['Battle Frontier: a book only helps somebody who can learn what it says', async (b) => {
     const { p, v, again } = await frontierRun(b);
     await again("r.cards = null; r.phase = 'map'; r.orbs = ['m57']; const m = r.party[0]; r.party = [{ ...m, u: 1, pid: 6 }, { ...m, u: 2, pid: 9, m: [33] }];"); // Surf
@@ -1199,6 +1269,10 @@ const tests = [
     const hp = await F('mine[0].hp');
     await v.locator('.facard').first().click();
     expect(await F('mine[0].hp') > hp && (await run()).bag.potion === 1 && !(await v.locator('.fatray.on').count()), 'the potion did not arrive: ' + JSON.stringify([hp, await F('mine[0].hp'), (await run()).bag]));
+    // the next one has to wait three seconds of the fight, and the bag shows it
+    const open = await F('[F.usedAt > 0, (F.usedAt = F.t, A.bagEl.click(), A.open), (F.usedAt = F.t - 3.01, A.bagEl.click(), A.open), (A.bagEl.click(), A.open), (F.usedAt = F.t, 0)]');
+    expect(JSON.stringify(open) === '[true,false,true,false,0]', 'the bag opens again at once, or never: ' + JSON.stringify(open));
+    await v.locator('.fabagb.rest').waitFor({ timeout: 5000 });
     // pointing at a foe is a wish, touching it again takes it back
     const foe = await at('F.live[1][0]');
     await p.touchscreen.tap(foe.x, foe.y);
@@ -1316,10 +1390,15 @@ const tests = [
       // Wonder Guard: what does not work does nothing, and nobody gets around it with a desperate blow while the fight goes on
       const W = make([who(143, 40, [34], { ab: 'wonderguard' })], [who(19, 40, [33]), who(20, 40, [33, 98]), who(52, 40, [10])], { max: [1, 3] });
       go(W, 14); o.wonder = W.units[0].hp / W.units[0].max;
+      // one potion at a time: the next one works three seconds later
+      const P = make([who(143, 40, [34], { hp: 0.3 })], [who(213, 40, [45])], { max: [1, 1], bag: { potion: 3 }, heals: { potion: 20 } }); go(P, 1);
+      const first = faUse(P, 'potion', P.units[0]), second = faUse(P, 'potion', P.units[0]); go(P, 2.8); const third = faUse(P, 'potion', P.units[0]); go(P, 0.4); const fourth = faUse(P, 'potion', P.units[0]);
+      o.rest = [first, second, third, fourth, P.bag.potion].join();
       // but two who cannot hurt each other come to an end all the same
       const N = make([who(92, 40, [122])], [who(19, 40, [33])], { max: [1, 1] }); go(N, 120); o.stuck = N.over;
       return o;`);
     expect(o.fire >= 8 && o.water >= 8, 'they do not care about types: ' + JSON.stringify(o));
+    expect(o.rest === 'true,false,false,true,1', 'potions can be used one right after the other: ' + o.rest);
     expect(o.wonder === 1 && o.stuck, 'Wonder Guard lets something through, or a fight never ends: ' + JSON.stringify(o));
     expect(o.most === 3 && o.lone && o.mega, 'more than three at once, or nothing happens when only one is left: ' + JSON.stringify(o));
     return p;

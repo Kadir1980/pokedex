@@ -59,7 +59,7 @@ function faScreen(v) {
     <button class="faspeed" data-act="faspeed">${FA_FF}</button>
     <div class="fatray" role="group" aria-label="${esc(t('faBag'))}"><p></p><div></div></div>
     <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `${store.get('fr.drag', 0) < 3 ? `<p>${esc(t('faDrag'))}</p>` : ''}<button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
-    <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}</button></div></div>`;
+    <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}<i aria-hidden="true">${FR_BAG}</i></button></div></div>`;
   A.el = v.sc.querySelector('.fa'); A.cv = A.el.querySelector('.fac'); A.g = A.cv.getContext('2d'); A.sayEl = A.el.querySelector('.fasay'); A.cards = [...A.el.querySelectorAll('.facard')]; A.bagEl = A.el.querySelector('.fabagb'); A.trEl = A.el.querySelector('.fatr'); A.state = '';
   faSize(A, A.el);
   faInput(v, A);
@@ -270,6 +270,9 @@ function faHud(A) {
     if (el.className !== c) { el.className = c; el.setAttribute('aria-label', t('faCard', faName(u), Math.ceil(u.hp), t('faW')[w === 'gone' ? 'gone' : w === 'bench' ? 'bench' : 'field'])); }
     const b = el.querySelector('b i'), wd = `${(k * 100).toFixed(1)}%`; if (b.style.width !== wd) { b.style.width = wd; b.className = k > 0.5 ? '' : k > 0.22 ? 'mid' : 'low'; }
   });
+  // after a potion the bag fills up again before it opens
+  const rest = faRests(F), full = `${Math.round((1 - rest) * 100)}%`;
+  if (A.full !== full) { A.full = full; A.bagEl.style.setProperty('--full', full); A.bagEl.classList.toggle('rest', rest > 0); A.bagEl.setAttribute('aria-disabled', rest > 0); if (!rest && !A.calm && F.usedAt > 0) A.bagEl.animate([{ scale: 1 }, { scale: 1.16 }, { scale: 1 }], { duration: 260, easing: 'ease-out' }); }
   const s = `${F.units.filter((u) => u.side).map((u) => (u.hp > 0 ? 1 : 0)).join('')}|${Object.values(F.bag).reduce((a, x) => a + x, 0)}`;
   if (s === A.state) return;
   A.state = s;
@@ -279,6 +282,7 @@ function faHud(A) {
 const FA_ORDER = ['potion', 'super', 'hyper', 'max'];
 function faTray(A, open) {
   if (open && (A.phase !== 'fight' || A.F.over || A.scene)) return;
+  if (open && faRests(A.F)) { faPlay(A, 'thud', 0.35); if (!A.calm) A.bagEl.animate([0, -5, 4, -2, 0].map((d) => ({ translate: `${d}px -4px` })), { duration: 240 }); return; }
   if (open && !A.open) sfx('open', { pan: 0 }); else if (!open && A.open) sfx('tap');
   A.open = open; if (!open) A.armed = '';
   A.el.classList.toggle('aim', !!A.armed);
