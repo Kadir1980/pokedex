@@ -457,6 +457,18 @@ function frLampGlow(r, c) {
   if (!FR_GLOWS.has(key)) { const cv = frCanvas(r * 2, r * 2), g = cv.getContext('2d'), [R, G2, B] = frRgb(c); for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x + 0.5 - r, (y + 0.5 - r) * 1.15) / r, k = Math.floor((1 - d) * 5 + FR_BAYER[(x & 3) + ((y & 3) << 2)] * 0.8) / 5; if (k > 0) { g.fillStyle = `rgba(${R},${G2},${B},${(k * 0.62).toFixed(2)})`; g.fillRect(x, y, 1, 1); } } FR_GLOWS.set(key, cv); }
   return FR_GLOWS.get(key);
 }
+// the light on the ground around a room you have not been in: half its width and height, by what stands there
+const FR_GLADE = { wild: [62, 34], boss: [66, 27], center: [58, 23], mart: [55, 23], lab: [58, 23], arcade: [58, 23], library: [54, 23], trainer: [34, 16], elite: [38, 18], curse: [46, 20] }, FR_GLADES = new Map();
+// (on sand it is a deeper gold, or nobody would see it)
+function frGlade(k, land) {
+  const [a, b] = FR_GLADE[k] || [44, 20], c = ['coast', 'canyon'].includes(land) ? '255,184,28' : '255,216,96', key = `${a}.${b}.${c}`;
+  if (!FR_GLADES.has(key)) {
+    const cv = frCanvas(a * 2, b * 2), g = cv.getContext('2d');
+    for (let y = 0; y < b * 2; y++) for (let x = 0; x < a * 2; x++) { const d = Math.hypot((x + 0.5 - a) / a, (y + 0.5 - b) / b), q = Math.floor((1 - d) * 5 + FR_BAYER[(x & 3) + ((y & 3) << 2)] * 0.9) / 4; if (q > 0) { g.fillStyle = `rgba(${c},${Math.min(1, q)})`; g.fillRect(x, y, 1, 1); } }
+    FR_GLADES.set(key, cv);
+  }
+  return FR_GLADES.get(key);
+}
 /* What drifts through the air of a land, and what falls from its sky, for the map and for the places you stand in (scene.js).
    g: the canvas, w: its width, pics: the land's clouds. Gives a function that draws the moment T between y0 and y0 + h. */
 function frAirs(g, w, L, sky, lamps, pics) {
@@ -593,6 +605,9 @@ function frLive(v, run, el, W, o) {
     for (let q = 0; q < W.shore.length; q += 2) { const y = W.shore[q + 1]; if (y < Y0) continue; if (y > Y1) break; const x = W.shore[q]; if (Math.sin(x * 0.42 + y * 0.31 - s * (L.lava ? 1 : 2.1)) > 0.42) g.fillRect(x, y, 1, 1); }
     // where you have just walked: prints in snow and sand, a little dust everywhere
     for (let k = prints.length - 1; k >= 0; k--) { const [x, y, t0] = prints[k], u = (T - t0) / 1000; if (u > 14) { prints.splice(k, 1); continue; } if (soft) { g.globalAlpha = Math.min(1, (14 - u) / 5) * 0.8; px(x - 2, y, soft, 2, 1); px(x + 1, y + 1, soft, 2, 1); } if (u < 0.4) { g.globalAlpha = (0.4 - u) * 1.8; const r = 2 + u * 14; px(x - r, y - u * 6, '#FFFFFF', 2, 2); px(x + r - 1, y - u * 5, '#FFFFFF', 2, 2); px(x, y - 1 - u * 9, '#FFFFFF', 2, 1); } g.globalAlpha = 1; }
+    // the ground of every room you have not been in yet breathes light, so you see where there is still a way
+    const breath = (i) => (calm ? 0.6 : 0.5 + 0.5 * Math.sin(s * 1.9 + i * 0.9)), pools = (k, wild = k) => { N.forEach((r, i) => { const n = o.node(i); if (!n.lit || r.y < Y0 - 30 || r.y > Y1 + 30) return; const P = frGlade(n.k, W.land); g.globalAlpha = (n.k === 'wild' ? wild : k) * (0.5 + 0.5 * breath(i)); g.drawImage(P, Math.round(r.x - P.width / 2), Math.round(r.y + 2 - P.height / 2)); }); g.globalAlpha = 1; };
+    pools(0.72);
     // plants, places, people and Pokémon from back to front
     const list = [];
     N.forEach((r, i) => { const n = o.node(i); if (n.shown && r.y > Y0 - 20 && r.y < Y1 + 90) list.push({ y: r.y - (n.k === 'trainer' ? 0 : n.k === 'wild' ? 22 : 2), f: () => room(r, i, n, T) }); });
@@ -619,6 +634,8 @@ function frLive(v, run, el, W, o) {
       g.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height + 1));
     }
     while (q < list.length) list[q++].f();
+    // the light also lies on whoever stands in it, and most of all on tall grass, which hides the ground
+    g.globalCompositeOperation = 'lighter'; pools(0.2, ['coast', 'canyon'].includes(W.land) ? 0.32 : 0.5); g.globalCompositeOperation = 'source-over';
     // shadows of clouds pass over the land by day
     if (lamps < 0.5 && !calm && sky !== 'rain') for (let k = 0; k < 3; k++) { const y = Y0 + ((k * 0.37 + 0.1) % 1) * h, x = ((s * 5 + k * 137) % (W.w + 160)) - 80; g.globalAlpha = 0.1; oval(x, y, 44, 13, '#101C3C'); oval(x + 22, y + 9, 34, 11, '#101C3C'); g.globalAlpha = 1; }
     if (!calm) airs(T, Y0, h);
@@ -644,6 +661,7 @@ function frLive(v, run, el, W, o) {
       const lit = (x, y, r, c, k) => { if (y < Y0 - r || y > Y1 + r) return; g.globalAlpha = Math.min(1, k); g.drawImage(frLampGlow(r, c), Math.round(x - r), Math.round(y - r)); };
       if (L.lava) for (let q = 0; q < W.sparks.length; q += 3) { const [x, y, p] = W.sparks[q]; lit(x, y, 20, '#FF5A1E', 0.2 + lamps * 0.12 + Math.sin(s * 1.3 + p) * 0.05); }
       if (lamps) {
+        pools(0.34 * lamps);
         N.forEach((r, i) => { const n = o.node(i); if (!n.shown) return; if (n.k === 'wild' || n.k === 'trainer' || n.k === 'elite' || n.k === 'start') return; const A = place(i); for (const [x, y, rad, c] of A.lights) lit(r.x + x, r.y - 2 + y, Math.round(rad), c, lamps * (n.done ? 0.2 : i === o.at ? 0.28 : 0.46) * (0.92 + Math.sin(s * 5 + i + x) * 0.05)); });
         lit(me.x, me.y - 10, 34, '#FFD9A0', lamps * 0.4);
         if (o.foes) o.foes.forEach(([x, y]) => lit(x, y - 12, 24, '#FFE3C0', lamps * 0.4));

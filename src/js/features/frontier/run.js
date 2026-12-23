@@ -31,9 +31,10 @@ const FR_IT = { ball: 4, great: 3, ultra: 2, master: 1, potion: 17, super: 26, h
 const FR_HEALS = { potion: 20, super: 50, hyper: 200, max: 9999 }; // HP a potion gives back
 const FR_BALL = { ball: 1, great: 1.5, ultra: 2, master: 255 };
 const FR_PRICE = { ball: 200, great: 600, ultra: 1000, potion: 300, super: 700, hyper: 1200, max: 2500 };
-// how many of each a Poké Mart has, floor by floor: few at the start, full shelves before the League
+// how many of each a Poké Mart has, floor by floor. Medicine is scarce on the first four, or everybody is healthy before
+// every fight; from the fifth on the shelves are full
 const FR_STOCK = {
-  potion: [3, 2, 0, 0, 0, 0, 0, 0, 0], super: [0, 3, 4, 4, 3, 2, 2, 0, 0], hyper: [0, 0, 0, 1, 2, 3, 3, 4, 5], max: [0, 0, 0, 0, 0, 0, 0, 1, 2],
+  potion: [1, 1, 0, 0, 0, 0, 0, 0, 0], super: [0, 1, 2, 2, 3, 2, 2, 0, 0], hyper: [0, 0, 0, 1, 2, 3, 3, 4, 5], max: [0, 0, 0, 0, 0, 0, 0, 1, 2],
   tm: [1, 1, 1, 1, 1, 1, 2, 2, 2], held: [0, 0, 1, 1, 1, 1, 1, 2, 2],
 };
 // run-long charms: the relics of this roguelike, each at most once
