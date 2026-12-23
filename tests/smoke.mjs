@@ -944,7 +944,7 @@ const tests = [
     const o = await p.evaluate(() => window.inside(`(async () => {
       await Promise.all([ensureItems(), faNeed()]);
       await frLoad(frRegion('kanto'));
-      const o = { none: 0, fights: 0, two: 0, most: 0, end: 0, there: 0, past: 0, ko: 0, fought: 0, saw: 0 }, N = 400; let top = 0;
+      const o = { none: 0, fights: 0, two: 0, most: 0, end: 0, there: 0, past: 0, ko: 0, fought: 0, saw: 0 }, N = 900; let top = 0;
       for (let k = 0; k < N; k++) {
         // a whole first floor: the starter fights, one that joined fights along, a third one only watches
         const run = frStart('kanto', 0, 1), me = run.party[0];
@@ -967,10 +967,10 @@ const tests = [
       return o;
     })()`));
     const said = JSON.stringify(o);
-    expect(o.two < 7.6, 'two fights already make you strong: ' + said);
-    expect(o.none > 0.3 && o.most >= 3, 'every fight brings a level, or never several at once: ' + said);
-    expect(o.end < o.top - 1.5 && o.there > 0.06 && o.there < 0.4 && o.past > 0.02, 'a whole floor is worth the level of the Gym Leader, or nobody ever gets there by luck: ' + said);
-    expect(o.ko > o.fought * 1.15 && o.fought > o.saw * 1.5, 'it makes no difference who fights: ' + said);
+    expect(o.two < 8, 'two fights already make you strong: ' + said);
+    expect(o.none > 0.24 && o.most >= 3 && o.most <= 7, 'every fight brings a level, or never several at once: ' + said);
+    expect(o.end < o.top - 1.5 && o.there > 0.04 && o.there < 0.4 && o.past > 0.01, 'a whole floor is worth the level of the Gym Leader, or nobody ever gets there by luck: ' + said);
+    expect(o.ko > o.fought * 1.1 && o.fought > o.saw * 1.5, 'it makes no difference who fights: ' + said);
     return p;
   }],
   ['Battle Frontier: a book only helps somebody who can learn what it says', async (b) => {

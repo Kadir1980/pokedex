@@ -177,7 +177,7 @@ function frGrown(R, pid, lv) {
 // FR_BEHIND levels or a bit more below whoever waits at the end of the floor; with luck you are there early, or past it.
 // The odds are better for those who brought somebody down (FR_SHARE: only watched, was on the field, brought somebody
 // down), for those who are far behind, and a little after every fight that brought nothing (m.dry). They never drop to nothing.
-const FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.8, 1.15], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
+const FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.75, 1.2], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
 const frTopLv = (run) => Math.min(100, frFloor(run).top + frLvAdd(run));
 // used: who was on the field, ko: how many each brought down. Level-ups queue their new moves and evolutions. Returns
 // [[u, from, to, n]] for the levels gained; n: what came up in FR_JUMP, from 3 on it is something special.
@@ -188,9 +188,9 @@ function frGrant(run, kind, used, ko = {}) {
   const boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
   for (const m of frAlive(run)) {
     const from = m.lv, miss = Math.max(0, top - from) / (way * 0.6), need = miss < 2 ? Math.sqrt(miss) : Math.min(4, miss * 0.7), worth = step * boost * frLearnRate(run, m) * FR_SHARE[ko[m.u] ? 2 : used.has(m.u) ? 1 : 0] * Math.max(frB(m, 'limitless') ? 1 : 0.25, need);
-    // where the way is long the jumps get longer, not only more frequent; nothing is ever certain
-    const far = Math.max(1, Math.min(2, worth / (usual * 0.45)));
-    if (Math.random() >= Math.min(0.6, worth / usual / far) * (1 + 0.05 * (m.dry || 0))) { m.dry = (m.dry || 0) + 1; continue; }
+    // where the way is long the jumps get a bit longer, not only more frequent; nothing is ever certain
+    const far = Math.max(1, Math.min(1 + way / 20, worth / (usual * 0.45)));
+    if (Math.random() >= Math.min(0.55, worth / usual / far) * (1 + 0.05 * (m.dry || 0))) { m.dry = (m.dry || 0) + 1; continue; }
     m.dry = 0;
     const n = frWeighted(FR_JUMP);
     m.lv = Math.min(100, from + Math.round(n * far));
