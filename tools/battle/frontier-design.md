@@ -63,11 +63,20 @@ overpower you. Code: `src/js/features/frontier/`.
   back soon (`frRollSpecial`): treasure (a boon), library (one of three moves), cursed room (20% HP to get in, one of three cards),
   sacrifice (20% to 50% HP a step; it can kill, even the last one, and that ends the run), dice, Game Corner, lab,
   alpha (a wild Pokémon with a boon), secret.
+- The hall of a Gym Leader or one of the Elite Four has a rule for both sides, made for its type: Normal everything hits the
+  same; Fighting a knock-out makes stronger; Flying the wind doubles the Speed of one side, two turns each; Poison whoever is
+  switched in is poisoned; Ground whoever stands on it gets slower; Rock an endless sandstorm; Bug a swarm bites whoever was
+  hit (1/12); Ghost whoever knocks one out is cursed; Steel the first hit on a newcomer does half; Fire four turns on the floor
+  burn; Water rises for five turns, hurts in the last two (1/12, 1/7), then drains; Grass heals 1/10 for six turns; Electric
+  lightning every third turn (1/7); Psychic Trick Room on and off every two turns; Ice whoever does not attack freezes
+  (1/8); Dragon 12% more damage every turn; Dark no HP to see, more critical hits; Fairy three wishes for whoever is worse
+  off. Whoever has the type is safe from what hurts. The Champion needs no rule. The hall is known on arrival, so the box
+  is where to prepare. In return Gym Leaders hit 6% softer.
 - After a Gym Leader a door may open (18%, or 40% when nobody fainted): a dark deal (a strong boon for a price) or a
   light gift. Taking dark deals closes the light for the rest of the run; walking away opens it more often.
 
 ## Boons, curses, omens (`boons.js`)
-- 34 powers in three tiers, about 95 abilities and 98 moves nobody should have, 18 type infusions; 20 curses. They
+- 40 powers in three tiers, about 95 abilities and 98 moves nobody should have, 18 type infusions; 20 curses. They
   belong to one Pokémon and stay for the run. Stat factors, HP and types go through `FrontierStream` in `engine.mjs`.
 - A move (a book) is rare and only for somebody who can learn it in the region's game: by level, TM, egg or tutor, also
   before it evolved (`frCanLearn`, `frTakes`). None is offered that nobody in the team can use.
@@ -118,3 +127,19 @@ is meant to be hard: a person picks the team by who waits at the end, knows held
 clearly better. On Hard it gets past a later floor in about 60%.
 
 What a floor gives (bot, Normal): about 2 things for the bag, 0.7 boons, 0.4 held items, TMs and charms, 0.5 special rooms.
+
+## What a run leaves behind
+
+24 things are closed at first: eight partners to start with, six encounters, six boons, four charms (`FR_LOCKS`). Most are
+reached in lost runs. Everything in the game before them was never locked.
+
+- Partners: Pikachu (first badge), Magikarp (lose on floor 1), Eevee (ten evolutions), Togepi (hatch an egg), Gastly
+  (sacrifice somebody completely), Larvitar (floor 5), Ditto (be fooled, or change shape), Shedinja (30 fallen).
+- Encounters: television (three lost runs), platform (floor 3), blocked road (a rival without losing anybody), lake (ten
+  friends), mirror (win with the last one standing), crater (floor 6).
+- Boons: Avenger (win although two fell), Loner (a Gym with one Pokémon), Tycoon (10,000), Night owl (ten wins in the dark),
+  Veteran (15 knock-outs by one), Joker (three coins in a row, or the jackpot).
+- Charms: old map (secret room) shows Mart, Center and Gym; regular's card (ten healings) heals twice per Center; voucher (15
+  things bought) makes one thing in every Mart free; wooden flute (eight different halls) brings one more encounter.
+- Partners as measured on Normal, past floor 1: Larvitar about 90%, Eevee 75%, Pikachu 70%, Gastly 65%, Magikarp 60%, Togepi 45%,
+  Ditto and Shedinja 35%. They are meant to differ: the last ones are for people who want it hard.

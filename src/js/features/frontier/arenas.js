@@ -279,7 +279,7 @@ const FR_HALLS = (() => {
 function frArena(kind) {
   const k = `hall-${kind}`;
   if (!FR_INDOOR.has(k)) FR_INDOOR.set(k, frArenaPaint(kind));
-  return frIndoorTag(k, 'gym');
+  return frIndoorTag(k, k); // its sound has the same name (ambience.js)
 }
 
 /* ---- the rule of a hall during a battle ---- */
