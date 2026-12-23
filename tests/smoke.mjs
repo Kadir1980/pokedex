@@ -1269,11 +1269,10 @@ const tests = [
     const hp = await F('mine[0].hp');
     await v.locator('.facard').first().click();
     expect(await F('mine[0].hp') > hp && (await run()).bag.potion === 1 && !(await v.locator('.fatray.on').count()), 'the potion did not arrive: ' + JSON.stringify([hp, await F('mine[0].hp'), (await run()).bag]));
-    // the next one has to wait three seconds of the fight
-    const sack = v.locator('[data-act=fabag]'), was = await F('F.t');
-    expect(await v.locator('.fabagb.rest').count() === 1, 'the bag does not show that it has to rest');
-    await sack.click({ force: true });
-    expect(!(await v.locator('.fatray.on').count()) && (await F('F.t')) - was < 2.9, 'the bag opens again at once');
+    // the next one has to wait three seconds of the fight, and the bag shows it
+    const open = await F('[F.usedAt > 0, (F.usedAt = F.t, A.bagEl.click(), A.open), (F.usedAt = F.t - 3.01, A.bagEl.click(), A.open), (A.bagEl.click(), A.open), (F.usedAt = F.t, 0)]');
+    expect(JSON.stringify(open) === '[true,false,true,false,0]', 'the bag opens again at once, or never: ' + JSON.stringify(open));
+    await v.locator('.fabagb.rest').waitFor({ timeout: 5000 });
     // pointing at a foe is a wish, touching it again takes it back
     const foe = await at('F.live[1][0]');
     await p.touchscreen.tap(foe.x, foe.y);
