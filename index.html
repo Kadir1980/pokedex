@@ -1678,6 +1678,9 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .r-map .frhud{position:sticky;z-index:5;right:auto;align-self:start;justify-self:end;margin:var(--st) calc(10px + var(--sr)) 0 0;top:var(--st)}
 .r-map .frlow{position:sticky;z-index:4;bottom:0;align-self:end;padding-top:34px;background:linear-gradient(rgba(10,14,34,0),rgba(10,14,34,.46) 40%,rgba(10,14,34,.74))}
 .frmap{position:relative;isolation:isolate;overflow-x:clip}
+/* the land goes from edge to edge, also where scrollbars take room */
+.scroller:has(.frmap){scrollbar-width:none}
+.scroller:has(.frmap)::-webkit-scrollbar{display:none}
 .frmap canvas{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
 .frnode{position:absolute;-webkit-tap-highlight-color:transparent}
 .frwho{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:block;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,20,44,.35))}
@@ -12422,7 +12425,7 @@ function frMapView(v, run) {
     requestAnimationFrame(glide);
   });
   // turned the phone: the land is painted for this width
-  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.sc.clientWidth && Math.abs(v.sc.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
+  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.el.clientWidth && Math.abs(v.el.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
   ro.observe(v.sc);
   // and the place of the next battle while you look at the map
   frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);

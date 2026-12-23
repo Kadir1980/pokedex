@@ -1104,6 +1104,19 @@ const tests = [
     expect((await run()).map.at === far && await p.evaluate(() => document.querySelector('.scroller:has(.frmap)').scrollTop) !== y0, 'the page did not follow the walk');
     return p;
   }],
+  ['Battle Frontier: the map stays as it is on a computer with visible scrollbars', async () => {
+    const own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+    try {
+      const { p, v, again } = await frontierRun(own);
+      await again("N.forEach((n) => { if (n.k !== 'boss') n.v = n.done = 1; }); r.map.secret = 1; r.map.at = r.map.prev = r.node = 3; r.phase = 'map'; r.sign = ''; r.queue = [];");
+      await v.locator('.frmap').waitFor();
+      await p.waitForTimeout(1200);
+      const n = await p.evaluate(async () => { let k = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((x) => { if (x.nodeType === 1 && (x.matches('.frmap') || x.querySelector('.frmap'))) k++; }))).observe(document.querySelector('#tab-hub'), { childList: true, subtree: true }); await new Promise((r) => setTimeout(r, 2000)); return k; });
+      expect(n === 0, `the map draws itself again and again: ${n} times in two seconds`);
+      if (p.errors.length) throw new Error(p.errors.join(' | '));
+    } finally { await own.close(); }
+    return null;
+  }],
   ['Battle Frontier: every run has another map, and the land moves unless motion is reduced', async (b) => {
     const one = await frontierRun(b), a = await one.run();
     const shot = (p) => p.evaluate(() => { const c = document.querySelector('.frmap canvas'), g = c.getContext('2d'), y = Math.round(document.querySelector('.scroller:has(.frmap)').scrollTop / 2); return [...g.getImageData(0, y, c.width, 380).data].filter((_, i) => i % 4 < 3).join(); });

@@ -292,7 +292,7 @@ function frMapView(v, run) {
     requestAnimationFrame(glide);
   });
   // turned the phone: the land is painted for this width
-  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.sc.clientWidth && Math.abs(v.sc.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
+  const ro = new ResizeObserver(() => { if (!el.isConnected) return ro.disconnect(); if (v.el.clientWidth && Math.abs(v.el.clientWidth - width) > 1 && !st.walking) { ro.disconnect(); renderInPlace(v); } });
   ro.observe(v.sc);
   // and the place of the next battle while you look at the map
   frSceneAhead(M.mood, frFieldO(run, { duel: 1 }), () => el.isConnected, 2200);
