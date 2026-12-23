@@ -11484,8 +11484,8 @@ function faCharge(A, u, m, k) {
    faOpenView() makes the picture A for a fight, faFrame() draws one frame; screen.js runs them and holds the buttons.
    The rules are in rules.js and never ask what anything looks like. */
 const FA_BARH = 104; // height of the bar with your team below the field, in CSS pixels
-const FA_IMGS = new Map();
-const faImage = (src) => { if (!FA_IMGS.has(src)) FA_IMGS.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = vq(src); })); return FA_IMGS.get(src); };
+const FA_IMGS = new Map(); // on their way
+const faImage = (src) => { if (!FA_IMGS.has(src)) FA_IMGS.set(src, new Promise((ok) => { const i = new Image(), done = (x) => { FA_IMGS.delete(src); ok(x); }; i.onload = () => done(i); i.onerror = () => done(null); i.src = vq(src); })); return FA_IMGS.get(src); };
 // the sheet of a Pokémon, in its shiny colours if it is one
 const FA_SHEETS = new Map();
 async function faSheetOf(pid, shiny) {
@@ -11494,7 +11494,8 @@ async function faSheetOf(pid, shiny) {
   if (FA_SHEETS.has(key)) return FA_SHEETS.get(key);
   const im = await faImage(`img/walk/${id}.webp`), map = shiny && FA_WALK.shiny[id];
   let out = im;
-  if (im && map) {
+  if (!im) return null; // no connection: the small icon fights this time
+  if (map) {
     const to = new Map(map.split(' ').map((x) => { const [a, b] = x.split('>'); return [parseInt(a, 16), parseInt(b, 16)]; })), cv = frCanvas(im.width, im.height), g = cv.getContext('2d');
     g.drawImage(im, 0, 0);
     const D = g.getImageData(0, 0, im.width, im.height), d = D.data;
@@ -11506,6 +11507,8 @@ async function faSheetOf(pid, shiny) {
   if (FA_SHEETS.size > 40) FA_SHEETS.delete(FA_SHEETS.keys().next().value);
   return out;
 }
+// on the page before a fight: fetch what it will need, so that it starts at once
+const faWarm = (run, foes) => faNeed().then(() => Promise.all([...frAlive(run), ...foes].map((m) => faSheetOf(m.pid, m.shiny)))).catch(() => {});
 // everything a fight needs to be drawn: the sheets of both teams, and the small icons for those without one
 const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); if (u.mega) await faSheetOf(u.mega.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
 
@@ -11758,14 +11761,16 @@ async function faBegin(v, run, say = {}) {
   const st = v.state;
   if (st.starting) return;
   st.starting = 1;
+  const free = () => { st.starting = 0; v.el.inert = false; };
+  v.el.inert = true; // nothing else can be touched until it is ready
   sndInit();
   const door = motionOK() ? (sfx('throw', { pan: 0 }), frDoor2(v, 'iris', 1, [0.5, 0.42])) : null;
   try {
     await faNeed();
     const el = v.el, W = el.offsetWidth || 390, H = el.offsetHeight || 760, F = faMake(faSetUp(run, W > 620 ? 300 : faHeight(W, H)));
     await Promise.all([faLoadSheets(F), door]);
-    st.starting = 0;
-    if (!el.isConnected) return;
+    free();
+    if (!el.isConnected || run.phase !== 'battle') return;
     const A = faOpenView(v, F, run), foe = frFoeNow(run);
     Object.assign(A, { foe, kind: frKindNow(run), tr: foe.wild ? null : foe.b ? frBoss(frRegion(run.r), foe.b) : null, sayStart: say.start || '', sayWon: say.won || '', big: !foe.wild && ['boss', 'elite'].includes(frKindNow(run)) });
     // trainers keep theirs in the ball until it starts
@@ -11773,7 +11778,8 @@ async function faBegin(v, run, say = {}) {
     faSee(F);
     st.fa = A; st.phase = 'fight'; st.over = ''; st.wild = !!foe.wild;
   } catch (e) {
-    st.starting = 0;
+    free();
+    if (run.phase !== 'battle') return;
     v.el.querySelectorAll('.frdoor').forEach((x) => x.remove());
     run.phase = 'foe'; frSave(run); renderInPlace(v); toast(t('loadFail'));
     return;
@@ -11787,7 +11793,7 @@ async function faBegin(v, run, say = {}) {
 
 const faName = (u) => monName(u.pid);
 // the portrait at the top of a Pokémon's sheet; who has none shows the small picture of the app
-const faPort = (u, px = 40) => { const id = faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
+const faPort = (u, px = 40) => { const id = u.im === null ? 0 : faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
 function faScreen(v) {
   const st = v.state, A = st.fa, run = frRun();
   if (!A || !run) { st.phase = 'setup'; return renderFrontier(v); }
@@ -12461,6 +12467,7 @@ function frMeetView(v, run) {
     bCry(v, q.pid);
     if (motionOK()) v.sc.querySelector('.frtop p').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 150, easing: 'ease-out', fill: 'backwards' });
   }
+  faWarm(run, [q]);
   Object.assign(v.acts, {
     frleave: () => { if (!st.going) frLeaveRoom(v, run); },
     frmeet: async () => {
@@ -12502,6 +12509,7 @@ function frFoeView(v, run) {
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
     main: ['frfight', t('frBattle')],
   });
+  faWarm(run, foe.team);
   Object.assign(v.acts, {
     frlead: (y) => {
       const m = frMem(run, +y.dataset.u);

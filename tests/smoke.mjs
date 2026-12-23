@@ -1208,6 +1208,25 @@ const tests = [
     }
     return p;
   }],
+  ['Battle Frontier: while a fight is getting ready, a second tap changes nothing', async (b) => {
+    const { p, v, run, again } = await frontierRun(b, 0, { inside: true }); // without the offline worker, so the delay below counts
+    await again("const n = door('trainer'); r.cards = null; n.foe = { cls: 0, team: [{ pid: 213, lv: 5, m: [33], iv: 10, ab: 0 }] };");
+    await v.locator('.frnode.k-trainer').first().click();
+    await v.locator('[data-act=frturn]').waitFor({ timeout: 10000 });
+    await p.waitForTimeout(700);
+    await p.emulateMedia({ reducedMotion: 'reduce' }); // then no closing picture lies over the page
+    await p.route('**/img/walk/**', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); }); // a slow connection
+    const [x, y] = await v.locator('[data-act=frturn]').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await v.locator('[data-act=frfight]').click();
+    await p.touchscreen.tap(x, y);
+    await v.locator('.fa').waitFor({ timeout: 15000 });
+    expect((await run()).phase === 'battle', 'the way back still worked: ' + (await run()).phase);
+    await p.waitForTimeout(800);
+    await v.locator('[data-act=fago]').click();
+    await p.waitForTimeout(400);
+    expect(!(await v.locator('.fa.pre').count()), 'the fight does not start');
+    return p;
+  }],
   ['Battle Frontier: everybody can fight everybody in every hall', async (b) => {
     const [p, bad] = await frontierRules(b, `
       const R = frRegion('paldea'), pids = [...MON.keys()].filter((x) => x <= R.max && frLearn(R, x).length), any = (l) => l[Math.floor(Math.random() * l.length)], out = [], mv = [...MOVE.values()].filter((m) => m.gen <= 9 && FA_MV[m.id] && m.id < 10000).map((m) => m.id), ABS = [...ABIL.values()].map((a) => bid(a.name));

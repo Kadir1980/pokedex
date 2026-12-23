@@ -7,14 +7,16 @@ async function faBegin(v, run, say = {}) {
   const st = v.state;
   if (st.starting) return;
   st.starting = 1;
+  const free = () => { st.starting = 0; v.el.inert = false; };
+  v.el.inert = true; // nothing else can be touched until it is ready
   sndInit();
   const door = motionOK() ? (sfx('throw', { pan: 0 }), frDoor2(v, 'iris', 1, [0.5, 0.42])) : null;
   try {
     await faNeed();
     const el = v.el, W = el.offsetWidth || 390, H = el.offsetHeight || 760, F = faMake(faSetUp(run, W > 620 ? 300 : faHeight(W, H)));
     await Promise.all([faLoadSheets(F), door]);
-    st.starting = 0;
-    if (!el.isConnected) return;
+    free();
+    if (!el.isConnected || run.phase !== 'battle') return;
     const A = faOpenView(v, F, run), foe = frFoeNow(run);
     Object.assign(A, { foe, kind: frKindNow(run), tr: foe.wild ? null : foe.b ? frBoss(frRegion(run.r), foe.b) : null, sayStart: say.start || '', sayWon: say.won || '', big: !foe.wild && ['boss', 'elite'].includes(frKindNow(run)) });
     // trainers keep theirs in the ball until it starts
@@ -22,7 +24,8 @@ async function faBegin(v, run, say = {}) {
     faSee(F);
     st.fa = A; st.phase = 'fight'; st.over = ''; st.wild = !!foe.wild;
   } catch (e) {
-    st.starting = 0;
+    free();
+    if (run.phase !== 'battle') return;
     v.el.querySelectorAll('.frdoor').forEach((x) => x.remove());
     run.phase = 'foe'; frSave(run); renderInPlace(v); toast(t('loadFail'));
     return;
@@ -36,7 +39,7 @@ async function faBegin(v, run, say = {}) {
 
 const faName = (u) => monName(u.pid);
 // the portrait at the top of a Pokémon's sheet; who has none shows the small picture of the app
-const faPort = (u, px = 40) => { const id = faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
+const faPort = (u, px = 40) => { const id = u.im === null ? 0 : faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
 function faScreen(v) {
   const st = v.state, A = st.fa, run = frRun();
   if (!A || !run) { st.phase = 'setup'; return renderFrontier(v); }

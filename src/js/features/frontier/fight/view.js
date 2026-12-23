@@ -4,8 +4,8 @@
    faOpenView() makes the picture A for a fight, faFrame() draws one frame; screen.js runs them and holds the buttons.
    The rules are in rules.js and never ask what anything looks like. */
 const FA_BARH = 104; // height of the bar with your team below the field, in CSS pixels
-const FA_IMGS = new Map();
-const faImage = (src) => { if (!FA_IMGS.has(src)) FA_IMGS.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = vq(src); })); return FA_IMGS.get(src); };
+const FA_IMGS = new Map(); // on their way
+const faImage = (src) => { if (!FA_IMGS.has(src)) FA_IMGS.set(src, new Promise((ok) => { const i = new Image(), done = (x) => { FA_IMGS.delete(src); ok(x); }; i.onload = () => done(i); i.onerror = () => done(null); i.src = vq(src); })); return FA_IMGS.get(src); };
 // the sheet of a Pokémon, in its shiny colours if it is one
 const FA_SHEETS = new Map();
 async function faSheetOf(pid, shiny) {
@@ -14,7 +14,8 @@ async function faSheetOf(pid, shiny) {
   if (FA_SHEETS.has(key)) return FA_SHEETS.get(key);
   const im = await faImage(`img/walk/${id}.webp`), map = shiny && FA_WALK.shiny[id];
   let out = im;
-  if (im && map) {
+  if (!im) return null; // no connection: the small icon fights this time
+  if (map) {
     const to = new Map(map.split(' ').map((x) => { const [a, b] = x.split('>'); return [parseInt(a, 16), parseInt(b, 16)]; })), cv = frCanvas(im.width, im.height), g = cv.getContext('2d');
     g.drawImage(im, 0, 0);
     const D = g.getImageData(0, 0, im.width, im.height), d = D.data;
@@ -26,6 +27,8 @@ async function faSheetOf(pid, shiny) {
   if (FA_SHEETS.size > 40) FA_SHEETS.delete(FA_SHEETS.keys().next().value);
   return out;
 }
+// on the page before a fight: fetch what it will need, so that it starts at once
+const faWarm = (run, foes) => faNeed().then(() => Promise.all([...frAlive(run), ...foes].map((m) => faSheetOf(m.pid, m.shiny)))).catch(() => {});
 // everything a fight needs to be drawn: the sheets of both teams, and the small icons for those without one
 const faLoadSheets = (F) => Promise.all([...F.units.map(async (u) => { u.im = await faSheetOf(u.pid, u.shiny); if (u.mega) await faSheetOf(u.mega.pid, u.shiny); }), new Promise((ok) => { if (frIcons(ok)) ok(); })]);
 

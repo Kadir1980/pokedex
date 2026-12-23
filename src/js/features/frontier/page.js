@@ -361,6 +361,7 @@ function frMeetView(v, run) {
     bCry(v, q.pid);
     if (motionOK()) v.sc.querySelector('.frtop p').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 150, easing: 'ease-out', fill: 'backwards' });
   }
+  faWarm(run, [q]);
   Object.assign(v.acts, {
     frleave: () => { if (!st.going) frLeaveRoom(v, run); },
     frmeet: async () => {
@@ -402,6 +403,7 @@ function frFoeView(v, run) {
     mid: rare ? `<button class="frballb" data-act="frthrow" aria-label="${esc(t('frThrowNow'))}"${balls ? '' : ' disabled'}>${itemIcon(FR_IT.ball, 66)}</button>` : '',
     main: ['frfight', t('frBattle')],
   });
+  faWarm(run, foe.team);
   Object.assign(v.acts, {
     frlead: (y) => {
       const m = frMem(run, +y.dataset.u);
