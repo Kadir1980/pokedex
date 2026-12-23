@@ -939,20 +939,38 @@ const tests = [
     expect(us(r.party) === '2,3' && us(r.box) === '1' && r.phase === 'map', 'the wrong ones set off: ' + us(r.party));
     return p;
   }],
-  ['Battle Frontier: whoever only watches learns less, and near the level of the Gym Leader nobody learns much', async (b) => {
-    const { p, v, run, again } = await frontierRun(b), fine = (m) => Math.cbrt(m.exp); // all of them grow with the cube of their level, more or less
-    const win = async (lv) => {
-      await again(`r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 3, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [[1, 26, 85], [2, 9, 57], [3, 65, 94], [4, 12, 94]].map(([u, pid, mv]) => ({ ...m, u, pid, lv: ${lv}, exp: ${lv} ** 3, hp: 1, m: [mv], b: [], egg: 0 }));`);
-      await v.locator('.frnode.k-wild').first().click();
-      await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
-      await frontierFight(p, v, run);
-      const r = await run();
-      expect(r.phase !== 'over', 'lost against a Pidgey');
-      return [1, 4].map((u) => fine(r.party.find((m) => m.u === u)) - lv); // the fourth one waits on the bench
-    };
-    const [did, saw] = await win(7), [late] = await win(14);
-    expect(did > 0.3 && saw > 0 && saw < did * 0.7, `who fought learned ${did.toFixed(2)} levels, who watched ${saw.toFixed(2)}`);
-    expect(late < did * 0.4, `at the level of the Gym Leader you still learn ${late.toFixed(2)} levels, before that ${did.toFixed(2)}`);
+  ['Battle Frontier: levels are luck, not a wage', async (b) => {
+    const p = await page(b, { game: 'rb', lang: 'en', inside: true });
+    const o = await p.evaluate(() => window.inside(`(async () => {
+      await Promise.all([ensureItems(), faNeed()]);
+      await frLoad(frRegion('kanto'));
+      const o = { none: 0, fights: 0, two: 0, most: 0, end: 0, there: 0, past: 0, ko: 0, fought: 0, saw: 0 }, N = 400; let top = 0;
+      for (let k = 0; k < N; k++) {
+        // a whole first floor: the starter fights, one that joined fights along, a third one only watches
+        const run = frStart('kanto', 0, 1), me = run.party[0];
+        run.sign = ''; run.charms = [];
+        const mate = frMon(run, 16, 5, 'x'), other = frMon(run, 16, 5, 'x');
+        run.party.push(mate, other);
+        let n = 0;
+        for (const x of run.map.nodes) if (['wild', 'meet', 'alpha', 'trainer', 'elite'].includes(x.k)) {
+          const was = me.lv, up = frGrant(run, x.k, new Set([me.u, mate.u]), { [me.u]: 2 });
+          n++; o.fights++;
+          if (!up.some((l) => l[0] !== other.u)) o.none++;
+          o.most = Math.max(o.most, me.lv - was);
+          if (n === 2) o.two += me.lv;
+        }
+        top = frTopLv(run); o.end += me.lv; o.there += me.lv >= frTopLv(run); o.past += me.lv > frTopLv(run);
+        o.ko += me.lv - 5; o.fought += mate.lv - 5; o.saw += other.lv - 5;
+      }
+      for (const k of ['two', 'end', 'ko', 'fought', 'saw']) o[k] /= N;
+      o.none /= o.fights; o.there /= N; o.past /= N; o.top = top;
+      return o;
+    })()`));
+    const said = JSON.stringify(o);
+    expect(o.two < 7.6, 'two fights already make you strong: ' + said);
+    expect(o.none > 0.3 && o.most >= 3, 'every fight brings a level, or never several at once: ' + said);
+    expect(o.end < o.top - 1.5 && o.there > 0.06 && o.there < 0.4 && o.past > 0.02, 'a whole floor is worth the level of the Gym Leader, or nobody ever gets there by luck: ' + said);
+    expect(o.ko > o.fought * 1.15 && o.fought > o.saw * 1.5, 'it makes no difference who fights: ' + said);
     return p;
   }],
   ['Battle Frontier: a book only helps somebody who can learn what it says', async (b) => {
@@ -985,14 +1003,16 @@ const tests = [
     return p;
   }],
   ['Battle Frontier: a new level keeps showing after the fight, without moving when motion is reduced', async (b) => {
-    const { p, v, run, again } = await frontierRun(b);
+    const { p, v, run, again } = await frontierRun(b, 0, { inside: true });
     const win = async () => {
       await again("r.cards = null; r.queue = []; const w = door('wild'), m = r.party[0]; w.foe = { wild: 1, team: [{ pid: 16, lv: 4, m: [33], iv: 1, nat: 8, ab: 0 }] }; r.party = [{ ...m, u: 1, pid: 26, lv: 5, exp: 125, hp: 1, m: [85], b: [] }];");
       await v.locator('.frnode.k-wild').first().click();
       await v.locator('[data-act=frfight]').waitFor({ timeout: 10000 });
+      await p.evaluate(() => window.inside('FR_JUMP.splice(0, 9, [3, 1]); frRun().party[0].dry = 99;')); // after so many fights without one it is certain
       await frontierFight(p, v, run);
       await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
-      expect((await run()).party[0].lv > 5, 'no new level');
+      expect((await run()).party[0].lv === 8, 'not three new levels: ' + (await run()).party[0].lv);
+      expect(/klick/.test(await v.locator('.frtop').innerText()) && await v.locator('.frspurt').count() === 1, 'three levels at once are nothing special');
       await p.waitForTimeout(3500);
       return v.locator('.frmate .frlvup').first().evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).length);
     };
@@ -1018,6 +1038,7 @@ const tests = [
     await v.locator('.fa').waitFor({ timeout: 30000 });
     await p.waitForTimeout(700);
     expect(await p.evaluate(() => window.inside('FR_AMB.key')) === 'coast', 'the coast falls silent when they fight');
+    await p.evaluate(() => window.inside('frRun().party[0].dry = 99;')); // so that a new level is certain
     for (let i = 0; i < 200 && (await run()).phase === 'battle'; i++) await p.waitForTimeout(250);
     await v.locator('.frmate .frlvup').first().waitFor({ timeout: 15000 });
     for (const k of ['ko', 'won', 'levelup', 'found', 'pop']) expect(got.includes(`${k}.mp3`), `the sound ${k} is never loaded`);
@@ -1179,6 +1200,36 @@ const tests = [
     // and without a hand on it, it comes to an end
     for (let i = 0; i < 200 && (await run()).phase === 'battle'; i++) await p.waitForTimeout(250);
     expect(['after', 'map', 'evo', 'learn'].includes((await run()).phase), 'the fight was not won: ' + (await run()).phase);
+    return p;
+  }],
+  ['Battle Frontier: a fight can run at two or three times the speed, and the next one remembers it', async (b) => {
+    const { p, v, again } = await frontierRun(b, 0, { inside: true }), F = (c) => p.evaluate((x) => window.inside(x), `(() => { const A = STACKS.hub[STACKS.hub.length - 1].state.fa, F = A.F; return ${c}; })()`);
+    const start = async () => {
+      await again("const w = door('wild'), m = r.party[0]; r.cards = null; r.bag = { potion: 1 }; w.foe = { wild: 1, team: [{ pid: 213, lv: 60, m: [150], iv: 10, nat: 1, ab: 0 }] }; r.party = [{ ...m, u: 1, pid: 113, lv: 40, exp: 51200, hp: 0.9, m: [45], b: [] }];");
+      await v.locator('.frnode.k-wild').first().click();
+      await v.locator('[data-act=frfight]').click();
+      await v.locator('.fa:not(.pre)').waitFor({ timeout: 30000 });
+      await p.waitForTimeout(700);
+    };
+    // how much of the fight goes by in a second while nothing big happens
+    const pace = async () => { await F('(F.bigAt = 1e9, F.big = null, 1)'); await p.waitForTimeout(500); const [a, t] = await F('[F.t, performance.now()]'); await p.waitForTimeout(1200); const [c, z] = await F('[F.t, performance.now()]'); return (c - a) / ((z - t) / 1000); };
+    await start();
+    const b1 = v.locator('[data-act=faspeed]'), one = await pace();
+    expect(one > 0.75 && one < 1.1 && /1/.test(await b1.getAttribute('aria-label')), 'a fight does not start at its own speed: ' + one);
+    const box = await b1.boundingBox();
+    expect(box.width >= 44 && box.height >= 44, 'the button is too small to hit: ' + JSON.stringify(box));
+    await b1.click(); const two = await pace();
+    await b1.click(); const three = await pace();
+    expect(two > one * 1.6 && two < one * 2.4 && three > one * 2.4 && three < one * 3.5, 'not two and three times as fast: ' + [one, two, three].map((x) => x.toFixed(2)));
+    // the bag still gives you time
+    await v.locator('[data-act=fabag]').click();
+    expect(await pace() < 0.15, 'time runs while the bag is open');
+    await v.locator('[data-act=fabag]').click();
+    // the next fight goes on like this, and a third tap is back to normal
+    await start();
+    expect(/3/.test(await b1.getAttribute('aria-label')), 'the next fight has forgotten it');
+    await b1.click();
+    expect(/1/.test(await b1.getAttribute('aria-label')) && await pace() < 1.2, 'a third tap is not back to normal');
     return p;
   }],
   ['Battle Frontier: closing the app in the middle of a fight does not undo it, and you can run from a wild one', async (b) => {

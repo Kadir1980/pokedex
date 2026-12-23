@@ -49,7 +49,7 @@ const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7
 // how fast everybody goes down (1: as in rules.js), how hard the others hit, and after how many seconds strength runs out
 const FA_PACE = { wild: [1, 1.1, 40], alone: [0.8, 1, 60], meet: [0.8, 0.85, 50], trainer: [0.72, 1.05, 60], elite: [0.62, 1.05, 80], boss: [0.52, 1.05, 100] };
 // the first floors go easy on you, and the last one has five fights in a row
-const FA_FLOOR_K = [0.9, 0.94, 0.95, 0.97, 0.97, 0.97, 0.93, 0.95, 0.9];
+const FA_FLOOR_K = [0.66, 0.77, 0.77, 0.9, 0.96, 0.93, 0.9, 0.92, 0.9];
 // everything faMake wants to know. h: height of the field; live: where an interrupted fight stopped
 function faSetUp(run, h) {
   const foe = frFoeNow(run), kind = frKindNow(run), R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null, boss = kind === 'boss', live = run.live && run.live.at === `${run.floor}.${run.node}.${run.map.bi}` ? run.live : null;

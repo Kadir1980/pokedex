@@ -50,6 +50,9 @@ for (const k of ['elite', 'boss']) {
 }
 console.log('\nHow long, and what it costs the team');
 for (const k of ['wild', 'trainer', 'elite', 'boss']) { const l = runs.flatMap((r) => r.times).filter((x) => x[0] === k); if (l.length) console.log(`  ${k.padEnd(8)} ${avg(l, (x) => x[1]).toFixed(1).padStart(5)} s  (longest ${Math.max(...l.map((x) => x[1])).toFixed(0)})   ${Math.round(avg(l, (x) => x[2]) * 100)}% HP`); }
+// levels are luck: how often a win brings one, and how far the best three are behind whoever waits at the end
+const ups = runs.flatMap((r) => r.times).map((x) => x[4]).filter(Boolean), ends = runs.flatMap((r) => r.fights).filter((x) => x.k === 'boss').map((x) => x.me - x.foe), mid = avg(ends, (x) => x);
+console.log(`\nA win brings nobody a level in ${pc(ups.filter((l) => !l.length).length, ups.length)}, a big jump in ${pc(ups.filter((l) => l.some((n) => n > 2)).length, ups.length)}; at a Gym Leader the team is ${mid.toFixed(1)} levels ahead, give or take ${Math.sqrt(avg(ends, (x) => (x - mid) ** 2)).toFixed(1)}, and level or above in ${pc(ends.filter((x) => x >= 0).length, ends.length)}`);
 console.log('\nThe halls');
 for (const h of [...new Set(runs.flatMap((r) => r.fights).map((x) => x.hall).filter(Boolean))].sort()) { const l = runs.flatMap((r) => r.fights).filter((x) => x.hall === h); console.log(`  ${h.padEnd(9)} costs ${String(Math.round(avg(l, (x) => x.cost) * 100)).padStart(3)}% HP   won ${pc(l.filter((x) => x.won).length, l.length)}  (${l.length})`); }
 const lost = {}; for (const r of runs) { const l = r.log.find((x) => x.lost); if (l) { const k = `${l.f + 1} ${l.lost}`; lost[k] = (lost[k] || 0) + 1; } }

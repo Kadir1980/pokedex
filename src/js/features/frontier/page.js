@@ -529,8 +529,10 @@ function frAfterView(v, run) {
   const w = run.after, R = frRegion(run.r), c = run.catch, st = v.state;
   const fresh = st.shown !== (st.shown = `${run.floor}.${run.node}.${run.map.bi}.${run.phase}.${w ? 1 : 0}`);
   const mem = (u) => monName(frMem(run, u).pid), b = w && w.badge ? frBoss(R, w.badge.b) : null, foeB = run.node === -2 || (w && w.kind === 'boss') ? frBoss(R, run.map.boss[run.map.bi]) : null;
+  // several levels at once are what everybody hopes for: whoever it was gets the stage
+  const spurt = w ? w.lv.filter((l) => l[3] > 2 && frMem(run, l[0])).sort((x, y) => y[3] - x[3])[0] : null, star = spurt && !b && !run.cards && !c ? frMem(run, spurt[0]) : null;
   // of all that happened only what changes the team is told; the new levels count up on it
-  const news = w ? [...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
+  const news = w ? [...(spurt && !star ? [t('frGrew', mem(spurt[0]), spurt[2])] : []), ...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
   const base = { bg: foeB ? frArena(frHallOf(foeB)) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: foeB ? frHallDark(frHallOf(foeB)) : (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
   if (c && c.friend) {
     // it wants to come: one Friend Ball, as often as it takes
@@ -544,13 +546,13 @@ function frAfterView(v, run) {
       exit: ['frleave', t(w ? 'frLeaveIt' : 'frRun')], main: w ? null : ['frtofight', t('frBattle')] });
   } else {
     const cost = frRerollCost(run), blind = run.sign === 'blind';
-    frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
-      in: `${b ? `<span class="frmedal">${frPicI(`b${w.badge.t || 1}`, 3)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? frCoin() : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
+    frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: star ? t('frSpurt') : w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
+      in: `${b ? `<span class="frmedal">${frPicI(`b${w.badge.t || 1}`, 3)}</span>` : w && frAlive(run)[0] ? `${star ? '<i class="frspurt" aria-hidden="true"></i>' : ''}<span class="fropp cheer">${frArt((star || frAlive(run)[0]).pid, (star || frAlive(run)[0]).shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? frCoin() : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
       mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
   }
   if (fresh) frDeal(v);
   // a badge is a moment of its own; else you hear who has learned something
-  if (fresh && b) sfx('badge'); else if (fresh && w && w.lv.length) sfx('level', { delay: 0.25 });
+  if (fresh && b) sfx('badge'); else if (fresh && w && w.lv.length) { sfx('level', { delay: 0.25 }); if (star) sfx('found'); }
   // nothing to choose and nothing to read: back to the map after a moment, or with a tap
   if (w && !c && !run.cards && !news.length) {
     const at = run.after, on = () => { const r = frRun(); if (!v.el.isConnected || st.phase !== 'setup' || run.after !== at || !r || r.phase !== 'after' || !v.sc.querySelector('[data-act=frnext]')) return; v.acts.frnext(); };

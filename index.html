@@ -1572,6 +1572,8 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frper{display:block;width:128px;height:128px;background-size:auto 128px;image-rendering:pixelated;transform-origin:50% 100%}
 .frhero{left:calc(50% - 97*var(--u));bottom:calc(166*var(--u));width:calc(178*var(--u));height:calc(178*var(--u));transform:translateX(-50%) scaleX(-1);pointer-events:none}
 .cheer{bottom:calc(330*var(--u))}
+/* several levels at once: light behind whoever it was */
+.frspurt{position:absolute;left:calc(50% + 79*var(--u));bottom:calc(262*var(--u));width:calc(260*var(--u));height:calc(260*var(--u));margin-left:calc(-130*var(--u));border-radius:50%;background:repeating-conic-gradient(rgba(255,226,120,.85) 0 12deg,rgba(255,226,120,0) 12deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:frrays 16s linear infinite;pointer-events:none}
 .r-alpha .fropp{bottom:calc(312*var(--u));width:calc(236*var(--u));height:calc(236*var(--u))}
 .r-alpha .fropp .art{filter:drop-shadow(0 0 6px rgba(255,120,50,.95)) drop-shadow(0 0 22px rgba(255,70,30,.7))}
 .frteamb{display:inline-flex;margin-right:10px;vertical-align:-7px}
@@ -1905,7 +1907,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frpic{display:block;background:center/100% 100% no-repeat;image-rendering:pixelated}
 @keyframes frrays{to{rotate:360deg}}
 .frprize .frorb.xl,.frfloat .frorb.xl{animation:frfloat 3s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.frorb.t3::before,.frprize .frorb.xl,.frfloat .frorb.xl{animation:none}}
+@media (prefers-reduced-motion:reduce){.frspurt,.frorb.t3::before,.frprize .frorb.xl,.frfloat .frorb.xl{animation:none}}
 @keyframes frfloat{50%{transform:translateY(-7px)}}
 
 .frdie{display:grid;grid-template-columns:repeat(3,1fr);place-items:center;width:98px;height:98px;padding:13px;border-radius:22px;background:linear-gradient(150deg,#fff,#DFE4EC);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.3)}
@@ -2005,6 +2007,13 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .fabagb svg{width:58px;height:58px;--cell:#5A3512;filter:drop-shadow(0 3px 0 #0E1026)}
 .fabagb:active{scale:.92}
 .fabagb:disabled{opacity:.3}
+/* how fast it goes: one, two or three arrows are lit */
+.faspeed{position:absolute;right:8px;bottom:calc(var(--bar) + 6px);width:60px;height:46px;padding:0;border:0;background:none;display:grid;place-items:center;z-index:2;transition:scale .12s,opacity .16s;-webkit-tap-highlight-color:transparent}
+.faspeed svg{width:44px;height:21px;overflow:visible;filter:drop-shadow(0 2px 0 #0E1026)}
+.faspeed path{fill:#3A4068;stroke:#0E1026;stroke-width:2.4;paint-order:stroke;stroke-linejoin:miter}
+.faspeed.x1 path:nth-child(1),.faspeed.x2 path:nth-child(-n+2),.faspeed.x3 path{fill:#FFD84A}
+.faspeed:active{scale:.9}
+.fa:has(.fatray.on) .faspeed{opacity:0;pointer-events:none}
 .fatray{position:absolute;right:8px;bottom:calc(var(--bar) + 8px);display:grid;justify-items:end;gap:4px;visibility:hidden;opacity:0;translate:0 26px;transition:opacity .16s,translate .2s cubic-bezier(.2,.8,.3,1.1),visibility 0s .2s}
 .fatray.on{visibility:visible;opacity:1;translate:0 0;transition-delay:0s}
 .fatray>p{margin:0 8px;min-height:22px;font:800 17px/1.2 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;text-shadow:0 0 5px rgba(8,10,28,.9),0 2px 3px rgba(8,10,28,.8)}
@@ -5954,7 +5963,7 @@ Object.assign(T.en, {
   frDown: 'Fainted', frHpL: (p) => `${p} HP`, frEgg: 'Egg', frEggS: 'It moves a little.',
   frInterrupted: 'You left in the middle of it.',
   frLeaveSub: 'This ends your run.', frRunOver: 'The run is over', frSeeEnd: 'See how far you got', frBackPrep: 'Back',
-  frVictory: 'Victory!', frBadgeGot: (n) => `Badge from ${n}`, frPickReward: 'Take one', frReroll: (n) => `Other rewards for ${n}`, frTimes: (n, k) => `${k} ×${n}`,
+  frVictory: 'Victory!', frSpurt: 'It clicked!', frBadgeGot: (n) => `Badge from ${n}`, frPickReward: 'Take one', frReroll: (n) => `Other rewards for ${n}`, frTimes: (n, k) => `${k} ×${n}`,
   frLearnedMv: (n, m) => `${n} learned ${m}.`, frHatched: (n) => `${n} hatched from the egg!`, frFell: (n) => `${n} is gone for good.`,
   frNoBalls: 'You have no balls left.', frGotcha: (n) => `Gotcha! ${n} was caught!`, frMiss: ['Oh no! It broke free!', 'Aww! It almost had it!', 'Argh! So close!', 'Gah! It was so close, too!'], frRanAway: (n) => `${n} ran away.`, frLeaveIt: 'Leave it',
   frFullT: 'Who makes room?', frBox: 'Box', frBoxed: (n) => `${n} waits in the box.`, frBoxIn: 'Into the box', frBoxTake: 'Take along', frBoxShut: 'Back', frBoxOver: 'Not everybody can come', frBoxNone: 'Nobody here', frJoined: (n) => `${n} joined your team!`,
@@ -5988,7 +5997,7 @@ Object.assign(T.de, {
   frDown: 'Besiegt', frHpL: (p) => `${p} KP`, frEgg: 'Ei', frEggS: 'Es bewegt sich ein bisschen.',
   frInterrupted: 'Du warst mittendrin.',
   frLeaveSub: 'Damit endet dein Lauf.', frRunOver: 'Der Lauf ist vorbei', frSeeEnd: 'Sieh, wie weit du kamst', frBackPrep: 'Zurück',
-  frVictory: 'Sieg!', frBadgeGot: (n) => `Orden von ${n}`, frPickReward: 'Nimm eins', frReroll: (n) => `Andere Belohnungen für ${n}`, frTimes: (n, k) => `${n}× ${k}`,
+  frVictory: 'Sieg!', frSpurt: 'Da hat’s klick gemacht!', frBadgeGot: (n) => `Orden von ${n}`, frPickReward: 'Nimm eins', frReroll: (n) => `Andere Belohnungen für ${n}`, frTimes: (n, k) => `${n}× ${k}`,
   frLearnedMv: (n, m) => `${n} hat ${m} gelernt.`, frHatched: (n) => `Aus dem Ei ist ${n} geschlüpft!`, frFell: (n) => `${n} ist für immer verloren.`,
   frNoBalls: 'Du hast keine Bälle mehr.', frGotcha: (n) => `Toll! ${n} wurde gefangen!`, frMiss: ['Oh nein! Es hat sich befreit!', 'Mist! Fast hätte es geklappt!', 'Verflixt! Das war knapp!', 'So ein Pech! Es hat nur noch wenig gefehlt!'], frRanAway: (n) => `${n} ist geflohen.`, frLeaveIt: 'Ziehen lassen',
   frFullT: 'Wer macht Platz?', frBox: 'Box', frBoxed: (n) => `${n} wartet in der Box.`, frBoxIn: 'In die Box', frBoxTake: 'Mitnehmen', frBoxShut: 'Zurück', frBoxOver: 'Nicht alle können mit', frBoxNone: 'Niemand da', frJoined: (n) => `${n} ist jetzt in deinem Team!`,
@@ -6586,7 +6595,6 @@ function frExpAt(g, n) {
   return c;
 }
 const frGrowth = (pid) => SP[MON.get(pid).sid].growth || 2;
-const frLevelOf = (pid, e) => { const g = frGrowth(pid); let n = 1; while (n < 100 && frExpAt(g, n + 1) <= e) n++; return n; };
 // a move as it is in the region's game: type, power and accuracy of that time, and before Generation 4 the type decides
 // whether it is physical or special
 const FR_MV = new Map();
@@ -6652,24 +6660,30 @@ function frGrown(R, pid, lv) {
   for (let k = 0; k < 2; k++) { const e = frEvos(R, pid, lv); if (!e.length) break; pid = frRand(e)[0]; }
   return pid;
 }
-// Experience. The level of whoever waits at the end of the floor is a soft wall: a battle closes a part of the way there, so
-// the nearer you are, the less you learn from it. Somebody who fought every battle of the floor ends up just below it.
-// Whoever only watched gets FR_WATCH of that. FR_LEFT: the part of the way that is left then.
-const FR_LEFT = 0.03, FR_WATCH = 0.5, FR_WORTH = { wild: 1, meet: 1, alpha: 2, trainer: 1.6, elite: 2.2, boss: 1.5 };
+// Levels are luck, not a wage. After a win everybody still standing has a chance: often nothing happens, now and then
+// somebody jumps, by one level or by several at once (FR_JUMP: [levels, weight]). Whoever fights all along usually stands
+// FR_BEHIND levels or a bit more below whoever waits at the end of the floor; with luck you are there early, or past it.
+// The odds are better for those who brought somebody down (FR_SHARE: only watched, was on the field, brought somebody
+// down), for those who are far behind, and a little after every fight that brought nothing (m.dry). They never drop to nothing.
+const FR_BEHIND = 2.6, FR_JUMP = [[1, 48], [2, 32], [3, 14], [4, 6]], FR_SHARE = [0.4, 0.8, 1.15], FR_WORTH = { wild: 1, meet: 1, alpha: 1.6, trainer: 1.3, elite: 1.7, boss: 1.4 };
 const frTopLv = (run) => Math.min(100, frFloor(run).top + frLvAdd(run));
-// a level with its fraction, and the experience that belongs to it
-const frFine = (m) => { const g = frGrowth(m.pid), a = frExpAt(g, m.lv), z = frExpAt(g, m.lv + 1); return m.lv + Math.max(0, Math.min(0.999, (m.exp - a) / Math.max(1, z - a))); };
-const frFineExp = (pid, x) => { const g = frGrowth(pid), n = Math.floor(x), a = frExpAt(g, n); return Math.ceil(a + (frExpAt(g, n + 1) - a) * (x - n)); };
-// used: who was on the field. Level-ups queue their new moves and evolutions. Returns [[u, from, to]] for the levels gained.
-function frGrant(run, kind, used) {
-  const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), 0), step = (Math.log(1 / FR_LEFT) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
-  const top = frTopLv(run), boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
+// used: who was on the field, ko: how many each brought down. Level-ups queue their new moves and evolutions. Returns
+// [[u, from, to, n]] for the levels gained; n: what came up in FR_JUMP, from 3 on it is something special.
+function frGrant(run, kind, used, ko = {}) {
+  const all = run.map.nodes.reduce((a, n) => a + (n.k === 'boss' ? 0 : FR_WORTH[n.k] || 0), (run.map.boss.length - 1) * FR_WORTH.boss), top = frTopLv(run), usual = FR_JUMP.reduce((a, [n, w]) => a + n * w, 0) / FR_JUMP.reduce((a, x) => a + x[1], 0);
+  // how far it is up to there on this floor, and what a fight is worth so that the usual rest is left at the end
+  const way = Math.max(3, top - (run.floor ? frFloors(frRegion(run.r))[run.floor - 1].top + frLvAdd(run) - FR_BEHIND : FR_START_LV)), step = ((way - Math.min(way * 0.6, FR_BEHIND + way * 0.15)) / Math.max(6, all)) * (FR_WORTH[kind] || 1);
+  const boost = run.charms.includes('egg') ? 1.25 : 1, lv = [];
   for (const m of frAlive(run)) {
-    const from = m.lv, x = frFine(m), rate = boost * frLearnRate(run, m) * (used.has(m.u) ? 1 : FR_WATCH), gap = Math.max(frB(m, 'limitless') ? 1.2 : 0, top + 1 - x);
-    const y = Math.min(100, x + gap * (1 - Math.exp(-step * rate)) + 0.04 * rate);
-    m.exp = Math.max(m.exp, frFineExp(m.pid, y));
-    m.lv = Math.max(from, frLevelOf(m.pid, m.exp));
-    if (m.lv > from) { lv.push([m.u, from, m.lv]); m.no = []; frLevelUp(run, m, from); }
+    const from = m.lv, miss = Math.max(0, top - from) / (way * 0.6), need = miss < 2 ? Math.sqrt(miss) : Math.min(4, miss * 0.7), worth = step * boost * frLearnRate(run, m) * FR_SHARE[ko[m.u] ? 2 : used.has(m.u) ? 1 : 0] * Math.max(frB(m, 'limitless') ? 1 : 0.25, need);
+    // where the way is long the jumps get longer, not only more frequent; nothing is ever certain
+    const far = Math.max(1, Math.min(2, worth / (usual * 0.45)));
+    if (Math.random() >= Math.min(0.6, worth / usual / far) * (1 + 0.05 * (m.dry || 0))) { m.dry = (m.dry || 0) + 1; continue; }
+    m.dry = 0;
+    const n = frWeighted(FR_JUMP);
+    m.lv = Math.min(100, from + Math.round(n * far));
+    m.exp = frExpAt(frGrowth(m.pid), m.lv);
+    if (m.lv > from) { lv.push([m.u, from, m.lv, n]); m.no = []; frLevelUp(run, m, from); }
   }
   return lv;
 }
@@ -6799,7 +6813,7 @@ function frAura(run, b, team) {
 // how well the foes are trained: a little at first, as well as yours near the top
 const frFoeEv = (run, kind) => Math.round(Math.min(1, run.floor / (run.rank ? 5 : 8)) * FR_EV * (kind === 'boss' ? 1 : kind === 'elite' ? 0.8 : 0.6));
 // how hard they hit, by rank
-const FR_HIT_K = [0.97, 1.06, 1.12, 1.18];
+const FR_HIT_K = [0.62, 0.74, 0.86, 0.96];
 const frFoeIv = (run) => Math.min(31, [4, 10, 16, 20][run.rank] + 2 * run.floor);
 // a wild Pokémon, with everything that stays its own when you catch it
 function frWildFoe(run, x, extra) {
@@ -7128,7 +7142,7 @@ function frRecord(run, end) {
   if (run.charms.includes('bell')) frAlive(run).forEach((m) => { m.hp = Math.min(1, m.hp + 0.1); });
   run.queue = run.queue || [];
   run.learned = [];
-  const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used);
+  const lv = frGrant(run, foe.alpha ? 'alpha' : kind, used, end.ko);
   const top = Math.max(...foe.team.map((x) => x.lv));
   const money = kind === 'wild' ? 0 : Math.round(top * (kind === 'boss' ? 70 : kind === 'elite' ? 60 : 30) * (run.charms.includes('coin') ? 2 : 1) * (run.sign === 'greed' || run.sign === 'fog' ? 2 : 1));
   run.money += money;
@@ -9387,14 +9401,14 @@ async function frClose(v, kind, i) {
 }
 /* ---------------- Battle Frontier, the fights: the words ---------------- */
 Object.assign(T.en, {
-  faGo: 'Fight!', faDrag: 'Drag them where they should start', faBag: 'Bag', faWho: 'For whom?', faMiss: 'Missed', faNone: 'No effect', faStay: 'Somebody has to stay', faHowl: 'Not yet',
+  faGo: 'Fight!', faSpeed: (n) => `Speed ×${n}`, faDrag: 'Drag them where they should start', faBag: 'Bag', faWho: 'For whom?', faMiss: 'Missed', faNone: 'No effect', faStay: 'Somebody has to stay', faHowl: 'Not yet',
   faSt: { brn: 'Burned', psn: 'Poisoned', par: 'Paralysed', slp: 'Asleep', frz: 'Frozen' }, faSplash: 'Splash!', faRep: 'Hurt itself',
   faField: 'The field seen from above', faCard: (n, hp, w) => `${n}, ${hp} HP, ${w}`, faW: { field: 'fighting, tap to call back', bench: 'waiting, tap to send in', gone: 'fainted' },
   faLast: ['It is not over yet.', 'This one has never let me down.', 'Now it gets serious.', 'You wanted to see this.', 'All or nothing.', 'Do not look away now.', 'One is enough.'],
   faOnly: (n) => `Only ${n} is left!`,
 });
 Object.assign(T.de, {
-  faGo: 'Kampf!', faDrag: 'Zieh sie dorthin, wo sie starten sollen', faBag: 'Beutel', faWho: 'Für wen?', faMiss: 'Verfehlt', faNone: 'Keine Wirkung', faStay: 'Jemand muss bleiben', faHowl: 'Noch nicht',
+  faGo: 'Kampf!', faSpeed: (n) => `Tempo ×${n}`, faDrag: 'Zieh sie dorthin, wo sie starten sollen', faBag: 'Beutel', faWho: 'Für wen?', faMiss: 'Verfehlt', faNone: 'Keine Wirkung', faStay: 'Jemand muss bleiben', faHowl: 'Noch nicht',
   faSt: { brn: 'Verbrannt', psn: 'Vergiftet', par: 'Paralysiert', slp: 'Schläft', frz: 'Eingefroren' }, faSplash: 'Platsch!', faRep: 'Hat sich verletzt',
   faField: 'Das Feld von oben', faCard: (n, hp, w) => `${n}, ${hp} KP, ${w}`, faW: { field: 'kämpft, antippen zum Zurückrufen', bench: 'wartet, antippen zum Einwechseln', gone: 'kampfunfähig' },
   faLast: ['Noch ist es nicht vorbei.', 'Auf dieses hier war immer Verlass.', 'Jetzt wird es ernst.', 'Das wolltest du doch sehen.', 'Alles oder nichts.', 'Jetzt bloß nicht wegschauen.', 'Eins reicht.'],
@@ -10786,7 +10800,7 @@ const FA_ALONE = { alpha: [2.1, 1.3, 1.45], legend: [2.6, 1.3, 1.35], rare: [1.7
 // how fast everybody goes down (1: as in rules.js), how hard the others hit, and after how many seconds strength runs out
 const FA_PACE = { wild: [1, 1.1, 40], alone: [0.8, 1, 60], meet: [0.8, 0.85, 50], trainer: [0.72, 1.05, 60], elite: [0.62, 1.05, 80], boss: [0.52, 1.05, 100] };
 // the first floors go easy on you, and the last one has five fights in a row
-const FA_FLOOR_K = [0.9, 0.94, 0.95, 0.97, 0.97, 0.97, 0.93, 0.95, 0.9];
+const FA_FLOOR_K = [0.66, 0.77, 0.77, 0.9, 0.96, 0.93, 0.9, 0.92, 0.9];
 // everything faMake wants to know. h: height of the field; live: where an interrupted fight stopped
 function faSetUp(run, h) {
   const foe = frFoeNow(run), kind = frKindNow(run), R = frRegion(run.r), b = foe.b ? frBoss(R, foe.b) : null, boss = kind === 'boss', live = run.live && run.live.at === `${run.floor}.${run.node}.${run.map.bi}` ? run.live : null;
@@ -11792,6 +11806,12 @@ async function faBegin(v, run, say = {}) {
 }
 
 const faName = (u) => monName(u.pid);
+// how fast it goes: a tap for twice, another for three times, a third one back to normal; the next fight goes on like that
+const FA_FF = `<svg viewBox="0 0 34 16" aria-hidden="true">${[1, 12, 23].map((x) => `<path d="M${x} 1h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-3z"/>`).join('')}</svg>`;
+const faSpeedOf = () => Math.max(1, Math.min(3, store.get('fr.speed', 1) | 0));
+// what you read stays a little longer than that
+const faBrief = (A, ms) => ms / (0.6 + 0.4 * A.speed);
+function faTempo(A, n) { const b = A.el.querySelector('.faspeed'); A.speed = n; b.className = `faspeed x${n}`; b.setAttribute('aria-label', t('faSpeed', n)); }
 // the portrait at the top of a Pokémon's sheet; who has none shows the small picture of the app
 const faPort = (u, px = 40) => { const id = u.im === null ? 0 : faSheet(u.was ? u.was.pid : u.pid); return id ? `<i class="faface" style="background-image:url(${vq(`img/walk/${id}.webp`)});--p:${px}px"></i>` : `<i class="faface no" style="--p:${px}px">${spr(u.pid, px * 1.3, u.shiny)}</i>`; };
 function faScreen(v) {
@@ -11804,16 +11824,19 @@ function faScreen(v) {
     ${A.foe.wild ? '' : `<div class="faballs" role="img" aria-label="${foes.length} Pokémon">${foes.map(() => '<i></i>').join('')}</div>`}
     <p class="fasay" aria-live="polite"></p>
     <div class="fabig" aria-hidden="true"></div>
+    <button class="faspeed" data-act="faspeed">${FA_FF}</button>
     <div class="fatray" role="group" aria-label="${esc(t('faBag'))}"><p></p><div></div></div>
     <div class="fastart">${A.foe.wild && !A.foe.meet ? '' : `${store.get('fr.drag', 0) < 3 ? `<p>${esc(t('faDrag'))}</p>` : ''}<button class="btn" data-act="fago">${esc(t('faGo'))}</button>`}</div>
     <div class="fabar"><div class="fateam n${mine.length}">${mine.map((u) => `<button class="facard" data-act="facard" data-n="${u.n}">${faPort(u)}<b><i></i></b><em></em></button>`).join('')}</div><button class="fabagb" data-act="fabag" aria-expanded="false" aria-label="${esc(t('faBag'))}">${FR_BAG}</button></div></div>`;
   A.el = v.sc.querySelector('.fa'); A.cv = A.el.querySelector('.fac'); A.g = A.cv.getContext('2d'); A.sayEl = A.el.querySelector('.fasay'); A.cards = [...A.el.querySelectorAll('.facard')]; A.bagEl = A.el.querySelector('.fabagb'); A.trEl = A.el.querySelector('.fatr'); A.state = '';
   faSize(A, A.el);
   faInput(v, A);
+  faTempo(A, faSpeedOf());
   faHud(A);
   Object.assign(v.acts, {
     fago: () => faGo2(v),
     fabag: () => faTray(A, !A.open),
+    faspeed: () => { const n = (A.speed % 3) + 1; store.set('fr.speed', n); faTempo(A, n); sfx('tap'); },
     faitem: (b) => { A.armed = A.armed === b.dataset.k ? '' : b.dataset.k; sfx('tap'); faTray(A, true); },
     facard: (b) => faCard(v, A, F.units[+b.dataset.n]),
   });
@@ -11851,20 +11874,21 @@ function faRun(v, A, now) {
   if (!shownNow(v.el)) return;
   if (A.el.clientWidth !== A.vw || A.el.clientHeight !== A.vh) { A.vh = A.el.clientHeight; faSize(A, A.el); }
   const held = !$('#sheet').hidden || A.scene, b = F.big;
-  let want = A.phase !== 'fight' ? 1 : held ? 0 : A.open ? 0.07 : A.slow > 0 ? 0.26 : b && F.t < b.hit ? 0.52 : 1;
+  // the bag gives you time at any speed, everything else runs as fast as you like
+  const want = A.phase !== 'fight' ? 1 : held ? 0 : A.open ? 0.07 : (A.slow > 0 ? 0.26 : b && F.t < b.hit ? 0.52 : 1) * A.speed;
   A.pace += (want - A.pace) * Math.min(1, real * (want < A.pace ? 14 : 8));
   if (held) A.pace = 0;
-  if (A.stop > 0) A.stop -= real;
+  if (A.stop > 0) A.stop -= real * A.speed;
   const dt = A.stop > 0 ? 0 : real * A.pace;
   A.s += Math.max(dt, held ? 0 : real * 0.25);
   if (A.phase === 'fight') {
     A.acc = (A.acc || 0) + dt;
     let n = 0;
-    while (A.acc > 1 / 120 && n++ < 5) { const q = Math.min(1 / 60, A.acc); A.acc -= q; faStep(F, q); }
+    while (A.acc > 1 / 120 && n++ < 14) { const q = Math.min(1 / 60, A.acc); A.acc -= q; faStep(F, q); }
     // yours arrive for real only when the others are there as well
     if (A.late && F.units.every((u) => !u.side || u.where !== 'ball')) { A.late = 0; for (const u of faOn(F, 0)) faHello(F, u); }
     faEvents(v, A);
-    if (A.slow > 0) { A.slow -= real; if (A.slow <= 0 && F.over && !A.ended) { A.ended = 1; faFinish(v, A); } }
+    if (A.slow > 0) { A.slow -= real * A.speed; if (A.slow <= 0 && F.over && !A.ended) { A.ended = 1; faFinish(v, A); } }
     if (F.t - (A.kept || 0) > 2.5 && !F.over) { A.kept = F.t; faSaveNow(v, A); }
   } else for (const u of F.units) u.walk += real;
   for (const u of F.units) { if (u.popT > 0) u.popT = Math.max(0, u.popT - real * 3); if (u.lit > 0) u.lit -= real * 3.4; if (A.joy && !u.side && u.hp > 0 && u.where === 'field') { u.popT = Math.abs(Math.sin(A.s * 5 + u.i)); u.dir = 0; } }
@@ -11971,8 +11995,8 @@ function faBanner(A, u, m) {
   el.innerHTML = `<span>${faPort(u, 40)}<b>${esc(moveName(m.id))}</b></span>`;
   clearTimeout(A.bigT);
   const s = el.firstElementChild, d = u.side ? 1 : -1;
-  if (!A.calm) s.animate([{ translate: `${d * 110}% 0` }, { translate: '0 0', offset: 0.18, easing: 'linear' }, { translate: `${-d * 2}% 0`, offset: 0.86, easing: 'ease-in' }, { translate: `${-d * 120}% 0` }], { duration: 1500, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  A.bigT = setTimeout(() => el.classList.remove('on'), 1500);
+  if (!A.calm) s.animate([{ translate: `${d * 110}% 0` }, { translate: '0 0', offset: 0.18, easing: 'linear' }, { translate: `${-d * 2}% 0`, offset: 0.86, easing: 'ease-in' }, { translate: `${-d * 120}% 0` }], { duration: faBrief(A, 1500), easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
+  A.bigT = setTimeout(() => el.classList.remove('on'), faBrief(A, 1500));
 }
 // a Leader sends somebody new: their name, small, at the side they come from
 function faNamed(A, u) {
@@ -11981,8 +12005,8 @@ function faNamed(A, u) {
   el.className = 'fanew'; el.innerHTML = `${faPort(u, 40)}<b>${esc(faName(u))}</b>`;
   A.el.querySelectorAll('.fanew').forEach((x) => x.remove());
   A.el.append(el);
-  if (!A.calm) el.animate([{ translate: '110% 0' }, { translate: '0 0', offset: 0.14, easing: 'linear' }, { translate: '0 0', offset: 0.84 }, { translate: '110% 0' }], { duration: 1700, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
-  setTimeout(() => el.remove(), 1700);
+  if (!A.calm) el.animate([{ translate: '110% 0' }, { translate: '0 0', offset: 0.14, easing: 'linear' }, { translate: '0 0', offset: 0.84 }, { translate: '110% 0' }], { duration: faBrief(A, 1700), easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'both' });
+  setTimeout(() => el.remove(), faBrief(A, 1700));
 }
 // only one left. Against a Leader, a rival or a villain time stands still for it
 function faLone(v, A, u) {
@@ -11990,7 +12014,7 @@ function faLone(v, A, u) {
   // whoever stands too close has to give way
   for (const w of faOn(F, 1 - u.side)) { const d = faDist(u, w) || 1, k = Math.max(0, 1 - d / 95) * 210; w.vx += ((w.x - u.x) / d) * k; w.vy += ((w.y - u.y) / d) * k; w.stun = Math.max(w.stun, 0.3); }
   if (!u.side || !A.big) { faLine(A, t('faOnly', faName(u))); faPlay(A, 'buff', 0.4, u.x); return; }
-  const el = document.createElement('div'), ty = u.t[0] || 1, say = t('faLast'), quick = A.calm ? 900 : 1900;
+  const el = document.createElement('div'), ty = u.t[0] || 1, say = t('faLast'), quick = faBrief(A, A.calm ? 900 : 1900);
   el.className = 'falone'; el.style.cssText = tvars(ty);
   el.innerHTML = `<i class="s1"></i><i class="s2"></i><i class="s3"></i><span>${art(u.pid, u.shiny)}</span><p><b>${esc(faName(u))}</b>${A.tr ? `<q>${esc(say[(u.lv + F.units.length + u.pid) % say.length])}</q>` : ''}</p>`;
   A.el.append(el);
@@ -12084,7 +12108,7 @@ function faFinish(v, A) {
   let gone = false;
   const on = () => { if (gone || st.fa !== A) return; gone = true; faLeave(v); };
   A.el.addEventListener('click', on);
-  setTimeout(on, won ? 1500 : 2200);
+  setTimeout(on, faBrief(A, won ? 1500 : 2200));
 }
 // back to the page of the run
 async function faLeave(v) {
@@ -12635,8 +12659,10 @@ function frAfterView(v, run) {
   const w = run.after, R = frRegion(run.r), c = run.catch, st = v.state;
   const fresh = st.shown !== (st.shown = `${run.floor}.${run.node}.${run.map.bi}.${run.phase}.${w ? 1 : 0}`);
   const mem = (u) => monName(frMem(run, u).pid), b = w && w.badge ? frBoss(R, w.badge.b) : null, foeB = run.node === -2 || (w && w.kind === 'boss') ? frBoss(R, run.map.boss[run.map.bi]) : null;
+  // several levels at once are what everybody hopes for: whoever it was gets the stage
+  const spurt = w ? w.lv.filter((l) => l[3] > 2 && frMem(run, l[0])).sort((x, y) => y[3] - x[3])[0] : null, star = spurt && !b && !run.cards && !c ? frMem(run, spurt[0]) : null;
   // of all that happened only what changes the team is told; the new levels count up on it
-  const news = w ? [...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
+  const news = w ? [...(spurt && !star ? [t('frGrew', mem(spurt[0]), spurt[2])] : []), ...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
   const base = { bg: foeB ? frArena(frHallOf(foeB)) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: foeB ? frHallDark(frHallOf(foeB)) : (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
   if (c && c.friend) {
     // it wants to come: one Friend Ball, as often as it takes
@@ -12650,13 +12676,13 @@ function frAfterView(v, run) {
       exit: ['frleave', t(w ? 'frLeaveIt' : 'frRun')], main: w ? null : ['frtofight', t('frBattle')] });
   } else {
     const cost = frRerollCost(run), blind = run.sign === 'blind';
-    frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
-      in: `${b ? `<span class="frmedal">${frPicI(`b${w.badge.t || 1}`, 3)}</span>` : w && frAlive(run)[0] ? `<span class="fropp cheer">${frArt(frAlive(run)[0].pid, frAlive(run)[0].shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? frCoin() : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
+    frStage(v, run, { ...base, cls: `loot${run.cards && blind ? ' blind' : ''}`, t: star ? t('frSpurt') : w ? t('frVictory') : frRoom(run).k === 'secret' ? frKindName('secret') : t('frPickReward'), sh: w ? [b ? esc(t('frBadgeGot', foeName(b))) : '', w.money ? `<b class="frcash">+${esc(frCash(w.money))}</b>` : ''].filter(Boolean).join('<br>') + told : '',
+      in: `${b ? `<span class="frmedal">${frPicI(`b${w.badge.t || 1}`, 3)}</span>` : w && frAlive(run)[0] ? `${star ? '<i class="frspurt" aria-hidden="true"></i>' : ''}<span class="fropp cheer">${frArt((star || frAlive(run)[0]).pid, (star || frAlive(run)[0]).shiny)}</span>` : ''}${w && w.drop ? `<span class="frdrop">${w.drop.k === 'money' ? frCoin() : itemIcon(FR_IT[w.drop.it], 66)}<b>${esc(w.drop.k === 'money' ? `+${frCash(w.drop.n)}` : itemName(FR_IT[w.drop.it]))}</b></span>` : ''}${!run.cards ? '' : blind ? frHand(run.cards.length) : frThings(run.cards.map((x, i) => frCardHtml(run, x, i)))}`,
       mid: run.cards ? `<button class="frexit frreroll" data-act="frreroll" aria-label="${esc(t('frReroll', frCash(cost)))}"${run.money >= cost ? '' : ' disabled'}>${FR_AGAIN}${esc(frCash(cost))}</button>` : '', main: run.cards ? null : ['frnext', t('frNext')] });
   }
   if (fresh) frDeal(v);
   // a badge is a moment of its own; else you hear who has learned something
-  if (fresh && b) sfx('badge'); else if (fresh && w && w.lv.length) sfx('level', { delay: 0.25 });
+  if (fresh && b) sfx('badge'); else if (fresh && w && w.lv.length) { sfx('level', { delay: 0.25 }); if (star) sfx('found'); }
   // nothing to choose and nothing to read: back to the map after a moment, or with a tap
   if (w && !c && !run.cards && !news.length) {
     const at = run.after, on = () => { const r = frRun(); if (!v.el.isConnected || st.phase !== 'setup' || run.after !== at || !r || r.phase !== 'after' || !v.sc.querySelector('[data-act=frnext]')) return; v.acts.frnext(); };

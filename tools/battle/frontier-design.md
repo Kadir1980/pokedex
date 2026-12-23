@@ -95,11 +95,15 @@ overpower you. Code: `src/js/features/frontier/`.
 - A new level: golden arrows keep rising past the Pokémon on the result page and on the map until the next step (`frRise`).
 - Nothing is explained. Names, a picture and at most a catchphrase; numbers only where the games show them too.
 
-## Experience
-- The level of whoever waits at the end of the floor is a soft wall. A battle closes a part of the way there (`frGrant`):
-  far below it you learn fast, near it hardly anything. A trainer counts 1.6 times a wild Pokémon, a rival 2.2 times.
-  Whoever fought every battle of a floor ends up at about that level, never far above.
-- Whoever only watched gets half of that (`FR_WATCH`); the fight remembers who was on the field (`used`).
+## Levels
+- Levels are luck, not a wage (`frGrant`). A steady climb to the Gym Leader's level by finishing the floor was tried: nobody
+  hopes for anything then. After a win everybody still standing rolls: often nothing, sometimes one level or two, seldom
+  three or four at once (`FR_JUMP`), and those get the stage on the page after the fight ("It clicked!").
+- Whoever fights all along usually stands two to four levels below the Gym Leader at the end (`FR_BEHIND`); about one time in
+  six luck brings the team there or past it. Two fights are worth about two levels. The fights are balanced for that: foes on
+  Normal hit much softer than their level says (`FR_HIT_K`, `FA_FLOOR_K`).
+- Better odds: bringing somebody down yourself (`FR_SHARE`), being far behind, a few fights without luck (`m.dry`), a rival or
+  an alpha (`FR_WORTH`). The odds never drop to nothing, also above the Gym Leader's level.
 - Rivals and villains have trained too (`frLift`): met late they are as strong as your best three, up to just below the
   Gym Leader, never weaker than in their story.
   On floor 1 they are as strong as you, even when their story says more, and send out two Pokémon at most (floor 2: three).
