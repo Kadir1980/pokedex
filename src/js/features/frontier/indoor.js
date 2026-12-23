@@ -73,15 +73,16 @@ const FR_ALIVE = (() => {
 // Paints the indoor backdrops of a page that was just drawn, and keeps what is in them moving.
 function frIndoorRun(v) {
   const start = (el) => {
-    const im = FR_INDOOR.get(el.dataset.r), g = el.getContext('2d'), live = FR_ALIVE[el.dataset.air], px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
-    const draw = (T) => { g.clearRect(0, 0, el.width, el.height); g.drawImage(im, 0, 0); if (live && motionOK()) live(px, T / 1000); };
+    const hall = el.dataset.front || frHallKind(el.dataset.r), im = FR_INDOOR.get(el.dataset.r), g = el.getContext('2d'), live = hall ? (q, s) => frHallDraw(v, hall, q, s, !!el.dataset.front) : FR_ALIVE[el.dataset.air], px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+    const draw = (T) => { g.clearRect(0, 0, el.width, el.height); if (im) g.drawImage(im, 0, 0); if (live && motionOK()) live(px, T / 1000); };
     draw(performance.now());
     if (!live || !motionOK()) return;
     let last = 0;
     const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; draw(T); };
     requestAnimationFrame(loop);
   };
-  v.sc.querySelectorAll('canvas.frbg[data-r]').forEach(start);
+  v.sc.querySelectorAll('canvas.frbg[data-r], canvas[data-front]').forEach(start);
+  if (!motionOK()) frHallStill(v);
   v.sc.querySelectorAll('svg.frbg[data-r]').forEach((el) => frIndoorPaint(el.dataset.r, () => {
     if (!el.isConnected) return;
     el.insertAdjacentHTML('afterend', frIndoorTag(el.dataset.r, el.dataset.air));

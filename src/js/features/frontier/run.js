@@ -637,7 +637,7 @@ function frMsg(st) {
   const name = kind === 'wild' ? spName(MON.get(foe.team[0].pid).sid) : st.foeB ? foeName(st.foeB) : t('frTrainers')[foe.cls];
   // only the big battles use Dynamax and Terastallization
   const calm = foe.b ? '' : R.gen === 8 ? '@@@Dynamax Clause' : R.gen === 9 ? '@@@Terastal Clause' : '';
-  return { format: battleFormat(R.g) + calm, ai: frSmart(run, kind) ? 'smart' : 'game', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
+  return { format: battleFormat(R.g) + calm, arena: kind === 'boss' ? frRuleOf(frBoss(R, foe.b)) : '', ai: frSmart(run, kind) ? 'smart' : 'game', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
 }
 // A finished battle, once: HP back into the party, then experience, money and what comes next, or the end of the run.
 function frRecord(st) {

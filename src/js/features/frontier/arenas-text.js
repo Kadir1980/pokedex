@@ -1,0 +1,46 @@
+/* ---------------- Battle Frontier: what a Gym says ----------------
+   s: the one sentence at its door, the others when something happens. Never the rule itself: players find it out. */
+Object.assign(T.en, {
+  frHall: {
+    normal: { s: 'In here everybody is the same' },
+    fighting: { s: 'The crowd wants to see somebody fall', cheer: (x) => `The crowd goes wild for ${x}!` },
+    flying: { s: 'The wind picks its favourites', p1: 'The wind is behind you!', p2: 'The wind has turned.' },
+    poison: { s: 'Watch your step', step: (x) => `${x} stepped into something.` },
+    ground: { s: 'Soft ground', sink: (x) => `${x} is sinking.` },
+    rock: { s: 'The dust never settles' },
+    bug: { s: 'Something is buzzing up there', swarm: (x) => `The swarm is all over ${x}!` },
+    ghost: { s: 'Nobody leaves alone', grudge: (x) => `${x} will not forget this.` },
+    steel: { s: 'Tin, bolts and rivets', plate: (x) => `Clang! ${x} is wearing armour.` },
+    fire: { s: 'The floor is hot', hot: (x) => `${x}’s feet are getting hot.` },
+    water: { s: 'There is a leak somewhere', n: { 0: 'Somebody pulled the plug.', 1: 'The floor is getting wet.', 2: 'The water is rising.', 3: 'It is up to the chest!', 4: 'It is getting hard to breathe!', 5: 'Everything is under water!' } },
+    grass: { s: 'Everything grows in here', wither: 'The flowers hang their heads.' },
+    electric: { s: 'One lamp after the other', n: { 2: 'The air crackles.' }, bolt: 'Lightning!' },
+    psychic: { s: 'Is up still up?' },
+    ice: { s: 'Keep moving', cold: (x) => `${x} is freezing.` },
+    dragon: { s: 'Something is waking up', n: { 2: 'The floor trembles.', 5: 'The walls are shaking!', 8: 'It is awake!' } },
+    dark: { s: 'Who turned off the lights?' },
+    fairy: { s: 'Three wishes in the air', wish: (x) => `A wish comes true for ${x}.` },
+  },
+});
+Object.assign(T.de, {
+  frHall: {
+    normal: { s: 'Hier drin sind alle gleich' },
+    fighting: { s: 'Das Publikum will jemanden fallen sehen', cheer: (x) => `Das Publikum tobt für ${x}!` },
+    flying: { s: 'Der Wind hat seine Lieblinge', p1: 'Du hast Rückenwind!', p2: 'Der Wind hat gedreht.' },
+    poison: { s: 'Pass auf, wo du hintrittst', step: (x) => `${x} ist in etwas getreten.` },
+    ground: { s: 'Weicher Boden', sink: (x) => `${x} sinkt ein.` },
+    rock: { s: 'Der Staub legt sich nie' },
+    bug: { s: 'Da oben summt etwas', swarm: (x) => `Der Schwarm fällt über ${x} her!` },
+    ghost: { s: 'Niemand geht hier allein', grudge: (x) => `${x} vergisst das nicht.` },
+    steel: { s: 'Blech, Bolzen und Nieten', plate: (x) => `Klonk! ${x} trägt eine Rüstung.` },
+    fire: { s: 'Der Boden ist heiß', hot: (x) => `${x} bekommt heiße Füße.` },
+    water: { s: 'Irgendwo ist ein Leck', n: { 0: 'Jemand hat den Stöpsel gezogen.', 1: 'Der Boden wird nass.', 2: 'Das Wasser steigt.', 3: 'Es steht bis zur Brust!', 4: 'Die Luft wird knapp!', 5: 'Alles steht unter Wasser!' } },
+    grass: { s: 'Hier wächst alles', wither: 'Die Blumen lassen die Köpfe hängen.' },
+    electric: { s: 'Eine Lampe nach der anderen', n: { 2: 'Die Luft knistert.' }, bolt: 'Blitzschlag!' },
+    psychic: { s: 'Ist oben noch oben?' },
+    ice: { s: 'Bloß nicht stehen bleiben', cold: (x) => `${x} friert.` },
+    dragon: { s: 'Etwas wacht auf', n: { 2: 'Der Boden zittert.', 5: 'Die Wände beben!', 8: 'Es ist wach!' } },
+    dark: { s: 'Wer hat das Licht ausgemacht?' },
+    fairy: { s: 'Drei Wünsche liegen in der Luft', wish: (x) => `Ein Wunsch wird wahr für ${x}.` },
+  },
+});

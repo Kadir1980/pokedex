@@ -58,6 +58,7 @@ js/features/frontier/boons-text.js
 js/features/frontier/boons.js
 js/features/frontier/run.js
 js/features/frontier/meet-text.js
+js/features/frontier/arenas-text.js
 js/features/frontier/meet.js
 js/features/frontier/map.js
 js/features/frontier/world.js
@@ -68,6 +69,7 @@ js/features/frontier/ambience.js
 js/features/frontier/scene.js
 js/features/frontier/stage.js
 js/features/frontier/indoor.js
+js/features/frontier/arenas.js
 js/features/frontier/doors.js
 js/features/frontier/page.js
 js/features/frontier/rooms.js

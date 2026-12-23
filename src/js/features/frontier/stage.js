@@ -22,18 +22,6 @@ function frField(run, o = {}) {
   const S = frScene(frMoodNow(run), frFieldO(run, o));
   return `<canvas class="frbg" width="${FR_SW}" height="${FR_SH}" data-k="${S.key}" aria-hidden="true"></canvas>`;
 }
-// a Gym: the court of the Leader's type under the lights
-function frArena(ty) {
-  const c = TCOL[ty] || TCOL[0];
-  return frBg(`<defs>${frGrad('frwall', [[0, '#0D1020'], [1, `color-mix(in srgb,${c} 58%,#10131F)`]])}${frGrad('frcourt', [[0, `color-mix(in srgb,${c} 80%,#fff)`], [1, `color-mix(in srgb,${c} 72%,#000)`]])}${frGrad('frbeam', [[0, '#fff', 0.5], [1, '#fff', 0]])}</defs>
-    <rect width="390" height="400" fill="url(#frwall)"/>
-    <g fill="#fff" opacity=".07"><rect x="22" y="60" width="10" height="330"/><rect x="94" y="60" width="10" height="330"/><rect x="166" y="60" width="10" height="330"/><rect x="238" y="60" width="10" height="330"/><rect x="310" y="60" width="10" height="330"/></g>
-    <path d="M0 330c60-14 330-14 390 0v66H0z" fill="#090B16" opacity=".55"/><g fill="#fff" opacity=".2">${Array.from({ length: 26 }, (_, i) => `<circle cx="${8 + i * 15}" cy="${341 - Math.sin((i / 25) * Math.PI) * 7 + (i % 3) * 4}" r="4.6"/>`).join('')}</g>
-    <rect y="372" width="390" height="528" fill="url(#frcourt)"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"><path d="M44 392H346L521 910M44 392L-131 910"/><path d="M-12 492H402"/><ellipse cx="195" cy="492" rx="76" ry="25"/></g><ellipse cx="195" cy="492" rx="25" ry="8.5" fill="#fff" opacity=".7"/>
-    <path d="M250 0h46l92 430H172z" fill="url(#frbeam)" opacity=".55"/><path d="M60 0h34l70 600H-46z" fill="url(#frbeam)" opacity=".3"/>
-    <ellipse cx="274" cy="424" rx="106" ry="20" fill="#fff" opacity=".26"/><ellipse cx="98" cy="574" rx="126" ry="26" fill="#fff" opacity=".2"/>`, 'gym');
-}
 // Pokémon Center: a counter with the healing machine
 const frHall = () => frBg(`<defs>${frGrad('frpink', [[0, '#FBD3DC'], [1, '#FCE9EC']])}${frGrad('frtile', [[0, '#F7EDE6'], [1, '#E7CFC6']])}</defs>
     <rect width="390" height="520" fill="url(#frpink)"/><g fill="#fff" opacity=".4"><rect x="0" y="70" width="64" height="300"/><rect x="128" y="70" width="64" height="300"/><rect x="256" y="70" width="64" height="300"/></g>
