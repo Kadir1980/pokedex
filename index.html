@@ -1471,9 +1471,9 @@ button.ckrk{min-height:30px}
 .view.frstg .scroller{padding:0;container-type:size}
 .frstage{--u:max(100cqw / 390,100cqh / 750);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100cqh;color:var(--fg);overflow:hidden;overflow:clip}
 .frbg{position:absolute;z-index:-2;left:50%;bottom:calc(-150*var(--u));width:calc(390*var(--u));height:calc(900*var(--u));margin-left:calc(-195*var(--u));image-rendering:pixelated}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .view.frstg:not(.frdk){--fg:#fff}:root:not([data-theme=light]) .view.frstg:not(.frdk) :is(.frbg:not([data-r]),.frbg[data-r^=hall]){filter:brightness(.58) saturate(.9)}}
 :root[data-theme=dark] .view.frstg:not(.frdk){--fg:#fff}
-:root[data-theme=dark] .view.frstg:not(.frdk) .frbg:not([data-r]){filter:brightness(.58) saturate(.9)}
+:root[data-theme=dark] .view.frstg:not(.frdk) :is(.frbg:not([data-r]),.frbg[data-r^=hall]){filter:brightness(.58) saturate(.9)}
 .frhud{position:absolute;z-index:4;right:calc(10px + var(--sr));top:var(--st);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:var(--fg);--cell:transparent}
 .frhud b{font:750 17px/1 var(--round)}
 .frhud svg{width:28px;height:28px}
@@ -1550,6 +1550,7 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frhp i,.frxp i{display:block;height:100%;border-radius:3px}
 .frmate .frhp{width:42px;background:rgba(0,0,0,.3)}
 .frdk .frmate .frhp{background:rgba(255,255,255,.24)}
+.frdk .frmate small:not(.up){text-shadow:0 0 2px #14182A,0 1px 3px rgba(10,14,34,.85),0 0 6px rgba(10,14,34,.55)}
 .frmate .frhp i{filter:brightness(1.35) saturate(1.15)}
 .frshy{display:inline-flex;width:17px;height:17px;margin-left:5px;color:#F0B429;vertical-align:-2px}
 .frshy svg{width:100%;height:100%}
@@ -1597,7 +1598,7 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frreg b{font:700 14.5px/1.1 var(--round)}
 .frreg.on{opacity:1}
 .frreg.on b{box-shadow:0 5px 0 -2px var(--accent)}
-.frwon{position:absolute;right:10px;top:4px;width:15px;height:15px;color:#E2A21B}
+.frreg .frwon{position:absolute;inset:auto;right:8px;top:2px;width:17px;height:17px;color:#F2B92C;filter:drop-shadow(0 1px 1px rgba(20,24,42,.6))}
 .frwon svg,.frcrown svg{display:block;width:100%;height:100%}
 .frranks{display:flex;justify-content:space-between;padding:8px var(--gy) 0 var(--gx)}
 .frranks button{display:inline-flex;align-items:center;gap:4px;min-height:40px;font:650 16.5px/1 var(--sans);color:var(--fg);opacity:.7}
@@ -1605,6 +1606,47 @@ button.frfree::after{content:'';position:absolute;inset:-44px -8px -24px}
 .frranks button svg{width:13px;height:13px}
 .frranks button:disabled{opacity:.45}
 .frrs{margin:8px 0 0;padding:0 var(--gy) 0 var(--gx);font:600 15px/1.3 var(--sans)}
+/* ---- the trophy room: boards along a dark wall ---- */
+.frtrob{color:var(--fg)}
+.frtrob .frpic{width:30px!important;height:30px!important}
+.frtrob em{position:absolute;right:2px;top:4px;width:9px;height:9px;border-radius:50%;background:#FF4B33;box-shadow:0 0 0 2px rgba(20,24,42,.55)}
+.frdots{position:absolute;left:0;right:0;bottom:calc(224*var(--u));display:flex;justify-content:center;gap:6px}
+.frdots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.32}
+.frdots i.on{opacity:1}
+.r-troph{height:100cqh}
+.r-troph .frtop{display:flex;align-items:baseline;gap:12px;padding-bottom:12px}
+.r-troph .frtop p{font:800 19px/1 var(--round);opacity:.8}
+.r-troph .frin{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 26px;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 14px calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 14px calc(100% - 26px),transparent)}
+.r-troph .frin::-webkit-scrollbar{display:none}
+.frtroh{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;margin:0 var(--gy) 14px var(--gx);padding:0 4px;border-bottom:9px solid #8A5A36;box-shadow:inset 0 -3px 0 #C98F58,0 7px 0 -2px #4A2C1C,0 14px 12px -4px rgba(0,0,0,.55)}
+.frtro,.frcup{position:relative;display:grid;place-items:end center;height:84px}
+.frtroh.cups .frcup{height:48px}
+.frtroh.cups .frpic{width:40px;height:40px}
+.frtro>span,.frcup>span{display:grid;place-items:end center;margin-bottom:2px}
+.frtro .art{width:74px;height:74px}
+.frtro img{image-rendering:pixelated}
+.frtro.shut>span,.frcup.shut>span{filter:brightness(0);opacity:.72}
+.frtro.on>span,.frcup.on>span{translate:0 -4px}
+.frtro.on::after,.frcup.on::after{content:'';position:absolute;left:50%;bottom:-8px;width:34px;height:5px;margin-left:-17px;border-radius:2px;background:#FFD873}
+.frtro.new>span{animation:frglint 1.7s ease-in-out infinite}
+@keyframes frglint{0%,100%{filter:drop-shadow(0 0 0 rgba(255,216,115,0))}50%{filter:drop-shadow(0 0 9px rgba(255,216,115,.95))}}
+.r-troph .frlow{padding-top:8px;background:linear-gradient(rgba(23,14,28,.0),rgba(23,14,28,.6) 40%)}
+.frtrot{min-height:58px;padding:0 var(--gy) 0 var(--gx);text-align:center}
+.frtrot b{display:block;font:800 20px/1.2 var(--round)}
+.frtrot span{display:block;font:600 16.5px/1.35 var(--sans);text-wrap:balance}
+.r-troph .frhofl{margin-top:26px;background:none}
+/* what a run has opened, at its end */
+.frnews2{position:relative;z-index:2;display:flex;gap:8px;margin:14px var(--gy) 0 var(--gx)}
+.r-won .frnews2{justify-content:center;margin-top:26px}
+.frnew2{display:grid;justify-items:center;gap:5px;width:86px;text-align:center}
+.frnew2>i{display:grid;place-items:end center;height:62px}
+.frnew2 .art{width:66px;height:66px}
+.frnew2 img{image-rendering:pixelated}
+.frnew2 b{font:750 14.5px/1.15 var(--round);text-wrap:balance;text-shadow:0 1px 3px rgba(10,14,34,.8)}
+@media (prefers-reduced-motion:no-preference){.frnew2>i{animation:frlit .8s calc(.5s + var(--i)*.45s) both}.frnew2 b{animation:frfadein .4s calc(.95s + var(--i)*.45s) both}}
+@keyframes frlit{0%{filter:brightness(0);scale:.86}45%{filter:brightness(2.6);scale:1.14}100%{filter:brightness(1);scale:1}}
+@keyframes frfadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.frtro.new>span{animation:none;filter:drop-shadow(0 0 7px rgba(255,216,115,.9))}}
 .frhofl{padding:22px var(--gy) 30px var(--gx);background:#17120A;color:#fff}
 .frhofl h3{margin:0 0 14px;font:850 25px/1.1 var(--round);color:#F3C64A}
 .frhofr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:0 0 16px}
@@ -1896,6 +1938,14 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .view.frwild .nav-t{visibility:hidden}
 .frfight .bt{--u:max(100cqw / 390,100cqh / 750);--ctl:300px;--pan:clamp(0px,var(--ctl) + 12px - 162*var(--u),149*var(--u));--foe:calc(326*var(--u) + var(--pan) - var(--ctl));--me:calc(176*var(--u) + var(--pan) - var(--ctl));position:relative;isolation:isolate;height:100cqh;padding:0;justify-content:flex-end;overflow:hidden;color:#fff}
 .frcam{position:absolute;z-index:-1;inset:0;translate:0 calc(-1*var(--pan))}
+/* what lies in front of both Pokémon in a Gym: water, darkness, lightning */
+.frcam.frfront{z-index:2;bottom:calc(-1*var(--ctl));pointer-events:none}
+.frfront .frbg{z-index:auto}
+.frfight .bboost span:not(.up,.down){background:#E6DEC9;color:#5A5468}
+/* where nobody can see how anybody is doing */
+.frfight .nohp .bhp i{visibility:hidden}
+.frfight .nohp .hpt{font-size:0!important}
+.frfight .nohp .hpt::after{content:'???';font-size:13px}
 .view.frfight .bt .bfield{position:absolute;inset:0 0 var(--ctl);display:block;height:auto;margin:0;padding:0;border-radius:0;background:none;overflow:visible}
 .view.frfight .bt .bfield:not([data-w]):after,.view.frfight .bt .bfield[data-w=""]::after{background:none}
 .frfight .bfield.bw::after,.frfight .bfield .bwx,.frfight .bfield.bw::before{inset:0 0 calc(-1*var(--ctl));height:auto}
@@ -1924,7 +1974,14 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frfight .bspeed,.frfight .bsnd{background:rgba(255,255,255,.17);color:#fff}
 .frfight .bspeed.on{background:#fff;color:#14182A}
 .frfight .bctl{z-index:2;box-sizing:border-box;height:calc(var(--ctl) - 76px);margin:0;padding:6px calc(var(--gy) + var(--sr,0px)) 0 var(--gx);background:linear-gradient(rgba(10,14,34,.62),rgba(10,14,34,.86))}
+/* Dynamax, Terastal and the like: one more row in the same height, so the camera never has to jump */
 .frfight .bctl:has(.bgim){--pad:0}
+.frfight .bgim{min-height:36px;margin-bottom:7px;border-radius:5px;background:rgba(255,255,255,.12);color:#fff}
+.frfight .bgim.on{background:var(--gc);color:var(--gt,#fff)}
+.frfight .bgim ~ .bmoves{gap:7px 8px}
+.frfight .bgim ~ .bmoves button{min-height:56px;padding-top:6px;padding-bottom:7px}
+.frfight .bgim ~ .brow{margin-top:7px}
+.frfight .bgim ~ .brow .btn{min-height:40px;padding-top:0;padding-bottom:0}
 .frfight .bmoves button{border-radius:5px 5px 14px 5px;box-shadow:0 0 0 2px rgba(20,18,34,.85),inset 0 -4px 0 rgba(0,0,0,.14);transition:translate .12s}
 .frfight .bmoves button:nth-child(odd){border-radius:5px 5px 5px 14px}
 .frfight .bmoves button:active{translate:0 3px;filter:none}
@@ -1935,7 +1992,7 @@ body:has(.view.frstg) #toast{top:calc(var(--st) + 10px);bottom:auto}
 .frfight .bmon{color:var(--ink)}
 .frwon{position:absolute;inset:0;width:100%;height:100%}
 .frfight .bctl{position:relative}
-@container (max-height:640px){.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}
+@container (max-height:640px){.frdots{display:none}.frfight .bt{--ctl:262px}.frfight .btext{min-height:64px;padding-top:12px}.frfight .bctl{height:calc(var(--ctl) - 64px)}.frfight .bmoves button{min-height:54px;padding:6px 10px;gap:4px}.frfight .bgim{min-height:32px;margin-bottom:5px}.frfight .bgim ~ .bmoves{gap:5px 7px}.frfight .bgim ~ .bmoves button{min-height:50px;padding:4px 10px}.frfight .bgim ~ .brow{margin-top:5px}.frfight .bgim ~ .brow .btn{min-height:36px}.frfight .bspot,.frfight .bfoe .bspot{scale:.9;transform-origin:50% 100%}}
 /* motion: depth between pages, soft press feedback, sheets, tab and content fades, loading placeholders.
    Last in the styles so it can refine the parts above; prefers-reduced-motion (base.css) turns it all off. */
 
@@ -4467,6 +4524,7 @@ const SFX = {
   setoff: () => play('setoff', { gain: 0.46, vary: 0 }),
   secret: () => play('secret', { gain: 0.44, vary: 0 }),
   curse: () => play('curse', { gain: 0.5, vary: 0 }),
+  hall: (o) => play(o.snd[0], { gain: o.snd[1], pan: o.pan }),
 };
 function sfx(name, o) {
   if (!sndOn() || !SND.ctx || SND.ctx.state !== 'running' || !SFX[name]) return;
@@ -4586,14 +4644,14 @@ function bSayNow(v, line) {
   if (el) el.textContent = line;
 }
 // one line after the other; "[X's Intimidate]" pops up next to the Pokémon, "(small print)" only goes to the log
-async function bSay(v, lines) {
+async function bSay(v, lines, own) {
   const st = v.state, id = st.id;
   for (let line of lines || []) {
     if (!line || st.id !== id) continue;
-    const de = isDE() && BTX;
+    const de = isDE() && BTX && !own; // own: written by the app, in its language
     if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
-    line = de ? battleLineDe(line) : youFix(line);
+    line = own ? line : de ? battleLineDe(line) : youFix(line);
     if (st.wild) line = wildLine(line);
     st.log.push(line);
     if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }
@@ -5192,7 +5250,7 @@ function startFight(v, replay, simMsg) {
   sndInit();
   battleStop(v);
   const id = 'b' + Date.now();
-  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, saw: null, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, dbl: /doubles/.test(msg.format), pick: null, gen: +((msg.format.match(/^gen(\d+)/) || [0, 9])[1]), fast: !!store.get('bfast', false) });
+  Object.assign(st, { phase: 'fight', id, queue: [], log: [], req: null, lastReq: null, snap: null, over: '', outro: '', playing: false, gim: '', turn: 0, ko: {}, saw: null, tw: null, mover: '', hitter: '', hit: {}, after: [], wx: '', out: {}, down: {}, hpShown: {}, field: null, names: null, lead: false, last: msg, replay: replay || null, dbl: /doubles/.test(msg.format), pick: null, gen: +((msg.format.match(/^gen(\d+)/) || [0, 9])[1]), fast: !!store.get('bfast', false) });
   st.pids = { p1: msg.p1.team.map((x) => x.pid), p2: msg.p2.team.map((x) => x.pid) };
   st.off = battleEngine().on((m) => {
     if (m.id !== st.id) return;
@@ -5313,7 +5371,8 @@ async function bStep(v, it) {
       st.hit = {};
       st.after = [];
       const from = bid(kw.from || '');
-      if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
+      if (from === 'arena') bSfx(v, 'hit', { kind: '', pan: sidePan(side) });
+      else if (!kw.from) await bHitFx(v, side, h.crit ? 'crit' : h.supereffective ? 'se' : h.resisted ? 'weak' : '');
       else if (BST[from]) await bStatusFx(v, side, from);
       else bSfx(v, 'hit', { kind: 'weak', pan: sidePan(side) });
       if (gone()) return;
@@ -5344,6 +5403,8 @@ async function bStep(v, it) {
     case 'cant':
       if (BST[a[1]]) { await Promise.all([bStatusFx(v, side, a[1]), bSay(v, lines)]); return; }
       break;
+    case 'arena':
+      return frTwist(v, a);
     case '-weather':
       bWeather(v, a[0]);
       break;
@@ -5488,7 +5549,7 @@ function bMoveBtns(st, a, foe, gimOk) {
     const hp = /^Hidden Power (\w+)/.exec(m.move);
     const ty = hp ? typeIdOf(hp[1]) : (shown && shown.type) || (base && base.type) || 1;
     const cat = base ? base.cat : 1, name = shown ? moveName(shown.id) : alt || m.move;
-    const eff = cat > 1 && foeTypes.length ? bEff(ty, foeTypes, st.gen, foe.ability) : 1;
+    const eff = cat > 1 && foeTypes.length ? bEffHere(st, ty, foeTypes, foe.ability) : 1;
     const tag = eff === 1 ? '' : eff === 0 ? ['none', '0×', t('bEff0')] : eff > 1 ? ['good', `${eff}×`, t('bEff2')] : ['low', eff === 0.25 ? '¼×' : '½×', t('bEffH')];
     const pow = !alt && base && base.power > 1 ? base.power : '';
     return `<button data-act="bmove" data-i="${i + 1}"${off ? ' disabled' : ''} style="${tvars(ty)}"><span class="bmt"><b>${esc(name)}</b>${tag ? `<em class="${tag[0]}" aria-hidden="true">${tag[1]}</em><span class="vh">${esc(tag[2])}</span>` : ''}</span><small>${ICON.cat[cat] || ''}<span>${esc(tname(ty))}${pow ? ` · ${pow}` : ''}</span><span class="pp">${m.maxpp ? `${m.pp}/${m.maxpp}` : ''}</span></small></button>`;
@@ -5598,6 +5659,8 @@ function bInfoSheet(v, side) {
   openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (st.fr && mine && frBattleTypes(pid, mon.level)) || (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
 }
+// in the hall of the Normal type everything hits the same
+const bEffHere = (st, ty, types, abil) => { const e = bEff(ty, types, st.gen, abil); return st.last && st.last.arena === 'normal' && e ? 1 : e; };
 function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');
@@ -5884,7 +5947,7 @@ Object.assign(T.en, {
   frMoveNew: 'New move', frMoveOld: 'Forget one', frMoveNo: (m) => `Don’t learn ${m}`, frLearned: (n, m, o) => `${n} forgot ${o} and learned ${m}!`, frPow: (n) => `Power ${n}`, frAcc: (n) => `Accuracy ${n}%`,
   frEvoT: (n) => `${n} is evolving!`, frEvoGo: 'Evolve', frEvoNo: 'Not now', frEvoDone: (a, b) => `${a} evolved into ${b}!`,
   frCenterT: 'Pokémon Center', frCenterQ: 'Shall we heal your Pokémon?', frUseCenter: 'Yes, please', frHealed: 'We hope to see you again!',
-  frMartT: 'Poké Mart', frMartHi: '“Take your time.”', frShelfN: ['Balls', 'Medicine', 'TMs', 'To hold'], frBuy: (n) => `Buy for ${n}`, frSold: 'Sold out',
+  frMartT: 'Poké Mart', frMartHi: '“Take your time.”', frShelfN: ['Balls', 'Medicine', 'TMs', 'To hold'], frBuy: (n) => `Buy for ${n}`, frFree: 'free', frTake: 'Take it', frSold: 'Sold out',
   frEv: {
     item: ['Something in the grass', '', 'Pick it up'], spring: ['A hot spring', '', 'Take a bath'], gamble: ['The gambler', '“Heads or tails?”', ''], tutor: ['The move tutor', '“Watch closely.”', 'Learn it'],
     trade: ['A trade', '“One of yours for this one?”', 'Choose who goes'], egg: ['The Day Care lady', '“Nobody wants it.”', 'Take the egg'], shrine: ['An old shrine', 'It is waiting for something.', 'Pray'], legend: ['The air trembles', '', 'Step closer'],
@@ -5918,7 +5981,7 @@ Object.assign(T.de, {
   frMoveNew: 'Neue Attacke', frMoveOld: 'Eine vergessen', frMoveNo: (m) => `${m} nicht lernen`, frLearned: (n, m, o) => `${n} hat ${o} vergessen und ${m} gelernt!`, frPow: (n) => `Stärke ${n}`, frAcc: (n) => `Genauigkeit ${n} %`,
   frEvoT: (n) => `${n} entwickelt sich!`, frEvoGo: 'Entwickeln', frEvoNo: 'Jetzt nicht', frEvoDone: (a, b) => `${a} hat sich zu ${b} entwickelt!`,
   frCenterT: 'Pokémon-Center', frCenterQ: 'Sollen wir deine Pokémon heilen?', frUseCenter: 'Ja, bitte', frHealed: 'Komm jederzeit wieder vorbei!',
-  frMartT: 'Pokémon-Markt', frMartHi: '„Lass dir Zeit.“', frShelfN: ['Bälle', 'Medizin', 'TMs', 'Zum Tragen'], frBuy: (n) => `Für ${n} kaufen`, frSold: 'Ausverkauft',
+  frMartT: 'Pokémon-Markt', frMartHi: '„Lass dir Zeit.“', frShelfN: ['Bälle', 'Medizin', 'TMs', 'Zum Tragen'], frBuy: (n) => `Für ${n} kaufen`, frFree: 'gratis', frTake: 'Mitnehmen', frSold: 'Ausverkauft',
   frEv: {
     item: ['Etwas im Gras', '', 'Aufheben'], spring: ['Eine heiße Quelle', '', 'Baden'], gamble: ['Der Glücksspieler', '„Kopf oder Zahl?“', ''], tutor: ['Der Attacken-Lehrer', '„Schau genau hin.“', 'Lernen'],
     trade: ['Ein Tausch', '„Eins von deinen gegen dieses?“', 'Aussuchen, wer geht'], egg: ['Die Pensionsleiterin', '„Niemand will es.“', 'Ei annehmen'], shrine: ['Ein alter Schrein', 'Er wartet auf etwas.', 'Beten'], legend: ['Die Luft bebt', '', 'Näher herangehen'],
@@ -5946,6 +6009,7 @@ Object.assign(T.en, {
     phoenix: ['Phoenix feather', 'Falls and rises'], scholar: ['Prodigy', 'Learns in its sleep'], limitless: ['Limitless', 'Never done growing'], lucky: ['Lucky star', 'There is always one more'],
     bloom: ['Sudden bloom', 'It can’t wait any longer'], morph: ['Metamorphosis', 'Becomes somebody else'], twin: ['Mirror image', 'You see double'],
     miracle: ['Miracle', 'Becomes a legend'], apex: ['Apex', 'Far beyond the others'], immortal: ['Immortal', 'Can’t stay down'],
+    avenger: ['Avenger', 'For all of them'], loner: ['Loner', 'Crowds make it nervous'], tycoon: ['Tycoon', 'Money talks'], nightowl: ['Night owl', 'Wide awake at last'], veteran: ['Veteran', 'Every scar is a lesson'], joker: ['Joker', 'It doesn’t know either'],
   },
   frCur: {
     xheart: ['Faint heart', 'Less life'], xfrail: ['Brittle bones', 'Breaks easily'], xthin: ['Thin skin', 'Feels everything'], xlead: ['Lead feet', 'Always last'], xdull: ['Blunt claws', 'Hits softly'], xdim: ['Dim mind', 'Can’t focus'], xill: ['Sickly', 'Weaker at everything'],
@@ -5959,7 +6023,7 @@ Object.assign(T.en, {
   frAbT: 'A new ability', frMvT: (ty) => `A ${ty} move`,
   // what an item says about itself
   frC: { ball: 'Go!', great: 'A little better, a little bluer', ultra: 'Now it’s serious', master: 'Make it count', potion: 'Rub it in', super: 'Stings more, helps more', hyper: 'Smells like victory', max: 'Good as new', candy: 'Don’t ask what’s in it' },
-  frCharm: { egg: 'Everybody learns', coin: 'Heads, you win', bell: 'Breathe in, breathe out', honey: 'They can smell it' },
+  frCharm: { egg: 'Everybody learns', coin: 'Heads, you win', bell: 'Breathe in, breathe out', honey: 'They can smell it', atlas: 'X marks the nurse', card: 'The usual?', ticket: 'This one is on the house', flute: 'Somebody always hears it' },
   frIt: {
     211: 'Still good', 197: 'One idea, but loud', 274: 'Tunnel vision', 264: 'No time to change', 247: 'It drinks too', 252: 'Not today', 135: 'Half-time snack', 134: 'Down in one', 245: 'Knows where it hurts', 683: 'Enough talking', 583: 'Go on, hit me', 230: 'Rings when it hurts', 209: 'There. Right there.', 194: 'Sometimes first', 244: 'Looks clever', 243: 'Flex', 682: 'Read the small print', 1178: 'Watch your step? No.', 584: 'Don’t pop it',
     180: 'Run while you can', 178: 'One last bite', 181: 'One last thought', 191: 'That never happened', 1698: 'Can’t bring me down', 1701: 'No side effects', 1702: 'Luck is a choice', 1176: 'Now louder', 190: 'Missed me',
@@ -5995,6 +6059,7 @@ Object.assign(T.de, {
     phoenix: ['Phönixfeder', 'Fällt und steht auf'], scholar: ['Wunderkind', 'Lernt im Schlaf'], limitless: ['Grenzenlos', 'Nie ausgewachsen'], lucky: ['Glücksstern', 'Eins geht immer noch'],
     bloom: ['Plötzliche Blüte', 'Kann nicht länger warten'], morph: ['Metamorphose', 'Wird jemand anderes'], twin: ['Spiegelbild', 'Du siehst doppelt'],
     miracle: ['Wunder', 'Wird zur Legende'], apex: ['Gipfel', 'Weit über den anderen'], immortal: ['Unsterblich', 'Bleibt nicht liegen'],
+    avenger: ['Rächer', 'Für sie alle'], loner: ['Einzelgänger', 'Gedränge macht es nervös'], tycoon: ['Großaktionär', 'Geld regiert'], nightowl: ['Nachteule', 'Endlich richtig wach'], veteran: ['Veteran', 'Jede Narbe eine Lektion'], joker: ['Joker', 'Es weiß es selbst nicht'],
   },
   frCur: {
     xheart: ['Schwaches Herz', 'Weniger Leben'], xfrail: ['Glasknochen', 'Zerbricht leicht'], xthin: ['Dünne Haut', 'Spürt alles'], xlead: ['Bleifüße', 'Immer zuletzt'], xdull: ['Stumpfe Krallen', 'Schlägt sanft zu'], xdim: ['Trüber Verstand', 'Kann sich nicht konzentrieren'], xill: ['Kränklich', 'In allem schwächer'],
@@ -6007,7 +6072,7 @@ Object.assign(T.de, {
   frInfT: (t) => `Ein Teil von ihm wird ${t}`,
   frAbT: 'Eine neue Fähigkeit', frMvT: (ty) => `Eine Attacke, ${ty}`,
   frC: { ball: 'Los!', great: 'Etwas besser, etwas blauer', ultra: 'Jetzt wird’s ernst', master: 'Mach was draus', potion: 'Gut einreiben', super: 'Brennt mehr, hilft mehr', hyper: 'Riecht nach Sieg', max: 'Wie neu', candy: 'Frag nicht, was drin ist' },
-  frCharm: { egg: 'Alle lernen mit', coin: 'Kopf, du gewinnst', bell: 'Einatmen, ausatmen', honey: 'Das riechen sie' },
+  frCharm: { egg: 'Alle lernen mit', coin: 'Kopf, du gewinnst', bell: 'Einatmen, ausatmen', honey: 'Das riechen sie', atlas: 'Das X ist die Schwester', card: 'Wie immer?', ticket: 'Das geht aufs Haus', flute: 'Irgendjemand hört sie immer' },
   frIt: {
     211: 'Noch gut', 197: 'Eine Idee, aber laut', 274: 'Tunnelblick', 264: 'Keine Zeit zum Umziehen', 247: 'Er trinkt mit', 252: 'Heute nicht', 135: 'Pausensnack', 134: 'In einem Zug', 245: 'Weiß, wo es wehtut', 683: 'Genug geredet', 583: 'Hau doch', 230: 'Klingelt, wenn’s kracht', 209: 'Da. Genau da.', 194: 'Manchmal Erster', 244: 'Sieht klug aus', 243: 'Zeig mal her', 682: 'Lies das Kleingedruckte', 1178: 'Wohin treten? Egal.', 584: 'Nicht pieksen',
     180: 'Lauf, solange du kannst', 178: 'Ein letzter Bissen', 181: 'Ein letzter Gedanke', 191: 'War da was?', 1698: 'Mich kriegt keiner klein', 1701: 'Ohne Nebenwirkungen', 1702: 'Glück ist Einstellungssache', 1176: 'Und jetzt lauter', 190: 'Daneben',
@@ -6030,6 +6095,66 @@ Object.assign(T.de, {
   frPaidMate: (n) => `${n} ist fort.`,
   frMorphT: (n) => `${n} verändert sich!`, frMorphGo: 'Zusehen', frMorphDone: (a, b) => `${a} wurde zu ${b}!`,
 });
+/* ---------------- Battle Frontier: what a run leaves behind ----------------
+   Most runs end early, so what happens in them opens something for the next ones: a partner to start with, an
+   encounter, a boon or a charm. Only things made for this are ever locked. What was reached is counted in `fr.meta`:
+   n the numbers, open the ids, fresh those nobody has looked at in the trophy room yet. */
+// k: p partner, m encounter (FR_MEETS), b boon (FR_POWERS), c charm (FR_CHARMS); when: reached, from the numbers
+const FR_LOCKS = [
+  { id: 'pika', k: 'p', when: (n) => n.deep >= 2 }, { id: 'karp', k: 'p', when: (n) => n.first >= 1 },
+  { id: 'eevee', k: 'p', when: (n) => n.evo >= 10 }, { id: 'togepi', k: 'p', when: (n) => n.hatch >= 1 },
+  { id: 'gastly', k: 'p', when: (n) => n.given >= 1 }, { id: 'larvi', k: 'p', when: (n) => n.deep >= 5 },
+  { id: 'ditto', k: 'p', when: (n) => n.fool >= 1 }, { id: 'shed', k: 'p', when: (n) => n.fell >= 30 },
+  { id: 'tv', k: 'm', when: (n) => n.lost >= 3 }, { id: 'train', k: 'm', when: (n) => n.deep >= 3 }, { id: 'road', k: 'm', when: (n) => n.clean >= 1 },
+  { id: 'song', k: 'm', when: (n) => n.friend >= 10 }, { id: 'mirror', k: 'm', when: (n) => n.last >= 1 }, { id: 'crater', k: 'm', when: (n) => n.deep >= 6 },
+  { id: 'avenger', k: 'b', when: (n) => n.two >= 1 }, { id: 'loner', k: 'b', when: (n) => n.solo >= 1 }, { id: 'tycoon', k: 'b', when: (n) => n.rich >= 10000 },
+  { id: 'nightowl', k: 'b', when: (n) => n.night >= 10 }, { id: 'veteran', k: 'b', when: (n) => n.ko >= 15 }, { id: 'joker', k: 'b', when: (n) => n.luck >= 1 },
+  { id: 'atlas', k: 'c', when: (n) => n.cave >= 1 }, { id: 'card', k: 'c', when: (n) => n.nurse >= 10 }, { id: 'ticket', k: 'c', when: (n) => n.buy >= 15 }, { id: 'flute', k: 'c', when: (n) => (n.halls || []).length >= 8 },
+];
+// partners: what they bring along; no: regions whose games do not know them
+const FR_PARTNERS = {
+  pika: { pid: 25, m: [84, 45], i: 213 }, karp: { pid: 129, m: [150, 33], b: ['scholar'] }, eevee: { pid: 133, m: [33, 45], b: ['whole'] }, togepi: { pid: 175, m: [118, 45], b: ['lucky'], no: ['paldea'] },
+  gastly: { pid: 92, m: [122, 123, 95], b: ['leech'] }, larvi: { pid: 246, m: [44, 43] }, ditto: { pid: 132, m: [144], b: ['giant'] }, shed: { pid: 292, m: [10, 106], no: ['paldea'] },
+};
+const frOpened = () => frMeta().open || [];
+// something made for this that nobody has opened yet
+const frLocked = (k, id) => FR_LOCKS.some((x) => x.k === k && x.id === id) && !frOpened().includes(id);
+// who can go first in a region: its three starters by their number, then the partners you know by their id
+const frFirsts = (rk) => [0, 1, 2, ...FR_LOCKS.filter((x) => x.k === 'p' && !(FR_PARTNERS[x.id].no || []).includes(rk) && !frLocked('p', x.id)).map((x) => x.id)];
+const frFirstPid = (R, s) => (FR_PARTNERS[s] ? FR_PARTNERS[s].pid : (STARTERS[R.g] || STARTERS.frlg)[s]);
+// the numbers of somebody who played before there was anything to open
+const frOldNumbers = (m) => ({ deep: Math.min(FR_FLOORS, Math.max(0, ...Object.values(m.best))), lost: Math.max(0, m.runs - m.wins - (frRun() ? 1 : 0)) });
+function frNumbers(f) { const m = frMeta(); m.n = m.n || frOldNumbers(m); f(m.n); store.set('fr.meta', m); }
+// one more of something (see FR_LOCKS)
+const frCount = (what, by = 1) => frNumbers((n) => { n[what] = (n[what] || 0) + by; });
+// opens what has been reached; returns the new ids
+function frDeeds(run) {
+  const m = frMeta(), was = JSON.stringify([m.n, m.open]), n = m.n = m.n || frOldNumbers(m);
+  m.open = m.open || [];
+  if (run) {
+    n.deep = Math.max(n.deep || 0, run.floor + 1);
+    n.rich = Math.max(n.rich || 0, run.money || 0);
+    n.ko = Math.max(n.ko || 0, ...run.party.map((x) => x.ko || 0));
+  }
+  const neu = FR_LOCKS.filter((x) => !m.open.includes(x.id) && x.when(n)).map((x) => x.id);
+  m.open.push(...neu);
+  if (neu.length) m.fresh = [...(m.fresh || []), ...neu];
+  if (JSON.stringify([n, m.open]) !== was) store.set('fr.meta', m);
+  return neu;
+}
+// what a won battle counts for
+function frDeedsWon(run, foe, kind, used, fought, fell) {
+  frNumbers((n) => {
+    const up = (k) => { n[k] = (n[k] || 0) + 1; }, b = foe.b ? frBoss(frRegion(run.r), foe.b) : null;
+    if (kind === 'elite' && run.flawless) up('clean');
+    if (kind === 'boss' && used.size === 1) up('solo');
+    if (fell >= 2) up('two');
+    if (fought.length > 1 && fought.length - fell === 1) up('last');
+    if (frLate(run)) up('night');
+    if (foe.meet && (frRoom(run).meet || {}).tw === 'fake') up('fool');
+    if (kind === 'boss' && b && frRuleOf(b)) n.halls = [...new Set([...(n.halls || []), frRuleOf(b)])];
+  });
+}
 /* ---------------- Battle Frontier: boons, curses and omens ----------------
    What makes every run its own story, after The Binding of Isaac: a boon or a curse belongs to one Pokémon and stays
    for the whole run. It is an id in the Pokémon's list `b`:
@@ -6049,6 +6174,13 @@ const FR_POWERS = {
   magnet: { t: 1 }, merchant: { t: 1 }, spurt: { t: 1, now: 1 }, star: { t: 1, now: 1 },
   phoenix: { t: 2 }, scholar: { t: 2 }, limitless: { t: 2 }, lucky: { t: 2 }, bloom: { t: 2, now: 1 }, morph: { t: 2, now: 1 }, twin: { t: 2, now: 1 },
   miracle: { t: 3, now: 1 }, apex: { t: 3, now: 1 }, immortal: { t: 3 },
+  // these have to be opened first (unlocks.js); live: factors that depend on how the run is going
+  avenger: { t: 1, live: (run) => { const k = 1 + Math.min(0.6, 0.12 * (run.lost || []).length); return { atk: k, spa: k }; } },
+  loner: { t: 2, live: (run) => { const k = 1 + 0.08 * (6 - run.party.length); return { atk: k, spa: k }; } },
+  tycoon: { t: 2, live: (run) => { const k = 1 + Math.min(0.4, run.money / 25000); return { atk: k, spa: k }; } },
+  nightowl: { t: 1, live: (run) => (frLate(run) ? { atk: 1.25, spa: 1.25, spe: 1.25 } : {}) },
+  veteran: { t: 1, live: (run, m) => { const k = 1 + Math.min(0.45, 0.02 * (m.ko || 0)); return { atk: k, spa: k, def: 1 + (k - 1) / 2, spd: 1 + (k - 1) / 2 }; } },
+  joker: { t: 1, live: (run, m) => { const rnd = frMul32(run.st.w * 131 + m.u * 7 + run.floor); return Object.fromEntries(['atk', 'def', 'spa', 'spd', 'spe'].map((s) => [s, 0.8 + rnd() * 0.75])); } },
 };
 const FR_CURSES = {
   xheart: { mul: { hp: 0.7 } }, xfrail: { mul: { def: 0.65 } }, xthin: { mul: { spd: 0.65 } }, xlead: { mul: { spe: 0.5 } },
@@ -6077,15 +6209,16 @@ const frBoonDef = (id) => FR_POWERS[id] || FR_CURSES[id] || {};
 const FR_BOON_LISTS = {};
 // every boon of a region, by tier and kind
 function frBoonLists(R) {
-  if (FR_BOON_LISTS[R.k]) return FR_BOON_LISTS[R.k];
+  const key = R.k + frOpened().length;
+  if (FR_BOON_LISTS[key]) return FR_BOON_LISTS[key];
   const out = {};
   for (const t of [1, 2, 3]) out[t] = {
-    power: Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].t === t),
+    power: Object.keys(FR_POWERS).filter((k) => FR_POWERS[k].t === t && !frLocked('b', k)),
     ab: FR_AB_T[t].split(',').map(abilIdOf).filter((id) => id && ABIL.get(id).gen <= R.gen).map((id) => 'a' + id),
     mv: FR_MV_T[t].split(',').map(moveOf).filter((o) => o && o.gen <= R.gen).map((o) => 'm' + o.id),
     type: t === 1 ? Array.from({ length: R.gen >= 6 ? 18 : 17 }, (_, i) => 't' + (i + 1)) : [],
   };
-  return (FR_BOON_LISTS[R.k] = out);
+  return (FR_BOON_LISTS[key] = out);
 }
 function frBoonTier(R, id) { for (const t of [3, 2, 1]) if (Object.values(frBoonLists(R)[t]).some((l) => l.includes(id))) return t; return 1; }
 // one boon at random; tiers: weights of common, rare and mythic; ones already met in this run come up again only late
@@ -6114,10 +6247,10 @@ const frAny = (run, id) => run.party.some((m) => !m.egg && m.hp > 0 && frB(m, id
 const frCursed = (m) => (m.b || []).filter((id) => id[0] === 'x');
 
 /* what boons change about a Pokémon; worked out from its list each time, so taking one away undoes it */
-function frMul(m) {
+function frMul(m, run) {
   const f = {};
   for (const id of m.b || []) {
-    const d = frBoonDef(id).mul || (/^t\d+$/.test(id) && m.pid && MON.get(m.pid).types.includes(+id.slice(1)) ? { atk: 1.15, spa: 1.15 } : null);
+    const q = frBoonDef(id), d = q.mul || (q.live && run ? q.live(run, m) : null) || (/^t\d+$/.test(id) && m.pid && MON.get(m.pid).types.includes(+id.slice(1)) ? { atk: 1.15, spa: 1.15 } : null);
     for (const k in d) f[k] = (f[k] || 1) * d[k];
   }
   return f;
@@ -6149,6 +6282,7 @@ function frMorphTo(run, m, miracle) {
   return l.length ? frRand(l) : 0;
 }
 function frMorph(run, m, to) {
+  frCount('fool');
   const R = frRegion(run.r), abs = frAbils(R, to);
   m.pid = to;
   m.exp = frExpAt(frGrowth(to), m.lv);
@@ -6295,6 +6429,7 @@ function frSpin(run, sp) {
   const S = ['ball', 'med', 'coin', 'candy', 'star', 'seven'], sym = { balls: 'ball', med: 'med', cash: 'coin', candy: 'candy', boon: 'star', jack: 'seven' }[k];
   sp.reels = sym ? [sym, sym, sym] : (() => { const a = frShuffle(S.slice()).slice(0, 3); if (Math.random() < 0.5) a[1] = a[0]; return a; })();
   if (k === 'balls') { const it = f >= 4 ? 'ultra' : f >= 1 ? 'great' : 'ball'; frGain(run, it, 1); sp.won = { k: 'bag', it, n: 1 }; } else if (k === 'med') { const it = f >= 4 ? 'hyper' : 'super'; frGain(run, it, 1); sp.won = { k: 'bag', it, n: 1 }; } else if (k === 'cash') { run.money += sp.price * 4; sp.won = { k: 'money', n: sp.price * 4 }; } else if (k === 'candy') { frGain(run, 'candy', 1); sp.won = { k: 'bag', it: 'candy', n: 1 }; } else if (k === 'boon' || k === 'jack') { const id = frRollBoon(run, k === 'jack' ? [0, 70, 30] : [75, 23, 2]); run.orbs.push(id); sp.won = { k: 'boon', id }; } else sp.won = null;
+  if (k === 'jack') frCount('luck');
   if (sp.n >= 3 && Math.random() < 0.22) sp.done = 1;
   return sp.won;
 }
@@ -6367,7 +6502,8 @@ const FR_STOCK = {
   tm: [1, 1, 1, 1, 1, 1, 2, 2, 2], held: [0, 0, 1, 1, 1, 1, 1, 2, 2],
 };
 // run-long charms: the relics of this roguelike, each at most once
-const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94 };
+// (the picture is an item, or painted by pics.js: 0). What the last four do: map.js, page.js (Center) and frShop.
+const FR_CHARMS = { egg: 208, coin: 200, bell: 195, honey: 94, atlas: 0, card: 0, ticket: 0, flute: 0 };
 // held items a reward can bring: [item id, first generation]
 const FR_HELD = [[211, 2], [197, 3], [274, 4], [264, 4], [247, 4], [252, 4], [135, 3], [134, 3], [245, 4], [683, 6], [583, 5], [230, 3], [209, 2], [194, 2], [244, 4], [243, 4], [682, 6], [1178, 8], [584, 5], [180, 3], [178, 3], [181, 3], [191, 3], [1698, 9], [1701, 9], [1702, 9], [1176, 8], [190, 2]];
 
@@ -6375,7 +6511,8 @@ const FR_HELD = [[211, 2], [197, 3], [274, 4], [264, 4], [247, 4], [252, 4], [13
 const FR_TYPE_IT = { 1: 228, 2: 218, 3: 221, 4: 222, 5: 214, 6: 215, 7: 199, 8: 224, 9: 210, 10: 226, 11: 220, 12: 216, 13: 219, 14: 225, 15: 223, 16: 227, 17: 217 };
 
 const frRun = () => { const r = store.get('fr.run', null); return r && r.v === 2 ? r : null; };
-const frSave = (run) => store.set('fr.run', run);
+// every step of a run is saved, and with it whatever it has opened
+const frSave = (run) => { const neu = frDeeds(run); if (neu.length) { run.opened = [...(run.opened || []), ...neu]; run.tell = [...(run.tell || []), ...neu]; } store.set('fr.run', run); };
 const frMeta = () => Object.assign({ rank: 0, best: {}, clear: {}, hof: [], runs: 0, wins: 0 }, store.get('fr.meta', {}));
 const frMem = (run, u) => run.party.find((m) => m.u === u) || frBoxed(run).find((m) => m.u === u);
 const frAlive = (run) => run.party.filter((m) => m.hp > 0 && !m.egg);
@@ -6542,6 +6679,7 @@ function frLearnMove(run, m, id) {
   else run.queue.push({ k: 'move', u: m.u, mv: id });
 }
 function frEvolve(run, m, to) {
+  frCount('evo');
   const R = frRegion(run.r), had = frAbils(R, m.pid).indexOf(m.ab), abs = frAbils(R, to);
   m.pid = to;
   m.ab = abs[had] || abs[0] || 0;
@@ -6678,7 +6816,7 @@ function frEnter(run, i) {
   // a room where nothing is left to do
   if ((n.done && !(n.k === 'center' && frBoxed(run).length)) || n.k === 'start') { n.v = 1; run.phase = 'map'; return; }
   n.v = 1;
-  if (n.k === 'secret') { n.done = 1; run.big = 2; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
+  if (n.k === 'secret') { frCount('cave'); n.done = 1; run.big = 2; run.cards = frSecretCards(run); run.after = null; run.phase = 'reward'; return; }
   run.phase = n.k === 'center' ? 'center' : n.k === 'mart' ? 'mart' : n.k === 'event' ? 'event' : n.k === 'meet' ? 'meet' : n.sp ? 'special' : 'foe';
 }
 function frEnterBoss(run) {
@@ -6746,7 +6884,8 @@ function frEventGo(run, ev, arg) {
     ev.won = Math.random() < 0.5;
     ev.sum = (ev.sum || 0) + (ev.won ? ev.bet : -ev.bet);
     run.money += ev.won ? ev.bet : -ev.bet;
-    if (!--ev.n) ev.done = 1;
+    ev.up = (ev.up || 0) + (ev.won ? 1 : 0);
+    if (!--ev.n) { ev.done = 1; if (ev.up === 3) frCount('luck'); }
   }
   if (ev.k === 'egg') { run.party.push({ u: ++run.n, egg: 3, pid: 0, hp: 0, lv: 0, m: [], i: 0, ko: 0, f: 0 }); ev.done = 1; }
   if (ev.k === 'trade') {
@@ -6821,6 +6960,7 @@ function frBury(run) {
   const gone = run.party.filter((m) => !m.egg && m.hp <= 0);
   if (!gone.length) return gone;
   gone.forEach((m) => { if (m.i) run.held.push(m.i); });
+  frCount('fell', gone.length);
   run.party = run.party.filter((m) => !gone.includes(m));
   run.queue = (run.queue || []).filter((q) => !gone.some((m) => m.u === q.u));
   run.lost = [...(run.lost || []), ...gone.map((m) => ({ pid: m.pid, lv: m.lv, shiny: m.shiny, ko: m.ko, i: m.i }))];
@@ -6835,12 +6975,17 @@ function frShop(run) {
   for (let i = 0; i < S('held'); i++) { const l = frHeldPool(run).filter((x) => !held.includes(x)); if (!l.length) break; const id = frRand(l); held.push(id); out.push({ k: 'held', i: id, n: 1, p: 2500 + 300 * f }); }
   if (Math.random() < 0.08) out.push({ k: 'candy', n: 1, p: 2500 + 800 * f }); // hardly ever
   const k = (run.sign === 'greed' ? 2 : run.sign === 'sale' ? 0.5 : 1) * (frAny(run, 'merchant') ? 0.75 : 1);
-  return out.map((x) => ({ ...x, p: Math.round(((x.p || FR_PRICE[x.k]) * k) / 10) * 10 }));
+  const l = out.map((x) => ({ ...x, p: Math.round(((x.p || FR_PRICE[x.k]) * k) / 10) * 10 }));
+  if (run.charms.includes('ticket') && l.length) frRand(l).free = 1; // one of these is on the house
+  return l;
 }
+const frCost = (x) => (x.free ? 0 : x.p);
 function frBuy(run, x) {
-  if (!x.n || run.money < x.p) return false;
-  run.money -= x.p;
+  if (!x.n || run.money < frCost(x)) return false;
+  run.money -= frCost(x);
+  x.free = 0;
   x.n--;
+  frCount('buy');
   if (x.k === 'tm') run.tms.push(x.mv); else if (x.k === 'held') run.held.push(x.i); else frGain(run, x.k);
   return true;
 }
@@ -6859,7 +7004,7 @@ function frTypeItem(run) {
 // One of three: small things after a rival or villain (1), something that lasts after a Gym Leader (2). Trainers only pay.
 function frCards(run, big) {
   const f = run.floor, hurt = frAlive(run).some((m) => m.hp < 0.7);
-  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k)), ti = frTypeItem(run), tm = frTmFor(run);
+  const charms = Object.keys(FR_CHARMS).filter((k) => !run.charms.includes(k) && !frLocked('c', k)), ti = frTypeItem(run), tm = frTmFor(run);
   const pool = big > 1 ? [
     ['held', 3], ['tm', tm ? 3 : 0], ['charm', charms.length ? 1.5 : 0], ['boon', 2], ['money', 1.5], ['potions', 1.5], ['candy', 0.12], ['master', f >= 3 ? 0.2 : 0],
   ] : [
@@ -6930,6 +7075,7 @@ function frThrow(run, c, ball) {
   const ok = shakes === 4, fled = !ok && !c.legend && !c.friend && Math.random() < FR_FLEE;
   if (ok) {
     run.st.caught++;
+    if (c.friend) frCount('friend');
     const m = frMon(run, c.pid, c.lv, 'wild', { iv: c.iv, nat: c.nat, ab: c.ab, m: c.m.slice(), shiny: c.shiny, hp: c.hp || (c.full || c.friend ? 1 : 0.5) }), join = (x) => frJoin(run, x);
     if (c.b) m.b = c.b.slice();
     if (c.i) m.i = c.i;
@@ -6943,7 +7089,7 @@ const frCatchable = (foe, full) => { const x = foe.team[0]; return { pid: x.pid,
 /* ---------------- the battle ---------------- */
 // a Pokémon as the engine wants it
 function frSetMsg(run, x, hp) {
-  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), ab = frAbOf(x), mul = frMul(x), nat = (INF.natures[x.nat] || INF.natures[8])[0];
+  const R = frRegion(run.r), gen = R.gen, m = MON.get(x.pid), ab = frAbOf(x), mul = frMul(x, x.u ? run : null), nat = (INF.natures[x.nat] || INF.natures[8])[0];
   const iv = Array.isArray(x.iv) ? x.iv : Array(6).fill(x.iv == null ? 15 : x.iv);
   const ev = x.u ? FR_EV : 0;
   const o = { species: SP[m.sid].name, form: m.pid > 10000 ? m.label : '', level: x.lv, moves: (x.m || frMovesAt(R, x.pid, x.lv)).map((id) => (MOVE.get(id) || {}).name).filter(Boolean), ability: gen >= 3 && ab ? (ABIL.get(ab) || {}).name || '' : '', item: x.i ? INF.items[x.i] || ITEM_EN(x.i) : '', nature: x.nat != null ? nat : 'Hardy', ivs: Object.fromEntries(BSTAT.map((k, i) => [k, iv[i]])), evs: six(ev), pid: x.pid };
@@ -6958,7 +7104,7 @@ function frMsg(st) {
   const R = frRegion(run.r), kind = frKindNow(run);
   const p1 = frAlive(run).map((m) => frSetMsg(run, m, m.hp));
   const p2 = foe.team.map((x) => {
-    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)]) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
+    const o = x.raw && st.foeB ? { ...bossSet([x.pid, x.lv, ...x.raw.slice(2)], st.foeB, st.foeD), pid: x.pid } : frSetMsg(run, x, x.hp), mul = { ...frMul(x) }, k = (FR_HIT_K[run.rank] - [0, 0.03, 0.08, 0.08, 0.08, 0.1, 0.12][Math.min(6, run.floor)] - (kind === 'boss' && run.floor < 8 ? 0.06 : 0)) * (foe.b && R.gen === 8 ? 0.88 : foe.b && R.gen === 9 ? 0.94 : 1); // Dynamax and Terastallizing hit hard enough
     if (k !== 1) for (const s of ['atk', 'spa']) mul[s] = (mul[s] || 1) * k;
     if (kind !== 'wild') { o.evs = six(frFoeEv(run, kind)); o.ivs = six(frFoeIv(run)); }
     if (Object.keys(mul).length) o.mul = mul;
@@ -6967,7 +7113,7 @@ function frMsg(st) {
   const name = kind === 'wild' ? spName(MON.get(foe.team[0].pid).sid) : st.foeB ? foeName(st.foeB) : t('frTrainers')[foe.cls];
   // only the big battles use Dynamax and Terastallization
   const calm = foe.b ? '' : R.gen === 8 ? '@@@Dynamax Clause' : R.gen === 9 ? '@@@Terastal Clause' : '';
-  return { format: battleFormat(R.g) + calm, ai: frSmart(run, kind) ? 'smart' : 'game', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
+  return { format: battleFormat(R.g) + calm, arena: kind === 'boss' ? frRuleOf(frBoss(R, foe.b)) : '', ai: frSmart(run, kind) ? 'smart' : 'game', p1: { name: BATTLE_ME, team: p1 }, p2: { name, team: p2 } };
 }
 // A finished battle, once: HP back into the party, then experience, money and what comes next, or the end of the run.
 function frRecord(st) {
@@ -7008,6 +7154,7 @@ function frRecord(st) {
   // both sides down at once and still a win: whoever struck last stays on their feet
   if (!frAlive(run).length) { const l = fought.filter((m) => used.has(m.u)), m = l[l.length - 1] || fought[0]; m.hp = 0.05; }
   const fell = frBury(run).map((m) => [m.pid, m.shiny, m.i]);
+  frDeedsWon(run, foe, kind, used, fought, fell.length);
   // eggs hatch after three battles
   for (const m of run.party) if (m.egg && --m.egg <= 0) frHatch(run, m);
   run.after = { kind, lv, money, fell, learned: run.learned, badge: kind === 'boss' && !frFloor(run).league ? { b: foe.b, t: b && b.t } : null, hatched: run.hatched || [] };
@@ -7042,6 +7189,7 @@ function frAfterNext(run) {
   frToMap(run);
 }
 function frHatch(run, m) {
+  frCount('hatch');
   const R = frRegion(run.r), pool = [];
   for (let sid = 1; sid <= R.max; sid++) { const p = SP[sid] && SP[sid].forms[0]; if (p && MON.has(p) && !EVO_TO.has(p) && !(SP[sid].flags & 3) && frLearn(R, p).length) pool.push(p); }
   const team = run.party.filter((x) => !x.egg), avg = team.reduce((a, x) => a + x.lv, 0) / Math.max(1, team.length);
@@ -7053,20 +7201,22 @@ function frHatch(run, m) {
   (run.hatched = run.hatched || []).push(m.u);
 }
 function frStart(rk, rank, starter) {
-  const R = frRegion(rk), pid = (STARTERS[R.g] || STARTERS.frlg)[starter];
-  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], box: [], money: 3000, bag: { ball: 1, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
+  const R = frRegion(rk), P = FR_PARTNERS[starter], pid = frFirstPid(R, starter);
+  const run = { v: 2, r: rk, rank, floor: 0, phase: 'floor', party: [], box: [], money: 3000, bag: { ball: 1, potion: 2 }, orbs: [], seen: [], held: [], tms: [], charms: [], badges: [], queue: [], starter: P ? frInt(0, 2) : starter, n: 0, st: { w: 0, ko: 0, turns: 0, caught: 0 }, t0: Date.now() };
   const first = frMon(run, pid, FR_START_LV, 'starter');
   first.iv = first.iv.map((x) => Math.max(x, 20));
+  if (P) { first.m = P.m.slice(); if (P.i) first.i = P.i; if (P.b) first.b = P.b.slice(); }
   run.party.push(first);
   frMakeMap(run);
   frSave(run);
+  frNumbers(() => {});
   const meta = frMeta();
   meta.runs++;
   store.set('fr.meta', meta);
   return run;
 }
 // records, ranks and the Hall of Fame; true when the run went further than any before in this region
-function frMetaEnd(run, won) {
+function frMetaEnd(run, won, quit) {
   const meta = frMeta(), reach = won ? FR_FLOORS + 1 : run.floor + 1, prev = meta.best[run.r] || 0, best = reach > prev;
   if (best) meta.best[run.r] = reach;
   if (won) {
@@ -7079,6 +7229,7 @@ function frMetaEnd(run, won) {
     meta.hof = meta.hof.slice(0, 30);
   }
   store.set('fr.meta', meta);
+  if (!won && !quit) frNumbers((n) => { n.lost = (n.lost || 0) + 1; if (!run.floor) n.first = (n.first || 0) + 1; n.fell = (n.fell || 0) + run.party.filter((m) => !m.egg).length; });
   return best;
 }
 const frFloorName = (run, f = run.floor) => (f >= FR_FLOORS - 1 ? t('frLeague') : t('frFloorN', f + 1));
@@ -7142,6 +7293,12 @@ T.en.frMeets = {
   nest: (n) => `A nest, much too big. The ${n} in it is much too small.`,
   scarecrow: (n) => `The scarecrow has eyes. Under the hat sits ${frAn(n)}.`,
   leaf: (n) => `It has rained for days. ${frAn(n, 1)} sits under a leaf that is far too small.`,
+  road: (n) => `The road has been closed for a week. ${frAn(n, 1)} is asleep on it. It opens one eye.`,
+  tv: (n) => `A television by the road, without a cable. It is on anyway. ${frAn(n, 1)} looks out of it.`,
+  song: (n) => `Every night somebody sings on the lake. Tonight you see who it is: ${frAn(n)}.`,
+  mirror: (n) => `A mirror stands by the road. You are not in it. ${frAn(n, 1)} is.`,
+  train: (n) => `The last train left years ago. ${frAn(n, 1)} is still waiting on the platform.`,
+  crater: (n) => `Something came down last night. The hole is still warm. ${frAn(n, 1)} climbs out of it.`,
 };
 T.de.frMeets = {
   bins: (n) => `Zwischen den Mülltonnen schläft ein ${n}. Jemand hat es hiergelassen.`,
@@ -7174,6 +7331,12 @@ T.de.frMeets = {
   nest: (n) => `Ein Nest, viel zu groß. Das ${n} darin ist viel zu klein.`,
   scarecrow: (n) => `Die Vogelscheuche hat Augen. Unter dem Hut sitzt ein ${n}.`,
   leaf: (n) => `Es regnet seit Tagen. Ein ${n} sitzt unter einem Blatt, das viel zu klein ist.`,
+  road: (n) => `Die Straße ist seit einer Woche gesperrt. Ein ${n} schläft darauf. Es macht ein Auge auf.`,
+  tv: (n) => `Ein Fernseher am Weg, ohne Kabel. Er läuft trotzdem. Ein ${n} schaut heraus.`,
+  song: (n) => `Jede Nacht singt jemand auf dem See. Heute siehst du, wer es ist: ein ${n}.`,
+  mirror: (n) => `Am Weg steht ein Spiegel. Du bist nicht darin zu sehen. Ein ${n} schon.`,
+  train: (n) => `Der letzte Zug ist vor Jahren gefahren. Ein ${n} wartet immer noch am Bahnsteig.`,
+  crater: (n) => `Letzte Nacht ist etwas heruntergekommen. Das Loch ist noch warm. Ein ${n} klettert heraus.`,
 };
 Object.assign(T.en, {
   frMeetGo: 'Go to it', frMeetApp: (n) => `${n} wants to see what you can do!`, frMeetWon: (n) => `${n} has seen enough.`, frMeetT: (n) => `${n} has made up its mind.`, frMeetMiss: 'It wriggled out. It is still there.', frMeetIn: (n) => `${n} comes along!`,
@@ -7192,6 +7355,79 @@ Object.assign(T.de, {
     thief: (n, x) => `${n} hat deinen Geldbeutel und ist weg. Es fehlen ${x}.`, fake: (n) => `Das war gar kein ${n}.`, old: (n) => `Dieses ${n} hat schon viel gesehen.`,
   },
   frMeetPar: (n) => `Hinter ${n} richtet sich etwas Großes auf.`, frMeetOwn: (n) => `„Das ${n} gehört mir!“`, frDropped: (x) => `Es hat etwas verloren: ${x}.`,
+});
+/* ---------------- Battle Frontier: what a Gym says ----------------
+   s: the one sentence at its door, the others when something happens. Never the rule itself: players find it out. */
+Object.assign(T.en, {
+  frHall: {
+    normal: { s: 'In here everybody is the same' },
+    fighting: { s: 'The crowd wants to see somebody fall', cheer: (x) => `The crowd goes wild for ${x}!` },
+    flying: { s: 'The wind picks its favourites', p1: 'The wind is behind you!', p2: 'The wind has turned.' },
+    poison: { s: 'Watch your step', step: (x) => `${x} stepped into something.` },
+    ground: { s: 'Soft ground', sink: (x) => `${x} is sinking.` },
+    rock: { s: 'The dust never settles' },
+    bug: { s: 'Something is buzzing up there', swarm: (x) => `The swarm is all over ${x}!` },
+    ghost: { s: 'Nobody leaves alone', grudge: (x) => `${x} will not forget this.` },
+    steel: { s: 'Tin, bolts and rivets', plate: (x) => `Clang! ${x} is wearing armour.` },
+    fire: { s: 'The floor is hot', hot: (x) => `${x}’s feet are getting hot.` },
+    water: { s: 'There is a leak somewhere', n: { 0: 'Somebody pulled the plug.', 1: 'The floor is getting wet.', 2: 'The water is rising.', 3: 'It is up to the chest!', 4: 'It is getting hard to breathe!', 5: 'Everything is under water!' } },
+    grass: { s: 'Everything grows in here', wither: 'The flowers hang their heads.' },
+    electric: { s: 'One lamp after the other', n: { 2: 'The air crackles.' }, bolt: 'Lightning!' },
+    psychic: { s: 'Is up still up?' },
+    ice: { s: 'Keep moving', cold: (x) => `${x} is freezing.` },
+    dragon: { s: 'Something is waking up', n: { 2: 'The floor trembles.', 5: 'The walls are shaking!', 8: 'It is awake!' } },
+    dark: { s: 'Who turned off the lights?' },
+    fairy: { s: 'Three wishes in the air', wish: (x) => `A wish comes true for ${x}.` },
+  },
+});
+Object.assign(T.de, {
+  frHall: {
+    normal: { s: 'Hier drin sind alle gleich' },
+    fighting: { s: 'Das Publikum will jemanden fallen sehen', cheer: (x) => `Das Publikum tobt für ${x}!` },
+    flying: { s: 'Der Wind hat seine Lieblinge', p1: 'Du hast Rückenwind!', p2: 'Der Wind hat gedreht.' },
+    poison: { s: 'Pass auf, wo du hintrittst', step: (x) => `${x} ist in etwas getreten.` },
+    ground: { s: 'Weicher Boden', sink: (x) => `${x} sinkt ein.` },
+    rock: { s: 'Der Staub legt sich nie' },
+    bug: { s: 'Da oben summt etwas', swarm: (x) => `Der Schwarm fällt über ${x} her!` },
+    ghost: { s: 'Niemand geht hier allein', grudge: (x) => `${x} vergisst das nicht.` },
+    steel: { s: 'Blech, Bolzen und Nieten', plate: (x) => `Klonk! ${x} trägt eine Rüstung.` },
+    fire: { s: 'Der Boden ist heiß', hot: (x) => `${x} bekommt heiße Füße.` },
+    water: { s: 'Irgendwo ist ein Leck', n: { 0: 'Jemand hat den Stöpsel gezogen.', 1: 'Der Boden wird nass.', 2: 'Das Wasser steigt.', 3: 'Es steht bis zur Brust!', 4: 'Die Luft wird knapp!', 5: 'Alles steht unter Wasser!' } },
+    grass: { s: 'Hier wächst alles', wither: 'Die Blumen lassen die Köpfe hängen.' },
+    electric: { s: 'Eine Lampe nach der anderen', n: { 2: 'Die Luft knistert.' }, bolt: 'Blitzschlag!' },
+    psychic: { s: 'Ist oben noch oben?' },
+    ice: { s: 'Bloß nicht stehen bleiben', cold: (x) => `${x} friert.` },
+    dragon: { s: 'Etwas wacht auf', n: { 2: 'Der Boden zittert.', 5: 'Die Wände beben!', 8: 'Es ist wach!' } },
+    dark: { s: 'Wer hat das Licht ausgemacht?' },
+    fairy: { s: 'Drei Wünsche liegen in der Luft', wish: (x) => `Ein Wunsch wird wahr für ${x}.` },
+  },
+});
+/* ---------------- Battle Frontier: the words of the trophy room ----------------
+   frLockN: names of the encounters, everything else has one already. frLockS: what an open one says about itself.
+   frLockH: what a locked one says: a hint, never a manual. */
+Object.assign(T.en, {
+  frTroph: 'Trophy room', frNewT: 'New in the trophy room', frLockK: { p: 'Partner', m: 'Encounter', b: 'Boon', c: 'Charm' }, frCupNo: 'Still waiting for a champion', frLockHi: 'What is that supposed to be?',
+  frLockN: { road: 'The sleeper on the road', tv: 'Nothing on tonight', song: 'The voice on the lake', mirror: 'The mirror by the road', train: 'The last train', crater: 'Out of the sky' },
+  frCharmN: { atlas: 'Old map', card: 'Regular’s card', ticket: 'Voucher', flute: 'Wooden flute' },
+  frLockS: { pika: 'Brings its own lightning', karp: 'Yes, really', eevee: 'Can still become anything', togepi: 'Nobody knows what comes next', gastly: 'Hungry since the day it died', larvi: 'Give it time', ditto: 'Whatever you can do', shed: 'One hit' },
+  frLockH: {
+    pika: 'The first badge', karp: 'Lose right where it begins', eevee: 'Ten of them grow up', togepi: 'Carry something small until it opens', gastly: 'Give too much', larvi: 'Halfway up', ditto: 'Be fooled once', shed: 'Thirty goodbyes',
+    tv: 'Lose three times', train: 'The third floor', road: 'Everybody comes back from the rival', song: 'Ten new friends', mirror: 'The last one standing wins', crater: 'The sixth floor',
+    avenger: 'A victory that costs two', loner: 'One is enough for a whole Gym', tycoon: 'Ten thousand in your purse', nightowl: 'Ten victories in the dark', veteran: 'Fifteen knock-outs, one Pokémon', joker: 'Three times lucky',
+    atlas: 'Find the door nobody sees', card: 'Ten visits to the nurse', ticket: 'Fifteen things from the Mart', flute: 'Eight different Gyms',
+  },
+});
+Object.assign(T.de, {
+  frTroph: 'Trophäenraum', frNewT: 'Neu im Trophäenraum', frLockK: { p: 'Partner', m: 'Begegnung', b: 'Segen', c: 'Glücksbringer' }, frCupNo: 'Wartet noch auf einen Champ', frLockHi: 'Was soll das sein?',
+  frLockN: { road: 'Der Schläfer auf der Straße', tv: 'Heute kein Programm', song: 'Die Stimme am See', mirror: 'Der Spiegel am Weg', train: 'Der letzte Zug', crater: 'Vom Himmel gefallen' },
+  frCharmN: { atlas: 'Alte Karte', card: 'Stammkundenkarte', ticket: 'Gutschein', flute: 'Holzflöte' },
+  frLockS: { pika: 'Bringt den Blitz selbst mit', karp: 'Ja, wirklich', eevee: 'Kann noch alles werden', togepi: 'Niemand weiß, was gleich kommt', gastly: 'Hungrig seit seinem Todestag', larvi: 'Gib ihm Zeit', ditto: 'Was du kannst, kann es auch', shed: 'Ein Treffer' },
+  frLockH: {
+    pika: 'Der erste Orden', karp: 'Gleich am Anfang verlieren', eevee: 'Zehn von ihnen werden groß', togepi: 'Etwas Kleines tragen, bis es aufgeht', gastly: 'Zu viel geben', larvi: 'Auf halber Höhe', ditto: 'Einmal darauf hereinfallen', shed: 'Dreißig Abschiede',
+    tv: 'Dreimal verlieren', train: 'Die dritte Etage', road: 'Alle kommen vom Rivalen zurück', song: 'Zehn neue Freunde', mirror: 'Das Letzte, das noch steht, gewinnt', crater: 'Die sechste Etage',
+    avenger: 'Ein Sieg, der zwei kostet', loner: 'Eins reicht für eine ganze Arena', tycoon: 'Zehntausend im Geldbeutel', nightowl: 'Zehn Siege im Dunkeln', veteran: 'Fünfzehn K.\u00A0o., ein Pokémon', joker: 'Dreimal Glück hintereinander',
+    atlas: 'Die Tür finden, die niemand sieht', card: 'Zehnmal zur Schwester', ticket: 'Fünfzehn Dinge aus dem Markt', flute: 'Acht verschiedene Arenen',
+  },
 });
 /* ---------------- Battle Frontier: encounters ----------------
    One room on every floor where a Pokémon can join. A scene is a place with one thing in it (props.js), a sentence
@@ -7229,6 +7465,13 @@ const FR_MEETS = {
   nest: [[], [147, 371, 610, 704, 714, 782, 633, 443, 885, 996, 566, 142], 2],
   scarecrow: [['autumn', 'meadow'], [198, 331, 353, 710, 708, 946, 163, 273]],
   leaf: [['meadow', 'murk', 'blossom'], [704, 270, 540, 194, 580, 753, 672, 357, 588, 616]],
+  // these have to be opened first (unlocks.js)
+  road: [[], [143, 289, 446, 626, 760, 128, 713, 901, 115], 2],
+  tv: [[], [479, 137, 81, 702, 877, 309, 877, 587, 462, 940]],
+  song: [[], [131, 39, 728, 333, 441, 79, 60, 349, 592, 751, 938]],
+  mirror: [[], [570, 132, 778, 202, 122, 302, 436, 280, 859, 439]],
+  train: [[], [58, 506, 744, 835, 926, 676, 309, 228, 209, 133]],
+  crater: [[], [374, 35, 774, 173, 337, 338, 120, 605, 137, 299], 1],
 };
 // what can be behind it: how often, compared with the others. FR_TWIST: how often there is anything at all.
 const FR_TWISTS = { hurt: 3, gift: 3, parent: 2.5, owner: 2.5, gifted: 2, hungry: 2, old: 2, fake: 1.2, cursed: 1.2, thief: 1.2, twins: 0.8 }, FR_TWIST = 0.42, FR_FRIEND = 454, FR_FRIEND_P = 0.92;
@@ -7242,7 +7485,7 @@ function frMeetRoll(run, land, not = []) {
   // a lone starter is tested by somebody its size, whom it can touch
   const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
   const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
-  const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
+  const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0) && !frLocked('m', id), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
   if (!list.length) return null;
   const s = frWeighted(list.map((x) => [x, (x.own ? 2.2 : 1) / (1 + (ever[x.id] || 0))]));
   let tw = Math.random() < FR_TWIST ? frWeighted(Object.entries(FR_TWISTS).filter(([k]) => !(first && ['thief', 'parent', 'owner', 'old'].includes(k)))) : '';
@@ -7400,7 +7643,7 @@ function frMakeMap(run) {
   const fights = frFights(run) + (f > 4 && !F.league ? 2 : 1) - foes.length, kinds = Array.from({ length: fights }, (_, i) => (i % 2 ? 'trainer' : 'wild'));
   const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land), meets = [];
   // somebody who could come along waits on every floor, from the fifth on two of them
-  for (let k = 0; k < (f > 3 ? 2 : 1); k++) { const q = frMeetRoll(run, mood.land, meets.map((x) => x.pid)); if (!q) break; meets.push(q); inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); if (kinds.length > 2) kinds.splice(j >= 0 ? j : 0, 1); }
+  for (let k = 0; k < (f > 3 ? 2 : 1) + (run.charms.includes('flute') ? 1 : 0); k++) { const q = frMeetRoll(run, mood.land, meets.map((x) => x.pid)); if (!q) break; meets.push(q); inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); if (kinds.length > 2) kinds.splice(j >= 0 ? j : 0, 1); }
   const n = 2 + ends.length + inner.length + foes.length + kinds.length, G2 = frDig(n);
   const nodes = G2.cells.map(([x, y], i) => ({ x, y, to: G2.to[i], k: '', d: G2.dist[i] }));
   Object.assign(nodes[0], { k: 'start', v: 1, done: 1 });
@@ -7422,7 +7665,7 @@ function frMakeMap(run) {
 }
 const frBossNode = (run) => run.map.nodes.findIndex((n) => n.k === 'boss');
 // the rooms you know: those you have been in and those behind their doors (all of them under clear skies)
-const frKnown = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => N[i].v || (run.sign === 'sight' && N[i].k !== 'secret') || N[i].to.some((j) => N[j].v)); };
+const frKnown = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => N[i].v || (run.sign === 'sight' && N[i].k !== 'secret') || (run.charms.includes('atlas') && ['center', 'mart', 'boss'].includes(N[i].k)) || N[i].to.some((j) => N[j].v)); };
 // the Gym Leader's door stays shut until every rival and villain of the floor is beaten
 const frShut = (run) => run.map.nodes.some((n) => n.k === 'elite' && !n.done);
 // the rooms you can walk to: known ones that are next to a room you have been in
@@ -8234,6 +8477,18 @@ function frProp(kind, L, seed, f = 0) {
     boat: () => { const c = '#B5583A', t = T(c); for (let y = 0; y < 34; y++) { const a = 42 * Math.sqrt(1 - ((34 - y) / 35) ** 2.2); px(50 - a, b - 34 + y, a * 2, 1, y % 8 === 7 ? t[1] : y < 6 ? t[3] : t[2]); } line(50 - 4, b - 37, 54, b - 37, t[1], 4); poly([[10, b], [18, b - 12], [40, b - 14], [50, b]], '#140D18'); px(24, b - 8, 3, 3, '#FFE680'); px(34, b - 8, 3, 3, '#FFE680'); px(70, b - 20, 14, 8, '#8F3F28'); px(72, b - 18, 10, 1, t[3]); ball(92, b - 2, 6, 4, L.ground[2]); },
     nest: () => { for (let k = 0; k < 90; k++) { const a = rnd() * 3.14, r = 26 + rnd() * 14, x = 50 + Math.cos(a) * r, y = b - 6 - Math.sin(a * 1) * (6 + rnd() * 8); line(x - 8, y + rnd() * 6, x + 8, y - rnd() * 5, ['#6B4326', '#8F5E36', '#B98A52', '#5A3820'][k % 4], 2); } for (let j = -4; j <= 4; j++) { const s = Math.round(26 * Math.sqrt(1 - (j / 4.5) ** 2)); px(50 - s, b - 17 + j, s * 2, 1, '#2E1D14'); } ball(36, b - 19, 6, 7, '#F4EBD3'); px(34, b - 22, 3, 3, '#7FA65A'); ball(48, b - 20, 6, 7, '#EFE0C8'); px(49, b - 23, 3, 3, '#7FA65A'); poly([[64, b - 14], [70, b - 26], [74, b - 24], [72, b - 14]], '#E4D6BA'); },
     scarecrow: () => { post(46, b - 60, 5, 60, wood); line(18, b - 40, 80, b - 40, T(wood)[2], 4); poly([[30, b - 42], [68, b - 42], [64, b - 16], [34, b - 16]], '#A8552E'); for (let k = 0; k < 4; k++) px(34 + k * 8, b - 42, 2, 26, '#C97A45'); px(44, b - 32, 9, 8, '#4F7A5A'); for (const [x, y] of [[16, -42], [80, -42], [36, -16], [46, -15], [58, -16]]) for (let k = 0; k < 4; k++) line(x + k * 2, b + y, x + k * 2 + (rnd() - 0.5) * 6, b + y + 8, '#F0CB72'); ball(48, b - 54, 10, 10, '#E8CF96'); px(43, b - 57, 3, 3, '#1B1626'); px(51, b - 57, 3, 3, '#1B1626'); line(43, b - 49, 54, b - 49, '#8A5A30'); poly([[30, b - 60], [66, b - 60], [60, b - 65], [36, b - 65]], '#7A5230'); poly([[38, b - 65], [58, b - 65], [54, b - 77], [44, b - 75]], '#8F6A3E'); px(38, b - 67, 20, 3, '#E5484D'); },
+    // the road, a barrier and a sign that has given up
+    road: () => { poly([[0, b], [30, b - 26], [72, b - 26], [100, b]], '#5A5866'); poly([[0, b], [30, b - 26], [34, b - 26], [6, b]], '#7A7888'); for (const [x, y, a] of [[50, -24, 3], [50, -18, 4], [49, -11, 6], [48, -3, 8]]) px(x - a / 2, b + y, a, 3, '#E8E2C8'); for (const x of [14, 78]) { post(x, b - 34, 4, 34, '#B9BFCC'); px(x - 4, b - 2, 12, 3, '#4A5062'); } px(8, b - 32, 82, 9, '#F4F1E6'); for (let k = 0; k < 7; k++) poly([[10 + k * 12, b - 32], [17 + k * 12, b - 32], [13 + k * 12, b - 23], [6 + k * 12, b - 23]], '#D8352B'); for (const x of [15, 79]) { ball(x + 1, b - 38, 4, 4, '#FF9A2B'); px(x, b - 40, 2, 2, '#FFE680'); } post(88, b - 62, 3, 60, '#8E95A6'); poly([[80, b - 66], [98, b - 66], [98, b - 52], [80, b - 52]], '#F2C14A'); px(84, b - 63, 2, 8, '#1B1626'); px(88, b - 63, 2, 8, '#1B1626'); px(92, b - 63, 2, 8, '#1B1626'); },
+    // it runs without a cable
+    tv: () => { const c = '#8A5A3A', t = T(c); line(36, b - 50, 24, b - 74, '#9AA3B8', 2); line(48, b - 50, 64, b - 72, '#9AA3B8', 2); ball(24, b - 75, 2, 2, '#D6DEEA'); ball(64, b - 73, 2, 2, '#D6DEEA'); post(14, b - 50, 66, 44, c); px(14, b - 50, 66, 2, t[3]); px(19, b - 45, 44, 34, '#1B1626'); for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) px(21 + x, b - 43 + y, 1, 1, y === 12 || y === 13 ? '#FFFFFF' : rnd() > 0.55 ? '#D7E9F4' : rnd() > 0.5 ? '#7FA6C2' : '#4A6C8A'); px(66, b - 44, 10, 10, '#D9A441'); ball(71, b - 39, 3, 3, '#5A3820'); ball(71, b - 26, 3, 3, '#D9A441'); for (let y = 0; y < 4; y++) px(67, b - 19 + y * 3, 9, 1, t[0]); post(20, b - 6, 5, 6, '#5A3820'); post(69, b - 6, 5, 6, '#5A3820'); for (let k = 0; k < 9; k++) { const x = 6 + k * 11; line(x, b, x + (k % 3) - 1, b - 6 - (k % 4) * 2, L.tree[2], 1); } },
+    // a pond with the moon in it
+    song: () => { for (let j = -13; j <= 13; j++) { const s = Math.round(46 * Math.sqrt(1 - (j / 13.5) ** 2) + Math.sin(j * 1.7)); px(50 - s, b - 13 + j, s * 2, 1, j < -10 ? '#2A3A5E' : j < -3 ? '#2F5C94' : '#24477A'); } for (let j = -4; j <= 4; j++) { const s = Math.round(10 * Math.sqrt(1 - (j / 4.5) ** 2)); px(42 - s + (j % 2), b - 15 + j, s * 2, 1, '#FFF1B0'); } for (const [x, y, l] of [[30, -9, 24], [36, -6, 14], [58, -17, 20], [20, -14, 10], [64, -9, 18]]) px(x, b + y, l, 1, '#9CC8F0'); for (const [x, s] of [[86, 1], [91, 0.8], [81, 0.7], [10, 0.8], [14, 0.6]]) { line(x, b - 2, x + 1, b - 2 - 34 * s, L.tree[2], 1); post(x, b - 4 - 40 * s, 3, Math.round(12 * s), '#7A4A28'); } for (const [x, y, k] of [[34, -46, 0], [52, -60, 1], [70, -44, 0]]) { ball(x, b + y, 3, 3, '#BFE0FF'); px(x + 3, b + y - 13, 2, 13, '#BFE0FF'); if (k) { px(x + 3, b + y - 13, 11, 3, '#BFE0FF'); px(x + 12, b + y - 13, 2, 12, '#BFE0FF'); ball(x + 10, b + y - 1, 3, 3, '#BFE0FF'); } else poly([[x + 4, b + y - 13], [x + 10, b + y - 8], [x + 9, b + y - 5], [x + 4, b + y - 9]], '#BFE0FF'); } },
+    // somebody else is in it
+    mirror: () => { const c = '#C99A3E', t = T(c); for (let y = 0; y < 62; y++) { const j = (y - 31) / 31.5, a = Math.sqrt(1 - j * j) * 23; px(48 - a, b - 70 + y, a * 2, 1, t[2]); px(48 - a, b - 70 + y, 2, 1, t[3]); px(46 + a, b - 70 + y, 2, 1, t[1]); } for (let y = 0; y < 52; y++) { const j = (y - 26) / 26.5, a = Math.sqrt(1 - j * j) * 18; px(48 - a, b - 65 + y, a * 2, 1, y < 16 ? '#A9C6E8' : y < 34 ? '#7E9CCB' : '#5A74A8'); } line(38, b - 32, 56, b - 58, '#E6F2FF', 3); line(46, b - 26, 62, b - 48, '#C6DCF4', 1); ball(43, b - 34, 3, 2, '#FFE680'); ball(54, b - 34, 3, 2, '#FFE680'); px(43, b - 35, 1, 3, '#1B1626'); px(54, b - 35, 1, 3, '#1B1626'); ball(48, b - 71, 5, 4, c); post(34, b - 12, 4, 12, '#8A6420'); post(58, b - 12, 4, 12, '#8A6420'); px(30, b - 2, 36, 3, '#8A6420'); ball(20, b - 4, 11, 7, leaf); ball(80, b - 4, 12, 8, leaf); },
+    // a bench, a clock that stopped, a sign
+    train: () => { const c = '#8D8798', t = T(c); px(0, b - 12, 100, 13, t[2]); px(0, b - 12, 100, 2, t[3]); px(0, b - 9, 100, 2, '#F2C14A'); for (let x = 9; x < 100; x += 18) px(x, b - 6, 1, 7, t[1]); post(12, b - 66, 4, 54, '#3E5A50'); ball(14, b - 66, 12, 12, '#2C3E38'); ball(14, b - 66, 10, 10, '#F7F3E6'); line(14, b - 66, 14, b - 73, '#1B1626', 1); line(14, b - 66, 19, b - 63, '#1B1626', 1); post(82, b - 58, 4, 46, '#3E5A50'); px(66, b - 60, 34, 15, '#2F5D8C'); px(66, b - 60, 34, 1, '#7FB0DC'); px(70, b - 56, 26, 2, '#FFFFFF'); px(74, b - 51, 18, 2, '#BFD8EE'); px(32, b - 24, 32, 4, '#A9743F'); px(32, b - 24, 32, 1, '#D9A36A'); px(32, b - 38, 32, 4, '#A9743F'); px(32, b - 32, 32, 3, '#8F5E36'); for (const x of [34, 59]) { post(x, b - 38, 3, 26, '#4A5062'); } },
+    // still glowing at the rim
+    crater: () => { for (let j = -16; j <= 16; j++) { const s = Math.round(47 * Math.sqrt(1 - (j / 16.5) ** 2) + Math.sin(j * 2.1) * 2); px(50 - s, b - 15 + j, s * 2, 1, j < -6 ? '#8A6A4A' : j < 6 ? '#6B5038' : '#54402E'); } for (let j = -10; j <= 10; j++) { const s = Math.round(37 * Math.sqrt(1 - (j / 10.5) ** 2)); px(50 - s, b - 16 + j, s * 2, 1, j < -6 ? '#FF9A2B' : j < -3 ? '#B8431C' : '#2A1A22'); } for (let k = 0; k < 9; k++) { const x = 22 + k * 7; px(x, b - 25 + (k % 3), 4, 1, '#FFE680'); } ball(50, b - 14, 9, 7, '#6E6A86'); ball(47, b - 17, 3, 2, '#B9B4D6'); px(55, b - 12, 3, 2, '#FF9A2B'); for (const [x, y, r2] of [[8, -4, 5], [92, -5, 6], [84, 0, 3], [18, 0, 3]]) ball(x, b + y, r2, r2 - 1, '#54424A'); for (const [x, y] of [[36, -34], [52, -42], [64, -32], [44, -52]]) px(x, b + y, 2, 2, '#FF9A2B'); },
     leaf: () => { line(40, b, 46, b - 40, L.tree[1], 3); const c = L.tree[2] === '#EB86AF' ? '#4FAE66' : leaf; ball(56, b - 44, 38, 11, c); line(20, b - 42, 92, b - 46, T(c)[1], 2); for (let k = 0; k < 6; k++) { line(30 + k * 10, b - 44, 24 + k * 11, b - 52, T(c)[1]); line(30 + k * 10, b - 43, 26 + k * 10, b - 36, T(c)[1]); } for (let k = 0; k < 7; k++) px(20 + k * 12, b - 34 + ((k + f * 2) % 3) * 6, 1, 4, '#CFE4FF'); },
   };
   (P[kind.split(':')[0]] || P.box)();
@@ -8243,7 +8498,7 @@ function frProp(kind, L, seed, f = 0) {
   return cv;
 }
 // only the parts of such a picture that shine by themselves: windows, lamps, embers, eyes in the dark
-const FR_LIT = ['#F2C96B', '#FFF1B0', '#FFE680', '#FF9A2B', '#E4491A', '#FF8226', '#FFD27A', '#DB3F15'];
+const FR_LIT = ['#F2C96B', '#FFF1B0', '#FFE680', '#FF9A2B', '#E4491A', '#FF8226', '#FFD27A', '#DB3F15', '#D7E9F4', '#7FA6C2', '#4A6C8A'];
 function frPropLit(cv) {
   const g = cv.getContext('2d'), im = g.getImageData(0, 0, cv.width, cv.height), d = im.data, on = new Set(FR_LIT.map((c) => frRgb(c).join()));
   let any = false;
@@ -8327,6 +8582,25 @@ function frPicDraw(id) {
     miracle: () => { for (let k = 0; k < 8; k++) { const q = k * 0.785 + 0.39; line(20 + Math.cos(q) * 13, 20 + Math.sin(q) * 13, 20 + Math.cos(q) * 18, 20 + Math.sin(q) * 18, '#FFE680', 2); } blob(20, 21, 11, 14, '#F2B92C', (i, j) => { const w = j < 0 ? 0.92 : 1; return (i / w) ** 2 + j * j <= 1; }); poly([[9, 19], [13, 22], [17, 18], [21, 23], [25, 18], [29, 22], [31, 19], [31, 21], [29, 25], [25, 21], [21, 26], [17, 21], [13, 25], [9, 22]], '#FFFFFF'); px(14, 11, 4, 3, '#FFF6D0'); px(13, 14, 2, 3, '#FFF6D0'); star(20, 30, 3, '#FFF6D0', 4, 0.3); },
     apex: () => { poly([[1, 37], [14, 14], [19, 20], [26, 7], [39, 37]], '#6E7894'); poly([[26, 7], [39, 37], [27, 37], [24, 20]], '#4C5672'); poly([[26, 7], [31, 18], [27, 16], [24, 20], [21, 17]], '#FFFFFF'); poly([[14, 14], [18, 20], [14, 22], [10, 21]], '#FFFFFF'); line(26, 7, 26, 0, '#5A3820', 1); poly([[27, 0], [36, 2], [27, 5]], '#E5383B'); star(8, 7, 5, '#FFD24A', 5, 0.45); },
     immortal: () => { const c = '#F2B92C', t = T(c); arc(20, 11, 7, 8, 0, 360, t[2], 4); arc(20, 11, 8, 9, 180, 290, t[3], 1); px(18, 18, 6, 20, t[2]); px(18, 18, 2, 20, t[3]); px(6, 20, 29, 6, t[2]); px(6, 20, 29, 2, t[3]); px(4, 19, 3, 8, t[2]); px(34, 19, 3, 8, t[2]); px(16, 35, 10, 3, t[2]); ball(21, 23, 2, 2, '#E5383B'); shine(34, 7, 2); shine(6, 33, 1); },
+    // a sword that carries the ribbons of the others
+    avenger: () => { for (const [x, y, c] of [[6, 9, '#8FB7FF'], [34, 8, '#C9A6FF'], [33, 27, '#8FB7FF'], [6, 28, '#C9A6FF']]) { poly([[x - 3, y + 4], [x - 4, y], [x - 1, y - 3], [x, y - 7], [x + 2, y - 3], [x + 4, y + 1], [x + 2, y + 4]], c); px(x - 1, y - 1, 2, 4, '#FFFFFF'); } poly([[17, 6], [20, 1], [23, 6], [23, 26], [17, 26]], '#C7D0DE'); poly([[17, 6], [20, 1], [20, 26], [17, 26]], '#F2F6FC'); px(11, 26, 18, 3, '#D9A441'); px(11, 26, 18, 1, '#FFE08A'); post(18, 29, 5, 7, '#6B3A2A'); ball(20, 37, 2, 2, '#D9A441'); poly([[14, 13], [26, 10], [26, 14], [14, 17]], '#C2243A'); poly([[25, 11], [36, 15], [31, 18], [35, 23], [24, 15]], '#E5383B'); poly([[15, 16], [5, 20], [9, 22], [6, 26], [16, 18]], '#9E1B2E'); },
+    // a wolf, a hill, the moon
+    loner: () => { ball(23, 15, 14, 14, '#F4E3A1'); ball(28, 11, 3, 2, '#DCC57E'); ball(19, 20, 2, 2, '#DCC57E'); poly([[0, 39], [2, 33], [13, 29], [28, 28], [39, 34], [39, 39]], '#2B2A4C'); px(6, 33, 14, 1, '#4B4A78'); const c = '#14132B'; poly([[11, 30], [9, 25], [12, 19], [17, 15], [18, 10], [15, 7], [20, 7], [27, 1], [28, 4], [24, 9], [24, 15], [26, 22], [26, 30], [23, 30], [21, 23], [18, 26], [18, 30]], c); poly([[11, 29], [6, 29], [2, 25], [5, 25], [9, 26]], c);  },
+    // a coin with a top hat and a monocle
+    tycoon: () => { ball(20, 26, 13, 13, '#D9A32C'); ball(20, 26, 11, 11, '#F2C543'); px(4, 14, 32, 4, '#1B1A2C'); px(4, 14, 32, 1, '#4B4A68'); post(11, 1, 18, 14, '#23223A'); px(11, 10, 18, 3, '#C2243A'); ball(26, 25, 5, 5, '#FFF3C0'); ball(26, 25, 4, 4, '#D7ECF7'); px(25, 24, 3, 3, '#1B1626'); px(24, 22, 2, 1, '#FFFFFF'); line(30, 28, 32, 36, '#8A6420', 1); px(13, 24, 3, 3, '#1B1626'); poly([[12, 32], [19, 30], [20, 31], [21, 30], [28, 32], [24, 34], [20, 33], [16, 34]], '#5A3820'); },
+    // it is the only one still awake
+    nightowl: () => { poly([[7, 15], [5, 4], [14, 9], [22, 9], [31, 4], [29, 15]], '#6B4A3A'); ball(18, 23, 14, 14, '#7E5A46'); ball(18, 30, 8, 7, '#D9B892'); for (let y = 26; y < 36; y += 4) for (let x = 13; x < 25; x += 4) px(x + (y % 8 ? 0 : 2), y, 2, 1, '#8A6248'); for (const x of [11, 25]) { ball(x, 18, 7, 7, '#EBD3B2'); ball(x, 18, 5, 5, '#FFC72E'); ball(x, 18, 3, 3, '#1B1626'); px(x - 2, 15, 2, 2, '#FFFFFF'); } poly([[16, 20], [20, 20], [18, 25]], '#E8862E'); poly([[4, 19], [9, 25], [8, 35], [4, 30]], '#5A3D30'); poly([[32, 19], [27, 25], [28, 35], [32, 30]], '#5A3D30'); px(3, 37, 32, 2, '#8F6A3E'); },
+    // an old medal with a scratch
+    veteran: () => { poly([[9, 1], [18, 1], [23, 18], [16, 20]], '#B3263A'); poly([[12, 1], [15, 1], [20, 19], [18, 20]], '#F2F0E6'); poly([[31, 1], [22, 1], [17, 18], [24, 20]], '#8E1B2C'); poly([[28, 1], [25, 1], [20, 19], [22, 20]], '#D8D4C6'); ball(20, 27, 11, 11, '#C98A2C'); ball(20, 27, 9, 9, '#F2C14A'); star(20, 27, 7, '#FFF0B0', 5, 0.45); line(13, 32, 27, 21, '#6B3F16', 2); line(14, 32, 27, 22, '#FFF8DC', 1); px(12, 21, 3, 2, '#FFF8DC'); },
+    // the card nobody knows the value of
+    joker: () => { g.save(); g.translate(20, 21); g.rotate(0.12); g.translate(-20, -21); px(6, 2, 28, 36, '#F7F3E6'); px(6, 2, 28, 1, '#FFFFFF'); px(8, 4, 4, 5, '#C2243A'); px(28, 31, 4, 5, '#3A62B8'); poly([[12, 21], [7, 13], [13, 15], [16, 7], [20, 14], [25, 7], [27, 15], [33, 12], [28, 21]], '#C2243A'); poly([[20, 21], [20, 14], [25, 7], [27, 15], [33, 12], [28, 21]], '#3A62B8'); for (const [x, y] of [[8, 13], [16, 7], [25, 7], [32, 12]]) ball(x, y, 2, 2, '#F2C14A'); px(12, 20, 17, 3, '#F2C14A'); ball(20, 28, 7, 6, '#FBE3C6'); px(16, 26, 2, 3, '#1B1626'); px(22, 26, 2, 3, '#1B1626'); arc(20, 28, 4, 4, 20, 160, '#C2243A', 1); ball(20, 29, 1, 1, '#E5383B'); g.restore(); },
+    /* charms of our own */
+    'c-atlas': () => { poly([[2, 8], [13, 4], [26, 9], [38, 5], [38, 32], [26, 36], [13, 31], [2, 35]], '#E9D3A0'); poly([[13, 4], [26, 9], [26, 36], [13, 31]], '#D6BA80'); line(6, 28, 12, 22, '#8A6A3A', 1); for (const [x, y] of [[12, 21], [15, 19], [18, 19], [21, 17], [23, 14]]) px(x, y, 2, 1, '#8A6A3A'); poly([[4, 14], [8, 9], [11, 14]], '#7FA65A'); poly([[7, 16], [10, 12], [13, 17]], '#5F8A48'); arc(31, 27, 4, 3, 0, 360, '#5F9AC2', 1); line(27, 10, 33, 17, '#C2243A', 2); line(33, 10, 27, 17, '#C2243A', 2); px(5, 30, 5, 2, '#C9A868'); },
+    'c-card': () => { g.save(); g.translate(20, 20); g.rotate(-0.14); g.translate(-20, -20); px(2, 8, 36, 25, '#F29AB0'); px(2, 8, 36, 2, '#FFD0DB'); px(2, 31, 36, 2, '#C96A84'); px(5, 12, 9, 9, '#FFFFFF'); px(8, 13, 3, 7, '#E5383B'); px(6, 15, 7, 3, '#E5383B'); px(17, 13, 17, 2, '#FFF1F4'); px(17, 17, 12, 1, '#FFF1F4'); for (let k = 0; k < 5; k++) { const x = 8 + k * 6; ball(x, 26, 2, 2, k < 4 ? '#C2243A' : '#FFE3EA'); if (k < 4) px(x - 1, 25, 1, 1, '#FFFFFF'); } g.restore(); },
+    'c-ticket': () => { g.save(); g.translate(20, 20); g.rotate(0.2); g.translate(-20, -20); px(1, 10, 38, 20, '#F2C14A'); px(1, 10, 38, 2, '#FFE79A'); px(1, 28, 38, 2, '#C08A1E'); g.globalCompositeOperation = 'destination-out'; for (const y of [13, 19, 25]) { ball(1, y, 1, 1, '#000'); ball(38, y, 1, 1, '#000'); } g.globalCompositeOperation = 'source-over'; for (let y = 12; y < 29; y += 3) px(27, y, 1, 2, '#A87A1E'); star(14, 20, 7, '#C2243A', 5, 0.45); px(4, 13, 5, 1, '#A87A1E'); px(30, 15, 6, 2, '#A87A1E'); px(30, 19, 5, 1, '#A87A1E'); px(30, 23, 6, 2, '#A87A1E'); g.restore(); },
+    'c-flute': () => { line(5, 34, 29, 10, '#7A4A28', 7); line(6, 32, 28, 10, '#B97C46', 4); line(7, 31, 27, 11, '#E0AC70', 1); for (const [x, y] of [[11, 28], [15, 24], [19, 20], [23, 16]]) ball(x, y, 1, 1, '#3A2014'); line(27, 12, 31, 8, '#F2DDB0', 6); line(8, 34, 11, 37, '#C2243A', 2); for (const [x, y] of [[33, 26], [25, 32]]) { ball(x, y, 2, 2, '#8FD0FF'); px(x + 2, y - 8, 1, 8, '#8FD0FF'); px(x + 2, y - 8, 4, 2, '#8FD0FF'); } },
+    /* cups, by rank */
+    ...Object.fromEntries(['#C98A4A', '#B9C4D2', '#F2C14A', '#B58CFF'].map((c, r) => [`cup${r}`, () => { const t = T(c); arc(8, 12, 6, 7, 60, 300, t[1], 2); arc(31, 12, 6, 7, -120, 120, t[1], 2); poly([[8, 4], [32, 4], [30, 16], [24, 23], [16, 23], [10, 16]], t[2]); poly([[8, 4], [14, 4], [15, 21], [10, 16]], t[3]); poly([[27, 4], [32, 4], [30, 16], [24, 23]], t[1]); px(7, 3, 26, 2, t[3]); post(18, 23, 5, 6, c); px(14, 28, 13, 3, t[2]); px(14, 28, 13, 1, t[3]); px(11, 31, 19, 7, '#5A3820'); px(11, 31, 19, 1, '#8F6A3E'); px(16, 33, 9, 3, t[2]); star(20, 12, 5, mix(c, '#FFFFFF', 0.6), 5, 0.45); }])),
     /* curses */
     xheart: () => { heart(20, 21, 13, '#6B3A52'); line(20, 12, 17, 18, '#1B1220', 2); line(17, 18, 23, 22, '#1B1220', 2); line(23, 22, 19, 30, '#1B1220', 2); px(12, 14, 3, 2, '#A9718C'); px(33, 26, 2, 2, '#6B3A52'); px(6, 29, 3, 2, '#6B3A52'); },
     xfrail: () => { const c = '#EFE6D2'; for (const [x, y, d] of [[8, 30, 1], [32, 10, -1]]) { ball(x - 3 * d, y - 2 * d, 4, 4, c); ball(x + 2 * d, y + 4 * d, 4, 4, c); } line(9, 29, 16, 22, c, 5); line(23, 17, 29, 11, c, 5); poly([[16, 21], [21, 20], [18, 24], [22, 26], [17, 28]], c); poly([[22, 14], [21, 19], [25, 19], [24, 23], [28, 19]], c); px(17, 14, 2, 2, c); px(25, 26, 2, 2, c); px(13, 17, 2, 1, c); px(28, 23, 2, 1, c); },
@@ -8420,6 +8694,9 @@ const FR_AIR_SND = {
   meadow: [['birds', 1, 1]], blossom: [['birds', 0.9, 1.04]], autumn: [['wind', 0.5, 0.9], ['birds', 0.35, 0.94]], snow: [['wind', 0.9, 1]], coast: [['waves', 1, 1]], canyon: [['wind', 0.7, 0.8]],
   volcano: [['fire', 0.9, 0.85], ['wind', 0.4, 0.6]], murk: [['night', 0.5, 0.86], ['wind', 0.3, 0.6]], league: [['wind', 0.6, 0.9]], rain: [['rain', 1, 1]], blizzard: [['wind', 1.3, 1.12]], night: [['night', 0.7, 1]], stream: [['stream', 0.8, 1]],
   vault: [['wind', 0.4, 0.55]], thorns: [['wind', 0.6, 0.5]], spikes: [['wind', 0.6, 0.6]], shadow: [['wind', 0.6, 0.45]], shrine: [['night', 0.5, 1]], table: [['people', 0.4, 0.95]], neon: [['people', 0.6, 1]], store: [['people', 0.5, 1]], center: [['people', 0.22, 1]], gym: [['people', 0.8, 0.82]],
+  'hall-champ': [['people', 0.9, 1]], 'hall-normal': [['people', 0.45, 1]], 'hall-fighting': [['people', 1, 1.06]], 'hall-flying': [['wind', 1.1, 1.1]], 'hall-poison': [['stream', 0.6, 0.6]], 'hall-ground': [['wind', 0.5, 0.75]],
+  'hall-rock': [['wind', 1, 0.7]], 'hall-bug': [['night', 0.8, 1.2], ['birds', 0.25, 0.9]], 'hall-ghost': [['wind', 0.6, 0.45]], 'hall-steel': [['wind', 0.35, 0.4]], 'hall-fire': [['fire', 1.1, 0.8]], 'hall-water': [['stream', 0.6, 0.95], ['waves', 0.4, 1.1]],
+  'hall-grass': [['birds', 1, 1]], 'hall-electric': [['fire', 0.4, 1.7]], 'hall-psychic': [['wind', 0.5, 0.5]], 'hall-ice': [['wind', 0.8, 1.15]], 'hall-dragon': [['fire', 0.6, 0.6], ['wind', 0.4, 0.45]], 'hall-dark': [['night', 0.6, 0.9]], 'hall-fairy': [['birds', 0.4, 1.25], ['people', 0.2, 1.1]],
 };
 // fetched when a place needs it; only the last few stay in memory, since a decoded one is large
 function frAir(name) {
@@ -8678,7 +8955,7 @@ const frGrad = (id, stops, dir = 'x2="0" y2="1"') => `<linearGradient id="${id}"
 const frRad = (id, stops, at = 'cx=".5" cy=".5" r=".5"') => `<radialGradient id="${id}" ${at}>${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('')}</radialGradient>`;
 // how the floor looks: its land, hour and sky; before a run it is a sunny meadow
 // what an encounter needs for its story: a lamp and a telescope need the night
-const FR_MEET_AIR = { lamp: { hour: 'night', sky: '' }, hill: { hour: 'night', sky: '' }, leaf: { sky: 'rain' } };
+const FR_MEET_AIR = { lamp: { hour: 'night', sky: '' }, hill: { hour: 'night', sky: '' }, leaf: { sky: 'rain' }, tv: { hour: 'dusk', sky: '' }, song: { hour: 'night', sky: '' }, train: { hour: 'dusk', sky: 'rain' }, crater: { hour: 'night', sky: '' } };
 const frMoodNow = (run) => {
   const M = (run && run.map && run.map.mood) || { land: 'meadow', hour: 'day', sky: '', seed: 5, wet: 0.5, dense: 0.5, high: 0.5 }, n = run && run.map && run.phase !== 'map' && run.map.nodes && run.map.nodes[run.map.at];
   return n && n.k === 'meet' && n.meet && FR_MEET_AIR[n.meet.id] ? { ...M, ...FR_MEET_AIR[n.meet.id] } : M;
@@ -8690,18 +8967,6 @@ const frFieldO = (run, o) => ({ duel: !!o.duel, bare: !!o.bare, pool: !!o.pool, 
 function frField(run, o = {}) {
   const S = frScene(frMoodNow(run), frFieldO(run, o));
   return `<canvas class="frbg" width="${FR_SW}" height="${FR_SH}" data-k="${S.key}" aria-hidden="true"></canvas>`;
-}
-// a Gym: the court of the Leader's type under the lights
-function frArena(ty) {
-  const c = TCOL[ty] || TCOL[0];
-  return frBg(`<defs>${frGrad('frwall', [[0, '#0D1020'], [1, `color-mix(in srgb,${c} 58%,#10131F)`]])}${frGrad('frcourt', [[0, `color-mix(in srgb,${c} 80%,#fff)`], [1, `color-mix(in srgb,${c} 72%,#000)`]])}${frGrad('frbeam', [[0, '#fff', 0.5], [1, '#fff', 0]])}</defs>
-    <rect width="390" height="400" fill="url(#frwall)"/>
-    <g fill="#fff" opacity=".07"><rect x="22" y="60" width="10" height="330"/><rect x="94" y="60" width="10" height="330"/><rect x="166" y="60" width="10" height="330"/><rect x="238" y="60" width="10" height="330"/><rect x="310" y="60" width="10" height="330"/></g>
-    <path d="M0 330c60-14 330-14 390 0v66H0z" fill="#090B16" opacity=".55"/><g fill="#fff" opacity=".2">${Array.from({ length: 26 }, (_, i) => `<circle cx="${8 + i * 15}" cy="${341 - Math.sin((i / 25) * Math.PI) * 7 + (i % 3) * 4}" r="4.6"/>`).join('')}</g>
-    <rect y="372" width="390" height="528" fill="url(#frcourt)"/>
-    <g fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="5"><path d="M44 392H346L521 910M44 392L-131 910"/><path d="M-12 492H402"/><ellipse cx="195" cy="492" rx="76" ry="25"/></g><ellipse cx="195" cy="492" rx="25" ry="8.5" fill="#fff" opacity=".7"/>
-    <path d="M250 0h46l92 430H172z" fill="url(#frbeam)" opacity=".55"/><path d="M60 0h34l70 600H-46z" fill="url(#frbeam)" opacity=".3"/>
-    <ellipse cx="274" cy="424" rx="106" ry="20" fill="#fff" opacity=".26"/><ellipse cx="98" cy="574" rx="126" ry="26" fill="#fff" opacity=".2"/>`, 'gym');
 }
 // Pokémon Center: a counter with the healing machine
 const frHall = () => frBg(`<defs>${frGrad('frpink', [[0, '#FBD3DC'], [1, '#FCE9EC']])}${frGrad('frtile', [[0, '#F7EDE6'], [1, '#E7CFC6']])}</defs>
@@ -8834,21 +9099,353 @@ const FR_ALIVE = (() => {
 // Paints the indoor backdrops of a page that was just drawn, and keeps what is in them moving.
 function frIndoorRun(v) {
   const start = (el) => {
-    const im = FR_INDOOR.get(el.dataset.r), g = el.getContext('2d'), live = FR_ALIVE[el.dataset.air], px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
-    const draw = (T) => { g.clearRect(0, 0, el.width, el.height); g.drawImage(im, 0, 0); if (live && motionOK()) live(px, T / 1000); };
+    const hall = el.dataset.front || frHallKind(el.dataset.r), im = FR_INDOOR.get(el.dataset.r), g = el.getContext('2d'), live = hall ? (q, s) => frHallDraw(v, hall, q, s, !!el.dataset.front) : FR_ALIVE[el.dataset.air], px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+    const draw = (T) => { g.clearRect(0, 0, el.width, el.height); if (im) g.drawImage(im, 0, 0); if (live && motionOK()) live(px, T / 1000); };
     draw(performance.now());
     if (!live || !motionOK()) return;
     let last = 0;
     const loop = (T) => { if (!el.isConnected) return; requestAnimationFrame(loop); if (document.hidden || T - last < 70) return; last = T; draw(T); };
     requestAnimationFrame(loop);
   };
-  v.sc.querySelectorAll('canvas.frbg[data-r]').forEach(start);
+  v.sc.querySelectorAll('canvas.frbg[data-r], canvas[data-front]').forEach(start);
+  if (!motionOK()) frHallStill(v);
   v.sc.querySelectorAll('svg.frbg[data-r]').forEach((el) => frIndoorPaint(el.dataset.r, () => {
     if (!el.isConnected) return;
     el.insertAdjacentHTML('afterend', frIndoorTag(el.dataset.r, el.dataset.air));
     start(el.nextElementSibling);
     el.remove();
   }));
+}
+/* ---------------- Battle Frontier: the arenas ----------------
+   Every Gym looks like its type and has a rule of its own that counts for both sides. The rules are in the battle engine
+   (tools/battle/arenas.mjs); here is what they look like: frArenaPaint() paints the hall once, FR_HALLS[kind].live moves
+   what is in it, .front draws what lies between you and the Pokémon (water, darkness, lightning). Everything in the
+   grain of the other rooms: 195 x 450, the foe stands at 137/212, yours at 49/287. */
+const FR_KINDS = ['champ', 'normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy'];
+const frKindOf = (ty) => FR_KINDS[ty] || 'champ';
+// where a boss waits: Gym Leaders and the Elite Four in the hall of their type, with its rule; the Champion needs no tricks
+const frHallOf = (b) => (b && ['gym', 'e4'].includes(b.c) ? frKindOf(b.t || 0) : 'champ');
+const frHallDark = (kind) => !FR_HALLS[kind].day;
+const frRuleOf = (b) => (frHallOf(b) === 'champ' ? '' : frHallOf(b));
+const FR_STAND = [[137, 212, 54, 10], [49, 287, 64, 14]]; // where both stand: x, y, half width, half height
+const FR_BODY = { p2: [137, 182], p1: [49, 244] };
+
+function frArenaPaint(kind) {
+  const w = FR_SW, h = 450, F = 186, cv = frCanvas(w, h), g = cv.getContext('2d'), H = FR_HALLS[kind], rnd = frMul32(kind.length * 977 + kind.charCodeAt(0)), D = g.createImageData(w, h), d = D.data;
+  const rgb = {}, C = (c) => rgb[c] || (rgb[c] = frRgb(frHex6(c))), noise = frNoise(rnd);
+  const mix = (a, b, k) => { const A = C(a), B = C(b); return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join('')}`; };
+  // one of a row of colours for 0..1, neighbours melt into each other in a dither pattern
+  const ramp = (cs, k, x, y) => cs[Math.max(0, Math.min(cs.length - 1, Math.floor(k * (cs.length - 1) + FR_BAYER[(x & 3) + ((y & 3) << 2)])))];
+  const put = (x, y, c) => { const i = (y * w + x) * 4, q = C(c); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; };
+  // the floor in perspective: u to the side, z into the distance
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, y < F ? H.wall(x, y, ramp, noise) : H.floor(((x - 97) / (y - 140)) * 46, 5200 / (y - 140), x, y, ramp, noise));
+  g.putImageData(D, 0, 0);
+  const px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+  const oval = (x, y, a, b, c) => { g.fillStyle = c; for (let j = -b; j <= b; j++) { const s = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2)); g.fillRect(Math.round(x - s), Math.round(y + j), s * 2, 1); } };
+  const P = { g, px, oval, mix, rnd, w, F, crowd: (y0, c, n = 3) => { for (let r = 0; r < n; r++) for (let x = (r % 2) * 5 - 2; x < w; x += 10) { const y = y0 + r * 8 + Math.round(rnd() * 2), k = mix(c, ['#FFFFFF', '#000000', '#E8A070', '#7FA8E8'][(rnd() * 4) | 0], 0.12 + rnd() * 0.14); oval(x + 4, y, 3, 3, k); px(x, y + 4, mix(k, '#000000', 0.25), 9, 5); } } };
+  if (H.set) H.set(P);
+  // the two places to stand
+  const [a, b, c, e] = H.mat;
+  for (const [x, y, rx, ry] of FR_STAND) { g.globalAlpha = 0.3; oval(x + 1, y + 3, rx + 2, ry + 1, '#05060F'); g.globalAlpha = 1; oval(x, y + 1, rx, ry, a); oval(x, y, rx, ry, b); oval(x, y - 1, rx - 3, ry - 2, c); oval(x - 3, y - 2, rx * 0.62, ry * 0.5, e); }
+  if (H.over) H.over(P);
+  return cv;
+}
+// colours and things of each hall. wall and floor give the colour of a point, set stands things in front of the wall;
+// day: bright enough for dark letters.
+const FR_HALLS = (() => {
+  const wrap = (v, n) => ((v % n) + n) % n, r = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const line = (P, x1, y1, x2, y2, c, t = 1) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) P.px(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, c, t, t); };
+  // white lines of a court
+  const court = (u, z) => Math.abs(Math.abs(u) - 34) < 0.9 || Math.abs(z - 72) < 1.3 || Math.abs(Math.hypot(u, (z - 72) * 0.9) - 11) < 0.9;
+  const drift = (n, C, up, side, [X, Y, W, Hh], big = 0.8) => (px, s) => { for (let i = 0; i < n; i++) { const f = Math.sin(s * 1.6 + i * 2.3); if (f < -0.35) continue; const z = r(i, 3) > big ? 2 : 1; px(X + wrap(r(i) * W + s * side * (0.5 + r(i, 4)) + Math.sin(s * 0.6 + i) * 4, W), Y + wrap(r(i, 1) * Hh - s * up * (0.6 + r(i, 2)), Hh), C[f > 0.35 ? 0 : 1], z, z); } };
+  const flashes = (px, s, y0 = 160) => { for (let i = 0; i < 5; i++) { const k = Math.floor(s * 0.9 + i * 0.37), q = wrap(s * 0.9 + i * 0.37, 1), x = 4 + r(k, i) * 186, y = y0 + r(k, i + 4) * 14; if (q < 0.1) { px(x - 3, y, '#FFFFFF', 7, 1); px(x, y - 3, '#FFFFFF', 1, 7); px(x - 1, y - 1, '#FFFFFF', 3, 3); } } };
+  // open water: light in the distance, deep near you, with small waves that wander sideways
+  const sea = (px, s, y0, y1, x0, w2, al) => {
+    y0 = Math.round(y0);
+    for (let y = y0; y < y1; y += 2) { const k = Math.min(1, (y - 160) / 200); px(x0, y, `rgba(${Math.round(78 - k * 52)},${Math.round(176 - k * 62)},${Math.round(224 - k * 42)},${al})`, w2, Math.min(2, y1 - y)); }
+    if (w2 === 195) px(0, y0 - 1, '#D6F4FC', 195, 1);
+    for (let i = 0; i < 74; i++) { const y = 166 + Math.floor(r(i, 21) ** 1.3 * 280), L2 = Math.round(4 + (y - 160) / 9 + r(i, 22) * 8), q = Math.sin(s * 1.1 + i * 1.9), x = wrap(r(i, 23) * 230 + s * (i % 2 ? 5 : -4), 230) - 20, a = Math.max(x, x0), b = Math.min(x + L2, x0 + w2); if (y < y0 + 2 || y >= y1 || b <= a || q < -0.4) continue; px(a, y, i % 3 ? 'rgba(150,222,246,.75)' : 'rgba(18,92,156,.55)', b - a, y > 270 && i % 3 === 0 ? 2 : 1); if (q > 0.6 && i % 3 === 1) px(Math.max(a, x + L2 * 0.3), y - 1, '#F4FCFF', Math.max(0, Math.min(b, x + L2 * 0.7) - Math.max(a, x + L2 * 0.3)), 1); }
+  };
+  // how long ago something happened, 0..1 over its time, or -1
+  const since = (S, ev, sec, s) => { const q = S.at && S.at[ev]; return q == null || s - q > sec || s < q ? -1 : (s - q) / sec; };
+  const body = (S) => FR_BODY[S.side || 'p2'];
+  return {
+    champ: {
+      mat: ['#6E4E12', '#E0B84A', '#F0D076', '#FFF0B8'],
+      wall: (x, y, R, n) => { const b2 = Math.abs(x - 97 + (y - 0) * 0.16) < 7 + y * 0.12 || Math.abs(x - 97 - y * 0.16) < 7 + y * 0.12; if (y < 118) return n(x / 1.8, y / 1.8) > 0.86 && y < 96 ? '#FFFFFF' : R(b2 ? ['#24306E', '#3A4A94', '#5A6CB8'] : ['#0A0E2A', '#141C48', '#22306A'], y / 118, x, y); return y < 122 ? '#E8C04A' : R(['#1A1F48', '#2A3060'], (y - 122) / 64, x, y); },
+      floor: (u, z, x, y, R) => { const q = Math.hypot(u, (z - 72) * 0.9); if (Math.abs(q - 13) < 1 || Math.abs(q - 30) < 1.1 || Math.abs(Math.abs(u) - 40) < 0.9) return '#F0D076'; const a = Math.atan2((z - 72) * 0.9, u), s2 = q < 11 && q > 0.5 && Math.cos(a * 5 + 1.57) > q / 11 - 0.3; return s2 ? '#F0D076' : wrap(u + 300, 20) < 0.4 || wrap(z, 24) < 0.7 ? '#1A2050' : R(['#2C3676', '#3A468C', '#4C5AA4'], 0.3 + r(Math.floor((u + 300) / 20), Math.floor(z / 24)) * 0.5, x, y); },
+      set: (P) => { P.crowd(128, '#5A5C9A', 6); for (const x of [6, 48, 136, 178]) { P.px(x, 96, '#8A6A1E', 11, 92); P.px(x, 96, '#E8C04A', 8, 92); P.px(x, 96, '#FFF0B8', 2, 92); P.px(x - 3, 92, '#F0D076', 17, 5); P.px(x - 3, 182, '#F0D076', 17, 6); } },
+      live: (px, s) => { flashes(px, s, 128); drift(20, ['#FFF0B8', '#E0B84A'], -6, 2, [0, 0, 195, 190], 0.6)(px, s); },
+    },
+    normal: {
+      day: 1, mat: ['#7A5430', '#E9C98F', '#F3DDB0', '#FFF0CE'],
+      wall: (x, y, R) => { if (y > 172) return y > 183 ? '#5B3A22' : '#8A5E38'; const p = wrap(x, 39); if (y > 34 && y < 128 && p > 8 && p < 31) return p === 9 || p === 30 || y === 35 || y === 127 || p === 19 || p === 20 || y === 80 ? '#8A5E38' : R(['#6FB4EA', '#A9D8F5', '#E4F4FB'], (y - 34) / 94, x, y); return R(['#C99B62', '#E2BC83', '#EDD0A0'], y / 172, x, y); },
+      floor: (u, z, x, y, R) => { if (court(u, z)) return '#FFFDF4'; const p = Math.floor((u + 400) / 5), q = wrap(z * 1.4 + p * 17, 40); return wrap(u + 400, 5) < 0.35 || q < 0.9 ? '#9A6434' : R(['#B97C42', '#CD9152', '#DDA866'], 0.35 + r(p, Math.floor((z * 1.4 + p * 17) / 40)) * 0.5, x, y); },
+      set: (P) => { for (let i = 0; i < 9; i++) { const x = 8 + i * 22, c = ['#D8452F', '#F4F1E6', '#3E77C9'][i % 3]; for (let j = 0; j < 9; j++) P.px(x + j * 0.6, 14 + j + Math.sin(i) * 2, c, 12 - j * 1.2, 1); } line(P, 0, 12, 195, 14, '#5B3A22'); P.crowd(150, '#8A7BA8', 2); P.px(0, 171, '#F4F1E6', 195, 2); },
+      live: (px, s) => drift(14, ['#FFF6DC', '#E9CF9C'], -1.5, 1, [0, 40, 195, 140])(px, s),
+    },
+    fighting: {
+      mat: ['#7A3A2C', '#E9DFC2', '#F4EDD6', '#FFFAEA'],
+      wall: (x, y, R) => (Math.abs(x - 60) < y * 0.22 || Math.abs(x - 140) < y * 0.22 ? R(['#3A3150', '#5C4A66', '#8A6C74'], 1 - y / 186, x, y) : R(['#120E1E', '#1E1730', '#33233E'], y / 186, x, y)),
+      floor: (u, z, x, y, R) => (Math.abs(u) > 40 ? R(['#1A1428', '#2B2038'], 0.5, x, y) : Math.abs(u) > 37 ? '#C23B2B' : court(u, z) && Math.abs(u) < 30 ? '#E9DFC2' : wrap(u + 200, 20) < 0.4 || wrap(z, 26) < 0.6 ? '#3E4A78' : R(['#4C5A8C', '#5D6CA0', '#7080B4'], 0.75 - (y - 186) / 420, x, y)),
+      set: (P) => {
+        P.crowd(136, '#6A4A6E', 5);
+        for (const [y, c] of [[166, '#D8452F'], [174, '#F4F1E6'], [182, '#3E77C9']]) { P.px(22, y, c, 152, 2); P.px(22, y + 2, 'rgba(0,0,0,.35)', 152, 1); }
+        for (const x of [16, 172]) { P.px(x, 156, '#2A2238', 8, 34); P.px(x + 1, 156, '#8E86A8', 2, 34); P.px(x - 1, 152, '#D8452F', 10, 5); }
+      },
+      live: (px, s) => flashes(px, s, 138),
+      front: (px, s, S) => { const q = since(S, 'cheer', 1.8, s); if (q >= 0) for (let i = 0; i < 46; i++) { const x = r(i, 1) * 195 + Math.sin(s * 5 + i) * 4, y = 30 + r(i, 2) * 90 + q * (150 + r(i, 3) * 90); px(x, y, ['#FFD84A', '#FF5C6E', '#6EC7FF', '#8BE28A', '#FFFFFF'][i % 5], Math.sin(s * 9 + i) > 0 ? 3 : 1, 2); } },
+    },
+    flying: {
+      day: 1, mat: ['#6E5136', '#A98258', '#C39B6B', '#D9B688'],
+      wall: (x, y, R, n) => { const c = n(x / 34 + y / 60, y / 15); return c > 0.62 - (y - 60) / 520 + Math.max(0, 74 - y) / 130 ? R(['#C7E2F4', '#EAF6FC', '#FFFFFF'], (c - 0.45) * 2.4, x, y) : R(['#2E8BE0', '#59ABEE', '#8CCBF6', '#C4E8FB'], y / 186, x, y); },
+      floor: (u, z, x, y, R, n) => { if (Math.abs(u) > 42) return R(['#A9D4F0', '#D3ECF9', '#FFFFFF'], n(x / 30, y / 12), x, y); if (Math.abs(u) > 39.5) return '#5A3E28'; const p = Math.floor(z / 5); return wrap(z, 5) < 0.5 ? '#7A583A' : Math.abs(Math.abs(u) - 30) < 0.8 ? '#F6F1E0' : R(['#A67C52', '#BC9164', '#CFA678'], 0.2 + r(p) * 0.7, x, y); },
+      set: (P) => { for (const [x, d] of [[14, 1], [180, 1]]) { P.px(x, 122, '#7E8794', 2, 66); P.px(x, 122, '#C9D0DA', 1, 66); } for (const x of [30, 58, 86, 114, 142, 170]) { P.px(x, 172, '#8A6A48', 3, 16); } P.px(20, 174, '#C9A070', 156, 3); P.px(20, 181, '#A67C52', 156, 2); },
+      // the wind socks show where the wind goes
+      live: (px, s, S) => { const to = (S.wind || 'p2') === 'p1' ? 1 : -1; for (const x of [15, 181]) for (let i = 0; i < 16; i++) { const y = 124 + Math.sin(s * 9 - i * 0.6) * (i * 0.14), c = i % 8 < 4 ? '#F0563C' : '#FFFFFF'; px(x + i * to, y + i * 0.12, c, 1, 7 - (i >> 2)); } },
+      front: (px, s, S) => { const to = (S.wind || 'p2') === 'p1' ? 1 : -1; for (let i = 0; i < 20; i++) { const v = 120 + r(i, 2) * 120, L = 10 + r(i, 3) * 22, x = wrap(r(i) * 260 + s * v * to, 260) - 30, y = 70 + r(i, 1) * 220 - x * 0.18 + 18; px(x, y, i % 3 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.85)', L, 1); if (i % 5 === 0) px(x + (to > 0 ? L : -3), y - 2 + Math.sin(s * 8 + i) * 3, '#8CCB5E', 3, 2); } },
+    },
+    poison: {
+      mat: ['#33244A', '#6A4C86', '#7E5E9C', '#9878B4'],
+      wall: (x, y, R) => { const row = Math.floor(y / 12), q = wrap(x + (row % 2) * 13, 26); return wrap(y, 12) < 1 || q < 1 ? '#1B1226' : R(['#2A1C3C', '#3E2A54', '#54386C'], 0.2 + r(row, Math.floor((x + (row % 2) * 13) / 26)) * 0.5 + (y / 186) * 0.25, x, y); },
+      floor: (u, z, x, y, R, n) => { const k = n(u / 9 + 50, z / 15); if (k > 0.6) return k > 0.72 ? R(['#B23FD0', '#D86BF0', '#F0A8FF'], (k - 0.72) * 6, x, y) : k < 0.62 ? '#4A1C5E' : '#8E2FB0'; return R(['#2C2038', '#3B2C4A', '#4C3A5C'], 0.3 + r(Math.floor(u / 8), Math.floor(z / 10)) * 0.5, x, y); },
+      set: (P) => {
+        for (const [y, c] of [[52, '#5E7A54'], [96, '#6E8A60']]) { P.px(0, y, P.mix(c, '#000000', 0.45), 195, 13); P.px(0, y + 1, c, 195, 8); P.px(0, y + 2, P.mix(c, '#FFFFFF', 0.4), 195, 2); for (const x of [20, 84, 150]) { P.px(x, y - 2, P.mix(c, '#000000', 0.3), 9, 17); P.px(x + 1, y - 2, P.mix(c, '#FFFFFF', 0.25), 2, 17); } }
+        for (const x of [118, 60]) { P.px(x, 108, '#2B3526', 12, 9); P.px(x + 2, 116, '#C24FE0', 8, 70); P.px(x + 3, 116, '#EBA0FF', 2, 70); P.oval(x + 6, 186, 15, 4, '#D86BF0'); }
+      },
+      live: (px, s) => { for (const X of [62, 120]) for (let i = 0; i < 7; i++) px(X + (i * 3) % 8, 116 + wrap(i * 11 + s * 60, 70), '#F6CCFF', 1, 6); for (let i = 0; i < 16; i++) { const q = wrap(s * (0.3 + r(i, 2) * 0.4) + r(i), 1), z = q < 0.8 ? 1 + Math.round(q * 3) : 0; if (z) px(r(i, 3) * 190, 200 + r(i, 4) * 180, '#F0A8FF', z, z); } },
+      front: (px, s, S) => { for (let i = 0; i < 12; i++) { const x = wrap(r(i) * 240 + s * (5 + r(i, 1) * 6), 240) - 30, y = 236 + r(i, 2) * 90; px(x, y, 'rgba(190,110,220,.2)', 40, 5); px(x + 6, y - 3, 'rgba(190,110,220,.16)', 26, 3); } const q = since(S, 'step', 1.1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 14; i++) { const a = i * 0.45, d2 = 10 + q * 28; px(bx + Math.cos(a) * d2, by + 28 - Math.sin(q * 3.1) * (12 + r(i) * 20), i % 2 ? '#D86BF0' : '#F6CCFF', 3, 3); } },
+    },
+    ground: {
+      day: 1, mat: ['#8A5F2C', '#D0A058', '#DDB26C', '#EBC888'],
+      wall: (x, y, R, n) => { const e = 40 + n(x / 26, 1) * 34; if (y < e) return R(['#F0B860', '#F8D48A', '#FCE8B8'], y / e, x, y); const k = y + n(x / 30, 4) * 8; return wrap(k, 17) < 2 ? '#8A4A26' : R(['#A55A2E', '#C27440', '#D68C52'], n(x / 9, y / 24) * 0.8 + 0.1, x, y); },
+      floor: (u, z, x, y, R, n) => { let k = 0.5 + n(u / 12, z / 10) * 0.3; for (const [sx, sy, a, b] of FR_STAND) { const dx = (x - sx) / a, dy = (y - sy) / b, q = Math.hypot(dx, dy); if (q < 1.75) k = 0.5 + Math.sin(q * 11 - Math.atan2(dy, dx) * 2) * 0.32; } return R(['#A8783C', '#C49250', '#D8AC68', '#E8C488'], k, x, y); },
+      set: (P) => { for (const [x, y, a] of [[10, 184, 17], [186, 186, 20], [36, 189, 8], [160, 190, 7]]) { P.oval(x, y - a * 0.5, a, Math.round(a * 0.62), '#7A3F20'); P.oval(x - 1, y - a * 0.62, a - 2, Math.round(a * 0.5), '#B4683A'); P.oval(x - a * 0.25, y - a * 0.8, a * 0.5, Math.round(a * 0.24), '#D68C52'); } },
+      live: (px, s) => { for (const [X, Y, a, b] of FR_STAND) for (let i = 0; i < 20; i++) { const q = wrap(r(i) - s * 0.09, 1), t2 = i * 1.7 + s * 0.9 + (1 - q) * 4, d2 = 0.5 + q * 1.2; px(X + Math.cos(t2) * a * d2, Y + Math.sin(t2) * b * d2, i % 2 ? '#F4DCA8' : '#8A5F2C', 2, 1); } },
+      front: (px, s, S) => { const q = since(S, 'sink', 1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 18; i++) px(bx - 34 + r(i) * 68, by + 32 - Math.sin(q * 3.14) * (6 + r(i, 1) * 22), i % 2 ? '#EBC888' : '#A8783C', 2, 2); },
+    },
+    rock: {
+      mat: ['#4B4238', '#8E806C', '#A29480', '#BDB09A'],
+      wall: (x, y, R, n) => { const k = n(x / 13, y / 13) * 0.7 + n(x / 5, y / 6 + 40) * 0.3; return k < 0.32 ? '#2B241E' : R(['#4A3F34', '#65574A', '#7F7060'], k * 0.8 + (y < 60 ? -0.15 : 0.1), x, y); },
+      floor: (u, z, x, y, R, n) => { const a = Math.floor(u / 7 + n(u / 9, z / 9) * 2), b = Math.floor(z / 9 + n(z / 9, u / 9) * 2), e = wrap(u / 7 + n(u / 9, z / 9) * 2, 1) < 0.07 || wrap(z / 9 + n(z / 9, u / 9) * 2, 1) < 0.07; return e ? '#54493C' : R(['#77695A', '#8C7D6B', '#A19180'], 0.2 + r(a, b) * 0.7, x, y); },
+      set: (P) => {
+        // boulders with a broken outline, lit from the upper left
+        const rock = (x, y, a, b) => {
+          const n = 7, top = Array.from({ length: n + 1 }, (_, i) => b * (0.5 + 0.5 * Math.sin((i / n) * 3.1416)) * (0.78 + P.rnd() * 0.3));
+          P.g.globalAlpha = 0.35; P.oval(x + 3, y + 1, a + 3, 4, '#0E0B08'); P.g.globalAlpha = 1;
+          for (let i = -a; i <= a; i++) {
+            const k = ((i + a) / (2 * a)) * n, q = Math.min(n - 1, Math.floor(k)), hh = Math.round(top[q] + (top[q + 1] - top[q]) * (k - q) - Math.max(0, Math.abs(i) - a * 0.82) * 1.6), up = top[q + 1] >= top[q];
+            if (hh < 2) continue;
+            P.px(x + i, y - hh, i > a * 0.45 ? '#57493C' : up ? '#8E7E6B' : '#73655A', 1, hh);
+            P.px(x + i, y - hh, up ? '#BBAA92' : '#8E7E6B', 1, 2 + Math.round(hh * (up ? 0.2 : 0.06)));
+            P.px(x + i, y - Math.round(hh * 0.22), '#4B3F35', 1, Math.round(hh * 0.22));
+          }
+        };
+        rock(12, 190, 24, 50); rock(182, 191, 27, 66); rock(45, 189, 13, 20); rock(152, 192, 10, 14); rock(97, 187, 8, 9);
+        for (const [x, l, m] of [[24, 30, 9], [70, 44, 11], [92, 24, 8], [128, 34, 9], [150, 52, 12], [178, 26, 10]]) for (let q = 0; q < l; q++) { const s2 = Math.max(1, m * (1 - q / l) ** 1.3); P.px(x - s2, q, '#3A3028', s2 * 2); P.px(x - s2, q, '#6E6050', s2 * 0.8); }
+      },
+      live: (px, s) => drift(20, ['#D9C49A', '#A9926A'], -3, 26, [0, 90, 195, 150])(px, s),
+      front: (px, s) => { for (let i = 0; i < 34; i++) { const v = 150 + r(i, 2) * 90, x = wrap(r(i) * 240 + s * v, 240) - 24, y = 60 + r(i, 1) * 250 + Math.sin(s * 2 + i) * 4; px(x, y, i % 3 ? 'rgba(226,196,138,.7)' : 'rgba(150,116,70,.7)', 4 + r(i, 3) * 9, 1); } },
+    },
+    bug: {
+      mat: ['#33451E', '#6B8A3A', '#7FA046', '#9CBC5C'],
+      wall: (x, y, R, n) => { const q = wrap(x + 12, 39), wood = q < 13 + Math.sin(y / 20) * 1.6; return wood ? (q < 2 ? '#2A1E14' : R(['#3A2A1C', '#523C28', '#6B5036'], 0.8 - q / 16 + n(x / 3, y / 18) * 0.3, x, y)) : R(['#0E2014', '#1A3820', '#2C5A2C', '#4B8238'], n(x / 11, y / 13) * 0.6 + (y / 186) * 0.3, x, y); },
+      floor: (u, z, x, y, R, n) => R(['#2E4A1E', '#40642A', '#547C36', '#6B9444'], n(u / 6, z / 7) * 0.8 + 0.1, x, y),
+      set: (P) => {
+        // one large web between the trees, and what hangs in it
+        const web = (cx, cy, R2, k) => { const A = Array.from({ length: k }, (_, i) => (i / k) * 6.283 + 0.2); P.g.globalAlpha = 0.75; for (const a of A) line(P, cx, cy, cx + Math.cos(a) * R2 * 1.15, cy + Math.sin(a) * R2 * 0.9, '#DDE8E0'); for (let q = 1; q < 6; q++) A.forEach((a, i) => { const b = A[(i + 1) % k] + (i === k - 1 ? 6.283 : 0), d2 = (R2 * q) / 5.4; line(P, cx + Math.cos(a) * d2, cy + Math.sin(a) * d2 * 0.8, cx + Math.cos(b) * d2, cy + Math.sin(b) * d2 * 0.8, '#C6D4CC'); }); P.g.globalAlpha = 1; };
+        web(97, 100, 74, 11); web(6, 40, 34, 9); web(188, 30, 30, 9);
+        for (const [x, y, a] of [[36, 74, 1], [160, 92, 0.8], [120, 40, 0.7]]) { line(P, x, 0, x, y, '#DDE8E0'); for (let j = 0; j < 24 * a; j++) { const s2 = Math.sin((j / (24 * a)) * 3.14) * 7 * a; P.px(x - s2, y + j, j % 4 ? '#E6E2CC' : '#B7B296', s2 * 2 + 1); } }
+        P.g.globalAlpha = 0.5; for (const [X, Y, a, b] of FR_STAND) for (let i = 0; i < 9; i++) { const q = (i / 9) * 6.283; line(P, X, Y, X + Math.cos(q) * a * 1.25, Y + Math.sin(q) * b * 1.35, '#DDE8E0'); } P.g.globalAlpha = 1;
+      },
+      live: (px, s) => drift(12, ['#F4FFB0', '#A9CC4A'], 2, 3, [0, 60, 195, 160], 0.6)(px, s),
+      // the swarm waits above and comes down on whoever was hit
+      front: (px, s, S) => { const q = since(S, 'swarm', 0.95, s), [bx, by] = body(S), k = q < 0 ? 0 : Math.sin(Math.min(1, q * 1.15) * 3.14), cx = 97 + (bx - 97) * k + Math.sin(s * 0.7) * 26 * (1 - k), cy = 92 + (by - 92) * k; for (let i = 0; i < 30; i++) { const a = s * (3 + r(i, 1) * 4) + i * 2.1, d2 = 7 + r(i) * 20, x = cx + Math.cos(a) * d2, y = cy + Math.sin(a * 1.3) * d2 * 0.62; px(x, y, '#1B1410', 2, 2); px(x + (Math.sin(s * 40 + i) > 0 ? -1 : 1), y - 1, 'rgba(255,255,255,.85)', 2, 1); if (i % 4 === 0) px(x, y + 1, '#F2B21E', 2, 1); } },
+    },
+    ghost: {
+      mat: ['#1B1630', '#4A3F6A', '#5A4E7C', '#74679A'],
+      wall: (x, y, R) => { const a = Math.abs(x - 97), arch = y > 26 && a < 32 && (y > 62 || Math.hypot(a, y - 62) < 32); if (arch) { const m = Math.hypot(x - 108, y - 98); return m < 11 ? '#F2EBC8' : a === 31 || a === 0 || y === 90 ? '#120D20' : R(['#2B2A5E', '#4A4386', '#7A64A8'], (y - 26) / 160, x, y); } if (a < 37 && a > 31 && y > 26) return '#0D0A18'; return wrap(y, 14) < 1 || wrap(x + (Math.floor(y / 14) % 2) * 12, 24) < 1 ? '#0F0B1A' : R(['#1C1630', '#282040', '#362B52'], y / 220 + r(Math.floor(y / 14), Math.floor(x / 24)) * 0.3, x, y); },
+      floor: (u, z, x, y, R, n) => { const c = (Math.floor(u / 9 + 100) + Math.floor(z / 11)) % 2; return R(c ? ['#241C3A', '#30264C', '#3E3260'] : ['#3A2F58', '#4A3D6C', '#5C4E82'], 0.2 + n(u / 7, z / 7) * 0.7, x, y); },
+      set: (P) => {
+        const stone = (x, y, a, b, t2) => { P.px(x - a, y - b, '#0D0A18', a * 2 + 2, b); P.oval(x + 1, y - b, a, a - 2, '#0D0A18'); P.px(x - a, y - b, '#6F6A84', a * 2, b); P.oval(x, y - b, a, a - 2, '#6F6A84'); P.px(x - a, y - b, '#9792AC', 2, b); for (let j = 0; j < 3; j++) P.px(x - a * 0.5, y - b + 2 + j * 4, '#4A4560', a * (j === 2 ? 0.6 : 1), 1); P.px(x - a + 1, y - 3, '#4E6A48', a * 0.8, 3); };
+        stone(18, 194, 10, 22); stone(176, 193, 11, 25); stone(48, 190, 7, 14); stone(148, 190, 6, 12);
+        for (const [x, y, k] of [[64, 188, 13], [70, 190, 8], [128, 188, 11], [134, 190, 15]]) { P.px(x, y - k, '#E9E2CC', 4, k); P.px(x, y - k, '#FFFBEA', 1, k); P.px(x - 1, y, '#8C7A3A', 6, 2); }
+      },
+      live: (px, s) => { for (const [x, y] of [[65, 172], [71, 179], [129, 174], [135, 172]]) { const f = Math.floor(s * 9 + x) % 3; px(x - 3, y - 6, 'rgba(150,130,255,.22)', 8, 8); px(x, y - 4 - f, '#A9C4FF', 2, 5 + f); px(x, y - 1, '#FFFFFF', 2, 2); } },
+      front: (px, s, S) => {
+        const wisp = (x, y, k) => { for (let i = 5; i >= 0; i--) px(x - Math.sin(s * 5 + i * 0.7 + k) * i * 0.9 - 2, y + i * 2.2, `rgba(170,150,255,${0.5 - i * 0.07})`, 5 - (i >> 1), 3); px(x - 3, y - 3, '#CFC2FF', 7, 6); px(x - 2, y - 2, '#FFFFFF', 5, 3); px(x - 2, y - 1, '#2B1F52', 1, 2); px(x + 1, y - 1, '#2B1F52', 1, 2); };
+        const q = since(S, 'grudge', 1.5, s), a = FR_BODY[S.side], z = FR_BODY[S.side === 'p1' ? 'p2' : 'p1'];
+        if (q >= 0 && a) for (let i = 0; i < 4; i++) { const k = Math.max(0, Math.min(1, q * 1.5 - i * 0.12)); wisp(a[0] + (z[0] - a[0]) * k + Math.sin(k * 6 + i) * 14, a[1] + (z[1] - a[1]) * k - Math.sin(k * 3.14) * 34, i); }
+        for (let i = 0; i < 3; i++) wisp(97 + Math.cos(s * 0.4 + i * 2.1) * 88, 120 + Math.sin(s * 0.6 + i * 2.6) * 34, i);
+        for (let i = 0; i < 9; i++) px(wrap(r(i) * 250 + s * (4 + i % 3 * 3), 250) - 40, 200 + r(i, 1) * 110, 'rgba(180,170,230,.13)', 56, 6);
+      },
+    },
+    steel: {
+      mat: ['#2C3440', '#8A97A8', '#A3B0C0', '#C6D0DC'],
+      wall: (x, y, R) => { const p = wrap(x, 48), q = wrap(y, 46); if (p < 1 || q < 1) return '#232A34'; if ((p < 6 || p > 43) && (q < 6 || q > 41) && wrap(p, 4) < 2 && wrap(q, 4) < 2) return '#B9C4D2'; return R(['#3C4654', '#4E5A6A', '#647284'], 0.7 - p / 90 - q / 130 + (y / 186) * 0.2, x, y); },
+      floor: (u, z, x, y, R) => { const p = wrap(u + 300, 18), q = wrap(z, 20); if (p < 0.6 || q < 0.8) return '#2A323E'; const a = wrap(u + z * 0.5, 4.5) < 1.1 && wrap(u - z * 0.5, 4.5) < 2.6; return a ? '#93A0B2' : R(['#566376', '#667488', '#78879A'], 0.6 - p / 40, x, y); },
+      set: (P) => { P.px(0, 178, '#E0A81E', 195, 8); for (let x = -8; x < 195; x += 14) for (let j = 0; j < 8; j++) P.px(x + j, 178 + j, '#1E242C', 7); P.px(0, 176, '#C6D0DC', 195, 2); },
+      // wheels that turn behind the wall
+      live: (px, s) => { const gear = (cx, cy, R2, n, v, c, e) => { for (let i = 0; i < n; i++) { const a = s * v + (i / n) * 6.283; px(cx + Math.cos(a) * (R2 + 3) - 3, cy + Math.sin(a) * (R2 + 3) - 3, c, 7, 7); } for (let j = -R2; j <= R2; j++) { const k = Math.round(Math.sqrt(R2 * R2 - j * j)); px(cx - k, cy + j, j < -R2 * 0.3 ? e : c, k * 2, 1); } const m = R2 * 0.42; for (let j = -m; j <= m; j++) { const k = Math.round(Math.sqrt(m * m - j * j)); px(cx - k, cy + j, '#1B2129', k * 2, 1); } for (let i = 0; i < 3; i++) { const a = s * v + i * 2.09; px(cx + Math.cos(a) * R2 * 0.7 - 2, cy + Math.sin(a) * R2 * 0.7 - 2, '#1B2129', 4, 4); } }; gear(44, 92, 32, 12, 0.35, '#7F8C9E', '#9FACBD'); gear(103, 118, 19, 8, -0.56, '#6E7B8C', '#8D9AAC'); gear(154, 82, 27, 10, 0.4, '#8794A6', '#A8B5C5'); },
+      front: (px, s, S) => { const q = since(S, 'plate', 0.8, s), [bx, by] = body(S); if (q < 0) return; const a = q < 0.7 ? 1 : (1 - q) / 0.3; for (let j = -26; j <= 26; j++) { const k = Math.round(j < 6 ? 24 : 24 - (j - 6) * 1.15); if (k <= 0) continue; px(bx - k, by + j, `rgba(150,166,186,${0.78 * a})`, k * 2, 1); px(bx - k, by + j, `rgba(235,242,250,${a})`, 2, 1); px(bx + k - 2, by + j, `rgba(60,72,90,${a})`, 2, 1); const g2 = bx - 40 + q * 110 - j * 0.6; if (g2 > bx - k && g2 < bx + k - 8) px(g2, by + j, `rgba(255,255,255,${0.9 * a})`, 8, 1); } for (const [x, y] of [[-17, -20], [14, -20], [-17, 2], [14, 2]]) px(bx + x, by + y, `rgba(60,72,90,${a})`, 3, 3); },
+    },
+    fire: {
+      mat: ['#1C1214', '#4A3834', '#5E4841', '#7A6054'],
+      wall: (x, y, R, n) => { const k = n(x / 12, y / 16), f = Math.abs(x - 97 - Math.sin(y / 17) * 5) < 17 + Math.sin(y / 9) * 2; if (f) return R(['#FFF2A0', '#FFC23E', '#F4761C', '#D8401A'], Math.abs(x - 97) / 22 + n(x / 4, y / 14) * 0.5, x, y); return k > 0.66 ? R(['#8C2A16', '#C23E1A'], k, x, y) : R(['#1A0F12', '#2C191A', '#432624', '#5E342C'], k * 0.9 + (Math.abs(x - 97) < 44 ? 0.25 : 0), x, y); },
+      floor: (u, z, x, y, R, n) => { const k = Math.abs(n(u / 11 + 20, z / 14) - 0.5) + Math.abs(n(u / 4, z / 5 + 9) - 0.5) * 0.18; return k < 0.035 ? '#FFE27A' : k < 0.065 ? '#FF9A2E' : k < 0.095 ? '#C8391A' : R(['#221618', '#332221', '#47302C'], n(u / 5, z / 6), x, y); },
+      set: (P) => { for (const x of [22, 172]) { P.px(x - 3, 140, '#3A2A28', 7, 48); P.px(x - 3, 140, '#6A4F48', 2, 48); P.px(x - 12, 128, '#2A1C1C', 25, 5); P.px(x - 10, 133, '#3A2A28', 21, 7); } P.oval(97, 187, 34, 5, '#FF9A2E'); P.oval(97, 187, 26, 3, '#FFE27A'); },
+      live: (px, s) => { for (const x of [22, 172]) for (let i = 0; i < 16; i++) { const q = wrap(r(i, x) + s * (0.9 + r(i, 1) * 0.6), 1), k = (1 - q) * 9; px(x - k + r(i, 2) * k * 2 - 1, 127 - q * 30, q < 0.3 ? '#FFF2A0' : q < 0.62 ? '#FFB02E' : '#E8481A', 3, 4); } for (let i = 0; i < 12; i++) px(82 + r(i, 5) * 30, wrap(r(i, 6) * 186 + s * 34, 186), i % 2 ? '#FFF6C0' : '#F4761C', 2, 7); },
+      front: (px, s, S) => { drift(30, ['#FFC23E', '#F4561C'], 26, 5, [0, 60, 195, 250], 0.7)(px, s); for (const ev of ['hot', 'burn']) { const q = since(S, ev, 1.2, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 16; i++) { const y = by + 32 - wrap(q * 1.6 + r(i), 1) * (ev === 'burn' ? 46 : 26); px(bx - 24 + r(i, 1) * 48, y, ev === 'burn' ? (i % 2 ? '#FFB02E' : '#F4561C') : 'rgba(240,235,230,.6)', 4, 4); } } },
+    },
+    water: {
+      day: 1, mat: ['#5A6E86', '#D8E4EE', '#EEF5FA', '#FFFFFF'],
+      wall: (x, y, R) => { if (y > 150) return y > 180 ? '#1C6C9C' : y > 176 ? '#F2F8FC' : wrap(x, 8) < 1 || wrap(y, 8) < 1 ? '#8FC4DC' : R(['#BEE3F0', '#D6F0F8'], r(Math.floor(x / 8), Math.floor(y / 8)), x, y); const p = wrap(x, 49); if (y > 24 && y < 132 && p > 5 && p < 43) return p === 6 || p === 42 || y === 25 || y === 131 || p === 24 ? '#F2F8FC' : R(['#4FA8E4', '#8ED0F2', '#D8F0FA'], (y - 24) / 108, x, y); return R(['#6FB6D4', '#93CCE2', '#B2DEEC'], y / 150, x, y); },
+      floor: (u, z, x, y, R, n) => { if (Math.abs(u) > 46) return wrap(u, 6) < 0.6 || wrap(z, 8) < 0.7 ? '#9CC9DC' : '#DDF1F8'; if (Math.abs(u) > 43.5) return '#F2F8FC'; const k = n(u / 7, z / 5) * 0.75 + Math.sin(z / 2.6 + n(u / 9, z / 9) * 6) * 0.12 + 0.14; if (Math.abs(Math.abs(u) - 15) < 0.7) return wrap(z, 6) < 3 ? '#F2705C' : '#FFFFFF'; return k > 0.72 ? '#D6F4FC' : R(['#1C7FC0', '#2F9AD4', '#56B6E4'], k, x, y); },
+      set: (P) => { for (const x of [8, 180]) { P.px(x, 120, '#E8EEF4', 6, 68); P.px(x, 120, '#FFFFFF', 2, 68); P.px(x - 2, 134, '#F2705C', 10, 4); P.px(x - 2, 154, '#F2705C', 10, 4); } for (const [x, y] of [[60, 158], [132, 160]]) { P.oval(x, y, 8, 8, '#F2705C'); P.px(x - 8, y - 2, '#FFFFFF', 16, 4); P.px(x - 2, y - 8, '#FFFFFF', 4, 16); P.oval(x, y, 4, 4, '#D6F0F8'); } },
+      // the basin fills up: the whole floor turns into water, with its edge a little higher every turn
+      live: (px, s, S) => { const L = S.lv || 0; for (let i = 0; i < 22; i++) { const y = 194 + r(i) * 190, q = Math.sin(s * 1.7 + i * 2); if (q > 0) px(r(i, 1) * 170 + 8 + q * 3, y, '#FFFFFF', 5 + (y - 190) / 20, 1); } if (L > 0) sea(px, s, 186 - L * 0.55, 450, 0, 195, 0.93); },
+      front: (px, s, S) => {
+        const L = S.lv || 0;
+        if (L <= 0) return;
+        for (const [X, Y, a, b, k] of [[137, 212, 56, 10, 0.95], [49, 287, 68, 14, 1.35]]) { const top = Y - L * k; for (let j = 0; j < Math.round(b * 0.5); j++) { const s2 = Math.round(a * Math.sqrt(1 - (1 - j / (b * 0.5)) ** 2)); px(X - s2, top - b * 0.5 + j, 'rgba(86,182,228,.78)', s2 * 2, 1); } sea(px, s, top, Y + b, X - a, a * 2, 0.78); for (let i = 0; i < 7; i++) { const q = Math.sin(s * 2.4 + i * 1.3); px(X - a * 0.7 + (i / 6) * a * 1.4 - 5 + q * 2, top + Math.round(q), '#E6F9FF', 9, 1); } }
+        for (let i = 0; i < 10; i++) { const q = wrap(r(i) + s * 0.5, 1), B = i % 2 ? [137, 212, 0.95] : [49, 287, 1.35]; if (L * B[2] > 14) px(B[0] - 30 + r(i, 1) * 60, B[1] - q * L * B[2], 'rgba(230,249,255,.9)', 2, 2); }
+      },
+    },
+    grass: {
+      day: 1, mat: ['#3F7A2C', '#7CC24A', '#93D45C', '#B4E67A'],
+      wall: (x, y, R, n) => { const p = wrap(x, 32), q = wrap(y + Math.abs(x - 97) * 0.35, 30); if (y > 134 + n(x / 8, 3) * 16) return R(['#1E5A2A', '#2F7A34', '#4C9C40', '#74BC52'], n(x / 5, y / 5), x, y); if (p < 2 || q < 2) return '#F2F8F2'; return R(['#7CC8F0', '#A8DEF6', '#D4F0FA', '#EFFAF0'], y / 150 + (wrap(x + y, 32) < 7 ? 0.25 : 0), x, y); },
+      floor: (u, z, x, y, R, n) => (n(u / 3, z / 3) > 0.76 ? '#9AD65E' : R(wrap(z, 26) < 13 ? ['#4E9A38', '#62AE44', '#76C050'] : ['#408A30', '#529E3A', '#66B248'], n(u / 6, z / 6), x, y)),
+      set: (P) => { const B = ['#FF7FA8', '#FFD84A', '#FFFFFF', '#C98BFF', '#FF6A55']; for (let i = 0; i < 74; i++) { const x = P.rnd() * 195, y = 146 + P.rnd() * 42, c = B[(P.rnd() * 5) | 0]; P.px(x - 1, y, c, 3, 1); P.px(x, y - 1, c, 1, 3); P.px(x, y, '#FFF3B0'); } for (let i = 0; i < 90; i++) { const x = P.rnd() * 195, y = 196 + P.rnd() ** 0.8 * 230, c = B[(P.rnd() * 5) | 0], k = y > 300 ? 2 : 1; P.px(x - k, y, c, k * 3, k); P.px(x, y - k, c, k, k * 3); P.px(x, y, '#FFF3B0', k, k); } for (const x of [30, 97, 164]) for (let j = 0; j < 44; j++) P.px(x + Math.sin(j / 5) * 4, j, j % 7 < 3 ? '#4C9C40' : '#2F7A34', 3, 1); },
+      live: (px, s) => drift(12, ['#FFFFFF', '#FFE27A'], 3, 5, [0, 60, 195, 150], 0.6)(px, s),
+      front: (px, s, S) => { const C = S.wither ? ['#A98A5A', '#C9A86A'] : ['#FFC2D6', '#FF9ABB', '#FFFFFF']; for (let i = 0; i < 24; i++) { const y = wrap(r(i, 1) * 280 + s * (12 + r(i, 2) * 14), 280) + 40, x = wrap(r(i) * 210 + s * 9 + Math.sin(s * 1.6 + i) * 9, 210) - 8; px(x, y, C[i % C.length], Math.sin(s * 3 + i) > 0 ? 3 : 2, 2); } },
+    },
+    electric: {
+      mat: ['#0C1424', '#2B3E60', '#38507A', '#4E6A98'],
+      wall: (x, y, R) => { const p = wrap(x, 39), q = wrap(y, 31); if (p < 1 || q < 1) return '#070C18'; if (y > 20 && ((p === 9 && q > 5) || (q === 15 && p > 9 && p < 30) || (p === 30 && q > 15))) return '#1F6E8C'; return R(['#101A30', '#182642', '#223456'], 0.3 + (y / 186) * 0.5, x, y); },
+      floor: (u, z, x, y, R) => { const p = wrap(u + 300, 15), q = wrap(z, 17), a = Math.floor((u + 300) / 15) + Math.floor(z / 17); if (p < 0.5 || q < 0.7) return '#0A1020'; if ((a % 3 === 0 && Math.abs(p - 7.5) < 0.55) || (a % 3 === 1 && Math.abs(q - 8.5) < 0.8)) return '#FFD83A'; return R(['#16223C', '#1F3052', '#2A4068'], 0.25 + r(a) * 0.5, x, y); },
+      set: (P) => {
+        for (const x of [20, 174]) { P.px(x - 9, 176, '#2A3448', 19, 12); P.px(x - 3, 96, '#5A6478', 7, 82); P.px(x - 3, 96, '#8E99AE', 2, 82); for (let j = 0; j < 9; j++) { P.px(x - 8 + (j > 5 ? j - 5 : 0), 170 - j * 8, '#C8742E', 17 - (j > 5 ? (j - 5) * 2 : 0), 4); P.px(x - 8 + (j > 5 ? j - 5 : 0), 170 - j * 8, '#F0A860', 17 - (j > 5 ? (j - 5) * 2 : 0), 1); } P.oval(x, 88, 13, 9, '#8E99AE'); P.oval(x - 3, 85, 7, 4, '#D6DEEA'); }
+        P.px(54, 120, '#070C18', 87, 32); P.px(56, 122, '#2A3448', 83, 28); P.px(56, 122, '#46536C', 83, 1); // the board with the three lamps, low enough for a battle
+      },
+      live: (px, s, S) => {
+        const n = since(S, 'bolt', 0.8, s) >= 0 ? 3 : S.n || 0;
+        for (let i = 0; i < 3; i++) { const x = 72 + i * 25, on = i < n; for (let j = -8; j <= 8; j++) { const k = Math.round(Math.sqrt(64 - j * j)); px(x - k, 136 + j, on ? '#FFD83A' : '#182030', k * 2, 1); } if (on) { px(x - 4, 131, '#FFFBD0', 5, 4); px(x - 11, 135, 'rgba(255,216,58,.35)', 22, 3); px(x - 1, 125, 'rgba(255,216,58,.35)', 3, 22); } else px(x - 4, 131, '#2E3A50', 4, 2); }
+        const k = Math.floor(s * 12), arcs = n > 1 ? 3 : n; for (const X of [20, 174]) for (let a = 0; a < arcs; a++) { let x = X, y = 86; const to = X < 97 ? 1 : -1; for (let i = 0; i < 7; i++) { const nx = x + to * (3 + r(k, i + a * 9) * 7) * (a % 2 ? -0.7 : 1), ny = y + (r(k, i + 20 + a * 9) - 0.5) * 16; const m = Math.max(1, Math.round(Math.abs(nx - x))); for (let j = 0; j < m; j++) px(x + ((nx - x) * j) / m, y + ((ny - y) * j) / m, i % 2 ? '#FFFFFF' : '#9CF0FF', 2, 1); x = nx; y = ny; } }
+      },
+      front: (px, s, S) => { const q = since(S, 'bolt', 0.7, s); if (q < 0) return; if (q < 0.12 || (q > 0.24 && q < 0.32)) px(0, 0, 'rgba(255,252,210,.72)', 195, 450); const k = Math.floor(s * 16); if (q < 0.75) for (const [X, Y] of [[137, 206], [49, 280]]) { let x = X + (r(k, X) - 0.5) * 50, y = 0; for (let i = 0; i < 11; i++) { const ny = (Y * (i + 1)) / 11, nx = i === 10 ? X : X + (r(k, i + X) - 0.5) * (44 - i * 3), m = Math.max(1, Math.round(ny - y)); for (let j = 0; j < m; j++) { const a = x + ((nx - x) * j) / m; px(a - 3, y + j, 'rgba(255,216,58,.55)', 8, 1); px(a - 1, y + j, '#FFFFFF', 3, 1); } x = nx; y = ny; } px(X - 26, Y, '#FFF6B0', 52, 3); } },
+    },
+    psychic: {
+      mat: ['#3A1450', '#B45AC8', '#C878DA', '#E2A2EE'],
+      wall: (x, y, R, n) => { const dx = x - 97, dy = y - 92, q = Math.hypot(dx, dy * 1.05), a = Math.atan2(dy, dx); if (q < 62) return Math.sin(a * 2 + q * 0.28) > 0 ? R(['#FF9AD8', '#D65CC0', '#8A2F98'], q / 66, x, y) : R(['#6A2A8C', '#4A1C70', '#321456'], q / 66, x, y); return n(x / 2.2, y / 2.2) > 0.83 ? '#FFFFFF' : R(['#160A34', '#26104A', '#3C1A64'], y / 186, x, y); },
+      floor: (u, z, x, y, R) => { const c = (Math.floor(u / 11 + 100) + Math.floor(z / 13)) % 2, e = wrap(u + 1100, 11) < 0.6 || wrap(z, 13) < 0.8; return Math.abs(u) > 44 ? ((x * 7 + y * 13) % 97 === 0 ? '#FFFFFF' : '#1C0C3C') : e ? '#FFD0F4' : R(c ? ['#5A2A86', '#6C3698', '#8046AC'] : ['#C060CC', '#D67ADC', '#EA9AEA'], 0.4 + (y - 186) / 500, x, y); },
+      set: (P) => { for (const [x, y, a] of [[24, 70, 9], [170, 54, 11], [16, 132, 7], [178, 128, 8]]) { P.px(x - a, y - a * 0.4, '#3A1450', a * 2, a); P.px(x - a, y - a * 0.4, '#D67ADC', a * 2, Math.round(a * 0.5)); P.px(x - a, y - a * 0.4, '#FFD0F4', a * 2, 1); } },
+      live: (px, s, S) => { const v = S.flip ? -1 : 1; for (let i = 0; i < 26; i++) { const q = wrap(r(i) - s * 0.12 * v, 1), a = i * 0.9 + s * 0.7 * v + q * 5, d2 = q * 60; px(97 + Math.cos(a) * d2, 92 + Math.sin(a) * d2 * 0.95, i % 3 ? '#FFD0F4' : '#FFFFFF', q > 0.5 ? 2 : 1, q > 0.5 ? 2 : 1); } drift(12, ['#FFFFFF', '#C9A6FF'], 4, 0, [0, 0, 195, 180])(px, s); },
+      front: (px, s, S) => { for (let i = 0; i < 9; i++) { const y = wrap(r(i, 1) * 260 + s * 9 * (S.flip ? -1 : 1), 260) + 60, x = 6 + r(i) * 180, k = 2 + (i % 3); for (let j = -k; j <= k; j++) px(x - (k - Math.abs(j)), y + j, 'rgba(255,208,244,.75)', (k - Math.abs(j)) * 2 + 1, 1); } },
+    },
+    ice: {
+      day: 1, mat: ['#6FA6C8', '#CDEBF8', '#E4F6FD', '#FFFFFF'],
+      wall: (x, y, R, n) => { const a = Math.abs(wrap(x, 28) - 14), k = n(x / 14, y / 20); return y < 20 + (14 - a) * (2 + r(Math.floor(x / 28)) * 3.4) ? R(['#FFFFFF', '#D6F2FC', '#A6DAF0'], a / 15 + y / 120, x, y) : R(['#2E6E9E', '#4A92C0', '#74B6DA', '#A6DAF0'], k * 0.75 + (y / 186) * 0.25, x, y); },
+      floor: (u, z, x, y, R, n) => { const s2 = wrap(u * 0.9 + z * 0.55, 34); return Math.abs(n(u / 14, z / 16) - 0.5) < 0.012 ? '#6FA6C8' : s2 < 5 || (s2 > 8 && s2 < 9.6) ? '#F4FCFF' : R(['#8CC8E4', '#A8DAF0', '#C6EAF8'], 0.3 + n(u / 9, z / 9) * 0.5, x, y); },
+      set: (P) => { for (const [x, y, a, b] of [[14, 188, 11, 58], [30, 189, 7, 32], [182, 189, 12, 66], [165, 190, 7, 28]]) for (let j = 0; j < b; j++) { const s2 = Math.max(1, Math.min(a, (b - j) * 0.9)) * (j < b * 0.6 ? 1 : 1); P.px(x - s2, y - j, '#74B6DA', s2 * 2); P.px(x - s2, y - j, '#E4F6FD', s2 * 0.7); P.px(x + s2 * 0.4, y - j, '#4A92C0', s2 * 0.6); } },
+      live: (px, s) => { for (let i = 0; i < 9; i++) { const f = Math.sin(s * 1.4 + i * 1.9); if (f > 0.7) { const x = r(i) * 190, y = 60 + r(i, 1) * 180; px(x - 3, y, '#FFFFFF', 7, 1); px(x, y - 3, '#FFFFFF', 1, 7); } } },
+      front: (px, s, S) => { for (let i = 0; i < 40; i++) { const y = wrap(r(i, 1) * 300 + s * (22 + r(i, 2) * 26), 300) + 30, x = wrap(r(i) * 210 + Math.sin(s * 1.2 + i) * 9 + s * 8, 210) - 8, z = r(i, 3) > 0.7 ? 3 : 2; px(x, y, '#FFFFFF', z, z); } const q = since(S, 'cold', 1.1, s), [bx, by] = body(S); if (q >= 0) for (let i = 0; i < 12; i++) { const a = i * 0.524, d2 = 14 + q * 24; for (let j = 0; j < 5; j++) px(bx + Math.cos(a) * (d2 - j * 2), by + Math.sin(a) * (d2 - j * 2), j ? '#A6DAF0' : '#FFFFFF', 3, 3); } },
+    },
+    dragon: {
+      mat: ['#4A1420', '#B08A3C', '#C9A24E', '#E8C878'],
+      wall: (x, y, R, n) => { const p = wrap(x + 14, 48); if (p < 22 && y > 12) return y < 24 || y > 170 ? (p < 2 || p > 19 ? '#8A6A2E' : '#D8B058') : p < 2 ? '#3A2E44' : R(['#A89AB0', '#8A7C98', '#665A78', '#4A4060'], (p - 2) / 20, x, y); return R(['#1C1030', '#2E1840', '#4A2450', '#7A3048'], y / 186 + n(x / 9, y / 9) * 0.12, x, y); },
+      floor: (u, z, x, y, R) => { if (Math.abs(u) < 17) return Math.abs(u) > 15.4 ? '#E8C04A' : R(['#7A1626', '#961E30', '#B02A3C'], 0.4 + Math.sin(z / 3) * 0.2, x, y); return wrap(u + 300, 16) < 0.5 || wrap(z, 18) < 0.8 ? '#2A2238' : R(['#4A4060', '#5A4F72', '#6C6086'], 0.2 + r(Math.floor((u + 300) / 16), Math.floor(z / 18)) * 0.6, x, y); },
+      set: (P) => {
+        // the head of something very old looks out from between the columns
+        const c = '#3C2A54', l = '#5E4680', x = 97, y = 104; for (let j = 0; j < 58; j++) { const a = j < 20 ? 14 + j * 0.8 : j < 36 ? 30 - (j - 20) * 0.5 : 22 - (j - 36) * 0.62; P.px(x - a, y + j, c, a * 2); P.px(x - a, y + j, l, 3); P.px(x - 2, y + j, l, 4); }
+        for (const d2 of [-1, 1]) { for (let j = 0; j < 38; j++) P.px(x + d2 * (13 + j * 0.62) - 3, y + 6 - j, j % 6 < 2 ? '#C9B28A' : '#A08A66', Math.max(2, 8 - j * 0.18)); for (let j = 0; j < 8; j++) P.px(x + d2 * (7 + j * 1.5) - 3, y + 21 - j * 0.6, '#170C26', 6, 5); P.px(x + d2 * 6 - 1, y + 46, '#170C26', 3, 3); }
+        for (const x2 of [28, 166]) { P.px(x2 - 7, 170, '#2A1C30', 15, 18); P.px(x2 - 9, 166, '#8A6A2E', 19, 5); }
+      },
+      live: (px, s, S) => { const n = S.n || 0, k = Math.sin(s * 2) * 0.5 + 0.5; for (const d2 of [-1, 1]) { const o = 1 + Math.min(4, n * 0.6); px(97 + d2 * 12 - 4, 122 - o / 2, n > 5 ? '#FFF2A0' : '#FF5A2E', 8, o); px(97 + d2 * 12 - 1, 122 - o / 2, '#FFFFFF', 2, o); if (n > 2) px(97 + d2 * 12 - 7, 120, `rgba(255,90,46,${0.15 + k * 0.2})`, 14, 6); } for (const x2 of [28, 166]) for (let i = 0; i < 12; i++) { const q = wrap(r(i, x2) + s * (0.8 + r(i, 1) * 0.5), 1), a = (1 - q) * 8; px(x2 - a + r(i, 2) * a * 2 - 1, 165 - q * (20 + n * 2), q < 0.35 ? '#D6C4FF' : q < 0.65 ? '#9A6CFF' : '#5A34C0', 3, 4); } },
+      front: (px, s, S) => { const n = S.n || 0; if (n) px(0, 0, `rgba(170,20,50,${n * 0.018})`, 195, 450); drift(8 + n * 6, ['#FFB04A', '#E4491A'], 16 + n * 6, 6, [0, 60, 195, 260], 0.7)(px, s); },
+    },
+    dark: {
+      mat: ['#0A0A14', '#2C2C40', '#38384E', '#4C4C66'],
+      wall: (x, y, R) => { const b = Math.floor(x / 39), top = 60 + r(b) * 46, p = wrap(x, 39), q = wrap(y - Math.floor(top), 14); if (y < top) { const m = Math.hypot(x - 150, y - 34); return m < 15 && Math.hypot(x - 144, y - 31) > 12 ? '#F2EBC8' : R(['#07070F', '#10101E', '#1E1A34'], y / 110, x, y); } if (p > 5 && p < 34 && wrap(p - 5, 10) < 5 && q > 4 && q < 11 && y < 164) return r(b + Math.floor(p / 10) * 7, Math.floor((y - Math.floor(top)) / 14)) > 0.68 ? '#E8B84A' : '#0C0C18'; return p < 1 ? '#05050B' : R(['#1A1A2A', '#222236', '#2A2A40'], r(b, 3), x, y); },
+      floor: (u, z, x, y, R, n) => (n(u / 10, z / 12) > 0.66 ? R(['#2E3458', '#4A5284'], n(u / 3, z / 3), x, y) : Math.abs(u) < 1.2 && wrap(z, 20) < 11 ? '#8A7A3E' : R(['#12121E', '#1A1A28', '#242434'], n(u / 4, z / 4), x, y)),
+      set: (P) => { P.px(18, 108, '#05050B', 46, 20); P.px(156, 90, '#2A2A40', 3, 98); P.px(140, 90, '#2A2A40', 19, 3); P.px(136, 93, '#3C3C56', 9, 4); },
+      live: (px, s) => { const on = wrap(s, 4.7) > 0.12 && Math.abs(wrap(s, 4.7) - 0.3) > 0.05; for (const [x, y, w2, h2] of [[21, 111, 40, 2], [21, 123, 40, 2], [21, 111, 2, 14], [59, 111, 2, 14]]) px(x, y, on ? '#FF4FA3' : '#4A1C38', w2, h2); for (const [x, y] of [[29, 116], [35, 116], [41, 116], [47, 116]]) px(x, y, on ? '#40E0FF' : '#143A46', 4, 5); if (on) px(19, 108, 'rgba(255,79,163,.12)', 44, 20); },
+      // almost everything is black; only where the two stand there is a little light
+      front: (px, s, S) => {
+        const off = S.at.open == null ? 0 : Math.min(1, Math.max(0, (s - S.at.open) / 0.9)), K = off < 0.12 || (off > 0.3 && off < 0.4) ? 0 : off, ink = (o) => `rgba(4,4,12,${o * K})`;
+        if (!K) return;
+        const f = 1 + Math.sin(s * 3) * 0.03 + (wrap(s, 6.1) < 0.1 ? -0.25 : 0);
+        for (let y = 56; y < 330; y += 2) {
+          const cut = []; for (const [X, Y, R2] of [[137, 186, 43], [49, 252, 50]]) { const d2 = (y - Y) / (R2 * f * 0.96); if (Math.abs(d2) < 1) { const k = Math.sqrt(1 - d2 * d2) * R2 * f; cut.push([X - k, X + k]); } }
+          let x = 0; cut.sort((a, b) => a[0] - b[0]); for (const [a, b] of cut) { const e = Math.max(x, Math.round(a / 2) * 2), z = Math.round(b / 2) * 2; if (e > x) px(x, y, ink(0.86), e - x, 2); px(e, y, ink(0.4), 5, 2); px(z - 5, y, ink(0.4), 5, 2); x = Math.max(x, z); } if (x < 195) px(x, y, ink(0.86), 195 - x, 2);
+        }
+        px(0, 0, ink(0.62), 195, 56); px(0, 330, ink(0.86), 195, 120);
+        for (let i = 0; i < 5; i++) { const k = Math.floor(s / 2.9 + i * 0.61), q = wrap(s / 2.9 + i * 0.61, 1), x = 8 + r(k, i) * 170, y = 84 + r(k, i + 9) * 70; if (q > 0.15 && q < 0.8 && Math.abs(q - 0.5) > 0.03) for (const e of [0, 8]) { px(x + e, y, '#FFE27A', 4, 2); px(x + e + 1, y, '#8A2F1A', 2, 2); } }
+      },
+    },
+    fairy: {
+      mat: ['#B85A90', '#FFC2DE', '#FFD6EA', '#FFF0F8'],
+      wall: (x, y, R) => { const a = Math.abs(x - 97); if (a > 60 - Math.max(0, 40 - y) * 0.9) { const p = wrap(x + Math.sin(y / 30) * 2, 11); return R(['#8A2458', '#B83A74', '#DC5C94', '#F08AB4'], p / 11, x, y); } if (y < 16) return '#8A2458'; return R(['#6A5AC0', '#9A82DA', '#D6A6E6', '#FFD0E6'], (y - 16) / 170, x, y); },
+      floor: (u, z, x, y, R) => { const c = (Math.floor(u / 12 + 100) + Math.floor(z / 14)) % 2; return wrap(u + 1200, 12) < 0.5 || wrap(z, 14) < 0.7 ? '#FFFFFF' : R(c ? ['#F0A6CC', '#F8BCDA', '#FFD0E6'] : ['#C9B0F0', '#D8C4F6', '#E8DAFC'], 0.5, x, y); },
+      set: (P) => { P.px(0, 12, '#E8C04A', 195, 3); for (let i = 0; i < 14; i++) { P.oval(i * 15, 14, 8, 6, '#B83A74'); P.px(i * 15 - 1, 20, '#E8C04A', 3, 3); } for (const [x, y, a] of [[70, 176, 14], [88, 180, 11], [112, 178, 15], [130, 181, 10]]) P.oval(x, y, a, Math.round(a * 0.6), '#FFF4FA'); for (const x of [34, 158]) P.px(x, 110, '#E8C04A', 6, 4); },
+      // the wishes that are left hang from the ceiling
+      live: (px, s, S) => { const left = 3 - (S.n || 0); for (let i = 0; i < 3; i++) { const x = 73 + i * 24, y = 128 + (i % 2) * 13 + Math.sin(s * 1.3 + i) * 2, on = i < left; for (let j = 0; j < 46; j++) if (j < 26 || j % (j < 36 ? 2 : 4) === 0) px(x, y - 7 - j, '#FFF0C8'); const c = on ? '#FFE27A' : '#8A78B8'; for (const [a, b, w2, h2] of [[-1, -7, 3, 4], [-7, -3, 15, 3], [-5, 0, 11, 3], [-5, 3, 4, 4], [2, 3, 4, 4], [-3, -1, 7, 5]]) px(x + a, y + b, c, w2, h2); if (on) { px(x - 2, y - 2, '#FFFFFF', 3, 2); if (Math.sin(s * 3 + i * 2) > 0.4) { px(x - 11, y - 1, '#FFFFFF', 3, 1); px(x + 9, y - 1, '#FFFFFF', 3, 1); px(x, y - 12, '#FFFFFF', 1, 3); } } } },
+      front: (px, s, S) => { drift(22, ['#FFFFFF', '#FFD0E6'], -7, 3, [0, 40, 195, 270], 0.7)(px, s); const q = since(S, 'wish', 1.2, s), [bx, by] = body(S); if (q >= 0) { const k = Math.min(1, q * 1.7), x = 97 + (bx - 97) * k, y = 130 + (by - 138) * k; for (let i = 0; i < 12; i++) px(x - (bx - 97) * i * 0.012 * k - 2, y - i * 4 * (1 - k * 0.4), i % 2 ? '#FFF6C8' : '#FFC2DE', 4, 3); px(x - 5, y - 2, '#FFE27A', 11, 5); px(x - 2, y - 5, '#FFE27A', 5, 11); px(x - 1, y - 1, '#FFFFFF', 3, 3); if (q > 0.55) for (let i = 0; i < 16; i++) { const a = i * 0.39, d2 = (q - 0.55) * 80; px(bx + Math.cos(a) * d2, by + Math.sin(a) * d2 * 0.9, i % 2 ? '#FFE27A' : '#FFFFFF', 3, 3); } } },
+    },
+  };
+})();
+// the hall as a page background; it is painted when it is first needed
+function frArena(kind) {
+  const k = `hall-${kind}`;
+  if (!FR_INDOOR.has(k)) FR_INDOOR.set(k, frArenaPaint(kind));
+  return frIndoorTag(k, k); // its sound has the same name (ambience.js)
+}
+
+/* ---- the rule of a hall during a battle ---- */
+// what happened so far: n (how far it has come), wind, flip, wither, and when each thing happened last (at, in seconds)
+const frTwOf = (v) => v.state.tw || (v.state.tw = { at: {} });
+const FR_WET = [0, 5, 11, 18, 28, 38];
+function frHallDraw(v, kind, px, s, front) {
+  const S = v.state.phase === 'fight' ? frTwOf(v) : { at: {} }, H = FR_HALLS[kind];
+  if (kind === 'water' && !front) { const to = FR_WET[S.n || 0]; S.lv = motionOK() && S.lv != null ? S.lv + (to - S.lv) * 0.09 : to; if (S.lv < 0.4 && !to) S.lv = 0; }
+  const f = front ? H.front : H.live;
+  if (f) f(px, s, S);
+}
+const frHallKind = (key) => (/^hall-/.test(key || '') ? key.slice(5) : '');
+// the layer in front of both Pokémon; the camera moves it like the hall behind them
+const frFrontTag = (kind) => `<div class="frcam frfront" aria-hidden="true"><canvas class="frbg" width="${FR_SW}" height="450" data-front="${kind}"></canvas></div>`;
+const FR_TW_SND = { cheer: ['won', 0.4], wind: ['wind', 0.5], step: ['slime', 0.6], sink: ['sand', 0.4], swarm: ['grass', 0.5], grudge: ['curse', 0.36], plate: ['metal', 0.55], hot: ['fire', 0.24], level: ['water', 0.36], bolt: ['elec', 0.9], cold: ['ice', 0.45], wish: ['sparkle', 0.4] };
+// one line of the battle's log about the hall
+async function frTwist(v, [kind, what, x]) {
+  const st = v.state, S = frTwOf(v), T = t('frHall')[kind] || {}, side = /^p[12]/.test(x || '') ? x.slice(0, 2) : '', name = side && x.includes(': ') ? monName(pidOfForme(x.split(': ')[1])) : '';
+  S.at[what] = performance.now() / 1000;
+  if (side) S.side = side;
+  if (what === 'wind' || (what === 'open' && side)) S.wind = side;
+  if (what === 'level' || what === 'rage' || what === 'load') S.n = +x;
+  if (what === 'bolt') S.n = 0;
+  if (what === 'wish') S.n = (S.n || 0) + 1;
+  if (what === 'wither') S.wither = 1;
+  if (what === 'open') v.sc.querySelector('.bfield')?.classList.toggle('nohp', kind === 'dark');
+  const snd = FR_TW_SND[what];
+  if (snd && !(what === 'level' && !S.n)) bSfx(v, 'hall', { snd, pan: side ? sidePan(side) : 0 });
+  if (what === 'bolt') { bSfx(v, 'hall', { snd: ['boom', 0.6], pan: 0 }); fxShake(v, 9, 420); }
+  if (what === 'rage' && [2, 5, 8].includes(S.n)) { bSfx(v, 'hall', { snd: ['boom', 0.26 + S.n * 0.04], pan: 0 }); fxShake(v, 3 + S.n * 0.7, 380); }
+  if (!motionOK()) frHallStill(v);
+  const line = what === 'open' ? T.s : what === 'wind' ? T[side] : what === 'level' || what === 'rage' || what === 'load' ? (T.n || {})[S.n] : T[what];
+  const said = typeof line === 'function' ? line(name) : line;
+  if (said) await bSay(v, [/[.!?]$/.test(said) ? said : `${said}.`], true);
+  else if (['cheer', 'swarm', 'bolt', 'wish'].includes(what)) await bWait(v, 500);
+}
+// with reduced motion the hall stands still and is only drawn again when something has changed
+function frHallStill(v) {
+  v.sc.querySelectorAll('canvas[data-front], canvas.frbg[data-r^="hall-"]').forEach((el) => {
+    const kind = el.dataset.front || frHallKind(el.dataset.r), g = el.getContext('2d'), px = (x, y, c, a = 1, b = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), a, b); };
+    g.clearRect(0, 0, el.width, el.height);
+    if (!el.dataset.front) g.drawImage(FR_INDOOR.get(el.dataset.r), 0, 0);
+    const S = frTwOf(v), at = S.at;
+    S.at = {}; // no flash, no star caught in the middle of its way
+    frHallDraw(v, kind, px, 1.3, !!el.dataset.front);
+    S.at = at;
+  });
 }
 /* ---------------- Battle Frontier: doors ----------------
    What happens between the map and a room, in big pixels like on a Game Boy: the picture closes around you when you walk
@@ -8982,6 +9579,8 @@ const frCash = (n) => t('frMoney', frNum(n));
 const frName = (m) => (m.egg ? t('frEgg') : monName(m.pid));
 const frHpBar = (hp) => `<span class="frhp" role="img" aria-label="${esc(t('frHpL', pct(Math.round(hp * 100))))}"><i style="width:${Math.max(0, hp * 100).toFixed(1)}%;background:${hpCol(hp * 100)}"></i></span>`;
 const frGem = (x) => `<i class="frgem${x ? ' on' : ''}"${x ? ` style="${tvars(x.t || 0)}"` : ''} aria-hidden="true"></i>`;
+const frCharmPic = (c, px) => (FR_CHARMS[c] ? itemIcon(FR_CHARMS[c], px) : `<i class="frpic" style="background-image:url(${frPic(`c-${c}`)});width:${px}px;height:${px}px"></i>`);
+const frCharmName = (c) => (FR_CHARMS[c] ? itemName(FR_CHARMS[c]) : t('frCharmN')[c]);
 const frSvg = (d, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${d}</svg>`;
 const FR_CROWN = frSvg('<path d="M3 15.5h14l1-9-4.5 3.5L10 4 6.5 10 2 6.5z" fill="currentColor"/>', 20);
 const FR_LOCK = frSvg('<rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/>', 20);
@@ -9024,7 +9623,7 @@ function frStage(v, run, o) {
   const on = o.main && ['frleave', 'frnext', 'frafter'].includes(o.main[0]) && o.main[0], back = o.back === undefined ? (exit ? exit[0] : on || (run ? 'none' : '')) : o.back;
   v.el.classList.toggle('frstay', back === 'none');
   const bl = v.el.querySelector('.nav-back span');
-  if (bl) bl.textContent = t(back && back !== 'none' && !(back === 'frboxout' && run.phase === 'center') ? 'frToMap' : 'back');
+  if (bl) bl.textContent = t(run && back && back !== 'none' && !(back === 'frboxout' && run.phase === 'center') ? 'frToMap' : 'back');
   v.sc.innerHTML = `<div class="frstage${(o.cls || '').split(' ').filter(Boolean).map((x) => ` r-${x}`).join('')}"${o.ty == null ? '' : ` style="${tvars(o.ty)}"`}${back ? ` data-back="${back}"` : ''}>${o.bg || ''}${run ? frHud(run) : ''}
     <header class="frtop">${o.t ? `<h2>${esc(o.t)}</h2>` : ''}${o.s || o.sh ? `<p aria-live="polite">${o.sh || esc(o.s)}</p>` : ''}</header>
     <div class="frin">${o.in || ''}</div>
@@ -9056,7 +9655,7 @@ function renderFrontier(v) {
     if (!st.loading && !st.loadErr) st.loading = frLoad(R).catch(() => { st.loadErr = true; }).finally(() => { st.loading = null; frRedraw(v); });
     return;
   }
-  if (!run) return frHomeView(v);
+  if (!run) { frDeeds(null); return st.trophies ? frTrophyView(v) : frHomeView(v); }
   // a run from before the box: no gift, no Revives, and whoever is one too many has to choose before the next step
   if (!run.box) {
     const old = (k) => k === 'revive' || k === 'maxrev', keep = (l) => l && l.filter((x) => !old(x.it || x.k));
@@ -9079,6 +9678,7 @@ function renderFrontier(v) {
   st.box = 0;
   const view = { floor: frFloorView, map: frMapView, foe: frFoeView, battle: frFoeView, after: frAfterView, reward: frAfterView, event: frEventView, meet: frMeetView, mart: frMartView, center: frCenterView, special: frSpecialView, deal: frDealView, over: frEndView, won: frEndView }[run.phase] || frMapView;
   view(v, run);
+  frTell(v, run);
   // the party and the bag work the same everywhere in a run
   Object.assign(v.acts, { frmem: (b) => frMemberSheet(v, +b.dataset.u), frbag: () => frBagSheet(v), frquit: () => frQuit(v), frorbs: () => { const r = frRun(); if (r && r.orbs.length) frOrbSheet(v, r.orbs[0], () => frShow(v)); } });
 }
@@ -9087,25 +9687,25 @@ function frGo(v, run) { frSave(run); frShow(v); }
 
 /* ---------------- the Frontier: region, rank, starter, Hall of Fame ---------------- */
 function frHomeView(v) {
-  const meta = frMeta(), rk = store.get('fr.region', 'kanto'), R = frRegion(rk), rank = Math.min(store.get('fr.rank', 0), meta.rank), s = store.get('fr.starter', 1), st = STARTERS[R.g];
+  const meta = frMeta(), rk = store.get('fr.region', 'kanto'), R = frRegion(rk), rank = Math.min(store.get('fr.rank', 0), meta.rank), all = frFirsts(rk), s0 = store.get('fr.starter', 1), s = all.includes(s0) ? s0 : 1, at = all.indexOf(s), fresh = (meta.fresh || []).length;
   if (!ITEMS && !v.state.itemLoad) v.state.itemLoad = ensureItems().catch(() => {}).finally(() => frRedraw(v));
-  // the three starters stand in the grass, the one you chose in front
-  const three = [(s + 2) % 3, (s + 1) % 3, s];
+  // the starters stand in the grass, the one you chose in front; with more than three the others wait behind them
+  const three = [all[(at + all.length - 1) % all.length], all[(at + 1) % all.length], s];
   frStage(v, null, {
     cls: 'home', bg: frField(null), dark: frLate(null), t: t('frTitle'), s: t('frHeroT'),
-    in: `<div class="frstarts" role="radiogroup" aria-label="${esc(t('frStarter'))}">${three.map((i, k) => `<button role="radio" class="frst p${k}" data-act="frst" data-i="${i}" aria-checked="${i === s}" aria-label="${esc(monName(st[i]))}" data-haptic>${art(st[i])}</button>`).join('')}<b>${esc(monName(st[s]))}</b></div>`,
+    in: `<div class="frstarts" role="radiogroup" aria-label="${esc(t('frStarter'))}">${three.map((i, k) => `<button role="radio" class="frst p${k}" data-act="frst" data-i="${i}" aria-checked="${i === s}" aria-label="${esc(monName(frFirstPid(R, i)))}" data-haptic>${art(frFirstPid(R, i))}</button>`).join('')}<b>${esc(monName(frFirstPid(R, s)))}</b>${all.length > 3 ? `<span class="frdots" aria-hidden="true">${all.map((i) => `<i${i === s ? ' class="on"' : ''}></i>`).join('')}</span>` : ''}</div><button class="frhud frtrob" data-act="frtroph" aria-label="${esc(t('frTroph'))}"><b>${(meta.open || []).length}/${FR_LOCKS.length}</b>${frPicI('cup2', 1)}${fresh ? '<em></em>' : ''}</button>`,
     low: `<div class="frregs" role="radiogroup" aria-label="${esc(t('frRegion'))}">${FR_REGIONS.map((x) => { const clear = (meta.clear[x.k] || []).length; return `<button role="radio" class="frreg${x.k === rk ? ' on' : ''}" data-act="frreg" data-k="${x.k}" aria-checked="${x.k === rk}" data-haptic>${spr(x.ace, 46)}<b>${esc(frRegName(x))}</b>${clear ? `<i class="frwon">${FR_CROWN}</i>` : ''}</button>`; }).join('')}</div>
       <div class="frranks" role="radiogroup" aria-label="${esc(t('frRank'))}">${FR_RANK_LV.map((_, k) => `<button role="radio" class="${k === rank ? 'on' : ''}" data-act="frrank" data-r="${k}" aria-checked="${k === rank}"${k > meta.rank ? ' disabled' : ''}>${k > meta.rank ? FR_LOCK : ''}${esc(frRankName(k))}</button>`).join('')}</div><p class="frrs">${esc(t('frRankSub')[rank])}</p>
       <div class="fract"><button class="btn wide" data-act="frstart">${esc(t('frStart', frRegName(R)))}</button></div>`,
   });
-  if (meta.hof.length) v.sc.insertAdjacentHTML('beforeend', `<div class="frhofl"><h3>${esc(t('frHof'))}</h3>${meta.hof.map((e) => `<div class="frhofr"><b>${esc(frRegName(frRegion(e.r)))}, ${esc(frRankName(e.rank))}</b><small>${esc(new Date(e.d).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }))}</small><span>${e.team.map(([pid, , sh]) => spr(pid, 50, !!sh)).join('')}</span></div>`).join('')}</div>`);
   const on = v.sc.querySelector('.frreg.on');
   if (on) requestAnimationFrame(() => { const box = on.parentElement; box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2; });
   Object.assign(v.acts, {
     frreg: (b) => { store.set('fr.region', b.dataset.k); sfx('tap'); renderInPlace(v); },
-    frst: (b) => { store.set('fr.starter', +b.dataset.i); sfx('tap'); renderInPlace(v); const el = v.sc.querySelector('.frst.p2'); if (motionOK() && el) el.animate([{ transform: 'translateX(-50%) translateY(0) scale(.86)' }, { transform: 'translateX(-50%) translateY(-22px)', offset: 0.45 }, { transform: 'translateX(-50%)' }], { duration: 340, easing: 'ease-out' }); },
+    frst: (b) => { const i = b.dataset.i; store.set('fr.starter', /^\d+$/.test(i) ? +i : i); sfx('tap'); renderInPlace(v); const el = v.sc.querySelector('.frst.p2'); if (motionOK() && el) el.animate([{ transform: 'translateX(-50%) translateY(0) scale(.86)' }, { transform: 'translateX(-50%) translateY(-22px)', offset: 0.45 }, { transform: 'translateX(-50%)' }], { duration: 340, easing: 'ease-out' }); },
     frrank: (b) => { store.set('fr.rank', +b.dataset.r); renderInPlace(v); },
     frstart: (b) => frBegin(v, b, R, rank, s),
+    frtroph: () => { v.state.trophies = 1; sndInit(); sfx('open', { pan: 0 }); frShow(v); },
   });
 }
 function frBegin(v, b, R, rank, starter) {
@@ -9120,7 +9720,7 @@ function frQuit(v) {
     const run = frRun();
     if (!run) return;
     run.phase = 'over';
-    run.end = { quit: 1, floor: run.floor, best: frMetaEnd(run, false) };
+    run.end = { quit: 1, floor: run.floor, best: frMetaEnd(run, false, true) };
     frGo(v, run);
   });
 }
@@ -9263,7 +9863,7 @@ function frMapView(v, run) {
 // the place of an encounter, the same before the battle and in it: [backdrop, whether it is dark]
 function frFoePlace(run) {
   const foe = frFoeNow(run), b = foe.b ? frBoss(frRegion(run.r), foe.b) : null, gym = b && frKindNow(run) === 'boss';
-  return foe.legend ? [frDusk(), true] : gym ? [frArena(b.t || 0), true] : [frField(run, { duel: 1 }), frLate(run)];
+  return foe.legend ? [frDusk(), true] : gym ? [frArena(frHallOf(b)), frHallDark(frHallOf(b))] : [frField(run, { duel: 1 }), frLate(run)];
 }
 // the picture of whoever stands there
 const frFoePic = (run, foe, b) => (foe.cls != null && !b ? `<i class="frper" style="background-image:url(${vq('img/classes.webp')});background-position:${-128 * foe.cls}px 0"></i>` : frFull(run, b));
@@ -9316,7 +9916,7 @@ function frFoeView(v, run) {
   frStage(v, run, {
     bg, dark, cls: `foe${foe.alpha ? ' alpha' : ''}`,
     t: wild ? (foe.legend ? monName(x.pid) : t(foe.alpha ? 'frAlphaT' : 'frWildT', monName(x.pid))) : b ? foeName(b) : t('frTrainers')[foe.cls],
-    sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : ''}`,
+    sh: `${wild ? '' : `<span class="frteamb" role="img" aria-label="${foe.team.length} Pokémon">${foe.team.map(() => itemIcon(FR_IT.ball, 26)).join('')}</span>`}Lv. ${top}${shiny}${gym && n > 1 ? `<span class="frof">${run.map.bi + 1}/${n}</span>` : ''}${run.phase === 'battle' ? `<br>${esc(t('frInterrupted'))}` : gym && frRuleOf(b) ? `<br>${esc(t('frHall')[frRuleOf(b)].s)}` : ''}`,
     in: `<span class="fropp${wild ? '' : ' tr'}">${wild ? frArt(x.pid, x.shiny) : frFoePic(run, foe, b)}</span>${lead ? `<span class="frhero">${frArt(lead.pid, lead.shiny)}</span>` : ''}`,
     low: frOrbRow(run), line: { act: 'frlead', lead: true },
     exit: wild ? ['frflee', t('frRun')] : !(gym && run.map.bi) && run.phase === 'foe' && !foe.legend ? ['frturn', t('frTurn')] : null,
@@ -9361,6 +9961,8 @@ function frFight(v) {
     const [bg, dark] = frFoePlace(run), bt = v.sc.querySelector('.bt');
     v.el.classList.toggle('frdk', dark);
     v.el.classList.toggle('frwild', !!st.wild);
+    if (st.last.arena) v.sc.querySelector('.bfield').insertAdjacentHTML('beforeend', frFrontTag(st.last.arena));
+    v.sc.querySelector('.bfield').classList.toggle('nohp', st.last.arena === 'dark');
     bt.insertAdjacentHTML('afterbegin', `<div class="frcam" aria-hidden="true">${bg}${st.opening && (st.wild || foe.meet) ? `<span class="fropp">${foe.meet ? frArt(frRoom(run).meet.pid, frRoom(run).meet.mon.shiny) : frArt(foe.team[0].pid, foe.team[0].shiny)}</span>` : ''}</div>`);
     frSceneRun(v);
     if (st.opening) frOpening(v);
@@ -9424,7 +10026,7 @@ function frResult(v, el) {
 function frCardParts(run, c) {
   if (c.k === 'bag') return [itemIcon(FR_IT[c.it], 78), c.n > 1 ? t('frTimes', c.n, itemName(FR_IT[c.it])) : itemName(FR_IT[c.it]), t('frC')[c.it]];
   if (c.k === 'money') return [frCoin(), frCash(c.n), ''];
-  if (c.k === 'charm') return [itemIcon(FR_CHARMS[c.c], 78), itemName(FR_CHARMS[c.c]), t('frCharm')[c.c]];
+  if (c.k === 'charm') return [frCharmPic(c.c, 78), frCharmName(c.c), t('frCharm')[c.c]];
   if (c.k === 'held') return [itemIcon(c.i, 78), itemName(c.i), frItemText(c.i)];
   if (c.k === 'boon') { const x = frBoonInfo(run, c.id); return [frOrb(x), x.ti, x.sub]; }
   return [frTm(run, c.mv), moveName(c.mv), ''];
@@ -9520,7 +10122,7 @@ function frAfterView(v, run) {
   const mem = (u) => monName(frMem(run, u).pid), b = w && w.badge ? frBoss(R, w.badge.b) : null, foeB = run.node === -2 || (w && w.kind === 'boss') ? frBoss(R, run.map.boss[run.map.bi]) : null;
   // of all that happened only what changes the team is told; the new levels count up on it
   const news = w ? [...(w.fell || []).map(([pid]) => t('frFell', monName(pid))), ...(w.hatched || []).filter((u) => frMem(run, u)).map((u) => t('frHatched', mem(u))), ...(w.learned || []).filter(([u]) => frMem(run, u)).map(([u, id]) => t('frLearnedMv', mem(u), moveName(id)))] : [];
-  const base = { bg: foeB ? frArena(foeB.t || 0) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: !!foeB || (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
+  const base = { bg: foeB ? frArena(frHallOf(foeB)) : c && c.legend ? frDusk() : frRoom(run).k === 'secret' ? frVault() : frField(run, { duel: c ? 1 : 0 }), dark: foeB ? frHallDark(frHallOf(foeB)) : (c && c.legend) || frRoom(run).k === 'secret' || frLate(run), line: w ? { ups: new Map(w.lv.map(([u, x, z]) => [u, [x, z]])) } : c ? {} : null }, told = news.length ? `<span class="frnews"><br>${news.map(esc).join('<br>')}</span>` : '';
   if (c && c.friend) {
     // it wants to come: one Friend Ball, as often as it takes
     const q = frRoom(run).meet, told = ['gift', 'gifted', 'cursed'].includes(q.tw) ? '' : frMeetTold(run, q);
@@ -9718,7 +10320,8 @@ function frCenterView(v, run) {
     frheal: () => {
       if (n.done) return;
       frHeal(run);
-      n.done = 1;
+      frCount('nurse');
+      if (run.charms.includes('card') && !n.again) n.again = 1; else n.done = 1;
       frSave(run);
       draw(true);
       sndInit();
@@ -9733,7 +10336,7 @@ function frMartView(v, run) {
   const shop = frRoom(run).shop || [], st = v.state, key = `${run.floor}.${run.node}`;
   if (st.martKey !== key) { st.martKey = key; st.good = -1; }
   const list = shop.map((x, i) => ({
-    i, n: x.n, p: x.n ? frNum(x.p) : '', kind: x.k in FR_BALL ? 0 : x.k === 'tm' ? 2 : x.k === 'held' ? 3 : 1,
+    i, n: x.n, p: !x.n ? '' : x.free ? t('frFree') : frNum(x.p), kind: x.k in FR_BALL ? 0 : x.k === 'tm' ? 2 : x.k === 'held' ? 3 : 1,
     ic: x.k === 'tm' ? frTm(run, x.mv) : itemIcon(x.k === 'held' ? x.i : FR_IT[x.k], 44), ti: x.k === 'tm' ? moveName(x.mv) : itemName(x.k === 'held' ? x.i : FR_IT[x.k]),
     tx: x.k === 'tm' ? '' : x.k === 'held' ? frItemText(x.i) : t('frC')[x.k],
   })), x = list[st.good];
@@ -9742,7 +10345,7 @@ function frMartView(v, run) {
     bg: frStore(), dark: true, cls: 'mart', t: t('frMartT'),
     in: frBoards([0, 1, 2, 3].map((k) => ({ t: t('frShelfN')[k], l: list.filter((y) => y.kind === k) })), st.good),
     low: `<div class="frkeep">${frBubble(x ? `<b>${esc(x.ti)}</b>${x.tx ? `<span>${esc(x.tx)}</span>` : ''}` : esc(t('frMartHi')), 'keep')}<span>${art(352)}</span></div>`,
-    exit: t('frLeaveEv'), main: x ? ['frbuy', x.n ? t('frBuy', frCash(shop[st.good].p)) : t('frSold'), !x.n || run.money < shop[st.good].p] : null,
+    exit: t('frLeaveEv'), main: x ? ['frbuy', x.n ? (shop[st.good].free ? t('frTake') : t('frBuy', frCash(shop[st.good].p))) : t('frSold'), !x.n || run.money < frCost(shop[st.good])] : null,
   });
   Object.assign(v.acts, {
     frgood: (b) => { st.good = +b.dataset.i === st.good ? -1 : +b.dataset.i; sfx('tap'); renderInPlace(v); },
@@ -9804,12 +10407,12 @@ function frEventView(v, run) {
 function frEndView(v, run) {
   const R = frRegion(run.r), won = run.phase === 'won', e = run.end || {}, b = e.b ? frBoss(R, e.b) : null, meta = frMeta(), team = run.party.filter((m) => !m.egg);
   const who = e.quit ? t('frGaveUp') : e.sac ? t('frSacAll') : won ? '' : t('frBeatenBy', b ? foeName(b) : e.wild ? monName(e.wild) : t('frTrainers')[e.cls]), lost = run.lost || [];
-  if (won) frStage(v, null, { bg: frGold(), dark: true, cls: 'won', t: t('frChampT', frRegName(R)), s: run.rank < FR_RANK_LV.length - 1 ? t('frUnlocked', frRankName(run.rank + 1)) : frRankName(run.rank), in: `<div class="frteamw n${team.length}">${team.map((m) => `<span class="frhofm">${frArt(m.pid, m.shiny)}</span>`).join('')}</div>`, main: ['fragain', t('frAgain')] });
+  if (won) frStage(v, null, { bg: frGold(), dark: true, cls: 'won', t: t('frChampT', frRegName(R)), s: run.rank < FR_RANK_LV.length - 1 ? t('frUnlocked', frRankName(run.rank + 1)) : frRankName(run.rank), in: `${frReveal(run.opened)}<div class="frteamw n${team.length}">${team.map((m) => `<span class="frhofm">${frArt(m.pid, m.shiny)}</span>`).join('')}</div>`, main: ['fragain', t('frAgain')] });
   else {
     // the tower with every floor you beat lit up, and whoever stopped you in front of it
     const tower = Array.from({ length: FR_FLOORS }, (_, i) => FR_FLOORS - 1 - i).map((i) => `<i class="${i < e.floor ? 'on' : i === e.floor ? 'at' : ''}" style="${run.badges[i] ? tvars(run.badges[i].t || 0) : ''};--w:${100 - i * 7}%">${i === FR_FLOORS - 1 ? FR_CROWN : i + 1}</i>`).join('');
     frStage(v, null, { bg: frDusk(), dark: true, cls: 'over', t: who, s: `${frFloorName(run, e.floor)}, ${frRegName(R)}${e.best ? `. ${t('frNewBest')}!` : ''}`,
-      in: `<div class="frtower" aria-hidden="true">${tower}</div><span class="frfoeo">${b ? frFull(run, b) : e.wild ? art(e.wild) : ''}</span>`,
+      in: `${frReveal(run.opened)}<div class="frtower" aria-hidden="true">${tower}</div><span class="frfoeo">${b ? frFull(run, b) : e.wild ? art(e.wild) : ''}</span>`,
       low: `<div class="frline lost">${[...run.party.filter((m) => !m.egg), ...lost].slice(0, 12).map((m) => `<span class="frmate down">${spr(m.pid, 50, m.shiny)}</span>`).join('')}</div>`, main: ['fragain', t('frAgain')] });
   }
   if (won && motionOK()) v.sc.querySelectorAll('.frhofm').forEach((el, i) => el.animate([{ transform: 'translateY(18px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 150 + i * 140, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }));
@@ -9871,7 +10474,7 @@ function frBagSheet(v) {
     ...FR_MED.filter((k) => frHas(run, k)).map((k) => ({ g: 2, ic: itemIcon(FR_IT[k], 44), n: run.bag[k], ti: itemName(FR_IT[k]), tx: X[k], act: t('frUse'), off: !run.party.some((m) => frUsable(m, k)), go: () => frUseSheet(v, k) })),
     ...run.tms.map((id) => ({ g: 3, ic: frTm(run, id), n: 1, ti: moveName(id), act: t('frTeach'), go: () => frTeachSheet(v, id, back) })),
     ...run.held.map((id) => ({ g: 4, ic: itemIcon(id, 44), n: 1, ti: itemName(id), tx: frItemText(id), act: t('frGiveIt'), go: () => frGiveSheet(v, id, back) })),
-    ...run.charms.map((c) => ({ g: 5, ic: itemIcon(FR_CHARMS[c], 44), n: 1, ti: itemName(FR_CHARMS[c]), tx: t('frCharm')[c] })),
+    ...run.charms.map((c) => ({ g: 5, ic: frCharmPic(c, 44), n: 1, ti: frCharmName(c), tx: t('frCharm')[c] })),
   ].map((x, i) => ({ ...x, i }));
   const names = [t('frOrbsN'), ...t('frShelfN'), t('frCharmsN')], info = (x) => `<div class="frgoodi"><span><b>${esc(x.ti)}</b>${x.tx ? `<small>${esc(x.tx)}</small>` : ''}</span>${x.act ? `<button class="btn" data-go="1"${x.off ? ' disabled' : ''}>${esc(x.act)}</button>` : ''}</div>`;
   let on = -1;
@@ -9905,7 +10508,7 @@ function frUseSheet(v, k) {
 // the stats of a Pokémon at its level, as the battle engine works them out
 function frStats(run, m) {
   const s = MON.get(m.pid).stats, nat = INF.natures[m.nat] || [], hp = frMaxHp(run, m);
-  const mul = frMul(m);
+  const mul = frMul(m, run);
   return [hp, ...[1, 2, 3, 4, 5].map((i) => { const x = Math.floor(((2 * s[i] + (m.iv ? m.iv[i] : 15) + FR_EV / 4) * m.lv) / 100) + 5; return Math.floor(x * (nat[1] === i + 1 && nat[1] !== nat[2] ? 1.1 : nat[2] === i + 1 && nat[1] !== nat[2] ? 0.9 : 1) * (mul[BSTAT[i]] || 1)); })];
 }
 function frMemberSheet(v, u) {
@@ -10052,6 +10655,7 @@ function frSpecialView(v, run) {
       if (!m || sp.done || m.hp <= 0) return;
       st.flip = true;
       const x = frSacrifice(run, sp, m), over = run.phase === 'over', dead = m.hp <= 0;
+      if (dead) frCount('given');
       frSave(run);
       if (motionOK()) {
         await b.animate([{ translate: '0 0' }, { translate: '0 -34px', offset: 0.3, easing: 'ease-in' }, { translate: '0 150px' }], { duration: 520, fill: dead ? 'forwards' : 'none' }).finished.catch(() => {});
@@ -10166,6 +10770,78 @@ function frBoxView(v, run) {
 }
 // the way to the box from the map: a small PC with the number of those who wait
 const frBoxBtn = (run) => (frBoxed(run).length ? `<button class="frboxb" data-act="frbox" aria-label="${esc(`${t('frBox')}, ${frBoxed(run).length}`)}" data-haptic>${frPicI('pc', 1)}<b>${frBoxed(run).length}</b></button>` : '');
+/* ---------------- Battle Frontier: the trophy room ----------------
+   A cup for every region on top, below it everything that can be opened (unlocks.js), on boards along the wall. What
+   is still locked is a dark shape. At the very bottom hang the teams of the Hall of Fame. */
+// the picture of one of them, about px high
+function frLockPic(x, px = 60) {
+  if (x.k === 'p') return art(FR_PARTNERS[x.id].pid);
+  if (x.k === 'm') return `<img src="${frPropPic(x.id)}" alt="" style="width:${Math.round(px * 1.28)}px">`;
+  return `<i class="frpic" style="background-image:url(${frPic(x.k === 'c' ? `c-${x.id}` : x.id)});width:${px}px;height:${px}px"></i>`;
+}
+const frLockName = (x) => (x.k === 'p' ? monName(FR_PARTNERS[x.id].pid) : x.k === 'm' ? t('frLockN')[x.id] : x.k === 'b' ? t('frPwr')[x.id][0] : t('frCharmN')[x.id]);
+const frLockSays = (x) => (x.k === 'b' ? t('frPwr')[x.id][1] : x.k === 'c' ? t('frCharm')[x.id] : x.k === 'p' ? t('frLockS')[x.id] : t('frMeets')[x.id](frMeetWho(x.id)));
+// somebody it happened to, for its sentence
+const frMeetWho = (id) => monName(FR_MEETS[id][1].find((pid) => MON.has(pid)) || 25);
+const FR_PROP_PICS = new Map();
+function frPropPic(id) {
+  if (!FR_PROP_PICS.has(id)) FR_PROP_PICS.set(id, frProp(id, FR_LANDS.meadow, 5).toDataURL());
+  return FR_PROP_PICS.get(id);
+}
+// the wall: dark panels, brass lamps, a carpet
+function frTrophyWall() {
+  if (!FR_INDOOR.has('trophy')) {
+    const w = FR_SW, h = 450, cv = frCanvas(w, h), g = cv.getContext('2d'), D = g.createImageData(w, h), d = D.data, C = {}, rgb = (c) => C[c] || (C[c] = frRgb(frHex6(c)));
+    const ramp = (cs, k, x, y) => cs[Math.max(0, Math.min(cs.length - 1, Math.floor(k * (cs.length - 1) + FR_BAYER[(x & 3) + ((y & 3) << 2)])))];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const lamp = [32, 97, 162].reduce((a, lx) => Math.max(a, 1 - Math.hypot((x - lx) / 62, (y - 150) / 250)), 0), p = ((x + 1) % 39), q = (x + ((y / 13) | 0) * 7) % 13;
+      let c = p < 1 ? '#160E1C' : p < 3 ? '#4B3140' : ramp(['#23182C', '#33222F', '#4A3038', '#69463F', '#8F664B', '#B88A58'], 0.1 + Math.max(0, lamp) * 0.8 + (q === 6 && y % 13 === 6 ? 0.12 : 0), x, y);
+      if (y > 418) c = y < 421 ? '#D9A441' : ramp(['#4A1622', '#6B2030', '#8A2C3C'], 0.4 + ((x + y) % 6 < 3 ? 0.15 : 0), x, y);
+      const i = (y * w + x) * 4, k = rgb(c); d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255;
+    }
+    g.putImageData(D, 0, 0);
+    FR_INDOOR.set('trophy', cv);
+  }
+  return frIndoorTag('trophy', '');
+}
+function frTrophyView(v) {
+  const st = v.state, meta = frMeta(), open = meta.open || [], fresh = st.fresh || (st.fresh = meta.fresh || []), on = FR_LOCKS.find((x) => x.id === st.tro), cup = st.tro && FR_REGIONS.find((r) => r.k === st.tro);
+  if (meta.fresh && meta.fresh.length) { meta.fresh = []; store.set('fr.meta', meta); }
+  const best = (k) => Math.max(-1, ...(meta.clear[k] || []));
+  const it = (x) => `<button class="frtro k-${x.k}${open.includes(x.id) ? '' : ' shut'}${x.id === st.tro ? ' on' : ''}${fresh.includes(x.id) ? ' new' : ''}" data-act="frtro" data-id="${x.id}" data-haptic aria-label="${esc(open.includes(x.id) ? frLockName(x) : `${t('frLockK')[x.k]}: ???`)}"><span>${frLockPic(x)}</span></button>`;
+  const shelf = (l) => `<div class="frtroh n${l.length}">${l.map(it).join('')}</div>`, of = (k) => FR_LOCKS.filter((x) => x.k === k);
+  const said = on ? (open.includes(on.id) ? [frLockName(on), frLockSays(on)] : ['???', t('frLockH')[on.id]]) : cup ? [frRegName(cup), best(cup.k) >= 0 ? frRankName(best(cup.k)) : t('frCupNo')] : ['', t('frLockHi')];
+  frStage(v, null, {
+    bg: frTrophyWall(), dark: true, cls: 'troph', t: t('frTroph'), s: `${open.length}/${FR_LOCKS.length}`, back: 'frtrox',
+    in: `<div class="frtroh cups">${FR_REGIONS.map((r) => { const b = best(r.k); return `<button class="frcup${b < 0 ? ' shut' : ''}${r.k === st.tro ? ' on' : ''}" data-act="frtro" data-id="${r.k}" aria-label="${esc(frRegName(r))}"><span><i class="frpic" style="background-image:url(${frPic(`cup${Math.max(0, b)}`)})"></i></span></button>`; }).join('')}</div>
+      ${shelf(of('p').slice(0, 4))}${shelf(of('p').slice(4))}${shelf(of('m').slice(0, 3))}${shelf(of('m').slice(3))}${shelf(of('b').slice(0, 5))}${shelf([...of('b').slice(5), ...of('c')])}
+      ${meta.hof.length ? `<div class="frhofl"><h3>${esc(t('frHof'))}</h3>${meta.hof.map((e) => `<div class="frhofr"><b>${esc(frRegName(frRegion(e.r)))}, ${esc(frRankName(e.rank))}</b><small>${esc(new Date(e.d).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }))}</small><span>${e.team.map(([pid, , sh]) => spr(pid, 50, !!sh)).join('')}</span></div>`).join('')}</div>` : ''}`,
+    low: `<div class="frtrot" aria-live="polite">${said[0] ? `<b>${esc(said[0])}</b>` : ''}<span>${esc(said[1])}</span></div>`, exit: ['frtrox', t('back')],
+  });
+  Object.assign(v.acts, {
+    frtrox: () => { st.trophies = 0; st.tro = ''; st.fresh = null; sfx('tap'); frShow(v); },
+    frtro: (b) => {
+      const id = b.dataset.id, top = v.sc.querySelector('.frin').scrollTop;
+      st.tro = st.tro === id ? '' : id;
+      sfx(open.includes(id) ? 'tap' : 'miss', { pan: 0 });
+      renderInPlace(v);
+      v.sc.querySelector('.frin').scrollTop = top;
+      const el = v.sc.querySelector(`[data-id="${id}"].on span`);
+      if (motionOK() && el) el.animate([{ translate: '0 0' }, { translate: '0 -10px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' });
+    },
+  });
+}
+// what a run has opened, at its end: the dark shapes light up one after the other
+const frReveal = (ids) => (ids && ids.length ? `<div class="frnews2">${ids.slice(-4).map((id, i) => { const x = FR_LOCKS.find((q) => q.id === id); return x ? `<span class="frnew2 k-${x.k}" style="--i:${i}"><i>${frLockPic(x, 58)}</i><b>${esc(frLockName(x))}</b></span>` : ''; }).join('')}</div>` : '');
+// in the middle of a run a line says so, where all such messages go
+function frTell(v, run) {
+  if (!run || !run.tell || !run.tell.length) return;
+  const l = run.tell;
+  run.tell = [];
+  store.set('fr.run', run);
+  if (['over', 'won'].includes(run.phase)) return;
+  l.forEach((id) => { const x = FR_LOCKS.find((q) => q.id === id); if (x) frPickup(v, frLockName(x), t('frNewT')); });
+}
 /* ---------------- who's that Pokémon? ---------------- */
 // 30 seconds per Pokémon, a new hint every 5 seconds; the faster the answer, the more points
 const QUIZ_MS = 30000, HINT_MS = 5000;

@@ -94,7 +94,7 @@ function bMoveBtns(st, a, foe, gimOk) {
     const hp = /^Hidden Power (\w+)/.exec(m.move);
     const ty = hp ? typeIdOf(hp[1]) : (shown && shown.type) || (base && base.type) || 1;
     const cat = base ? base.cat : 1, name = shown ? moveName(shown.id) : alt || m.move;
-    const eff = cat > 1 && foeTypes.length ? bEff(ty, foeTypes, st.gen, foe.ability) : 1;
+    const eff = cat > 1 && foeTypes.length ? bEffHere(st, ty, foeTypes, foe.ability) : 1;
     const tag = eff === 1 ? '' : eff === 0 ? ['none', '0×', t('bEff0')] : eff > 1 ? ['good', `${eff}×`, t('bEff2')] : ['low', eff === 0.25 ? '¼×' : '½×', t('bEffH')];
     const pow = !alt && base && base.power > 1 ? base.power : '';
     return `<button data-act="bmove" data-i="${i + 1}"${off ? ' disabled' : ''} style="${tvars(ty)}"><span class="bmt"><b>${esc(name)}</b>${tag ? `<em class="${tag[0]}" aria-hidden="true">${tag[1]}</em><span class="vh">${esc(tag[2])}</span>` : ''}</span><small>${ICON.cat[cat] || ''}<span>${esc(tname(ty))}${pow ? ` · ${pow}` : ''}</span><span class="pp">${m.maxpp ? `${m.pp}/${m.maxpp}` : ''}</span></small></button>`;
@@ -204,6 +204,8 @@ function bInfoSheet(v, side) {
   openSheet(monName(pid), `<div class="pad bip">${pills(ty ? [ty] : (st.fr && mine && frBattleTypes(pid, mon.level)) || (mon.types || []).map(typeIdOf).filter(Boolean), 'sm')}${ty ? `<span class="btera">${esc(t('bTeraOn'))}</span>` : ''}</div><div class="list">${rows.map(([k, x]) => `<div class="lrow"><span class="grow">${esc(k)}<small>${esc(x)}</small></span></div>`).join('')}</div>
     <div class="pad"><button class="btn sec bdex" data-pid="${pid}">${esc(t('quizOpen'))}</button></div>`, (e) => { const b = e.target.closest('[data-pid]'); if (b) { closeSheet(); push(viewMon(+b.dataset.pid)); } });
 }
+// in the hall of the Normal type everything hits the same
+const bEffHere = (st, ty, types, abil) => { const e = bEff(ty, types, st.gen, abil); return st.last && st.last.arena === 'normal' && e ? 1 : e; };
 function renderFight(v) {
   const st = v.state;
   v.el.classList.add('bfight');

@@ -13,6 +13,7 @@ Object.assign(T.en, {
     phoenix: ['Phoenix feather', 'Falls and rises'], scholar: ['Prodigy', 'Learns in its sleep'], limitless: ['Limitless', 'Never done growing'], lucky: ['Lucky star', 'There is always one more'],
     bloom: ['Sudden bloom', 'It can’t wait any longer'], morph: ['Metamorphosis', 'Becomes somebody else'], twin: ['Mirror image', 'You see double'],
     miracle: ['Miracle', 'Becomes a legend'], apex: ['Apex', 'Far beyond the others'], immortal: ['Immortal', 'Can’t stay down'],
+    avenger: ['Avenger', 'For all of them'], loner: ['Loner', 'Crowds make it nervous'], tycoon: ['Tycoon', 'Money talks'], nightowl: ['Night owl', 'Wide awake at last'], veteran: ['Veteran', 'Every scar is a lesson'], joker: ['Joker', 'It doesn’t know either'],
   },
   frCur: {
     xheart: ['Faint heart', 'Less life'], xfrail: ['Brittle bones', 'Breaks easily'], xthin: ['Thin skin', 'Feels everything'], xlead: ['Lead feet', 'Always last'], xdull: ['Blunt claws', 'Hits softly'], xdim: ['Dim mind', 'Can’t focus'], xill: ['Sickly', 'Weaker at everything'],
@@ -26,7 +27,7 @@ Object.assign(T.en, {
   frAbT: 'A new ability', frMvT: (ty) => `A ${ty} move`,
   // what an item says about itself
   frC: { ball: 'Go!', great: 'A little better, a little bluer', ultra: 'Now it’s serious', master: 'Make it count', potion: 'Rub it in', super: 'Stings more, helps more', hyper: 'Smells like victory', max: 'Good as new', candy: 'Don’t ask what’s in it' },
-  frCharm: { egg: 'Everybody learns', coin: 'Heads, you win', bell: 'Breathe in, breathe out', honey: 'They can smell it' },
+  frCharm: { egg: 'Everybody learns', coin: 'Heads, you win', bell: 'Breathe in, breathe out', honey: 'They can smell it', atlas: 'X marks the nurse', card: 'The usual?', ticket: 'This one is on the house', flute: 'Somebody always hears it' },
   frIt: {
     211: 'Still good', 197: 'One idea, but loud', 274: 'Tunnel vision', 264: 'No time to change', 247: 'It drinks too', 252: 'Not today', 135: 'Half-time snack', 134: 'Down in one', 245: 'Knows where it hurts', 683: 'Enough talking', 583: 'Go on, hit me', 230: 'Rings when it hurts', 209: 'There. Right there.', 194: 'Sometimes first', 244: 'Looks clever', 243: 'Flex', 682: 'Read the small print', 1178: 'Watch your step? No.', 584: 'Don’t pop it',
     180: 'Run while you can', 178: 'One last bite', 181: 'One last thought', 191: 'That never happened', 1698: 'Can’t bring me down', 1701: 'No side effects', 1702: 'Luck is a choice', 1176: 'Now louder', 190: 'Missed me',
@@ -62,6 +63,7 @@ Object.assign(T.de, {
     phoenix: ['Phönixfeder', 'Fällt und steht auf'], scholar: ['Wunderkind', 'Lernt im Schlaf'], limitless: ['Grenzenlos', 'Nie ausgewachsen'], lucky: ['Glücksstern', 'Eins geht immer noch'],
     bloom: ['Plötzliche Blüte', 'Kann nicht länger warten'], morph: ['Metamorphose', 'Wird jemand anderes'], twin: ['Spiegelbild', 'Du siehst doppelt'],
     miracle: ['Wunder', 'Wird zur Legende'], apex: ['Gipfel', 'Weit über den anderen'], immortal: ['Unsterblich', 'Bleibt nicht liegen'],
+    avenger: ['Rächer', 'Für sie alle'], loner: ['Einzelgänger', 'Gedränge macht es nervös'], tycoon: ['Großaktionär', 'Geld regiert'], nightowl: ['Nachteule', 'Endlich richtig wach'], veteran: ['Veteran', 'Jede Narbe eine Lektion'], joker: ['Joker', 'Es weiß es selbst nicht'],
   },
   frCur: {
     xheart: ['Schwaches Herz', 'Weniger Leben'], xfrail: ['Glasknochen', 'Zerbricht leicht'], xthin: ['Dünne Haut', 'Spürt alles'], xlead: ['Bleifüße', 'Immer zuletzt'], xdull: ['Stumpfe Krallen', 'Schlägt sanft zu'], xdim: ['Trüber Verstand', 'Kann sich nicht konzentrieren'], xill: ['Kränklich', 'In allem schwächer'],
@@ -74,7 +76,7 @@ Object.assign(T.de, {
   frInfT: (t) => `Ein Teil von ihm wird ${t}`,
   frAbT: 'Eine neue Fähigkeit', frMvT: (ty) => `Eine Attacke, ${ty}`,
   frC: { ball: 'Los!', great: 'Etwas besser, etwas blauer', ultra: 'Jetzt wird’s ernst', master: 'Mach was draus', potion: 'Gut einreiben', super: 'Brennt mehr, hilft mehr', hyper: 'Riecht nach Sieg', max: 'Wie neu', candy: 'Frag nicht, was drin ist' },
-  frCharm: { egg: 'Alle lernen mit', coin: 'Kopf, du gewinnst', bell: 'Einatmen, ausatmen', honey: 'Das riechen sie' },
+  frCharm: { egg: 'Alle lernen mit', coin: 'Kopf, du gewinnst', bell: 'Einatmen, ausatmen', honey: 'Das riechen sie', atlas: 'Das X ist die Schwester', card: 'Wie immer?', ticket: 'Das geht aufs Haus', flute: 'Irgendjemand hört sie immer' },
   frIt: {
     211: 'Noch gut', 197: 'Eine Idee, aber laut', 274: 'Tunnelblick', 264: 'Keine Zeit zum Umziehen', 247: 'Er trinkt mit', 252: 'Heute nicht', 135: 'Pausensnack', 134: 'In einem Zug', 245: 'Weiß, wo es wehtut', 683: 'Genug geredet', 583: 'Hau doch', 230: 'Klingelt, wenn’s kracht', 209: 'Da. Genau da.', 194: 'Manchmal Erster', 244: 'Sieht klug aus', 243: 'Zeig mal her', 682: 'Lies das Kleingedruckte', 1178: 'Wohin treten? Egal.', 584: 'Nicht pieksen',
     180: 'Lauf, solange du kannst', 178: 'Ein letzter Bissen', 181: 'Ein letzter Gedanke', 191: 'War da was?', 1698: 'Mich kriegt keiner klein', 1701: 'Ohne Nebenwirkungen', 1702: 'Glück ist Einstellungssache', 1176: 'Und jetzt lauter', 190: 'Daneben',

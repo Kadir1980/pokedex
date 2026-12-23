@@ -109,6 +109,7 @@ function frSpecialView(v, run) {
       if (!m || sp.done || m.hp <= 0) return;
       st.flip = true;
       const x = frSacrifice(run, sp, m), over = run.phase === 'over', dead = m.hp <= 0;
+      if (dead) frCount('given');
       frSave(run);
       if (motionOK()) {
         await b.animate([{ translate: '0 0' }, { translate: '0 -34px', offset: 0.3, easing: 'ease-in' }, { translate: '0 150px' }], { duration: 520, fill: dead ? 'forwards' : 'none' }).finished.catch(() => {});

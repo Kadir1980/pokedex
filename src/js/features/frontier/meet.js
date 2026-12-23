@@ -34,6 +34,13 @@ const FR_MEETS = {
   nest: [[], [147, 371, 610, 704, 714, 782, 633, 443, 885, 996, 566, 142], 2],
   scarecrow: [['autumn', 'meadow'], [198, 331, 353, 710, 708, 946, 163, 273]],
   leaf: [['meadow', 'murk', 'blossom'], [704, 270, 540, 194, 580, 753, 672, 357, 588, 616]],
+  // these have to be opened first (unlocks.js)
+  road: [[], [143, 289, 446, 626, 760, 128, 713, 901, 115], 2],
+  tv: [[], [479, 137, 81, 702, 877, 309, 877, 587, 462, 940]],
+  song: [[], [131, 39, 728, 333, 441, 79, 60, 349, 592, 751, 938]],
+  mirror: [[], [570, 132, 778, 202, 122, 302, 436, 280, 859, 439]],
+  train: [[], [58, 506, 744, 835, 926, 676, 309, 228, 209, 133]],
+  crater: [[], [374, 35, 774, 173, 337, 338, 120, 605, 137, 299], 1],
 };
 // what can be behind it: how often, compared with the others. FR_TWIST: how often there is anything at all.
 const FR_TWISTS = { hurt: 3, gift: 3, parent: 2.5, owner: 2.5, gifted: 2, hungry: 2, old: 2, fake: 1.2, cursed: 1.2, thief: 1.2, twins: 0.8 }, FR_TWIST = 0.42, FR_FRIEND = 454, FR_FRIEND_P = 0.92;
@@ -47,7 +54,7 @@ function frMeetRoll(run, land, not = []) {
   // a lone starter is tested by somebody its size, whom it can touch
   const strong = [340, 400, 460][run.floor] || 999, sum = (pid) => MON.get(pid).stats.reduce((a, x) => a + x, 0);
   const fits = (pid) => MON.has(pid) && sum(pid) <= strong && (run.floor || !MON.get(pid).types.includes(8)) && MON.get(pid).sid <= R.max && !have.has(frFamily(pid)) && frMovesAt(R, pid, FR_START_LV).length > 0;
-  const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
+  const list = Object.entries(FR_MEETS).map(([id, [lands, pids, from]]) => ({ id, own: lands.includes(land), ok: (!lands.length || lands.includes(land)) && run.floor >= (from || 0) && !frLocked('m', id), pids: pids.filter(fits) })).filter((x) => x.ok && x.pids.length && !seen.includes(x.id));
   if (!list.length) return null;
   const s = frWeighted(list.map((x) => [x, (x.own ? 2.2 : 1) / (1 + (ever[x.id] || 0))]));
   let tw = Math.random() < FR_TWIST ? frWeighted(Object.entries(FR_TWISTS).filter(([k]) => !(first && ['thief', 'parent', 'owner', 'old'].includes(k)))) : '';

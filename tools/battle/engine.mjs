@@ -6,6 +6,7 @@ import {Generations} from '@pkmn/data';
 import {Battle as ClientBattle} from '@pkmn/client';
 import {Protocol} from '@pkmn/protocol';
 import {LogFormatter} from '@pkmn/view';
+import {setArena, arenaSpeed, arenaEqual} from './arenas.mjs';
 
 // every Pokémon, move and item the engine knows, also those from other generations: a Gen 5 team can fight Red
 const gens = new Generations(Dex, (d) => !!d.exists && !(d.kind === 'Ability' && d.id === 'noability'));
@@ -81,7 +82,7 @@ function estimate(battle, me, foe, move) {
   if ((move.type === 'Ground' && ab === 'levitate') || (move.type === 'Water' && ['waterabsorb', 'stormdrain', 'dryskin'].includes(ab)) ||
     (move.type === 'Electric' && ['voltabsorb', 'motordrive', 'lightningrod'].includes(ab) && battle.gen >= 3) ||
     (move.type === 'Fire' && ab === 'flashfire') || (move.type === 'Grass' && ab === 'sapsipper')) return 0;
-  const eff = dex.getEffectiveness(move, foe);
+  const eff = arenaEqual(battle) ? 0 : dex.getEffectiveness(move, foe);
   if (ab === 'wonderguard' && eff <= 0) return 0;
   if (move.damage === 'level') return me.level;
   if (typeof move.damage === 'number') return move.damage;
@@ -110,7 +111,7 @@ function bestHit(battle, att, def) {
 }
 // who moves first: Speed with its stages, paralysis, Trick Room
 function speedOf(battle, p) {
-  return statOf(p, 'spe') * (p.status === 'par' ? (battle.gen >= 7 ? 0.5 : 0.25) : 1);
+  return statOf(p, 'spe') * arenaSpeed(battle, p) * (p.status === 'par' ? (battle.gen >= 7 ? 0.5 : 0.25) : 1);
 }
 const faster = (battle, a, b) => (battle.field.pseudoWeather.trickroom ? -1 : 1) * (speedOf(battle, a) - speedOf(battle, b)) > 0;
 
@@ -351,13 +352,14 @@ class GameAI extends BattleStreams.BattlePlayer {
 
 // The Battle Frontier keeps each Pokémon's HP from one battle to the next, and its boons and curses change stats:
 // team members may say `hp` (a share of their max HP) and `mul` ({hp, atk, def, spa, spd, spe}: factors on the final
-// stats); p1's may have their own `types`. All apply before the battle starts, so it is shown that way from the first turn.
+// stats); p1's may have their own `types`; msg.arena is the rule of a Gym (arenas.mjs). All apply before the battle starts, so it is shown that way from the first turn.
 class FrontierStream extends BattleStreams.BattleStream {
   constructor(msg) {
     super();
     this.extra = {p1: msg.p1.team, p2: msg.p2.team};
     this.slot = '';
     this.seen = {p1: 0, p2: 0};
+    this.arena = msg.arena || '';
     this.mul = new Map(); // set -> factors
   }
   _writeLine(type, message) {
@@ -374,7 +376,9 @@ class FrontierStream extends BattleStreams.BattleStream {
         if (f) for (const k in f) if (stats[k]) stats[k] = Math.max(1, Math.floor(stats[k] * f[k]));
         return stats;
       };
+      if (this.arena) setArena(b, this.arena);
     }
+    if (b && b.frArena) b.frArena.open();
     // p1 joins first, so the battle has not started yet
     if (type === 'player' && this.slot === 'p1' && b) {
       b.p1.pokemon.forEach((p) => {
@@ -391,7 +395,7 @@ class FrontierStream extends BattleStreams.BattleStream {
     }
   }
 }
-const newStream = (msg) => (msg.p1.team.some((m) => m.mul || m.types || (typeof m.hp === 'number' && m.hp < 1)) || msg.p2.team.some((m) => m.mul) ? new FrontierStream(msg) : new BattleStreams.BattleStream());
+const newStream = (msg) => (msg.arena || msg.p1.team.some((m) => m.mul || m.types || (typeof m.hp === 'number' && m.hp < 1)) || msg.p2.team.some((m) => m.mul) ? new FrontierStream(msg) : new BattleStreams.BattleStream());
 // each of p1's Pokémon at the end, in team order: the share of HP left (0 when fainted)
 const hpLeft = (b) => b.p1.team.map((set) => {
   const p = b.p1.pokemon.find((x) => x.set === set);
@@ -443,11 +447,13 @@ function createEngine(post) {
             continue;
           }
           if (!line.startsWith('|')) continue;
+          // what the arena does: the page has the words for it
+          if (line.startsWith('|arena|')) { items.push({k: 'arena', a: line.split('|').slice(2), kw: {}, text: [], snap: snapshot(client)}); continue; }
           const {args, kwArgs} = Protocol.parseBattleLine(line);
           const key = args[0];
           let text = [];
           try {
-            text = key === 'turn' ? [] : clean(fmt.formatText(args, kwArgs));
+            text = key === 'turn' || kwArgs.from === 'arena' ? [] : clean(fmt.formatText(args, kwArgs));
           } catch (e) {
             text = [];
           }

@@ -97,14 +97,14 @@ function bSayNow(v, line) {
   if (el) el.textContent = line;
 }
 // one line after the other; "[X's Intimidate]" pops up next to the Pokémon, "(small print)" only goes to the log
-async function bSay(v, lines) {
+async function bSay(v, lines, own) {
   const st = v.state, id = st.id;
   for (let line of lines || []) {
     if (!line || st.id !== id) continue;
-    const de = isDE() && BTX;
+    const de = isDE() && BTX && !own; // own: written by the app, in its language
     if (isDE() && !BTX) loadBattleTextDe();
     const ab = /^\[(.*)\]$/.exec(line);
-    line = de ? battleLineDe(line) : youFix(line);
+    line = own ? line : de ? battleLineDe(line) : youFix(line);
     if (st.wild) line = wildLine(line);
     st.log.push(line);
     if (ab) { await bAbilityFx(v, ab[1], de ? abilityPopDe(ab[1]) : null); continue; }

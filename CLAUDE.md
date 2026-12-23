@@ -49,6 +49,9 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/battle/controls.js` | move buttons, end of battle, what is known about a Pokémon |
 | `features/frontier/strings.js` | Battle Frontier: its text, English and German |
 | `features/frontier/boons-text.js` | Battle Frontier: names and one-line hints of boons, curses, omens, items and special rooms |
+| `features/frontier/arenas-text.js` | Battle Frontier: what the hall of a Gym says, at its door and in the battle |
+| `features/frontier/unlocks-text.js` | Battle Frontier: the words of the trophy room |
+| `features/frontier/unlocks.js` | Battle Frontier: what can be opened, and what has to happen for it (`FR_LOCKS`), partners to start with (`FR_PARTNERS`); no HTML |
 | `features/frontier/boons.js` | Battle Frontier: what boons and curses do, omens, special rooms, deals; no HTML |
 | `features/frontier/run.js` | Battle Frontier: the rules of a run (floors from `prog`, rooms, experience, catching, Marts, rewards, records); no HTML |
 | `features/frontier/meet-text.js` | Battle Frontier: the stories of the encounters, English and German |
@@ -62,10 +65,12 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 | `features/frontier/scene.js` | Battle Frontier: `frScene()`, the same land seen from the ground, behind battles and events |
 | `features/frontier/stage.js` | Battle Frontier: the backdrops of all indoor rooms, drawn as SVG |
 | `features/frontier/indoor.js` | Battle Frontier: turns those drawings into pixel pictures and moves what is in them (`FR_ALIVE`) |
+| `features/frontier/arenas.js` | Battle Frontier: the hall of every type (`FR_HALLS`), what moves in it and in front of the Pokémon, and what its rule looks like in a battle (`frTwist`) |
 | `features/frontier/doors.js` | Battle Frontier: the pixel wipes between the map and a room |
 | `features/frontier/page.js` | Battle Frontier: `frStage()` and the screens of a run, its sheets, the start page banner |
 | `features/frontier/rooms.js` | Battle Frontier: the screens of special rooms and deals |
 | `features/frontier/box.js` | Battle Frontier: the box, where everybody rests who has no place in the team |
+| `features/frontier/trophies.js` | Battle Frontier: the trophy room, and what a run has opened at its end |
 | `features/quiz.js` | Who's that Pokémon? |
 | `features/pokedex/list.js` | Pokédex list and search |
 | `features/pokedex/detail.js` | Pokémon page |
@@ -145,6 +150,13 @@ It is written in small parts under `src/` and joined by `tools/build_app.py`:
 - Battle Frontier map: one canvas under transparent room buttons, two CSS pixels per picture pixel. Everything on it is
   painted by code from the floor's `run.map.mood` (rolled in `frMood`), so never store pictures in the run. With reduced
   motion it stands still. A new kind of room needs a picture in `frPlaceArt`, and a size in `FR_HIT` and `FR_TALL`.
+- Battle Frontier, the halls: Gym Leaders and the Elite Four fight in the hall of their type (`frHallOf`), with one rule for
+  both sides. The rule lives in the battle engine (`tools/battle/arenas.mjs`, then build `battle-engine.js`, see
+  `tools/battle/README.md`) and writes `|arena|KIND|EVENT|WHO`; `frTwist` turns that into a sentence, a sound and `st.tw`,
+  from which `FR_HALLS[kind].live` and `.front` draw. The sentence hints, it never explains. `day: 1` means dark letters.
+- Battle Frontier, something new to open: an entry in `FR_LOCKS` with its condition on the numbers in `fr.meta.n`
+  (`frCount`, `frDeedsWon`), the thing itself (`FR_PARTNERS`, `FR_MEETS`, `FR_POWERS` or `FR_CHARMS`), a name, a line and a hint in
+  both languages, and a picture. Never lock what players already have.
 - `tests/smoke.mjs` clicks through the main screens in Chromium; the "App tests" workflow runs it on every
   pull request. Run it locally with `python3 -m http.server 8765` in the repo root and `node tests/smoke.mjs`.
   When a feature changes, update its test.

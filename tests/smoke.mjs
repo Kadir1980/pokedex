@@ -1249,6 +1249,101 @@ const tests = [
     expect(c === await look(), 'it moves although motion is reduced');
     return p;
   }],
+  ['Battle Frontier: every Gym has a hall and a rule of its own', async (b) => {
+    const { p, v, again } = await frontierRun(b);
+    const boss = (g, name) => p.evaluate(async ([x, n]) => (await (await fetch(`data/game-${x}.json`)).json()).boss.find((q) => q.n === n).id, [g, name]);
+    // in front of a Leader whose only Pokémon can do nothing but splash
+    const meet = async (r, g, name, foe) => {
+      await again(`r.r = '${r}'; r.node = -2; r.phase = 'foe'; r.map.boss = [${JSON.stringify(await boss(g, name))}]; r.map.bi = 0; r.party[0].m = [45, 52]; r.bossFoe = { b: r.map.boss[0], team: [{ pid: ${foe}, lv: 9, m: [150], iv: 10, ab: 0 }] };`);
+      await v.locator('[data-act=frfight]').waitFor({ timeout: 20000 });
+      const door = await v.innerText();
+      await v.locator('[data-act=frfight]').click();
+      await v.locator('.bmoves button').first().waitFor({ timeout: 30000 });
+      return door;
+    };
+    const turn = async (n) => { await v.locator('.bmoves button').first().click(); await v.locator('.bturn', { hasText: `Runde ${n}` }).waitFor({ timeout: 30000 }); await v.locator('.bmoves button').first().waitFor({ timeout: 30000 }); };
+    const hp = async () => parseInt(await v.locator('.bme .hpt').first().innerText(), 10);
+    // Misty: the water rises, and whoever cannot breathe gets hurt
+    expect(/Leck/.test(await meet('kanto', 'frlg', 'Misty', 129)), 'nothing at the door hints at the hall');
+    expect(await v.locator('canvas[data-front=water]').count() === 1 && await v.locator('canvas.frbg[data-r=hall-water]').count() === 1, 'Misty has no hall of water');
+    const full = await hp();
+    await turn(2); await turn(3); await turn(4);
+    expect(await hp() === full, 'the water hurts at once');
+    await turn(5);
+    expect(await hp() < full, 'the water does nothing');
+    // Whitney: everything hits the same, and the moves say so
+    await meet('johto', 'hgss', 'Whitney', 129);
+    expect(!/½×/.test(await v.locator('.bmoves').innerText()), 'a move is said to be weak where everything hits the same');
+    // Karen: too dark to see how anybody is doing
+    await meet('johto', 'hgss', 'Karen', 129);
+    expect(await v.locator('.bfield.nohp').count() === 1 && await v.locator('.bme .bhp i').first().evaluate((e) => getComputedStyle(e).visibility) === 'hidden', 'you can see the HP in the dark');
+    // the Champion needs no tricks
+    await meet('kanto', 'frlg', 'Blue', 129);
+    expect(await v.locator('canvas.frbg[data-r=hall-champ]').count() === 1 && await v.locator('canvas[data-front]').count() === 0, 'the Champion has a rule too');
+    return p;
+  }],
+  ['Battle Frontier: a lost run unlocks something, and you can start with it', async (b) => {
+    const { p, v, run, again } = await frontierRun(b);
+    const meta = () => p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.meta')));
+    expect(!(await meta()).open || !(await meta()).open.length, 'something is open before anything has happened');
+    // lose on the first floor
+    await again("r.node = 0; const n = door('trainer'); n.foe = { cls: 0, team: [{ pid: 150, lv: 90, m: [94], iv: 31, ab: 0 }] }; r.map.at = r.node = N[0].to[0]; r.phase = 'foe'; r.party.length = 1;");
+    await v.locator('[data-act=frfight]').click();
+    const move = v.locator('.bmoves button:not([disabled])').first();
+    await move.waitFor({ timeout: 30000 });
+    for (let i = 0; i < 40 && (await run()).phase === 'battle'; i++) { if (await move.count()) await move.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(300); }
+    await v.locator('[data-act=frafter]').click();
+    await v.locator('[data-act=fragain]').waitFor({ timeout: 20000 });
+    expect((await meta()).open.includes('karp'), 'losing on the first floor opens nothing: ' + JSON.stringify((await meta()).open));
+    expect(/Karpador/.test(await v.locator('.frnews2').innerText()), 'the end of the run does not show what is new');
+    await v.locator('[data-act=fragain]').click();
+    // the trophy room: what is open has a name, everything else is a dark shape with a hint
+    await v.locator('[data-act=frtroph]').click();
+    await v.locator('.frtro').first().waitFor();
+    expect(await v.locator('.frtro').count() === 24 && await v.locator('.frtro.shut').count() === 23, 'not 24 trophies with one of them open');
+    expect(/1\/24/.test(await v.innerText()), 'the count is missing');
+    await v.locator('.frtro.shut').first().click();
+    expect(/\?\?\?/.test(await v.locator('.frtrot').innerText()), 'a locked one tells its name');
+    await v.locator('.frtro[data-id=karp]').click();
+    expect(/Karpador/.test(await v.locator('.frtrot').innerText()), 'an open one has no name');
+    const dark = await v.locator('.frtro.shut').first().evaluate((e) => getComputedStyle(e.querySelector('span')).filter);
+    expect(/brightness\(0\)/.test(dark), 'locked ones are not dark: ' + dark);
+    await v.locator('[data-act=frtrox]').click();
+    // start with it
+    for (let i = 0; i < 4 && !/Karpador/.test(await v.locator('.frstarts b').innerText()); i++) await v.locator('.frst.p1').click();
+    expect(/Karpador/.test(await v.locator('.frstarts b').innerText()), 'Magikarp is not among the starters');
+    await v.locator('[data-act=frstart]').click();
+    await v.locator('[data-act=frgo], [data-act=frcard]').first().waitFor({ timeout: 20000 });
+    const r = await run();
+    expect(r.party.length === 1 && r.party[0].pid === 129 && r.party[0].m.includes(33), 'the run does not start with a Magikarp that can hit: ' + JSON.stringify(r.party));
+    return p;
+  }],
+  ['Battle Frontier: earlier runs count for the unlocks, and what happens in a run is told at once', async (b) => {
+    const p = await page(b, { game: 'rb', nav: { tab: 'hub', st: { hub: [['page', 'frontier']] } } });
+    await p.evaluate(() => localStorage.setItem('pdx.fr.meta', '{"rank":0,"best":{"kanto":6},"runs":5,"wins":0}'));
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    const v = top(p, 'hub'), open = async () => (await p.evaluate(() => JSON.parse(localStorage.getItem('pdx.fr.meta')))).open || [];
+    await v.locator('[data-act=frtroph]').waitFor();
+    for (const id of ['pika', 'train', 'larvi', 'crater', 'tv']) expect((await open()).includes(id), `${id} is not open after five runs up to floor 6: ` + (await open()).join());
+    await v.locator('[data-act=frstart]').click();
+    await v.locator('[data-act=frgo], [data-act=frcard]').first().waitFor({ timeout: 20000 });
+    // the good customer: the fifteenth thing from a Mart
+    await p.evaluate(() => {
+      const m = JSON.parse(localStorage.getItem('pdx.fr.meta')), r = JSON.parse(localStorage.getItem('pdx.fr.run')), N = r.map.nodes, n = N[N[0].to[0]];
+      m.n.buy = 14; localStorage.setItem('pdx.fr.meta', JSON.stringify(m));
+      Object.assign(n, { k: 'mart', shop: [{ k: 'potion', n: 2, p: 100 }] }); delete n.foe; delete n.meet; delete n.ev; delete n.sp;
+      r.map.at = r.node = N[0].to[0]; r.phase = 'mart'; r.money = 5000; r.queue = [];
+      localStorage.setItem('pdx.fr.run', JSON.stringify(r));
+    });
+    await p.reload();
+    await p.waitForSelector('#splash', { state: 'detached' });
+    await v.locator('[data-act=frgood]').first().click();
+    await v.locator('[data-act=frbuy]').click();
+    await v.locator('.frpickup', { hasText: 'Gutschein' }).waitFor({ timeout: 8000 });
+    expect((await open()).includes('ticket'), 'the fifteenth thing opens nothing');
+    return p;
+  }],
   ['Battle Frontier: the picture closes when you walk into a room, unless motion is reduced, and the bag has a sound switch', async (b) => {
     const { p, v, again } = await frontierRun(b);
     const enter = async () => {

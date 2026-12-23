@@ -87,7 +87,7 @@ function frMakeMap(run) {
   const fights = frFights(run) + (f > 4 && !F.league ? 2 : 1) - foes.length, kinds = Array.from({ length: fights }, (_, i) => (i % 2 ? 'trainer' : 'wild'));
   const mood = frMood(run, frBoss(frRegion(run.r), F.boss).t, run.map && run.map.mood && run.map.mood.land), meets = [];
   // somebody who could come along waits on every floor, from the fifth on two of them
-  for (let k = 0; k < (f > 3 ? 2 : 1); k++) { const q = frMeetRoll(run, mood.land, meets.map((x) => x.pid)); if (!q) break; meets.push(q); inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); if (kinds.length > 2) kinds.splice(j >= 0 ? j : 0, 1); }
+  for (let k = 0; k < (f > 3 ? 2 : 1) + (run.charms.includes('flute') ? 1 : 0); k++) { const q = frMeetRoll(run, mood.land, meets.map((x) => x.pid)); if (!q) break; meets.push(q); inner.push({ k: 'meet' }); const j = kinds.lastIndexOf('wild'); if (kinds.length > 2) kinds.splice(j >= 0 ? j : 0, 1); }
   const n = 2 + ends.length + inner.length + foes.length + kinds.length, G2 = frDig(n);
   const nodes = G2.cells.map(([x, y], i) => ({ x, y, to: G2.to[i], k: '', d: G2.dist[i] }));
   Object.assign(nodes[0], { k: 'start', v: 1, done: 1 });
@@ -109,7 +109,7 @@ function frMakeMap(run) {
 }
 const frBossNode = (run) => run.map.nodes.findIndex((n) => n.k === 'boss');
 // the rooms you know: those you have been in and those behind their doors (all of them under clear skies)
-const frKnown = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => N[i].v || (run.sign === 'sight' && N[i].k !== 'secret') || N[i].to.some((j) => N[j].v)); };
+const frKnown = (run) => { const N = run.map.nodes; return N.map((n, i) => i).filter((i) => N[i].v || (run.sign === 'sight' && N[i].k !== 'secret') || (run.charms.includes('atlas') && ['center', 'mart', 'boss'].includes(N[i].k)) || N[i].to.some((j) => N[j].v)); };
 // the Gym Leader's door stays shut until every rival and villain of the floor is beaten
 const frShut = (run) => run.map.nodes.some((n) => n.k === 'elite' && !n.done);
 // the rooms you can walk to: known ones that are next to a room you have been in

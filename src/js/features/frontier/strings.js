@@ -21,7 +21,7 @@ Object.assign(T.en, {
   frMoveNew: 'New move', frMoveOld: 'Forget one', frMoveNo: (m) => `Don’t learn ${m}`, frLearned: (n, m, o) => `${n} forgot ${o} and learned ${m}!`, frPow: (n) => `Power ${n}`, frAcc: (n) => `Accuracy ${n}%`,
   frEvoT: (n) => `${n} is evolving!`, frEvoGo: 'Evolve', frEvoNo: 'Not now', frEvoDone: (a, b) => `${a} evolved into ${b}!`,
   frCenterT: 'Pokémon Center', frCenterQ: 'Shall we heal your Pokémon?', frUseCenter: 'Yes, please', frHealed: 'We hope to see you again!',
-  frMartT: 'Poké Mart', frMartHi: '“Take your time.”', frShelfN: ['Balls', 'Medicine', 'TMs', 'To hold'], frBuy: (n) => `Buy for ${n}`, frSold: 'Sold out',
+  frMartT: 'Poké Mart', frMartHi: '“Take your time.”', frShelfN: ['Balls', 'Medicine', 'TMs', 'To hold'], frBuy: (n) => `Buy for ${n}`, frFree: 'free', frTake: 'Take it', frSold: 'Sold out',
   frEv: {
     item: ['Something in the grass', '', 'Pick it up'], spring: ['A hot spring', '', 'Take a bath'], gamble: ['The gambler', '“Heads or tails?”', ''], tutor: ['The move tutor', '“Watch closely.”', 'Learn it'],
     trade: ['A trade', '“One of yours for this one?”', 'Choose who goes'], egg: ['The Day Care lady', '“Nobody wants it.”', 'Take the egg'], shrine: ['An old shrine', 'It is waiting for something.', 'Pray'], legend: ['The air trembles', '', 'Step closer'],
@@ -55,7 +55,7 @@ Object.assign(T.de, {
   frMoveNew: 'Neue Attacke', frMoveOld: 'Eine vergessen', frMoveNo: (m) => `${m} nicht lernen`, frLearned: (n, m, o) => `${n} hat ${o} vergessen und ${m} gelernt!`, frPow: (n) => `Stärke ${n}`, frAcc: (n) => `Genauigkeit ${n} %`,
   frEvoT: (n) => `${n} entwickelt sich!`, frEvoGo: 'Entwickeln', frEvoNo: 'Jetzt nicht', frEvoDone: (a, b) => `${a} hat sich zu ${b} entwickelt!`,
   frCenterT: 'Pokémon-Center', frCenterQ: 'Sollen wir deine Pokémon heilen?', frUseCenter: 'Ja, bitte', frHealed: 'Komm jederzeit wieder vorbei!',
-  frMartT: 'Pokémon-Markt', frMartHi: '„Lass dir Zeit.“', frShelfN: ['Bälle', 'Medizin', 'TMs', 'Zum Tragen'], frBuy: (n) => `Für ${n} kaufen`, frSold: 'Ausverkauft',
+  frMartT: 'Pokémon-Markt', frMartHi: '„Lass dir Zeit.“', frShelfN: ['Bälle', 'Medizin', 'TMs', 'Zum Tragen'], frBuy: (n) => `Für ${n} kaufen`, frFree: 'gratis', frTake: 'Mitnehmen', frSold: 'Ausverkauft',
   frEv: {
     item: ['Etwas im Gras', '', 'Aufheben'], spring: ['Eine heiße Quelle', '', 'Baden'], gamble: ['Der Glücksspieler', '„Kopf oder Zahl?“', ''], tutor: ['Der Attacken-Lehrer', '„Schau genau hin.“', 'Lernen'],
     trade: ['Ein Tausch', '„Eins von deinen gegen dieses?“', 'Aussuchen, wer geht'], egg: ['Die Pensionsleiterin', '„Niemand will es.“', 'Ei annehmen'], shrine: ['Ein alter Schrein', 'Er wartet auf etwas.', 'Beten'], legend: ['Die Luft bebt', '', 'Näher herangehen'],

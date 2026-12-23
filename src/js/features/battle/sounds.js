@@ -117,6 +117,7 @@ const SFX = {
   setoff: () => play('setoff', { gain: 0.46, vary: 0 }),
   secret: () => play('secret', { gain: 0.44, vary: 0 }),
   curse: () => play('curse', { gain: 0.5, vary: 0 }),
+  hall: (o) => play(o.snd[0], { gain: o.snd[1], pan: o.pan }),
 };
 function sfx(name, o) {
   if (!sndOn() || !SND.ctx || SND.ctx.state !== 'running' || !SFX[name]) return;

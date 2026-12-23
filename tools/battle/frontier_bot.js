@@ -117,7 +117,7 @@ function friend(run) { while (!frThrow(run, run.catch, 'friend').ok); run.catch 
 function cards(run) { const w = { boon: 8.5, charm: 7, held: 6, tm: 5, money: 2, bag: 5.5 }; const c = run.cards.slice().sort((a, b) => w[b.k] - w[a.k])[0]; frTakeCard(run, c); orbs(run); }
 window.playRun = async (rk, rank, starter, o = {}) => {
   await frLoad(frRegion(rk));
-  store.set('fr.meta', { rank: 3 });
+  store.set('fr.meta', { rank: 3, n: {}, open: o.open ? FR_LOCKS.map((x) => x.id) : [] });
   let run = frStart(rk, rank, starter), log = [], fights = [], guard = 0, battles = 0, left = new Set(), rooms = 0, wl = {};
   while (guard++ < 1500) {
     if (o.hook) o.hook(run);
@@ -136,7 +136,7 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       else { frEnterBoss(run); const b = frFoeNow(run); log.push({ f: run.floor, boss: b.b, lvs: b.team.map((x) => x.lv).join('/'), you: run.party.map((m) => m.lv + (m.hp < 1 ? '(' + Math.round(m.hp * 100) + ')' : '')).join(' '), money: run.money, bag: JSON.stringify(run.bag), rooms }); }
     }
     if (run.phase === 'reward') { cards(run); frToMap(run); continue; }
-    if (run.phase === 'center') { frHeal(run); run.map.nodes[run.node].done = 1; pickTeam(run, 1); frToMap(run); continue; }
+    if (run.phase === 'center') { frHeal(run); { const c = run.map.nodes[run.node]; if (run.charms.includes('card') && !c.again) c.again = 1; else c.done = 1; } pickTeam(run, 1); frToMap(run); continue; }
     if (run.phase === 'mart') { const sh = run.map.nodes[run.node].shop; for (const k of ['hyper', 'super', 'potion', 'candy', 'tm', 'held', 'super', 'hyper']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + 200) frBuy(run, x); } for (let g=0; g<12; g++) for (const k of ['hyper','max','super']) { const x = sh.find((y) => y.k === k && y.n); if (x && run.money > x.p + (run.floor > 7 ? 0 : 1500)) frBuy(run, x); } useStuff(run); frToMap(run); continue; }
     if (run.phase === 'special') { special(run, run.map.nodes[run.node].sp, frAlive(run).reduce((a, m) => a + m.hp, 0) / run.party.length); frToMap(run); continue; }
     if (run.phase === 'event') { const ev = run.map.nodes[run.node].ev; if (ev.k === 'legend' || ev.k === 'gamble' || (ev.k === 'trade')) { frToMap(run); continue; } if (ev.k === 'tutor') { const c = run.party.filter((m) => frCanTm(run, m, ev.mv))[0]; if (c) learn(run, c, ev.mv); } else frEventGo(run, ev); if (run.cards) cards(run); frToMap(run); continue; }
@@ -148,7 +148,7 @@ window.playRun = async (rk, rank, starter, o = {}) => {
       const st = await battle(run, o.skill !== 0); battles++;
       frRecord(st);
       run = frRun();
-      if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0 });
+      if (kind === 'boss' || kind === 'elite') fights.push({ k: kind, f: run.floor, hall: f.b && kind === 'boss' ? frRuleOf(frBoss(frRegion(rk), f.b)) || 'champion' : '', n: was.n, foes: f.team.length, me: was.lv.reduce((a, x) => a + x, 0) / was.lv.length, foe: Math.max(...f.team.map((x) => x.lv)), cost: was.n ? Math.max(0, was.hp - sum()) / was.n : 1, won: st.over === 'win' ? 1 : 0 });
       wl[kind] = (wl[kind] || 0) + 1;
       if (run.phase === 'foe') continue;
       if (run.phase === 'over') { log.push({ lost: frRoom(run).k === 'meet' ? 'meet' : kind, to: f.b || f.team.map((x) => MON.get(x.pid).name + x.lv).join(), f: run.floor, turn: st.turn, you: run.party.map((m) => (m.egg ? 'egg' : MON.get(m.pid).name) + m.lv).join(' ') }); break; }
